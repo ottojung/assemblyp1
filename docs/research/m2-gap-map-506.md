@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q49-review-506.md](lean-506-guard-q49-review-506.md) §Overall
+AUDIT: [lean-506-guard-q50-review-506.md](lean-506-guard-q50-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**.>>
-NOTE: [lean-506-guard-q49-506.md](lean-506-guard-q49-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM44 proves qBody_runs ((16 L + 136) * |qGroup j| + 95), qTabLoop_runs ((16 L + 136) * n + 96 * GQ u + 1, producing QTabMem), qTabCode_runs ((16 L + 136) * n + 96 * GQ u + 55) and qTab_pre_bundle_runs from GuardIn20W, but B2, hAcc and hQTab are still fields of the input bundle, and the E43 theorem including both preprocessings is not proved.>>
+NOTE: [lean-506-guard-q50-506.md](lean-506-guard-q50-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542, but the input layout (scratch cells, registers, reads, genome, hCnt/hGMem) and the B2 word fit remain prepared inputs and no outer setup program is formalized.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -1313,6 +1313,69 @@ statement, no `TB` truth is exhibited or excluded, no branch, selector or
 constant changes, and `O1` stays **OPEN** on `Res400`.
 
 **AUDIT-STATUS (2026-12-21, O1 `TB` centered-weight audit).** Independent audit [x10-o1-tb2-506-review.md](x10-o1-tb2-506-review.md) §0. Verdicts of [x10-o1-tb2-506.md](x10-o1-tb2-506.md) (verifier written for the audit, [verify_506_x10_o1_tb2_audit.py](verify_506_x10_o1_tb2_audit.py), `135815` exact checks with a pinned total, about `22` s and `16` MB peak RSS; the packet verifier reruns green at `382` checks, about `0.06` s): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1TB2-1-R-O1TB2-5 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. Lemma 2.1 is exact (`mu = 1935/3136` is the kernel maximum and is `< V`), Lemma 2.2's isolation `N_v = N_phi >= 1` and Lemma 2.3's chain maximum `<= mu^{r0}` are re-derived, and `560 = 60*28/3` is recomputed from (T3) and the absorption. The repairs are: R-O1TB2-1 `L mu^L` decreases for `L >= 2`, not `L >= 1`; R-O1TB2-2 Corollary 3.3's vertex numerator is only `>= 1` when `e_u = 1` (it need not be a multiple of `p`; exact example `C = 0010`, `W = 1`, `N_u = 3`), not `>= p`; R-O1TB2-3 the band `17 <= r0 <= L-2` uses the imported `r0 <= 16` coverage for every `L`, since Corollary 3.4 reproduces it only to `L = 5067339331` at `C_eff = C'`; R-O1TB2-4 the threshold sentence is certified by `mu^{r0}` only for `L <= 8212494130` at `C_eff = C'`; R-O1TB2-5 the first surviving interaction term after enlarging `A` is at order `r0`, not `r0+1`. Nothing is upgraded: `J* = TB` is not proved, `TB ∩ C_506` is neither shown empty nor nonempty, `r0 <= L-1` stays OPEN, no branch, selector or constant changes, and O1 stays **OPEN** on `Res400`.
+
+**Progress, not a closure (2026-12-21, O1 band padding packet).**
+The note [x10-o1-band-506.md](x10-o1-band-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_band.py](verify_506_x10_o1_band.py), `751`
+checks with a pinned total, fatal blocks and semantic mutations, about `3` s)
+attacks the remaining band `17 <= r0 <= L-2` of the centered-weight packet by
+its cost side. New **proved**: from any separating `A` at degree `r0` with
+span `<= L-2`, translate `A` into `[0,L-2]` and add the offset `L-1`; the four
+product weights `v^{(c)} = (tensor_{a in A'} (delta_{phi(a)} - 1/4)) tensor
+(delta_c - beta)`, with an absolute constant `beta >= 29/56` (`beta = 1024`
+pinned), have `|B| = r0+1`, span `L-1` and `q = 1`, some numerator
+`>= (4 beta-1)/4`, and every chain maximum `<= mu^{r0}(beta^2 + 59/3136)`
+(`mu = 1935/3136`). Hence `S in J*` whenever
+`560 L mu^{r0}(beta^2+59/3136) <= ((4 beta-1)^2/16) C_eff`, and the 4-weight
+arm is `O(nL)` (reads `4(r0+1) <= 4L`, training `16(r0+1) <= 2^28 U^3`).
+With `beta = 1024` the exact crossovers are `L = 8208484465` at `C'` and
+`L = 147753722246` at `C_Q(3)` for `r0 = 17` (the binding row; `r0 = 18` gives
+`13303259578` at `C'`), so the band is in `J*` with an `O(nL)` arm for
+`L <= 8208484465` at `C_eff = C'` (the padded arm; if some separating `A` has
+span `L-1`, the centered weight covers it up to `8212494130`, R-O1TB2-4).
+What is **not** decided is the literal
+same-degree statement at `r0`: an abstract function on windows with the full
+zero-marginal structure has every separating set confined to an interval of
+length `r0` (Proposition 4.1 there), so a proof must use the circular-window
+(or `C_506`) structure; the full-span conjecture (`r0 >= 3`) is recorded as
+**OPEN** with exact evidence (`S_401` has two full-span separating triples;
+the primitive `L = 5`, `h <= 12` pair census has all `4` pairs at `r0 = 3`
+with maximal span `L-1`; at `r0 = 2` a mechanism instance has maximal span
+`L-2`).
+`TB cap C_506`, `r0 <= L-1` (R-O1P-1), the threshold beyond the pinned
+crossovers, shared-one exclusion and length rigidity stay **OPEN**; no
+branch, selector or constant changes; `O1` stays **OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-21, O1 band-padding audit).** Independent audit
+[x10-o1-band-506-review.md](x10-o1-band-506-review.md) §0. Verdicts of
+[x10-o1-band-506.md](x10-o1-band-506.md) (verifier written for the audit,
+[verify_506_x10_o1_band_audit.py](verify_506_x10_o1_band_audit.py), `5571`
+checks with a pinned total, about `26` s and `38` MB peak RSS; the packet
+verifier reruns green at `751` checks, about `4.3` s): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1B-1-R-O1B-7 (applied on this audit
+branch); every packet item passes after the repairs and O1 stays **OPEN**.
+The padding construction, the tensor expansion, the family sum
+`(1 - 4 beta) T_{A'}(E)(phi')`, the kernel maximum `M(beta) = beta^2 +
+59/3136`, the chain bound `mu^{r0} M(beta)`, the four crossovers and the cost
+`4(r0+1) <= 4L` are re-derived independently. The repairs are: R-O1B-1
+Theorem 2.3 silently assumed `span A <= L-2` (the case `span A = L-1` is the
+centered weight of the tb2 packet, whose crossover `8212494130` covers the
+corollary's range); R-O1B-2 the threshold is `V - 59/3136 <= 2 beta`, not
+`V + 59/3136`; R-O1B-3 the `r0 = 2` mechanism instance is not pair-balanced
+(`r0 = 2` contradicts it, and lag `3` fails); R-O1B-4 the displayed optimal
+full-window ratio is not exact - the exact optimum is
+`p^2 h^2 sum_y (mu - mu_C)^2 / mu`, the matrix
+`M^{tensor L} diag(P_H) (M^{tensor L})^T` is the second-moment matrix with
+`P_H = mu` (inverse `K^{tensor L} diag(mu)^{-1} K^{tensor L}`, covariance
+minus `P_S P_S^T`); R-O1B-5 the proof of Proposition 4.1(3) sums over a
+constrained coordinate (the vanishing is by pigeonhole); R-O1B-6 the packet
+census assertion now tests the per-pair maximal span (count unchanged);
+R-O1B-7 the census is over primitive words (`49` pairs without primitivity,
+not `4`). Nothing is upgraded: the literal band stays **OPEN**
+(Conjecture 4.2), `TB cap C_506` stays **OPEN**, `r0 <= L-1` stays **OPEN**
+(R-O1P-1), shared-one exclusion and length rigidity are unchanged, no branch,
+selector or constant changes, milestone 2 is not claimed, exactly
+`epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
