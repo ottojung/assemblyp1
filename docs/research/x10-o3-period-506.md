@@ -171,9 +171,11 @@ junction split is locus-only; the fixed-instance span certificate fails for
 
 ## 2. Lemma E-ID-BAND (PROVED)
 
-This section proves the band identity that the chain had only checked
-finitely (Lemma E-ID of [x10-o3-eid-506.md](x10-o3-eid-506.md) is labelled
-there "checked, no general proof claimed").
+This section proves the band identity at `d = q`, which is the instance the
+limit forms need. (Lemma E-ID of [x10-o3-eid-506.md](x10-o3-eid-506.md) is
+stated there for general `d` and labelled "checked, no general proof
+claimed"; the `d = q` case below is proved here, the general-`d` case is not
+reopened.)
 
 **Lemma E-ID-BAND.** In the limit regime `d = q`, `m = G+q`,
 `G = rho (mod q)`, for every binary `q`-periodic `p` and every
