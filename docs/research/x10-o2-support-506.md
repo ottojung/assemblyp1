@@ -53,7 +53,7 @@ Sec. 2-Sec. 6; it checks no analytical proof.
 |---|---|---|
 | 1 | guard `U >= Bcap_eff`, `m >= 60 L Bcap_eff` | **PROVED** at the promise scale for every `R2` truth (Theorem 3.1, re-derived from [r2-sup3-506.md](r2-sup3-506.md) Lemma 4.5; exact at the ladder). |
 | 2 | `(MAR)` | **PROVED at the three ladder instances** on the clustering event (Theorem 5.1, exact margins): `26 J_min/h^2` is at least `444.5`, `666.7`, `889.0` against `412.48`. Uniform over VOTE's class is **OPEN** (no uniform proof; the route obstruction of `R4`/Remark 7.1a is for general `R2`, and it is not instantiated in VOTE's class here). |
-| 3 | `(DET)` | **REFUTED at `V_2`** at `u = 3` at the reference promise scale: it fails with probability at least `1 - e^{-688483}` (Theorem 4.1). **PROVED on an event at `V_3` and `V_4`**: failure at most `400 e^{-718490}` resp. `400 e^{-10491751}`. Hence not proved as an all-block condition for VOTE's block data. |
+| 3 | `(DET)` | **REFUTED at `V_2`** at `u = 3` at the reference promise scale: conditional on the clustering event it fails with probability at least `1 - e^{-688483}` (`1 - 13/1000 - e^{-688483}` unconditionally, Theorem 4.1 and R-O2SU-1). **PROVED on an event at `V_3` and `V_4`**: conditional failure at most `400 e^{-718490}` resp. `400 e^{-10491751}` (add `13/1000` unconditionally). Hence not proved as an all-block condition for VOTE's block data. |
 | 4 | `(I)` | **REFUTED at `V_2`, `V_3`, `V_4` for every admissible parameter** `m <= 60 L Kguard`, `M_G <= h`, `Bcap_eff >= h`: the mass term alone exceeds the threshold, with exact ratios at least `19.5`, `101.4`, `326.4` (Theorem 6.1). This is uniform in `n`, `B` and `u`. |
 
 Consequences for the packet:
@@ -67,14 +67,23 @@ Consequences for the packet:
   route there, but `V_2` lies in `R2_pair`, where `(SUP')` is already proved
   ([r2-sup2-506.md](r2-sup2-506.md) Theorem 5.1, imported audited), so the
   goal at `V_2` is supplied independently.
-* At the **pair** `V_3 = S` (a triangle component, not in `R2_pair`), the
+* At the **pair of words** `S`, `T`, on the rung `V_3 = S` (a triangle
+  component, not in `R2_pair`), the
   guard, `(DET)` and `(MAR)` hold on an explicit event. Conditional on the
   audited Theorem 7.1 of [r2-sup3-506.md](r2-sup3-506.md) -- whose Lemma 5.2
   has the recorded sketch gap for its fluctuation term -- this gives
-  `Ahat = A_S` and hence `(v, X_v, Y_v)`. The remaining obstruction there is
+  `Ahat = A_S` and hence `(v, X_v, Y_v)` (at `V_c` the support determines the
+  `(L-2)`-profile: the `c` occurrences of `v` have distinct left and right
+  extensions and every other middle occurs once, so counting the windows per
+  middle recovers the multiplicities). The remaining obstruction there is
   `(I)` for the weights, not the support.
 * `O2` stays **OPEN**: the support half on `R2_small` for classes outside
   `R2_pair` and the weight accuracy are not closed.
+
+R-O2SU-6 (audit, 2026-12-21). At `V_3` the step from `Ahat = A_S` to
+`(v, X_v, Y_v)` needs the support-to-profile argument now displayed, and
+"the pair" is disambiguated from a pair component: it is the pair of words
+`S`, `T` on a rung whose components are triangles.
 
 Nothing open is called proved. No lower bound for general `O(nL)` word-RAM
 algorithms is claimed. The finite computations are evidence for the listed
@@ -99,14 +108,20 @@ extensions, `Y_v` the right extensions, `|X_v| = |Y_v| = c` -- and the reads;
 it outputs the block permutation `sigma : X_v -> Y_v`.
 
 **What supplying the block data means.** `(SUP')` outputs `Ahat supseteq A_S`
-with weights `thetahat_w` within `1/(8hBcap)` of `m_w/h`; the minimal-multiple
-rule of [r2-sup3-506.md](r2-sup3-506.md) Lemma 6.5 then returns the exact
-multiplicities `m` and `h`, hence the exact `(L-2)`-profile (it is the
-multiset of the windows' middles), hence `v`, `X_v`, `Y_v`. This is the
-support-recovery half of `(SUP')`
-([r2-sup3-506.md](r2-sup3-506.md) Sec. 7). The weight clause -- recovering
-`m_w` and `h` -- is a stronger requirement; `VOTE` itself needs only
-`(v, X_v, Y_v)`, which the support `A_S` determines as sets given `v`.
+with weights `thetahat_w` within `1/(8hBcap)` of `m_w/h`; the superset-scope
+minimal-multiple rule of [r2-sup2-506.md](r2-sup2-506.md) Sec. 6.1 Lemma R
+(audited) then returns the exact multiplicities `m` and `h` on `Ahat` (the
+equality-scope [r2-sup3-506.md](r2-sup3-506.md) Lemma 6.5 applies on the event
+`Ahat = A_S`), hence the exact `(L-2)`-profile (it is the multiset of the
+windows' middles), hence `v`, `X_v`, `Y_v`. This is the support-recovery half
+of `(SUP')` ([r2-sup3-506.md](r2-sup3-506.md) Sec. 7). The weight clause --
+recovering `m_w` and `h` -- is a stronger requirement; `VOTE` itself needs
+only `(v, X_v, Y_v)`, which the support `A_S` determines as sets given `v`.
+
+R-O2SU-2 (audit, 2026-12-21). The delivered text invoked r2-sup3 Lemma 6.5,
+which assumes `Ahat = A_S`, while `(SUP')` guarantees only `Ahat supseteq
+A_S`; the superset form is r2-sup2 Sec. 6.1 Lemma R (audited). The sentence
+now cites it and records the equality-scope case.
 
 ### 1.2 The four conditions, verbatim from their note
 
@@ -144,13 +159,19 @@ the exact multiplicities.
 
 At `n = 30000 B^4 u / L` one has `Bcap = B` (the tier cap is exactly `B`).
 By `X5(2)` (`N* >= c_B B^4 u/L`, `c_B = 1/52500`) and `C_0 = 1575000000 =
-30000/c_B`, this is `n = C_0 c_B B^4 u/L <= C_0 N*`: it is the smallest scale
-at which the audited analysis is set up, and the scale at which
+30000/c_B`, this is `n = C_0 c_B B^4 u/L <= C_0 N*`: it is the scale at which the tier
+cap is exactly `B` (the audited analysis needs `n >= C_0 N*`, which is not
+established there), and the scale at which
 [r2-sup3-506.md](r2-sup3-506.md) Sec. 9 evaluates `(I)`. Whether
 `n = 30000 B^4 u/L` is itself admissible depends on the unknown `N*`; a
 failure there is a failure at the reference scale, not automatically at
 every `n >= C_0 N*`. `(I)` is the exception: because `m` is capped, its
 failure below is uniform in `n` (Theorem 6.1).
+
+R-O2SU-4 (audit, 2026-12-21). "The smallest scale at which the audited
+analysis is set up" was too strong: the analysis is set up at `n >= C_0 N*`,
+and the displayed scale is only `C_0 c_B B^4 u/L <= C_0 N*`. The wording is
+narrowed to the tier cap.
 
 ### 1.4 Imports, with status
 
@@ -245,7 +266,9 @@ and `n >= 30000 B^4 u/L` (in particular at `n >= C_0 N*`):
 
 *Proof (re-derived; the same argument as the imported audited Lemma 4.5).*
 Since `B <= Bcap` and `Bcap > L`,
-`Bcap^4 <= nL/(30000u)`, while `n_b L/192 >= nL/(384u)`. Hence
+`Bcap^4 <= nL/(30000u)`, while `n_b L/192 >= nL/(384u)` (as
+`n_b = floor(n/(u+1)) >= n/(2u)`: `n(u-1) >= 2u(u+1)`, since
+`n >= 30000 B^4 u/L`, `B >= 1`, `u >= 3` and `L >= 400`). Hence
 `(n_b L/192)/Bcap^4 >= 30000/384 = 78.125 > 2^4`, so
 `U = floor((n_b L/192)^{1/4}) >= 2 Bcap >= 2 Bcap_eff`.
 
@@ -261,6 +284,9 @@ The verifier checks the exact inequalities at the three rungs (`U >= h`,
 `n >= 30000 B^4 u/L` or with `B < h` nothing is claimed. The guard is thus
 not an obstruction for VOTE's block data.
 
+R-O2SU-5 (audit, 2026-12-21). The step `n_b >= n/(2u)` was implicit in the
+delivered proof; the one-line floor bound is added above.
+
 ## 4. `(DET)`
 
 `(DET)` is `J/h^2 >= 2 ln(8 L Bcap/eps)` for every component, with `J` the
@@ -272,23 +298,35 @@ probability at least `1 - e^{-m M_G/(3h)}` (two-sided concentration).
 
 ### 4.1 Exact verdicts at the reference scale (computed exact)
 
-**Theorem 4.1 [proved here; verifier Block D, exact rational log brackets].**
-At `u = 3`, `B = h`, `eps = 1/1000`, `n = 225 h^4`:
+**Theorem 4.1 [proved here; verifier Block D, exact rational log brackets;
+conditional on the clustering event of [r2-sup3-506.md](r2-sup3-506.md)
+Lemma 4.1].** At `u = 3`, `B = h`, `eps = 1/1000`, `n = 225 h^4`:
 
 1. **`V_2` fails.** With `M_G = 2`, `E J = 21884498.48` is below the threshold
    `h^2 2 ln(8 L h/eps) = 27728989.56...`. By the Chernoff upper tail,
-   `P[(DET) holds] <= e^{-688483}`, so `(DET)` fails with probability at
-   least `1 - e^{-688483}`.
+   conditional on the clustering event, `P[(DET) holds] <= e^{-688483}`;
+   unconditionally `P[(DET) holds] <= e^{-688483} + 13/1000` (the clustering
+   event has failure `13/1000`), so `(DET)` fails with probability at
+   least `1 - 13/1000 - e^{-688483}`.
 2. **`V_3` holds on an event.** With `M_G = 3`, `E J = 73860182.37` exceeds
    the threshold `63557966.02...`; by the Chernoff lower tail the failure
    probability is at most `e^{-718490}` per component, hence at most
-   `400 e^{-718490} < e^{-718000}` over the `400` components.
+   `400 e^{-718490} < e^{-718000}` over the `400` components (conditional on
+   the clustering event; add `13/1000` unconditionally).
 3. **`V_4` holds on an event.** With `M_G = 4`, `E J = 175075987.84` exceeds
    the threshold `114464871.81...`; the failure over `400` components is at
-   most `400 e^{-10491751}`.
+   most `400 e^{-10491751}` (conditional on the clustering event; add
+   `13/1000` unconditionally).
 4. **`eps` dependence at `V_2`.** The failure persists at `eps = 15/1000`,
    the entire per-block failure budget of Theorem 7.1, and the inequality
    holds in the mean only at `eps = 1/10` (checked exactly).
+
+R-O2SU-1 (audit, 2026-12-21). The delivered Theorem 4.1 stated the
+probability bounds unconditionally. They are bounds on the clustering event
+of [r2-sup3-506.md](r2-sup3-506.md) Lemma 4.1, whose failure is `13/1000`
+(ibid. Theorem 7.1); unconditionally the clustering failure is added. The
+statement is narrowed above; the Chernoff exponents are unchanged and were
+independently recomputed.
 
 The exact threshold comparisons use rational brackets of the logarithms
 (width below `10^-100`) and exact rational arithmetic; no floating point is
@@ -327,14 +365,27 @@ in this note).
 rungs, `u = 3`, `B = h`, on the clustering event with
 `J >= J_min = m M_G/(2h)` (failure at most `e^{-m M_G/(8h)}` per component,
 hence at most `400 e^{-2735562}` at `V_2`, `400 e^{-9232522}` at the pair and
-`400 e^{-21884498}` at `V_4`), `(MAR)` holds. The exact values of
-`26 J_min/h^2` are `444.53`, `666.79`, `889.06` against `412.48`.
+`400 e^{-21884498}` at `V_4`), `(MAR)` holds. The values of
+`26 J_min/h^2`, rounded to two decimals, are `444.53` (exactly
+`444.528875375`), `666.79` (`666.7933130625`) and `889.06`
+(`889.05775075`) against `412.48` (`L + ln(64^3) = 412.4766...`).
+
+R-O2SU-3 (audit, 2026-12-21). The delivered text called the displayed
+two-decimal numbers "exact values"; they are rounded. The exact rationals
+are listed now.
 
 This proves `(MAR)` for VOTE's block data at the three explicit instances.
 Uniform `(MAR)` over VOTE's class is **OPEN**; the general-`R2` route
 obstruction of Remark 7.1a (`26 J/h^2 -> 0 < L` at `h = floor(K/2)`) is not
-claimed for VOTE's class, whose spectra are uniform and whose components have
-`M_G = c_G <= 4`.
+claimed for VOTE's class; at the three ladder instances the spectra are
+uniform and the components have `M_G = c_G = c <= 4` (the general
+one-repeated-block class does not impose `m_w = 1`).
+
+R-O2SU-7 (audit, 2026-12-21). "VOTE's class, whose spectra are uniform and
+whose components have `M_G = c_G <= 4`" was too broad: uniformity of the
+`L`-spectrum is a property of the ladder instances `V_c` (all `L`-windows
+once), not of the one-repeated-block class as defined. The sentence is
+narrowed to the instances.
 
 ## 6. `(I)`
 
@@ -484,9 +535,10 @@ data, or give the exact obstruction for each.
 (Theorem 3.1). `(MAR)` is **proved** at the explicit instances `V_2`, `V_3`,
 `V_4` on the clustering event with exact margins `444.53`, `666.79`,
 `889.06` against `412.48` (Theorem 5.1). `(DET)` is **refuted** at `V_2` at
-`u = 3` at the reference scale (failure probability at least
-`1 - e^{-688483}`) and **proved on an event** at `V_3` (`400 e^{-718490}`)
-and `V_4` (Theorem 4.1). `(I)` is **refuted** at all three instances for
+`u = 3` at the reference scale (conditional on the clustering event, failure
+probability at least `1 - e^{-688483}`; `1 - 13/1000 - e^{-688483}`
+unconditionally) and **proved on an event** at `V_3` (`400 e^{-718490}`)
+and `V_4` (Theorem 4.1, R-O2SU-1). `(I)` is **refuted** at all three instances for
 every `m <= 60 L Kguard`, `M_G <= h`, `Bcap_eff >= h`: the mass term alone
 exceeds the threshold with exact ratios at least `19.5`, `101.4`, `326.4`
 (Theorem 6.1), uniformly in `n`, `B`, `u`. Hence the four conditions cannot
