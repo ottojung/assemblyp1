@@ -495,4 +495,18 @@ fit cannot be discharged from `2 <= L` alone; `b2_lt_width` proves it for
 theorem b2_fit_fails : ¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40) := by
   decide
 
+set_option maxRecDepth 4000 in
+set_option exponentiation.threshold 4096 in
+/-- Even with the gate facts the fit can fail: at `n = 10^7 * 200 * 14`,
+`L = 200`, `u = 3` the gate facts hold (`n` is exactly the gate's minimum
+`10^7 * L * (u + ceilLog2 L + 3)`), the width is `800` bits, and
+`2 * 56^199 > 2^800`.  Hence the `L <= 17` branch is not just the currently
+proved one: no discharge uniform in `L` can exist. -/
+theorem b2_fit_fails_gated :
+    ∃ n L u, GateFacts n L u ∧ ¬ (2 * 56 ^ (L - 1) < 2 ^ width n L) := by
+  refine ⟨10 ^ 7 * 200 * 14, 200, 3, ?_, ?_⟩
+  · refine ⟨by decide, by decide, by decide, by decide, by decide, by decide,
+      by decide, by decide, by decide, by decide⟩
+  · decide
+
 end AssemblyP1.Noisy5BLGuardRAM46

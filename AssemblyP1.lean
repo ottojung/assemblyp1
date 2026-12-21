@@ -2431,3 +2431,4 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM46.powFinish_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM46.powCode_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM46.b2_fit_fails
+#print axioms AssemblyP1.Noisy5BLGuardRAM46.b2_fit_fails_gated

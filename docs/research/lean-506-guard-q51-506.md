@@ -5,8 +5,8 @@ Status: **research note plus kernel-checked Lean module
 outer setup program: `powCode` computes the layout base
 `SBw n L = Pw n L ^ 2` from `n` and `L` in
 `11 * Nat.log 2 (n*L+L+2) + 36` steps, and it proves that the `B2` word fit
-`2 * 56^(L-1) < 2^width` is false in general, so `L <= 17` is the only
-proved discharge.  E43 stays OPEN: the seventeen scratch cells are not yet
+`2 * 56^(L-1) < 2^width` is false in general - even for gate-admissible
+parameters - so `L <= 17` is the only proved discharge.  E43 stays OPEN: the seventeen scratch cells are not yet
 written by any program, and the input layout (registers, reads, genome,
 `hCnt`/`hGMem`) and the `B2` word fit remain prepared inputs.**
 
@@ -42,13 +42,13 @@ substrings, and rejects a statement-level mutation suite).
 |---|---|
 | (1) The outer setup program | **Partly done.**  `powCode = powSetup; powLoop; powFinish` computes the layout base `SBw n L = Pw n L ^ 2` from `n` and `L` (`powCode_runs`, cost `11 * Nat.log 2 (n*L+L+2) + 36`, preserving `n`, `L` and the memory).  The seventeen scratch cells at `SBw n L + k` are **not** written yet; no complete setup from the raw input is formalized. |
 | (2) Drop `hCnt`/`hGMem` from the bundle | **Not done.**  `GuardIn20W0` (`Noisy5BLGuardRAM45`) still carries `hCnt : CntMem ...` and `hGMem : GMem ...`; removing them needs the early passes (`letterAccCode`, `qTabCode`) reproved from the smaller bundle, which this packet does not do. |
-| (3) The `B2` word fit | **No general discharge exists.**  `b2_fit_fails` proves `¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40)`, so the fit is not a consequence of `2 <= L`; `b2_lt_width` (`Noisy5BLGuardRAM15`) proves it for `L <= 17`, and that is the only proved branch. |
+| (3) The `B2` word fit | **No general discharge exists.**  `b2_fit_fails` proves `¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40)` and `b2_fit_fails_gated` proves that even some `GateFacts n L u` triples have `¬ (2 * 56 ^ (L - 1) < 2 ^ width n L)`, so the fit is not a consequence of the gate either; `b2_lt_width` (`Noisy5BLGuardRAM15`) proves it for `L <= 17`, and that is the only proved branch. |
 | (4) What must remain a prepared input | The scratch cells `SBw n L + k`, the registers, the read family, the genome copy, the count table, and the `B2` word fit; see Section 2. E43 stays OPEN. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
 `AssemblyP1.lean`): `powLoop_runs`, `powSetup_runs`, `powFinish_runs`,
-`powCode_runs`, `b2_fit_fails`.
+`powCode_runs`, `b2_fit_fails`, `b2_fit_fails_gated`.
 
 ## 1. What is proved
 
@@ -76,7 +76,11 @@ New registered endpoints (each reports only axioms among
   `O(log(nL))` steps, hence `O(nL)`.
 * **The `B2` word fit is not free** (`b2_fit_fails`):
   `¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40)`, because `width 2 40 = 224`
-  while `2 * 56^39 > 2^224`.  The fit can only be assumed or proved on a
+  while `2 * 56^39 > 2^224`.  Even with the gate facts it can fail
+  (`b2_fit_fails_gated`): at `n = 10^7 * 200 * 14`, `L = 200`, `u = 3` the
+  gate facts hold (`n` is the gate's minimum
+  `10^7 * L * (u + ceilLog2 L + 3)`), the width is `800` bits and
+  `2 * 56^199 > 2^800`.  The fit can only be assumed or proved on a
   restricted range (`L <= 17` via `b2_lt_width`).
 
 The computation is exactly the address base of the layout:
@@ -97,8 +101,8 @@ two `p <= m` by doubling, multiplies by `256 = 2^8`, and squares.
   the full `GuardIn20W`, so dropping them requires reproving those passes
   from the smaller bundle.
 * **The `B2` word fit.**  It cannot be discharged in general
-  (`b2_fit_fails`); only the `L <= 17` branch is proved
-  (`b2_lt_width`).
+  (`b2_fit_fails`), not even under the gate (`b2_fit_fails_gated`); only
+  the `L <= 17` branch is proved (`b2_lt_width`).
 * **The gate parameters.**  `GateFacts n L u` and `gate L u n = true` are
   arithmetic inputs, as in the q49 endpoints.
 
@@ -113,7 +117,7 @@ and `L`, `O(log(nL))` steps) on top of q50's global pipeline theorem with
 `C = 803542`, but the scratch-cell writes and the input layout remain
 prepared, so the milestone item remains open.
 
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (nL+L+2) + 36 steps, and proves the B2 word fit is false in general (b2_fit_fails), but the seventeen scratch cells are not yet written by any program, the input layout (registers, reads, genome, hCnt/hGMem) and the B2 word fit remain prepared inputs, and no complete outer setup program is formalized.>>
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (nL+L+2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters (b2_fit_fails, b2_fit_fails_gated), but the seventeen scratch cells are not yet written by any program, the input layout (registers, reads, genome, hCnt/hGMem) and the B2 word fit remain prepared inputs, and no complete outer setup program is formalized.>>
 
 ## 4. What the verifier checks
 
@@ -171,8 +175,8 @@ warning-free.
   `powCode_runs` gives `SBw n L = Pw n L ^ 2` from `n` and `L` in
   `11 * Nat.log 2 (n*L+L+2) + 36` steps, preserving `n`, `L` and the
   memory.  The `B2` word fit is proved **not** to be a general consequence
-  (`b2_fit_fails`), so the `L <= 17` branch (`b2_lt_width`) is the only
-  proved discharge.  The scratch-cell writes, the removal of
+  (`b2_fit_fails`), not even under the gate (`b2_fit_fails_gated`), so the
+  `L <= 17` branch (`b2_lt_width`) is the only proved discharge.  The scratch-cell writes, the removal of
   `hCnt`/`hGMem` and the complete outer setup are not done; E43 stays
   OPEN.
 - **Epistemic class.** Kernel-checked Lean for `Noisy5BLGuardRAM46`

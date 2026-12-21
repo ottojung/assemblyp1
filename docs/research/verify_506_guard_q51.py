@@ -244,6 +244,7 @@ WHOLE_46 = {
     "noStore_powCode": "71539a9c0c0828d4784826f2aa31ba0dd06012ee1a6245dc1b9bc246dfa8881e",  # theorem
     "powCode_runs": "7f79c38322499833a897eda6c7b31ae706e41132998c826f006658ecc491eadf",  # theorem
     "b2_fit_fails": "ec18ab58823eace1b7a1431f96a4f39743d0a202d44014f80303c7571f5acf25",  # theorem
+    "b2_fit_fails_gated": "b3ae1df7b28df3a5ce7e6c701d770a703eb43b7c346cb2a37b2100f7938d78e6",  # theorem
 }
 
 PROGS = {
@@ -270,6 +271,7 @@ REG_46 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM46.powFinish_runs",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM46.powCode_runs",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM46.b2_fit_fails",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM46.b2_fit_fails_gated",
 ]
 
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
@@ -301,10 +303,13 @@ def verify(ram46: str, main: str, gap: str, note: str) -> None:
         check(runs_cost(signature(r46, name), code, states) == cost,
               f"the cost of {name} changed: {cost}")
 
-    # the counterexample's numerals
+    # the counterexamples' statements
     bsig = norm(signature(r46, "b2_fit_fails"))
     check("¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40)" in bsig,
           "the B2 counterexample statement changed")
+    gsig = norm(signature(r46, "b2_fit_fails_gated"))
+    check("∃ n L u, GateFacts n L u ∧ ¬ (2 * 56 ^ (L - 1) < 2 ^ width n L)" in gsig,
+          "the gated B2 counterexample statement changed")
 
     # registration
     reg = [norm(ln) for ln in main.splitlines()
@@ -388,6 +393,9 @@ def run_mutations(ram46: str, main: str, gap: str, note: str) -> None:
     expect_fail(sub("¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40)",
                     "¬ (2 * 56 ^ (41 - 1) < 2 ^ width 2 40)", ram46),
                 main, gap, note, "counterexample numerals changed")
+    expect_fail(sub("GateFacts n L u ∧ ¬ (2 * 56 ^ (L - 1) < 2 ^ width n L)",
+                    "GateFacts n L u ∧ ¬ (2 * 56 ^ (L - 2) < 2 ^ width n L)", ram46),
+                main, gap, note, "gated counterexample exponent changed")
     # program mutations
     expect_fail(sub("def powBody : List Instr := [.bin .add rT rP rP, .bin .lt rC rT rM1]",
                     "def powBody : List Instr := [.bin .lt rC rT rM1, .bin .add rT rP rP]",
