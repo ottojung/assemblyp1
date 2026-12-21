@@ -18,7 +18,8 @@ Audit verifier (written from scratch, no packet code reused):
 `32` MB peak RSS, standard library only, exact integers and `Fraction`s, no
 floating point in any decision, every block failure fatal.
 
-Inputs read on `origin/optimal-noisy` (tip `671d7f2d`):
+Inputs consulted on `origin/optimal-noisy` (tip `671d7f2d`), with every
+imported statement checked against its source:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (scope
 lock); the O1 and E10 entries of [m2-gap-map-506.md](m2-gap-map-506.md) with
 every `AUDIT-STATUS`; [x10-o1-band-506.md](x10-o1-band-506.md) with
@@ -262,9 +263,10 @@ rather than a semantic mutation of the verifier's data. The small-scale
 fibre check concatenates the petals without the shared-vertex alignment;
 at that scale both alignments give the same fibre sizes (`1` and `2`), so
 the check does not discriminate the bouquet hypothesis (my verifier uses
-the aligned bouquet). Runtime: about `2` s default and about `2` min for
+the aligned bouquet). Runtime: about `2` s default and `2.5` min for
 the census here, versus "about `2` s" and "about `90` s" claimed -- within
-"about", but the census is slower than stated on this loaded machine.
+"about" for the default run, but the census is slower than stated on this
+loaded machine.
 
 ## 9. The gap-map update (item 9) -- PASS with repair
 
