@@ -491,9 +491,14 @@ def block_G():
     check(Fraction(18, 20) + 3 * Fraction(1, 60) != 1,
           "mutation: K(a,a)=18/20 breaks the channel")
     check(Fraction(19, 20) + 3 * Fraction(1, 60) == 1, "base: channel sums to 1")
-    # periodic class where Theorem 3.1 needs aperiodic
+    # periodic class where Theorem 3.1 needs a unit
     check(not aperiodic((0, 4), 8), "mutation: {0,4} is periodic in Z_8")
     check(aperiodic((0, 3), 8), "base: {0,3} is aperiodic in Z_8")
+    # a primitive word can have a non-unit letter class
+    W = ('C',) + ('A',) * 6 + ('G',)
+    check(is_primitive(W), "C A^6 G in Z_8 is primitive")
+    check(not invertible(tuple(i for i, c in enumerate(W) if c == 'A'), 8),
+          "mutation: its A-class A^6 is not a unit")
 
 
 # --------------------------------------------------------------------------
@@ -559,9 +564,9 @@ def main(argv):
     block_F()
     block_G()
     block_H()
-    expected = 3420
+    expected = 3422
     if long_mode:
-        expected = 3431
+        expected = 3433
     eq(CHECKS + 1, expected, "pinned total check count (%s mode)" % ("long" if long_mode else "default"))
     print("OK: %d exact checks passed%s" % (CHECKS, " (--long)" if long_mode else ""))
 
