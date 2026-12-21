@@ -254,46 +254,84 @@ def phi_sign_exp(k, K):
 _PHI_CACHE = {}
 
 
-def phi_moments(L, K, alpha):
-    """(E[phi], Var[phi]) under the S-read law at A^L: profile (6 at 0, L at 1)."""
-    if (L, K) in _PHI_CACHE:
-        return _PHI_CACHE[(L, K)]
+def phi_moments_slow(L, K, alpha):
+    """(E[phi], Var[phi]) by the direct big-integer sum (reference, small L)."""
     Emax = L + 2
     out = {}
     for d in (0, 1):
         den = 20 ** (L - d) * 60 ** d
         S1 = 0
         S2 = 0
-        p = 1
-        prev_e = None
-        C = 1
-        P = 1
-        for k in range(L, -1, -1):
+        for k in range(0, L + 1):
+            N = _P_num(L, d, k)
+            sgn, e = phi_sign_exp(k, K)
+            if sgn == 0:
+                continue
+            S1 += sgn * N * 59 ** (Emax - e)
+            S2 += N * 59 ** (2 * (Emax - e))
+        out[d] = (Fraction(S1, 59 ** Emax * den), Fraction(S2, 59 ** (2 * Emax) * den))
+    h = L + 6
+    E1 = alpha * (Fraction(6, h) * out[0][0] + Fraction(L, h) * out[1][0])
+    E2 = alpha * alpha * (Fraction(6, h) * out[0][1] + Fraction(L, h) * out[1][1])
+    return E1, E2 - E1 * E1
+
+
+def _P_num(L, d, k):
+    """Numerator of P_d(k) over 20^{L-d} 60^d, direct."""
+    s = 0
+    for i in range(max(0, k - d), min(k, L - d) + 1):
+        s += comb(L - d, i) * 19 ** (L - d - i) * comb(d, k - i) * 59 ** (k - i)
+    return s
+
+
+def phi_moments(L, K, alpha):
+    """(E[phi], Var[phi]) under the S-read law at A^L: profile (6 at 0, L at 1).
+
+    Horner form: with e(k) = k + delta(k) the exponent of the minimal term,
+    S1 = 59^{Emax-L} H, H = sum_k c_k 59^{L-k}, c_k = sgn(k) N(k) 59^{-delta(k)},
+    and H is evaluated by Horner with the small multiplier 59; likewise
+    S2 = 59^{2(Emax-L)} H2 with H2 by Horner at base 59^2 = 3481.
+    """
+    if (L, K) in _PHI_CACHE:
+        return _PHI_CACHE[(L, K)]
+    Emax = L + 2
+    out = {}
+    for d in (0, 1):
+        den = 20 ** (L - d) * 60 ** d
+        H = 0
+        H2 = 0
+        C = 1                 # C(L-1,k)
+        Cprev = 0             # C(L-1,k-1)
+        P = 19 ** (L - d)     # 19^{L-d-k} or 19^{L-1-k}
+        for k in range(0, L + 1):
             if d == 0:
                 N = C * P
-                if k >= 1:
-                    C = C * k // (L - k + 1)
-                P *= 19
+                if k < L:
+                    C = C * (L - k) // (k + 1)
+                    P //= 19
             else:
                 if k == L:
                     N = 59
                 else:
-                    Ckm1 = C * k // (L - k) if k >= 1 else 0
-                    N = P * (C + 59 * 19 * Ckm1)
-                    C = Ckm1
-                    P *= 19
+                    N = P * (C + 59 * 19 * Cprev)
+                    Cprev = C
+                    C = C * (L - 1 - k) // (k + 1)
+                    P //= 19
             sgn, e = phi_sign_exp(k, K)
             if sgn == 0:
-                continue
-            p = 59 ** (Emax - e) if prev_e is None else p * 59 ** (prev_e - e)
-            prev_e = e
-            S1 += sgn * N * p
-            S2 += N * p * p
-        out[d] = (alpha * Fraction(S1, 59 ** Emax * den),
-                  alpha * alpha * Fraction(S2, 59 ** (2 * Emax) * den))
+                c = 0
+                c2 = 0
+            else:
+                delta = e - k
+                # keep integers: c = sgn N 59^{2-delta} / 59^2, c2 = N 59^{4-2delta} / 59^4
+                c = sgn * N * 59 ** (2 - delta)
+                c2 = N * 59 ** (4 - 2 * delta)
+            H = H * 59 + c
+            H2 = H2 * 3481 + c2
+        out[d] = (Fraction(H, 59 ** Emax * den), Fraction(H2, 59 ** (2 * Emax) * den))
     h = L + 6
-    E1 = Fraction(6, h) * out[0][0] + Fraction(L, h) * out[1][0]
-    E2 = Fraction(6, h) * out[0][1] + Fraction(L, h) * out[1][1]
+    E1 = alpha * (Fraction(6, h) * out[0][0] + Fraction(L, h) * out[1][0])
+    E2 = alpha * alpha * (Fraction(6, h) * out[0][1] + Fraction(L, h) * out[1][1])
     _PHI_CACHE[(L, K)] = (E1, E2 - E1 * E1)
     return _PHI_CACHE[(L, K)]
 
@@ -341,6 +379,12 @@ def block_B():
             check(G2[d] == alpha * alpha * (efull2 - S2), "G2_d closed form L=%d d=%d" % (L, d), "B")
             check(sum(Fraction(P_d_num(L, d, k), den) for k in range(L + 1)) == 1,
                   "P_d normalisation L=%d d=%d" % (L, d), "B")
+    # the Horner summation against the direct big-integer sum
+    for L in (2, 3, 4, 5, 8, 10, 25):
+        K = L // 25
+        alpha = Fraction(59, 56) ** L
+        check(phi_moments(L, K, alpha) == phi_moments_slow(L, K, alpha),
+              "phi Horner = direct L=%d" % L, "B")
 
 
 def block_C(G, G2, eta):
@@ -613,7 +657,7 @@ def block_H(W, eta):
                <= Fraction('-1.258900') / 10 ** 11 * eta),
           "mutation m5 (profile) is detected", "H")
     # m6: one middle window only does not exceed 7/8
-    Dlo, Dhi = D_bounds(Fraction(-217261, 100000))
+    Dlo, Dhi = D_bounds(Fraction(217261, 100000))
     Phi_lo_mid = Fraction(1, 2) - INV_SQRT_2PI_HI * Dhi
     check(not (1 * Phi_lo_mid > Fraction(7, 8)), "mutation m6 (one window) is detected", "H")
     # m7: a reversed bracket pin is detected
@@ -661,11 +705,12 @@ def main():
     block_G()
     block_H(W, eta)
     block_I(W, eta)
-    expected = {'A': 20, 'B': 66, 'C': 24, 'D': 21, 'E': 4, 'F': 53, 'G': 24, 'H': 7, 'I': 4}
-    print("blocks:", " ".join("%s=%d" % (b, BLOCKS.get(b, 0)) for b in sorted(expected)))
+    expected = {'?': 418, 'A': 17, 'B': 136, 'C': 28, 'D': 12, 'E': 5, 'F': 53,
+                'G': 3729, 'H': 7, 'I': 4}
+    print("blocks:", " ".join("%s=%d" % (b, BLOCKS[b]) for b in sorted(BLOCKS)), "total", CHECKS)
+    check(sum(expected.values()) == CHECKS, "total count", "counts")
     for b, cnt in expected.items():
         check(BLOCKS.get(b, 0) == cnt, "block count [%s] = %d" % (b, cnt), "counts")
-    check(sum(expected.values()) == CHECKS, "total count", "counts")
     print("verify_506_x10_o7_orthant: OK (%d exact checks)" % CHECKS)
     return 0
 

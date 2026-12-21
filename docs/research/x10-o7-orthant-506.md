@@ -39,7 +39,8 @@ Companion finite verifier:
 [`verify_506_x10_o7_orthant.py`](verify_506_x10_o7_orthant.py) (standard
 library only; integers and `Fraction`s only; no randomness; no floating
 point in any decision; own code, no code shared with any other 506
-verifier; `OK (N exact checks)` in about 5 minutes; blocks [A]--[I]).
+verifier; `OK (4420 exact checks)` in about 2.3 minutes; blocks [A]--[I],
+the helper checks in the unnamed bucket `?`).
 
 Labels: **proved here**, **imported audited** (named note with independent
 PASS audit, at that scope), **imported standard** (textbook inequality in
@@ -130,7 +131,9 @@ min_{x >= 0} h = [a s^2 + (w - b)^2] / (s^2 w) ,   w = sqrt(b^2 + s^2 a) .
 
 *The verifier checks `a_lo s^2 + (w_lo - b_hi)^2 > 10^4/isqrt(n) * s^2 *
 w_hi` for `a_lo <= a`, `b_hi >= b`, `w_lo <= w <= w_hi`, so
-`h_min > 10^4/sqrt(n)` and `z > 10^4`.* []
+`h_min > 10^4/sqrt(n)` and `z > 10^4`.* *If `Var_S[psi] = 0` the statistic is
+constant, `E_S[psi] <= mu_S(A^L) < c`, so `Pr_S[A_psi >= c] = 0` and the route
+fails as well.* []
 
 The exact values are in §3. For every pointwise statistic the domination
 costs at least `a_lo = c - mu_S(A^L) > 5.57e-978` in the mean, and the
@@ -292,8 +295,9 @@ not a proof of O7: O7 asks for a uniform-in-`B` `(P-sound)` certificate.
 ## 7. Finite verifier
 
 `python3 docs/research/verify_506_x10_o7_orthant.py` prints
-`OK (N exact checks)` (blocks [A]--[I], each block count asserted; every
-block failure is fatal; exact integers and `Fraction`s only, 40-digit
+`OK (4420 exact checks)` in about 2.3 minutes (blocks [A]--[I] plus the
+helper checks in `?`, every block count asserted; every block failure is
+fatal; exact integers and `Fraction`s only, 40-digit
 `isqrt` brackets for every square root, rational erf bounds for every
 normal probability). Blocks:
 
@@ -375,8 +379,8 @@ general.
 computation; the audited imports at their scopes.
 
 **Evidence.** Sections 2--5; [verify_506_x10_o7_orthant.py](verify_506_x10_o7_orthant.py),
-`OK (N exact checks)`, own code, no shared code, exact integers and
-fractions only, peak memory well under 1.5 GB.
+`OK (4420 exact checks)` in about 2.3 minutes under a 1.5 GB virtual-memory
+limit, own code, no shared code, exact integers and fractions only.
 
 **Failed approaches.** Section 8.
 
