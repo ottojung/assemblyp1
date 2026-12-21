@@ -41,7 +41,7 @@ open AssemblyP1.Noisy5BLGuardRAM (ReadsFlat CntMem)
 open AssemblyP1.Noisy5BLGuardRAM3 (GMem)
 open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
 open AssemblyP1.Noisy5BLGuardRAM19 (cellN cellRb cellGb)
-open AssemblyP1.Noisy5BLGuardRAM45 (GuardIn20W0)
+open AssemblyP1.Noisy5BLGuardRAM45 (GuardIn20W0 globalCode e43_global_runsW)
 open AssemblyP1.Noisy5BLGuardRAM37 (mem_eq_of_memVal_eq)
 open AssemblyP1.Noisy5BLGuardRAM46 (powCode powCode_runs)
 open AssemblyP1.Noisy5BLGuardRAM47 (Src rN rL rU rV rT rSB rK rAdr rW rY valCode cellCode
@@ -49,7 +49,11 @@ open AssemblyP1.Noisy5BLGuardRAM47 (Src rN rL rU rV rT rSB rK rAdr rW rY valCode
 open AssemblyP1.Noisy5BLGuardRAM48 (offsets48 specs48 specs48_fst hOffNe11_48 hOffLe48
   scratch_runs48)
 open AssemblyP1.Noisy5BLGuardRAM7 (bT bDen GB)
-open AssemblyP1.Noisy5BLGuardPsi (GQ ceilLog2)
+open AssemblyP1.Noisy5BLGuardRAM18 (outOK)
+open AssemblyP1.Noisy5BLGuardPsi (GQ ceilLog2 gate)
+open AssemblyP1.Noisy5BLGuardExact (psiOK)
+open AssemblyP1.Noisy5BLGuardRAM15 (b2_lt_width)
+open AssemblyP1.Noisy5BLGuardRAM30 (le_two_pow)
 open AssemblyP1.Noisy5BLGuardCore (readCount)
 open AssemblyP1.ResearchQuestions (DNA DNARead)
 
@@ -564,5 +568,43 @@ theorem setup_runs49 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
           = st.mem (encode (width n L) (cbW + a.val)) :=
             mem_eq_of_memVal_eq (hlow _ hxS hx)
         _ = encode (width n L) (readCount g a) := hpre.hCnt a
+
+
+/-! ## 8. The B2 fit on the `L <= 17` branch -/
+
+/-- The extended store phase is `96` instructions long. -/
+theorem flat_specs48_length : (flat specs48).length = 96 := by decide
+
+/-- **The whole guard in `O(nL)` on the `L <= 17` branch.**  The `B2` word fit
+is the only numerical hypothesis of `e43_global_runsW` that the layout does
+not supply; for `L <= 17` it is discharged by `b2_lt_width`, and the setup of
+`setup_runs49` is absorbed in the constant.  The bound is
+`803843 * (n * L + 1)` (the global `803542` plus the setup's `300` and one). -/
+theorem e43_global_runsW_small {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
+    (hL17 : L ≤ 17) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
+    {g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)}
+    (hpre : GuardIn20Pre49 st L n u g rr) :
+    ∃ t K, Runs (.seq setupCode49 (globalCode n L)) st t K ∧
+      K ≤ 803843 * (n * L + 1) ∧
+      regVal t outOK = (if psiOK hF.hn0 (by omega) hL2 u g rr then 1 else 0) := by
+  have hnL : 17 ≤ n * L := nL_ge hF.hW hL2 hF.hLN
+  have hLn : L ≤ n * L := Nat.le_mul_of_pos_left L hF.hn0
+  have hfit : 2 * 56 ^ (L - 1) < 2 ^ width n L := b2_lt_width hF.hW hL17
+  obtain ⟨t1, hsetup, hG⟩ := setup_runs49 hF hL2 hpre
+  obtain ⟨t2, K2, hglob, hK2, hout⟩ :=
+    e43_global_runsW hF hL2 hu3 hu6 hgate hfit hG
+  refine ⟨t2, _, Runs.seq hsetup hglob, ?_, hout⟩
+  have hlog : Nat.log 2 (n * L + L + 2) ≤ 4 * (n * L + 1) := by
+    have h1 : Nat.log 2 (n * L + L + 2) ≤ n * L + L + 2 := Nat.log_le_self _ _
+    omega
+  have hclog : ceilLog2 (16 * L) ≤ 16 * (n * L + 1) := by
+    have h1 : ceilLog2 (16 * L) ≤ 16 * L := Nat.clog_le_of_le_pow (le_two_pow (16 * L))
+    omega
+  have hK1 : 1 + (11 * Nat.log 2 (n * L + L + 2) + 36) +
+      (1 + 5 + (1 + (10 * ceilLog2 (16 * L) + 31) + (2 * (flat specs48).length + 1))) ≤
+      300 * (n * L + 1) := by
+    rw [flat_specs48_length]
+    omega
+  omega
 
 end AssemblyP1.Noisy5BLGuardRAM49

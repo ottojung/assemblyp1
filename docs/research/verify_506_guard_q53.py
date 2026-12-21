@@ -259,6 +259,8 @@ WHOLE_49 = {
     "setupCode49": ("def", "cd1c284e25fdba629b549e25933a8754951cf1f12a7a3677e08eb29fe68dcb8c"),
     "GuardIn20Pre49": ("structure", "617c9c911690c6b338fc9c6f85917d8463ee28fa525074283e587392875598a5"),
     "setup_runs49": ("theorem", "54d69443792e9e0c4bd7bb9be5b5d351cf0371d603d7368aab93c54e16445615"),
+    "flat_specs48_length": ("theorem", "6d529d8f7b8e786f47ad56ccfd495119b9aa3a5dd9c5c983d4fc70161d84474e"),
+    "e43_global_runsW_small": ("theorem", "038be410d41f88655600bfb528370ff965fbd5f8196db13cc89d8d776d0c26b7"),
 }
 
 # The chunk programs of the bndBase value code and the store layout.
@@ -304,6 +306,8 @@ REG_49 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM49.btLoop_runs",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM49.btCode_runs",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM49.setup_runs49",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM49.flat_specs48_length",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM49.e43_global_runsW_small",
 ]
 
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
@@ -407,7 +411,7 @@ def verify(ram48: str, ram49: str, main: str, gap: str, note: str) -> None:
           "the note's opening status no longer says E43 stays OPEN")
     for marker in [
         "| (3) Drop `hCnt`/`hGMem` from the bundle | **Not done.**",
-        "| (4) Keep the `B2` fit restricted to `L <= 17` | **Unchanged.**",
+        "| (4) Keep the `B2` fit restricted to `L <= 17` | **Done on the `L <= 17` branch.**",
         "| (5) What must remain a prepared input |",
         "E43 stays OPEN",
     ]:
@@ -509,6 +513,9 @@ def run_mutations(ram48: str, ram49: str, main: str, gap: str, note: str) -> Non
     expect_fail(ram48, ram49, main, gap,
                 note.replace("E43 stays OPEN.**", "E43 is proved.**", 1),
                 "note opening status changed")
+    expect_fail(ram48, ram49, main, gap,
+                note.replace("**Done on the `L <= 17` branch.**", "**Done in general.**", 1),
+                "note claims a general B2 discharge")
 
 
 def main() -> None:

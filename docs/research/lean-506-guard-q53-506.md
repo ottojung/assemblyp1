@@ -40,13 +40,14 @@ substrings, and rejects a statement-level mutation suite).
 | (1) Compute the `bndBase` cell with checkpointed register frames | **Done.** `val_bndBase` proves that the fourteen-instruction `valCode 8` computes `bndBaseW n L u` into `rV` from the source invariant. The code is split into six chunks (`bndA`..`bndF`); each chunk is proved against an arbitrary state and only the crossed values (`rT`, `rY`, `rW`, `rSB`) are carried. `offsets48` adds cell `8`, `scratch_runs48` writes fifteen high cells, and `setup_runs48` reassembles `GuardIn20W0` from `GuardIn20Pre48`, which no longer prepares cell `8`. |
 | (2) Add a `ceilLog2` loop for the `bT` cell | **Done.** `btLoop_runs` proves by strong induction that the halving loop runs `10 * ceilLog2 (x+1) + 1` steps and leaves `rT = k + ceilLog2 (x+1)`; `btCode_runs` proves that the whole `bT` program runs `10 * ceilLog2 (16 L) + 31` steps and stores `bT L u` in `SBw n L + 11`; `setup_runs49` reassembles `GuardIn20W0` from `GuardIn20Pre49`, which prepares neither high cell. |
 | (3) Drop `hCnt`/`hGMem` from the bundle | **Not done.** `GuardIn20W0` still extends `GuardInW0`, which carries both, and `GuardIn20Pre49` still has them as fields. See Section 2 for exactly which passes would have to be reproved. |
-| (4) Keep the `B2` fit restricted to `L <= 17` | **Unchanged.** The fit `2 * 56 ^ (L - 1) < 2 ^ width n L` remains a hypothesis of `e43_global_runsW`; the only proved branch is `L <= 17` (`b2_lt_width`, `Noisy5BLGuardRAM15`). This packet adds no general discharge. |
+| (4) Keep the `B2` fit restricted to `L <= 17` | **Done on the `L <= 17` branch.** The fit `2 * 56 ^ (L - 1) < 2 ^ width n L` remains a hypothesis of `e43_global_runsW`; under `L <= 17` it is discharged by `b2_lt_width` (`Noisy5BLGuardRAM15`) and `e43_global_runsW_small` composes the setup with the global guard: from `GuardIn20Pre49` the whole program runs in `K <= 803843 * (n L + 1)` and outputs `psiOK`. No general discharge is attempted. |
 | (5) What must remain a prepared input | The low input cells `u` (cell 1), `n` (cell 0), `rb` (cell 3), `gb` (cell 4), the read family, the genome copy, the genome region, the count table, and the `B2` word fit; see Section 2. E43 stays OPEN. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
 `AssemblyP1.lean`): `val_bndBase`, `scratch_runs48`, `setup_runs48`,
-`btLoop_runs`, `btCode_runs`, `setup_runs49`.
+`btLoop_runs`, `btCode_runs`, `setup_runs49`, `flat_specs48_length`,
+`e43_global_runsW_small`.
 
 ## 1. What is proved
 
@@ -101,6 +102,15 @@ New registered endpoints (each reports only axioms among
   `1 + (11 * Nat.log 2 (n L + L + 2) + 36) +
    (1 + 5 + (1 + (10 * ceilLog2 (16 L) + 31) + 193))` steps and produces
   `GuardIn20W0`.
+* **The `L <= 17` branch** (`e43_global_runsW_small`).  `flat_specs48_length`
+  is `(flat specs48).length = 96`.  Composing `setup_runs49` with
+  `e43_global_runsW` (and discharging its `B2` fit by `b2_lt_width`), the
+  program `.seq setupCode49 (globalCode n L)` runs in
+  `K <= 803843 * (n L + 1)` from `GuardIn20Pre49` and outputs
+  `psiOK hF.hn0 hL2 u g rr` in `outOK`.  The setup cost is bounded by
+  `300 * (n L + 1)` (`Nat.log_le_self`, `Nat.clog_le_of_le_pow`,
+  `(flat specs48).length = 96`), and the constant is
+  `803542 + 300 + 1`.
 
 ## 2. What remains, and why
 
@@ -115,7 +125,8 @@ New registered endpoints (each reports only axioms among
   editing a structure.  This packet does not do it.
 * **The `B2` word fit.**  It cannot be discharged in general
   (`b2_fit_fails`), not even under the gate (`b2_fit_fails_gated`); only the
-  `L <= 17` branch is proved (`b2_lt_width`).  It stays a hypothesis of
+  `L <= 17` branch is proved (`b2_lt_width`), and `e43_global_runsW_small`
+  uses exactly that branch.  In general it stays a hypothesis of
   `e43_global_runsW`.
 * **The gate parameters.**  `GateFacts n L u` and `gate L u n = true` are
   arithmetic inputs, as in the q49 endpoints.
@@ -131,7 +142,7 @@ top of q50's global pipeline theorem with `C = 803542`, but the low layout,
 the two region memories and the `B2` fit remain prepared, so the milestone
 item remains open.
 
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (n * L + L + 2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters; Noisy5BLGuardRAM47 adds the store engine cells_runs, the source preparation prep_runs, value codes for fourteen high cells, scratch_runs and setup_runs, which reassembles GuardIn20W0 from the low input layout GuardIn20Pre (registers n,L, low cells u,n,rb,gb, the two prepared high cells 8 and 11, the read family, the genome copy, the genome region and the count table); Noisy5BLGuardRAM48 proves val_bndBase for the bndBase cell 8 by six checkpointed chunks, extends the store engine to fifteen cells (96 instructions, 193 steps) and reassembles GuardIn20W0 from GuardIn20Pre48, which no longer prepares cell 8; Noisy5BLGuardRAM49 proves btLoop_runs (10 * ceilLog2 (x+1) + 1 steps), btCode_runs (10 * ceilLog2 (16 L) + 31 steps, storing bT L u in cell 11 and preserving the source registers) and setup_runs49, which reassembles GuardIn20W0 from GuardIn20Pre49, a layout that prepares neither high cell; hCnt and hGMem are still fields of the bundle and the B2 fit (only L <= 17 proved) remains a hypothesis, so E43 is not refined.>>
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (n * L + L + 2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters; Noisy5BLGuardRAM47 adds the store engine cells_runs, the source preparation prep_runs, value codes for fourteen high cells, scratch_runs and setup_runs, which reassembles GuardIn20W0 from the low input layout GuardIn20Pre (registers n,L, low cells u,n,rb,gb, the two prepared high cells 8 and 11, the read family, the genome copy, the genome region and the count table); Noisy5BLGuardRAM48 proves val_bndBase for the bndBase cell 8 by six checkpointed chunks, extends the store engine to fifteen cells (96 instructions, 193 steps) and reassembles GuardIn20W0 from GuardIn20Pre48, which no longer prepares cell 8; Noisy5BLGuardRAM49 proves btLoop_runs (10 * ceilLog2 (x+1) + 1 steps), btCode_runs (10 * ceilLog2 (16 L) + 31 steps, storing bT L u in cell 11 and preserving the source registers) and setup_runs49, which reassembles GuardIn20W0 from GuardIn20Pre49, a layout that prepares neither high cell; Noisy5BLGuardRAM49 also proves flat_specs48_length (96 instructions) and e43_global_runsW_small, which on the L <= 17 branch discharges the B2 fit by b2_lt_width and bounds the composed setup plus global guard by 803843 * (n * L + 1); hCnt and hGMem are still fields of the bundle and the B2 fit remains a hypothesis in general, so E43 is not refined.>>
 
 ## 4. What the verifier checks
 
@@ -174,7 +185,8 @@ The reference prefix `/home/lubko/ap1-506/check` stops at
 into my own worktree, symlinked the read-only `.lake/packages`, rebuilt the
 prefix in dependency order one module per Lake invocation with
 `LEAN_NUM_THREADS=1` and `LAKE_JOBS=1` (memory checked before each build),
-then built `Noisy5BLGuardRAM48` (10 s) and `Noisy5BLGuardRAM49` (17 s).
+then built `Noisy5BLGuardRAM48` (10 s) and `Noisy5BLGuardRAM49` (12 s after
+the last endpoint).
 `#print axioms` on the six registered endpoints reports only
 `[propext, Classical.choice, Quot.sound]`.  The library still has only the
 pre-existing unused-variable warning of `Noisy5BLGuardRAM43`; both new
@@ -192,10 +204,11 @@ lean`) neither new module emits a warning.
 - **Result.** Yes for `bndBase` (`val_bndBase`, `scratch_runs48`,
   `setup_runs48`) and for `bT` (`btLoop_runs`, `btCode_runs`,
   `setup_runs49`): both high scratch cells are now computed, and
-  `GuardIn20Pre49` prepares neither.  `hCnt`/`hGMem` are not dropped: the
-  four early passes over the full bundle would have to be reproved against
-  a smaller one.  The `B2` fit is unchanged (hypothesis; only `L <= 17`
-  proved).  E43 stays OPEN.
+  `GuardIn20Pre49` prepares neither.  On the `L <= 17` branch the `B2` fit is
+  discharged and the whole setup plus global guard is bounded by
+  `803843 * (n L + 1)` (`e43_global_runsW_small`).  `hCnt`/`hGMem` are not
+  dropped: the four early passes over the full bundle would have to be
+  reproved against a smaller one.  E43 stays OPEN.
 - **Epistemic class.** Kernel-checked Lean for `Noisy5BLGuardRAM48` and
   `Noisy5BLGuardRAM49` (built against a locally rebuilt prefix; every
   registered endpoint reports only axioms among
