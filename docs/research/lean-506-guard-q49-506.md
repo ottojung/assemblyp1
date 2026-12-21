@@ -5,10 +5,10 @@ Status: **research note plus kernel-checked Lean module
 (`qBody_runs`, cost `(16 L + 136) * |qGroup j| + 95`), the loop over all
 `GQ u` groups is proved (`qTabLoop_aux`, `qTabLoop_runs`, cost
 `(16 L + 136) * n + 96 * GQ u + 1`, producing `QTabMem`), and the concrete
-builder from the bundle cells is proved with explicit cell hypotheses
-(`qTabLoad_runs`, `qTabArith_runs`, `qTabCode_runs`, cost
-`(16 L + 136) * n + 96 * GQ u + 55`).  Feeding `B2` from `b2Code_runs` into
-the bundle and dropping `hAcc`/`hQTab` is not done, so E43 stays OPEN.**
+builder is proved (`qTabLoad_runs`, `qTabArith_runs`, `qTabCode_runs`, cost
+`(16 L + 136) * n + 96 * GQ u + 55`, and `qTab_pre_bundle_runs` from the
+`GuardIn20W` record).  Feeding `B2` from `b2Code_runs` into the bundle and
+dropping `hAcc`/`hQTab` is not done, so E43 stays OPEN.**
 
 Session 50, 2026-12-21, branch `research/506-s50-leanq49-20261221`
 (based on `origin/optimal-noisy`, `9f16670a` at creation; merged with
@@ -45,14 +45,14 @@ statement-level mutation suite).
 |---|---|
 | (1) The single `qBody_runs` assembly | **Done.**  `qBody_runs`: `qBody = qPreCode; readLoop; qAdv` runs in `(16 L + 136) * |qGroup j| + 95` steps, advances `QInv` by one group, `rG` to `j + 1` and `rGr` down by one, and preserves the read family and the zeroed count table.  The invariant is carried across the setup frame by `QInv_frame`. |
 | (2) `qTabLoop_runs` by induction over the groups | **Done.**  `qTabLoop_aux` is the induction over `m` remaining groups with `j + m = GQ u`, cost `(16 L + 136) * (sum of the m cardinalities) + 96 m + 1`; `qTabLoop_runs` specializes it to `j = 0` and uses `sum_qGroup_card` for the total `(16 L + 136) * n + 96 * GQ u + 1` and `QTabMem` via `qTabMem_of_QInv`. |
-| (3) The concrete `qTabCode_runs` | **Done with explicit cell hypotheses.**  `qTabLoad_runs` loads `qbase`, `rb`, `u + 2` and `cbW` from the four cells in `17` steps; `qTabArith_runs` sets the constants and `rGt = rGr = GQ u` in `19` steps; `zero4` zeroes the count table; `qTabCode_runs` composes them with `qTabLoop_runs` in `(16 L + 136) * n + 96 * GQ u + 55` steps.  It does not yet consume `GuardIn20W` as a record. |
+| (3) The concrete `qTabCode_runs` | **Done.**  `qTabLoad_runs` loads `qbase`, `rb`, `u + 2` and `cbW` from the four cells in `17` steps; `qTabArith_runs` sets the constants and `rGt = rGr = GQ u` in `19` steps; `zero4` zeroes the count table; `qTabCode_runs` composes them with `qTabLoop_runs` in `(16 L + 136) * n + 96 * GQ u + 55` steps, and `qTab_pre_bundle_runs` discharges its hypotheses from `GuardIn20W`. |
 | (4) Feed `B2` and drop `hAcc`/`hQTab` | Not done: `B2`, `hAcc` and `hQTab` are still parameters of the input bundle; no structure without them is assembled. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
 `AssemblyP1.lean`): `Noisy5BLGuardRAM44.QInv_frame`, `qBody_runs`,
 `qTabLoad_runs`, `qTabArith_runs`, `qTabLoop_aux`, `qTabLoop_runs`,
-`qTabCode_runs`.
+`qTabCode_runs`, `qTab_pre_bundle_runs`.
 
 ## 1. What is proved
 
@@ -85,15 +85,18 @@ New registered endpoints (each reports only axioms among
   zeroes the count table `[cbW, cbW + 4)`; `qTabCode` is the sequence.
   `qTabCode_runs` reports the exact total
   `1 + (1 + 17 + 19) + (1 + 15 + ((16 L + 136) * n + 96 * GQ u + 1)) =
-  (16 L + 136) * n + 96 * GQ u + 55`.
+  (16 L + 136) * n + 96 * GQ u + 55`, and `qTab_pre_bundle_runs` applies it
+  to the `GuardIn20W` record (the four cells, `rL = L`, `rN = n`, the read
+  family).
 
 ## 2. What remains, and why
 
 * **The bundle.**  `B2`, `hAcc` and `hQTab` are still fields of
   `GuardIn20W` (`AssemblyP1/Noisy5BLGuardRAM30.lean`), and no structure
-  without them is assembled.  `qTabCode_runs` takes the four cells and
-  `rL = L`, `rN = n` as explicit hypotheses instead of destructuring
-  `GuardIn20W`; discharging them from the record is the next step.
+  without them is assembled.  `qTab_pre_bundle_runs` now consumes
+  `GuardIn20W` for the `(Q)` builder, but the record still carries `hAcc`
+  and `hQTab` as fields (and `B2` as a parameter), so no reduced bundle
+  exists yet.
 * **The global composition.**  The `(Q)` builder zeroes the count table,
   so it must run before the passes that rebuild it
   (`letterAccCode`, `preCodeW`); the composed pipeline with `b2Code` and
@@ -113,7 +116,7 @@ and the concrete table builder with its exact cost, but the bundle still
 carries `B2`, `hAcc` and `hQTab` as prepared inputs and the global E43
 composition is not assembled, so the milestone item remains open.
 
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM44 proves qBody_runs ((16 L + 136) * |qGroup j| + 95), qTabLoop_runs ((16 L + 136) * n + 96 * GQ u + 1, producing QTabMem) and qTabCode_runs ((16 L + 136) * n + 96 * GQ u + 55) from explicit cell hypotheses, but the builder does not yet consume GuardIn20W, B2, hAcc and hQTab are still fields of the input bundle, and the E43 theorem including both preprocessings is not proved.>>
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM44 proves qBody_runs ((16 L + 136) * |qGroup j| + 95), qTabLoop_runs ((16 L + 136) * n + 96 * GQ u + 1, producing QTabMem), qTabCode_runs ((16 L + 136) * n + 96 * GQ u + 55) and qTab_pre_bundle_runs from GuardIn20W, but B2, hAcc and hQTab are still fields of the input bundle, and the E43 theorem including both preprocessings is not proved.>>
 
 ## 4. What the verifier checks
 
@@ -157,7 +160,7 @@ invocation with `LEAN_NUM_THREADS=1`: `Noisy5BLGuardCost`, then
 `Noisy5BLGuardRAM22` to `Noisy5BLGuardRAM43`.  `Noisy5BLGuardRAM44` was then
 built and re-elaborated with `-DwarningAsError=true`; every registered
 endpoint reports exactly `[propext, Classical.choice, Quot.sound]`.  With
-the prefix complete the library root `AssemblyP1.lean` (including the seven
+the prefix complete the library root `AssemblyP1.lean` (including the eight
 `RAM44` registrations) builds successfully.  A `--wfail` invocation of the
 target also reports the pre-existing unused-variable warning of the
 replayed `Noisy5BLGuardRAM43`, which is not modified by this packet; the

@@ -42,7 +42,7 @@ open AssemblyP1.Noisy5BLGuardRAM2 (imm_val bin_add_val bin_mul_val regVal_execBl
 open AssemblyP1.Noisy5BLGuardRAM4 (mov_val)
 open AssemblyP1.Noisy5BLGuardRAM14 (regVal_exec_of_preserves)
 open AssemblyP1.Noisy5BLGuardRAM6 (execBlock_append)
-open AssemblyP1.Noisy5BLGuardRAM30 (LayoutW cbW qBaseW gBaseW rbW gbW bndBaseW)
+open AssemblyP1.Noisy5BLGuardRAM30 (GuardIn20W LayoutW cbW qBaseW gBaseW rbW gbW bndBaseW)
 open AssemblyP1.Noisy5BLGuardRAM42 (rG rGptr rGr rGt rU2 rCard qTabMem_iff)
 open AssemblyP1.Noisy5BLGuardRAM6 (QTabMem)
 open AssemblyP1.Noisy5BLGuardRAM43 (rQBase rNine qBody qAdv QInv QInv_zero QInv_step
@@ -507,5 +507,19 @@ theorem qTabCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
       (16 * L + 136) * n + 96 * GQ u + 55 := by ring
   exact hcost ▸ hAll
 
+/-- **The builder from the bundle.**  From `GuardIn20W` at the concrete
+layout, the concrete builder runs in `(16 L + 136) * n + 96 * GQ u + 55`
+steps and produces the `(Q)` table, leaving the count table zeroed. -/
+theorem qTab_pre_bundle_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
+    (hL2 : 2 ≤ L) {g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)}
+    (h : GuardIn20W st L n u (2 * 56 ^ (L - 1)) (rbW n L u) (gbW n L u) cbW
+      (gBaseW n L u) (qBaseW n L) (bndBaseW n L u) g rr) :
+    ∃ t, Runs (qTabCode n L) st t ((16 * L + 136) * n + 96 * GQ u + 55) ∧
+      QTabMem t (qBaseW n L) n L u rr ∧
+      regVal t rG = GQ u ∧ regVal t rGr = 0 ∧
+      ReadsFlat t (rbW n L u) rr ∧ CntMem t cbW (fun _ => 0) :=
+  qTabCode_runs hF hLa hL2 st rr h.hReads h.hQBase h.hMemRb h.hU2 h.hCb h.hL h.hN
+
 end AssemblyP1.Noisy5BLGuardRAM44
+
 

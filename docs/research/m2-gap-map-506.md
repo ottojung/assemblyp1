@@ -343,7 +343,7 @@ LABEL: OPEN
 AUDIT: [lean-506-guard-q48-review-506.md](lean-506-guard-q48-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**.>>
 NOTE: [lean-506-guard-q49-506.md](lean-506-guard-q49-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM44 proves qBody_runs ((16 L + 136) * |qGroup j| + 95), qTabLoop_runs ((16 L + 136) * n + 96 * GQ u + 1, producing QTabMem) and qTabCode_runs ((16 L + 136) * n + 96 * GQ u + 55) from explicit cell hypotheses, but the builder does not yet consume GuardIn20W, B2, hAcc and hQTab are still fields of the input bundle, and the E43 theorem including both preprocessings is not proved.>>
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM44 proves qBody_runs ((16 L + 136) * |qGroup j| + 95), qTabLoop_runs ((16 L + 136) * n + 96 * GQ u + 1, producing QTabMem), qTabCode_runs ((16 L + 136) * n + 96 * GQ u + 55) and qTab_pre_bundle_runs from GuardIn20W, but B2, hAcc and hQTab are still fields of the input bundle, and the E43 theorem including both preprocessings is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN

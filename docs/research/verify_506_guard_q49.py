@@ -214,6 +214,7 @@ WHOLE_44 = {
     "qTabLoad_runs": "819b562797f34e3f3e4ad1dd671015478c9b9424f9b260793679ea0a926c9b46",
     "qTabArith_runs": "d6bf8bb1223e1e00153e6c0e612bc03e5dfa9691b812b8bc8a395f7d2e484993",
     "qTabCode_runs": "8eb976c6c2c55416b830818821a64ad08c5d8d8689f1e5328f6145e6fddc6a94",
+    "qTab_pre_bundle_runs": "47e75d8511c683adddd20381c259230e4cb44f15cea0b60da2b5020bcb42c67d",
 }
 
 PROGS = {
@@ -244,6 +245,7 @@ REG_44 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM44.qTabLoop_aux",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM44.qTabLoop_runs",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM44.qTabCode_runs",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM44.qTab_pre_bundle_runs",
 ]
 
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
