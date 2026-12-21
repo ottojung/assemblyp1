@@ -240,6 +240,31 @@ Q-at-the-gate search packet; unaudited)", is a "Progress, not a closure", and
 upgrades no label: `ENTRY E23` keeps `LABEL: OPEN` and `NODE: X10' slice
 (P-sound) at B=L`. I add an `AUDIT-STATUS` paragraph; no label changes.
 
+### The note's ledger rows
+
+* **Question / Result.** Items 1-3: the question is the `Q` coordinate of the
+  far-singleton gate and the exact search; the Result's claim "goal 1 not
+  closed by a counterexample, the exact search finds none" is correct, the
+  proved targeting forms are re-derived, and the exact values are reproduced.
+* **Epistemic class.** Correct: the exact values are finite-instance
+  statements, the screen is float evidence only, and the note says it is
+  unaudited, not Lean-checked, with no milestone completion and no general
+  lower bound.
+* **Assumptions.** Correct and unchanged: exactly `eps = 1/20`, the #506 scope
+  lock, slice `B = L`, `L >= 400`, Definition P/V and the Section 1 imports at
+  their audited scopes (item 6).
+* **Evidence.** The verifier blocks `[0]`-`[E]` exist and run; the check count
+  is asserted; the count claim is accurate (item 7).
+* **Failed approaches.** Correctly recorded and not used (item 5).
+* **Recommended next packet.** Each element follows from the proved facts:
+  the `Q` bound remains the sharpest coordinate (Lemma 2.2 and Proposition
+  2.4), the joint-law lower bound on `P[N = 0] + P[N >= 2, O_0^c]` is exactly
+  `Q` by the (I-RES11) identity, the `P_0` target is Lemma 2.1, and the exact
+  frontier's closest approach `0.004093...` at `Y105` is computed.
+* **Branch and commit.** The note's branch is the packet's; this audit branch
+  is `research/506-s50-o5qsearchaudit-20261221` based on `f0f5a523` with
+  `ab64b15a` merged, and its commit is signed per `AGENTS.md`.
+
 ## 2. Repairs applied
 
 Both are narrowings of displays in [x10-o5-qsearch-506.md](x10-o5-qsearch-506.md),
