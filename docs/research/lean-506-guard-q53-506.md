@@ -63,8 +63,9 @@ New registered endpoints (each reports only axioms among
   rV := rV + rW; rV := rV + rY; rV := rV + rT; rV := rV + rSB`.
   The fourteen instructions are grouped into six chunks.  Each chunk lemma
   (`bndA_val` ... `bndF_val`) is stated for an arbitrary state and takes
-  only the register values it reads; each chunk frame lemma names only the
-  registers a later chunk needs.  `SBw` is never unfolded, so no step
+  only the register values it reads; each chunk frame lemma names the
+  registers a later chunk needs (`bndC_frame` also carries `rW`, which no
+  later chunk reads).  `SBw` is never unfolded, so no step
   reduces `Pw = 2 ^ W`.
 * **The extended store phase** (`scratch_runs48`).  `offsets48` is
   `[0,1,2,3,4,5,7,8,9,10,12,13,14,15,16]`; `flat specs48` has `96`
@@ -187,7 +188,7 @@ prefix in dependency order one module per Lake invocation with
 `LEAN_NUM_THREADS=1` and `LAKE_JOBS=1` (memory checked before each build),
 then built `Noisy5BLGuardRAM48` (10 s) and `Noisy5BLGuardRAM49` (12 s after
 the last endpoint).
-`#print axioms` on the six registered endpoints reports only
+`#print axioms` on the eight registered endpoints reports only
 `[propext, Classical.choice, Quot.sound]`.  The library still has only the
 pre-existing unused-variable warning of `Noisy5BLGuardRAM43`; both new
 modules are warning-free.  A `lake build --wfail` of the two modules fails
@@ -213,8 +214,10 @@ lean`) neither new module emits a warning.
   `Noisy5BLGuardRAM49` (built against a locally rebuilt prefix; every
   registered endpoint reports only axioms among
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  statement-level check of the parsed declarations in the verifier.  Not
-  yet independently reviewed.
+  statement-level check of the parsed declarations in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md)
+  (PASS with repairs R-Q53-1..7; E43 stays OPEN).
 - **Assumptions.** Exactly `epsilon = 1/20`; the scope lock of
   [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); in the
   assembled statements `GateFacts n L u` and `2 <= L`; the

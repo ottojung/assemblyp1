@@ -9,8 +9,9 @@ computes the `bndBase` cell `SBw n L + 8` from the same source invariant, with
 the value code `valCode 8` of that module.
 
 The value code is a fourteen-instruction straight-line program with long
-register lifetimes (`rT` is written second and read thirteen instructions
-later, `rY` eighth and twelfth).  The proof is checkpointed: the code is split
+register lifetimes (`rT` is written first and read at the thirteenth
+instruction, `rY` is written third and read at the twelfth).  The proof is
+checkpointed: the code is split
 into six chunks, each chunk is proved against an arbitrary state, and only the
 values that cross a chunk boundary are carried.  `SBw` is kept opaque, so no
 step unfolds `Pw = 2^W`.
@@ -286,8 +287,9 @@ theorem val_bndBase {n L u : ℕ} (hLa : LayoutW n L u) (s : State (width n L))
 
 /-! ## 5. The store phase including the `bndBase` cell -/
 
-/-- The offsets the store phase writes: every high cell of `GuardIn20W0` except
-the `B2` cell `6` and the `bT` cell `11`. -/
+/-- The offsets the store phase writes: fifteen of the sixteen high cells of
+`GuardIn20W0`, all except the `bT` cell `11`.  (Cell `6` is not a field of the
+bundle: the `B2` value is the low cell `cellB2 = 2`.) -/
 def offsets48 : List ℕ := [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14, 15, 16]
 
 /-- The cells of the extended store phase. -/
@@ -309,9 +311,9 @@ theorem hOffLe48 {k : ℕ} (hk : k ∈ specs48.map Prod.fst) : k ≤ 16 := by
   omega
 
 /-- **The extended store phase.**  From a state with `Src`, `flat specs48`
-writes fifteen high cells of `GuardIn20W0` (all but the `B2` cell `6` and the
-`bT` cell `11`, including the `bndBase` cell `8`), preserves `Src` and changes
-no other cell. -/
+writes fifteen high cells of `GuardIn20W0` (all but the `bT` cell `11`,
+including the `bndBase` cell `8`; the `B2` value is the low cell `2`, not a
+bundle high cell), preserves `Src` and changes no other cell. -/
 theorem scratch_runs48 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
     (s : State (width n L)) (hs : Src s n L u (SBw n L)) :
     ∃ t, Runs (block (flat specs48)) s t (2 * (flat specs48).length + 1) ∧
