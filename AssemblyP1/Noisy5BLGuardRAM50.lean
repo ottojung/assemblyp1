@@ -942,8 +942,9 @@ theorem e43_global_runsW1 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
 /-! ## 7. The low input layout without the two regions -/
 
 /-- The low input layout the setup starts from: registers `n`, `L`, the low
-cells `u`, `n`, `rb`, `gb`, the read family, the genome copy, the genome
-region and the count table.  Neither high scratch cell is prepared. -/
+cells `u`, `n`, `rb`, `gb`, the read family and the genome copy.  Neither the
+genome region nor the count table is prepared (the preprocessing builds
+them), and neither high scratch cell is prepared. -/
 structure GuardIn20Pre50 {w : ℕ} (st : State w) (L n u : ℕ) (g : DNARead L)
     (rr : Fin n → DNARead L) : Prop where
   hN : regVal st 0 = n
@@ -954,6 +955,15 @@ structure GuardIn20Pre50 {w : ℕ} (st : State w) (L n u : ℕ) (g : DNARead L)
   hMemGb : memVal st cellGb = gbW n L u
   hReads : ReadsFlat st (rbW n L u) rr
   hGenome : GenomeFlat st (gbW n L u) g
+
+/-- The old low input layout is an instance of the smaller one (its genome
+region and count table are simply discarded). -/
+theorem GuardIn20Pre49.toGuardIn20Pre50 {w L n u : ℕ} {st : State w}
+    {g : DNARead L} {rr : Fin n → DNARead L}
+    (h : AssemblyP1.Noisy5BLGuardRAM49.GuardIn20Pre49 st L n u g rr) :
+    GuardIn20Pre50 st L n u g rr :=
+  { hN := h.hN, hL := h.hL, hU := h.hU, hMem0 := h.hMem0, hMemRb := h.hMemRb,
+    hMemGb := h.hMemGb, hReads := h.hReads, hGenome := h.hGenome }
 
 /-! ## 8. The setup from the smaller layout -/
 
