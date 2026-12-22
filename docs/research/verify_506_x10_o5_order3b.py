@@ -46,7 +46,7 @@ from verify_506_x10_o5_order3 import F1_140, hit_prob, pair_prob, j3, near_near
 
 CHECKS = 0
 FAILS = []
-EXPECTED_CHECKS = 575
+EXPECTED_CHECKS = 582
 
 P_LOC = FS.P_LOC
 LN2_LO, LN2_HI = FS.LN2_LO, FS.LN2_HI
@@ -314,7 +314,7 @@ def block_tree():
     check(max(nn_weights) < Fr(5, 100000), "[E] largest near-near edge below 5e-5")
     for a in near:
         for b in range(1, L):
-            if b in near_set:
+            if b in near_set or b >= L - 30:
                 continue
             if cyc(a, b, L) >= 31:
                 edges.append((J[a] * f[b], a % L, b))
@@ -460,9 +460,26 @@ def decimals(para):
     return re.findall(r"\d+\.\d+", para)
 
 
-GAP_TOKENS = ["0.000119026881", "0.000001061094151", "0.006371297532",
+GAP_TOKENS = ["0.000119026881", "0.000001061094151", "0.006366676148",
               "0.005069709", "0.262179576", "2.52", "0.252948587",
-              "0.246577289", "0.261980464538", "0.006261563", "0.009031878"]
+              "0.246581911", "0.261980464819", "0.006261562", "0.009031877"]
+
+REQUIRED_PHRASES = [
+    "Goal 1 is not closed",
+    "No general lower bound is claimed",
+    "O5 stays **OPEN**",
+    "The universal O5 statement stays **OPEN**",
+    "Exactly `eps = 1/20`",
+    "no milestone completion is claimed",
+    "Theorem 2.1 (the alternating expansion; proved here from Lemma 2.1).",
+    "Theorem 3.1 (order 4 is an upper term only; proved here).",
+]
+FORBIDDEN_PHRASES = [
+    "O5 is **CLOSED**",
+    "milestone 2 is complete",
+    "Goal 1 is closed",
+    "eps = 1/10",
+]
 
 
 def pin_tables(note):
@@ -485,16 +502,27 @@ def pin_gap(gap):
             and decimals(para) == GAP_TOKENS)
 
 
+def flat(text):
+    return " ".join(text.split())
+
+
+def pin_statements(note):
+    note = flat(note)
+    return (all(p in note for p in REQUIRED_PHRASES)
+            and not any(p in note for p in FORBIDDEN_PHRASES))
+
+
 def block_pins():
     note = open(os.path.join(HERE, "x10-o5-order3b-506.md")).read()
     gap = open(os.path.join(HERE, "m2-gap-map-506.md")).read()
     check(pin_tables(note), "[P] note tables pinned")
     check(pin_gap(gap), "[P] gap-map paragraph pinned")
+    check(pin_statements(note), "[P] statement-level claims pinned")
     # real semantic mutations, each shown to break its pin
     cases = [
         (mutate(note, "| `Pair_far` | 0.126308236 |", "| `Pair_far` | 0.126308237 |"),
          lambda t: not pin_tables(t), "Pair_far cell"),
-        (mutate(note, "| `W_tree` | 0.006371297532 |", "| `W_tree` | 0.006371297533 |"),
+        (mutate(note, "| `W_tree` | 0.006366676148 |", "| `W_tree` | 0.006366676149 |"),
          lambda t: not pin_tables(t), "W_tree cell"),
         (mutate(note, "| `K_req` | 0.252948587 |", "| `K_req` | 0.252948588 |"),
          lambda t: not pin_tables(t), "K_req cell"),
@@ -502,8 +530,21 @@ def block_pins():
          lambda t: not pin_tables(t), "NearFarClose cell"),
         (mutate(note, "| `NearNear` | 0.004772078 |", "| `NearNearX` | 0.004772078 |"),
          lambda t: not pin_tables(t), "row label"),
-        (mutate(gap, "0.006371297532", "0.006371297533"),
-         lambda t: not pin_gap(t), "gap-map decimal"),
+        (mutate(note, "Goal 1 is not closed", "Goal 1 is closed"),
+         lambda t: not pin_statements(t), "statement: goal closed"),
+        (mutate(note, "Theorem 2.1 (the alternating expansion; proved here from Lemma 2.1).",
+                "Theorem 2.1 (the alternating expansion; conjectured here from Lemma 2.1)."),
+         lambda t: not pin_statements(t), "statement: proved -> conjectured"),
+        (mutate(note, "O5 stays **OPEN**", "O5 is **CLOSED**"),
+         lambda t: not pin_statements(t), "statement: O5 closed"),
+        (mutate(note, "Exactly `eps = 1/20`", "Exactly `eps = 1/10`"),
+         lambda t: not pin_statements(t), "statement: noise rate"),
+        (mutate(note, "no milestone completion is claimed", "milestone 2 is complete"),
+         lambda t: not pin_statements(t), "statement: milestone complete"),
+        (mutate(gap, "0.006366676148", "0.006366676149"),
+         lambda t: not pin_gap(t), "gap-map W_tree decimal"),
+        (mutate(gap, "0.261980464819", "0.261980464538"),
+         lambda t: not pin_gap(t), "gap-map S_2 decimal"),
         (mutate(gap_para(gap, "O5 alternating-order"), "O5 stays **OPEN**", "O5 is CLOSED"),
          lambda t: not pin_gap(t), "gap-map OPEN label"),
     ]

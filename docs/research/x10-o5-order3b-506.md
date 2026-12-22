@@ -1,4 +1,4 @@
-# O5 at `B = L`: the alternating order ledger - why order 4 cannot strengthen the lower bound, and the exact tree certificate (#506 milestone 2, exactly `eps = 1/20`, gap-map leaf O5)
+# O5 at `B = L`: the alternating order ledger - why order 4 cannot strengthen the lower bound, and the certified tree certificate (#506 milestone 2, exactly `eps = 1/20`, gap-map leaf O5)
 
 Status: **research note, proved here modulo the labelled audited imports of
 Section 1, plus exact finite verification; unaudited; it is not Lean-checked,
@@ -65,22 +65,24 @@ hit", `N` the number of hit origins, `N_A = N - 1` on `O_0`,
   * The far sums through order five: `Pair_far = 0.126308236`,
     `Triple_far = 0.006261563`, `Quad_far = 0.000119026881`,
     `Quint_far = 0.000001061094151`.
-  * The maximum spanning tree over the exact edge set (near-near joint DPs,
-    near-far products, far-far spread products; Kruskal) is
-    `W_tree = 0.006371297532`, against the recorded star `T_star =
+  * The maximum spanning tree over the certified edge set (near-near joint
+    DPs, near-far products only at distance at least `31` from both origins,
+    far-far spread products; Kruskal) is `W_tree = 0.006366676148`, a lower
+    bound on the true maximum (the non-product near-far close edges are
+    omitted), against the recorded star `T_star =
     0.005069709` and the cap `K = 0.262179576`. It is `2.52%` of
-    `K_req = 0.252948587`: the exact gap `K_req - W_tree = 0.246577289`
-    (`0.247524970` on the `Q` scale, where the certificate gives
-    `Q <= 0.349474011` against the gate constant `(7/30 - s)/2 <=
-    0.101949041`).
-  * The exact pair lower bound `S_2 >= 0.261980464820` (Lemma 4.1: the four
-    pair classes; the near-far close class is computed by the `R = 60`
-    category DP, and the other three are recomputed by the verifier from the
-    recorded definitions). Since
-    `S_3 >= Triple_far = 0.006261563`, a three-term certificate
+    `K_req = 0.252948587`: the gap `K_req - W_tree = 0.246581911`
+    (`0.247529591` on the `Q` scale, where the certificate gives
+    `Q <= 0.349478633` against the gate constant `(7/30 - s)/2 <=
+    0.101949042`).
+  * The exact pair lower bound `S_2 >= 0.261980464819` (Lemma 4.1: four of
+    its five pair classes, class 5 omitted; the near-far close class is
+    computed by the `R = 60` category DP, and the others are recomputed by
+    the verifier from the recorded definitions). Since
+    `S_3 >= Triple_far = 0.006261562930...`, a three-term certificate
     `alpha <= Sigma0 - Sum_pairs + Sum_triples` would need
-    `S_3 < S_2 - K_req`, whose right side is at least `0.009031878`: the
-    allowed window for `S_3` is `[0.006261563, S_2 - K_req)` and no upper
+    `S_3 < S_2 - K_req`, whose right side is at least `0.009031877`: the
+    allowed window for `S_3` is `[0.006261562, S_2 - K_req)` and no upper
     bound on `S_3` exists.
 
 * **(c) Status.** The far-singleton case of O5 is neither proved nor refuted;
@@ -117,7 +119,10 @@ one read has law `q_S(y) = (1/L) sum_x prod_i K(S_{x+i}, y_i)`.
 | (I-JL) | Lemma 2.1 (clustering identity), Theorem 2.2 (`K` form), Theorem 3.1 (order-2 ceiling), Corollary 3.2, and the exact order-3 terms `Pair_far`, `NearFar`, `Triple_far` | [x10-o5-jointlaw-506.md](x10-o5-jointlaw-506.md) + [audit](x10-o5-jointlaw-506-review.md) (R-O5JL-1--R-O5JL-8) | imported audited |
 | (I-O3) | Lemma 2.2 (Hunter tree with triple weights) and Theorem 2.3 (the tree cap `w(T) <= K`) | [x10-o5-order3-506.md](x10-o5-order3-506.md) + [audit](x10-o5-order3-506-review.md) (R-O5O3-1--R-O5O3-6) | imported audited |
 | (I-FS) | Lemma 2.1 (`Q` form) and Lemma 2.2 (saturation at a far counter) | [x10-o5-fs-506.md](x10-o5-fs-506.md) + [audit](x10-o5-fs-506-review.md) (R-O5F-1--R-O5F-8) | imported audited |
+| (I-F2) | Lemma 2.3 (the no-hit threshold) and Theorem 2.6 (the exact obstruction) | [x10-o5-far2-506.md](x10-o5-far2-506.md) + [audit](x10-o5-far2-506-review.md) (R-O5F2-1--R-O5F2-3) | imported audited |
+| (I-QS) | Lemma 2.3 (the `P_0` line) and the exact `Q` search | [x10-o5-qsearch-506.md](x10-o5-qsearch-506.md) + [audit](x10-o5-qsearch-506-review.md) (R-O5QS-1--R-O5QS-2) | imported audited |
 | (I-QB) | Lemma 2.2 (the box's `Q` line) and Proposition 2.4 (a sufficient `Q` bound) | [x10-o5-qbound-506.md](x10-o5-qbound-506.md) + [audit](x10-o5-qbound-506-review.md) (R-O5QB-1--R-O5QB-5) | imported audited |
+| (I-RES12) | Theorem 2.3 (`P[N = 0] < z_need` on `RES'''`) | [x10-o5-res12-506.md](x10-o5-res12-506.md) + [review](x10-o5-res12-506-review.md) (R-O5R12-1--R-O5R12-2) | imported audited |
 
 No unaudited statement is used as a premise. The exact constant
 `p_loc = 2019089894973348173767/2621440000000000000000 = (19/20)^16 (7/4) =
@@ -216,20 +221,23 @@ sets, (I-Z)):
 | `Quint_far` | 0.000001061094151 |
 
 Table 2: the tree certificate at `F1_140` (`W_tree` is the maximum spanning
-tree over the exact edge set: all `1770` near-near joint weights, the
-near-far products, and the far-far spread products; the near-far and far-far
-pairs at distance at most `30` are not products and are omitted, so `W_tree` is
-a lower bound on the true maximum):
+tree over the certified edge set: all `1770` near-near joint weights, the
+near-far products at distance at least `31` from both origins, and the far-far
+spread products; near-far and far-far pairs at distance at most `30`, and the
+near residues `L-30..L-1` in the near-far loop, are not products and are
+omitted, so `W_tree` is a lower bound on the true maximum):
 
 | quantity | value |
 |---|---|
 | `T_star` | 0.005069709 |
-| `W_tree` | 0.006371297532 |
+| `W_tree` | 0.006366676148 |
 | `K` | 0.262179576 |
 | `K_req` | 0.252948587 |
 
-Table 3: the pair ledger at `F1_140` (the four classes of Lemma 4.1; the last
-row is `NearNear + NearFar + Pair_far + NearFarClose`):
+Table 3: the pair ledger at `F1_140` (the four classes of Lemma 4.1 used by the
+lower bound, class 5 omitted; the last row is
+`NearNear + NearFar + Pair_far + NearFarClose`, displayed rounded - its safe
+floor is `0.261980464819`):
 
 | term | value |
 |---|---|
@@ -250,25 +258,62 @@ class 3 is a joint event over a span of at most `90` positions.*
 distance. Class 2: `O_0, O_a` overlap but `O_b` is disjoint from both, so
 `P = J(0,a) f(b)`. Class 4: all three windows pairwise disjoint, so
 `P = p_loc f(a) f(b)`. Class 3: `|a| <= 30`, `|b-a| <= 30` give
-`|b| <= 60`, and the union of the three windows spans at most `90` positions.
+`|b| <= 60`, and the union of the three windows spans at most `91` positions.
 Class 5: `O_0` is disjoint from `O_a, O_b`. `[]`
+
+*Repair notes (2026-12-22, independent audit R-O5O3B-1--R-O5O3B-6).*
+* **R-O5O3B-1** (Result (b), Table 2, Section 4, Section 6, ledger, gap map).
+  The tree's near-far loop ran over `b = 1..L-1` and skipped only the signed
+  near set, so the positive representatives `b = L-30..L-1` were treated as
+  far origins and given the product `J(a) f(b)`. They are the near residues
+  `-30..-1`; the product is not the three-origin probability there, and on the
+  selected tree it overestimates `30` edges by `4.622406 x 10^-6` in total.
+  With those duplicates removed the certified tree is `W_tree =
+  0.006366676148`, not `0.006371297532`; the dependent displays are corrected
+  (`K_req - W_tree = 0.246581911`, `Q <= 0.349478633`, `Q`-gap `0.247529591`,
+  `2.52%` unchanged). The conclusion - far from the target - is unchanged.
+* **R-O5O3B-2** (Result (b), Section 4, ledger, gap map). Rounding directions
+  were wrong where a displayed number was used as a one-sided bound:
+  `S_2 >= 0.261980464820` (exact `0.261980464819634...`),
+  `S_2 - K_req >= 0.009031878` (`0.009031877672...`),
+  `S_3 >= Triple_far = 0.006261563` (`0.006261562929...`),
+  `(7/30 - s)/2 <= 0.101949041` (`0.101949041385...`),
+  `Q <= 0.349474011` (`0.349474011257...`) are replaced by safe displays
+  `0.261980464819`, `0.009031877`, `0.006261562930...`, `0.101949042` and
+  `0.349478633`; the gaps `0.246577289` and `0.247524970` are replaced by
+  `0.246581911` and `0.247529591`.
+* **R-O5O3B-3** (Section 1). `(I-F2)`, `(I-QS)` and `(I-RES12)` were used in
+  Section 6 but not declared in the import table; the three audited rows are
+  added.
+* **R-O5O3B-4** (Result (b), Table 3). Lemma 4.1 has five pair classes; the
+  lower bound uses four of them and omits class 5 (both far and close). The
+  wording now says so, and Table 3 notes that the last cell is a rounded
+  display whose safe floor is `0.261980464819`.
+* **R-O5O3B-5** (packet verifier). `[E]` now skips the near residues in the
+  near-far loop (the repair above); `[P]` no longer pins the wrong `S_2` token,
+  parses every decimal of the gap paragraph against an exact value, and pins
+  statement-level claims with statement-level mutations. The check count is
+  updated.
+* **R-O5O3B-6** (gap map). The O5 paragraph now carries the corrected
+  `W_tree`-dependent values and `S_2 >= 0.261980464819` (the earlier
+  `0.261980464538` was a transcription error); it stays labelled unaudited.
 
 **What the exact values decide.**
 
 * *The tree is the best evaluated order-3 certificate and it is far from the
-  target.* `W_tree = 0.006371298` is the best lower bound on `K` the Hunter
-  family gives on the exact edge set (it dominates the recorded star
-  `0.005069709` by `0.0013`), and `K_req - W_tree = 0.246577289`. On the `Q`
-  scale the certificate reads `Q <= 0.349474011` at `F1_140` against the gate
-  constant `(7/30 - s)/2 <= 0.101949041`, a gap of `0.247524970`. The cap
+  target.* `W_tree = 0.006366676` is the best certified lower bound on `K` the
+  Hunter family gives on the computed edge set (it dominates the recorded star
+  `0.005069709` by `0.001297`), and `K_req - W_tree = 0.246581911`. On the `Q`
+  scale the certificate reads `Q <= 0.349478633` at `F1_140` against the gate
+  constant `(7/30 - s)/2 <= 0.101949042`, a gap of `0.247529591`. The cap
   `w(T) <= K` ((I-O3) Theorem 2.3) is `0.262179576 > K_req`, so the cap alone
   does not exclude the tree route at this word; the exact value does not
   approach it.
 * *The pair side does not exclude the three-term certificate.* The exact
-  classes give `S_2 >= 0.261980464820 > K_req`. A three-term certificate needs
+  classes give `S_2 >= 0.261980464819 > K_req`. A three-term certificate needs
   `S_2 - S_3 > K_req`, i.e., `S_3 < S_2 - K_req`, and with the lower bounds
-  `S_2 - K_req >= 0.009031878` and `S_3 >= 0.006261563` the window is
-  `[0.006261563, S_2 - K_req)`. No upper bound on `S_3` exists, so the
+  `S_2 - K_req >= 0.009031877` and `S_3 >= 0.006261562` the window is
+  `[0.006261562, S_2 - K_req)`. No upper bound on `S_3` exists, so the
   certificate is neither proved nor excluded.
 * *The order-4 cell.* `A_4 = A_3 + S_4 >= A_3 + 0.000119027`: the upper
   certificate moves up by at least the far quadruple sum, away from `K`, while
@@ -291,8 +336,9 @@ Class 5: `O_0` is disjoint from `O_a, O_b`. `[]`
 
 None is retried here; each is recorded so a later packet does not repeat it.
 
-* *The tree/union family*: capped at `K` by (I-O3) Theorem 2.3; the exact
-  maximum over the computed edge set is `0.006371298`, `2.5%` of `K_req`.
+* *The tree/union family*: capped at `K` by (I-O3) Theorem 2.3; the certified
+  tree lower bound over the computed edge set is `0.006366676`, `2.5%` of
+  `K_req`.
 * *The near-near three-origin input*: exactly `0.004772078` at `F1_140`
   ([x10-o5-order3-506.md](x10-o5-order3-506.md) Section 4), the largest
   near-near edge below `5 x 10^{-5}` (computed here in `[E]`); exhausted
@@ -362,8 +408,8 @@ Lemma 2.1, Theorem 2.1 (the alternating expansion and its signs), Theorem 3.1
 odd-sum upper bound), Lemma 4.1 (the pair classes).
 
 **Computed exact (finite instances):** at `F1_140`, the far sums through
-order five; the maximum spanning tree weight over the exact edge set and the
-star; the near-far close class and the pair lower bound; the `R = 60`
+order five; the maximum spanning tree weight over the certified edge set and
+the star; the near-far close class and the pair lower bound; the `R = 60`
 category-DP cross-checks.
 
 **Computed float (evidence only):** none; no proof line uses a float.
@@ -391,13 +437,14 @@ claimed and no milestone is completed. O5 stays **OPEN**.
   (`A_4 - A_3 = S_4 >= Quad_far = 0.000119027 > 0`); every order `>= 5` lower
   certificate needs an upper bound on an odd intersection sum, which the
   record does not have. Computed exact: the far sums through order five; the
-  best tree certificate over the exact edge set `W_tree = 0.006371297532`
+  best certified tree lower bound over the computed edge set
+  `W_tree = 0.006366676148`
   (recorded star `0.005069709`, cap `K = 0.262179576`), i.e. `2.52%` of
-  `K_req = 0.252948587`, exact gap `0.246577289` (`0.247524970` on the `Q`
-  scale against `(7/30 - s)/2`); and the pair lower bound
-  `S_2 >= 0.261980464820 > K_req`, which leaves the three-term certificate
+  `K_req = 0.252948587`, gap `0.246581911` (`0.247529591` on the `Q`
+  scale against `(7/30 - s)/2 <= 0.101949042`); and the pair lower bound
+  `S_2 >= 0.261980464819 > K_req`, which leaves the three-term certificate
   undecided with the narrow window
-  `[0.006261563, S_2 - K_req)`, `S_2 - K_req >= 0.009031878`.
+  `[0.006261562, S_2 - K_req)`, `S_2 - K_req >= 0.009031877`.
 - **Epistemic class.** Analytical research note with exact finite
   verification: two structural theorems from audited imports, one exact
   finite certificate, exact values on an explicit word; unaudited, not
@@ -408,7 +455,7 @@ claimed and no milestone is completed. O5 stays **OPEN**.
   `[A]`, `[B]`, `[C]`, `[D]`, `[E]`, `[F]`, `[G]`, exact rational arithmetic in
   every exact decision, the check count and `OK` printed).
 - **Failed approaches.** Section 6: the tree/union family (capped at `K`,
-  exact max `0.006371`), the near-near three-origin input (exhausted), the
+  certified `0.006366676`), the near-near three-origin input (exhausted), the
   three-term certificate (needs an `S_3` upper bound), the no-hit route
   (disjoint from `RES'''`), the recorded box (satisfiable), the `Q` frontier
   search (closest exact approach `0.004093`).
