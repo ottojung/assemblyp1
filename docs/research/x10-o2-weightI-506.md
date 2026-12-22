@@ -42,7 +42,7 @@ it checks no analytical proof.
 | # | Item | Verdict |
 |---|---|---|
 | 1 | The weight clause `(I)`: state it exactly, prove it, or give the exact obstruction at the tightest instance | **STATED EXACTLY; NOT PROVED; TWO EXACT OBSTRUCTIONS PROVED.** `(I)` is the conjunction of `(I_pair)` and `(I_tri)` of [r2-sup3-506.md](r2-sup3-506.md) Sec. 9.1; the triple inequality implies the pair one (Lemma 2.1, **proved here**). The extremal parameters are `m = 60 L Kguard`, `M_G = h`, `Bcap_eff = h` (Lemma 2.2, **proved here**), which define the explicit ratio `R(L,h)` (Definition 2.3). **Cap band:** for every `400 <= L <= 575` and every `h in R2`, `(I)` fails for every admissible `m`, `M_G`, `Bcap_eff`; the exact minimum of the band is at `(L,h) = (551,662)`, `R in (1.2567,1.2568)` (Theorem 3.1, **proved here** with rational logarithm brackets; **computed exact** pin). **Reference scale:** for every `L >= 400`, at `h = ceil(6L/5)`, `B = h`, `u = 3` and `n = 30000 B^4 u/L`, the actual `m` satisfies `m <= C_m h^3/L` with `C_m < 13680`, so the mass term alone exceeds the threshold, `t_C^2/Delta^2 >= (1/5700) L^2 ln(4800L) > 406` at `L = 400` and increasing (Theorem 4.3, **proved here**); at `L = 400` the exact `m` is `1891060164` and the exact ratio is `R in (185.14,185.15)` (**computed exact**). |
-| 2 | If proved: what it gives for the `O2` leaf | Not applicable: `(I)` is not proved. The obstructions give nothing positive for the leaf; they only rule out the audited rounding route on the stated regions. |
+| 2 | If proved: what it gives for the `O2` leaf | Conditional answer, since `(I)` is not proved: at a parameter where `(I)` holds, Theorem 7.2 gives the exact `(A_S, m)`, hence `h` and exact weights `m/h` (the `(SUP')` weight clause with error `0`), on `R2_pair^m`/`R2_tri^m` in `O(nL)`, still conditional on the guard, `(DET)`, `(MAR)` and the support recovery of Lemma 5.2. It would not by itself upgrade `O2`/`E13`: the support half on `R2_open` and the uniform `(DET)`/`(MAR)` remain open. The delivered obstructions give nothing positive for the leaf; they rule out the audited rounding route on the stated regions. R-O2WI-3 (audit, 2026-12-22): the conditional consequence is stated exactly instead of `Not applicable`. |
 | 3 | What is proved and what remains for `O2` | **`O2` stays OPEN.** Proved here: `(I) <=> (I_tri)`, the extremal reduction, the cap-band failure on `[400,575] x R2` with the exact minimizer, the boundary point `R(576,692) < 0.9308`, and the reference-scale failure for every `L >= 400` at `B = h`. Imported audited: the `(I)` statement and the `R2` envelope. Computed exact (evidence for the listed instances): the logarithm brackets, the pins `Kguard(400) = 26214800`, `cap(400) = 629155200000`, `m_ref(400,480) = 1891060164`. Open: a proof of `(I)` at any parameter, the exact set where `(I)` holds, the weight clause for a different estimator, `(SUP')` on `R2_open`, the branch `X8'`, `O2`, `E13`, milestone 2. `(I)` is **not** uniformly false: the audited table of [r2-sup3-506.md](r2-sup3-506.md) Sec. 9.2 records holding rows at `L = 4000`, `B in {10^15, 10^18}` (**imported audited**). |
 
 Labels: **proved here** is a mathematical argument in this note; **imported
@@ -88,8 +88,12 @@ From [r2-sup3-506.md](r2-sup3-506.md) Theorem 7.2 and Sec. 9.1
 ```
 
 with `Delta_round = 1/(2hBcap_eff)`. `(I)` denotes the conjunction. It is the
-accuracy hypothesis of the minimal-multiple rounding (Lemma 6.5): under
-`(I)` the rounding returns `m` and `h` exactly.
+accuracy hypothesis of the minimal-multiple rounding (Lemma 6.5). The display
+is non-strict, as in [r2-sup3-506.md](r2-sup3-506.md) Sec. 9.1, while Lemma 6.5
+and Theorem 7.2 use the strict form `Delta < 1/(2hBcap_eff)`; write `(I^<)` for
+the strict form. R-O2WI-1 (audit, 2026-12-22): the imported display is kept
+verbatim and the rounding sentence is read under `(I^<)`; at equality the
+rounding conclusion is not established.
 
 ### 1.3 Relation to the recorded obstruction
 
@@ -118,12 +122,16 @@ band and to the reference scale, and pins the exact extremal values.
 ```
 
 for every admissible `m <= 60 L Kguard`, `M_G <= h`, `Bcap_eff >= h`, where
-`R` is Definition 2.3, with equality at `m = 60 L Kguard`, `M_G = h`,
-`Bcap_eff = h`.
+`R` is Definition 2.3. The value `R(L,h)` is the infimum over this envelope, at
+`m = 60 L Kguard`, `M_G = h`, `Bcap_eff = h`; the admissibility of the
+envelope point is not asserted (`M_G = h` is not claimed attainable, cf.
+`R-O2U-7`).
 
 *Proof.* `t_C` and `t_T` are proportional to `m^{-1/2}`; `t_T` is also
 proportional to `M_G^{-1/2}`; `Delta_round = 1/(2hBcap_eff)` is decreasing in
-`Bcap_eff`. Each factor is used at its extremum. `[]`
+`Bcap_eff`. Each factor is used at its extremum. R-O2WI-2 (audit, 2026-12-22):
+"with equality" is narrowed to the envelope value; `M_G = h` is a bound, not
+an admitted parameter. `[]`
 
 **Definition 2.3 (the extremal ratio) [definition].**
 
@@ -134,10 +142,14 @@ R(L,h) = 2 h^2 [ sqrt(ln(4000h)/(2 m_*))
 
 where `4h/eps_C = 4000h` and `8hL/eps_A = 8000hL`.
 
-**Corollary 2.4 [proved here].** If `R(L,h) >= 1` then `(I)` fails for every
-admissible `m`, `M_G`, `Bcap_eff` at `(L,h)`.
+**Corollary 2.4 [proved here].** If `R(L,h) > 1` then `(I)` fails for every
+admissible `m`, `M_G`, `Bcap_eff` at `(L,h)`. If `R(L,h) >= 1` then the strict
+form `(I^<)` fails; at `R(L,h) = 1` the non-strict display is not excluded by
+this argument.
 
-*Proof.* Lemma 2.2 and `Delta_round > 0`. `[]`
+*Proof.* Lemma 2.2 and `Delta_round > 0`. R-O2WI-1 (audit, 2026-12-22): the
+delivered `>=` was too strong for the displayed non-strict `(I)`; the strict
+form is what Lemma 6.5 needs. `[]`
 
 **Lemma 2.5 (monotonicity in `h`) [proved here].** For fixed `L`, `R(L,h)` is
 strictly increasing in `h`.
@@ -233,7 +245,7 @@ brackets computed].** For every integer `L >= 400`, at `h = hmin(L)`,
 
 ```
 t_C^2 / Delta_round^2
-   = 2 h^4 ln(4000h) / m_ref
+  >= 2 h^4 ln(4000h) / m_ref        (equality at Bcap_eff = h)
   >= (1/5700) L^2 ln(4800L)
   > 406        at L = 400, increasing in L.
 ```
@@ -245,7 +257,10 @@ every `L >= 400`.
 Since `C_m < 13680` and `h >= 6L/5`,
 `(2/C_m) h L >= (2/13680)(6/5) L^2 = L^2/5700`. The function
 `L^2 ln(4800L)` is increasing for `L >= 1`, and the verifier certifies its
-exact value at `L = 400` as `> 406` (`ln` bracketed below). `[]`
+exact value at `L = 400` as `> 406` (`ln` bracketed below). R-O2WI-4 (audit,
+2026-12-22): the first line is an inequality for `Bcap_eff >= h` (the mass
+term does not depend on `M_G`); the delivered `=` was the value at
+`Bcap_eff = h`. `[]`
 
 **Proposition 4.4 (exact obstruction at the smallest instance) [computed
 exact].** At `L = 400`, `h = 480`, `B = h`, `u = 3`, at the exact
