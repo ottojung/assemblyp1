@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q56-review-506.md](lean-506-guard-q56-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q56-1..4, E43 stays OPEN**>>
+AUDIT: [lean-506-guard-q57-review-506.md](lean-506-guard-q57-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q57-1..4, E43 stays OPEN**>>
 NOTE: [lean-506-guard-q57-506.md](lean-506-guard-q57-506.md) §3. E43
-STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50, the sample-size choice, and the B = L case of the lower bound (general B >= L is source import (I1)); the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
+STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50 and the sample-size choice; the B >= L lower bound is proved (Noisy5LowerBoundAssembly.feasible5_NstarLB_le) and feasible5_mono reduces any B >= L to the B = L case used here; the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN

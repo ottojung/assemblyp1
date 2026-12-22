@@ -26,10 +26,13 @@ exact constants: `2^53 * 10^-8 >= 8 * 10^7` already suffices, `2^52 * 10^-8`
 does not, so the `2^200` of the analysis has a large margin.
 
 What remains prepared is named exactly: the sample size `n >= 2^c N`
-(the algorithm's design choice, with `N` a feasible sample size), the
-integer-exponent encoding `delta = 2^-u`, and the case `B = L` of the
-sample-complexity lower bound (the general `B >= L` form is import (I1) of
-the source note, not formalized).
+(the algorithm's design choice, with `N` a feasible sample size) and the
+integer-exponent encoding `delta = 2^-u`.  The sample-complexity lower
+bound is not an input: `AssemblyP1.Noisy5LowerBoundAssembly.feasible5_NstarLB_le`
+proves the assembled form `NstarLB B L delta <= n` for every `B >= L`
+(its second component is `10^-8 L (log2(1/delta) + ln L)`), and
+`feasible5_mono` reduces any `B >= L` to the `B = L` case proved here
+(`feasible5_full_length_combined`).
 
 No `sorry`, `admit` or `axiom` is used.
 -/

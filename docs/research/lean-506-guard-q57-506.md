@@ -11,10 +11,13 @@ of assuming them: from a feasible sample size `N` at error `delta = 2^-u`
 constants are kernel-checked: `u + ceil(log2 L) + 3 <= 8 (u + ln L)`, and
 `2^53 10^-8 >= 8 10^7 > 2^52 10^-8`, so `53` is the least shift and the
 `2^200` of the analysis has between `2^147` and `2^148` to spare. E43 stays OPEN
-for the input layout and for the `B = L` case of the lower bound.****
+for the input layout and the sample-size choice; the lower bound is not a
+remaining input (§3: it is proved for every `B >= L` and `feasible5_mono`
+reduces to `B = L`).**
 
 Session 57, 2026-12-22, branch `research/506-s50-leanq57-20261222`, based on
-`origin/optimal-noisy` (`295d2249`).  Exactly `epsilon = 1/20`; no other noise
+`origin/optimal-noisy` (`295d2249` at the packet commit, merged with
+`aaa2d3ed` in `2dd1157f`).  Exactly `epsilon = 1/20`; no other noise
 rate is considered.  No milestone completion, `(GUARD)`, Theorem SG/SP or
 general lower bound is claimed.
 
@@ -51,8 +54,8 @@ proof against q51's, and runs a statement-level mutation suite).
 | Packet item | State in this note |
 |---|---|
 | (1) Derive the gate from the read family (a statistical gate), with exact constants | **Done conditionally on the sample-size choice.** From `Feasible5 L L N (2^-u)` the formalized two-defect bound gives `10^-8 L (u + ln L) <= N`; with `n >= 2^200 N` this gives the gate (`gate_of_feasible_sample`) and `GateFacts n L u` (`gateFacts_of_feasible_sample`). The arithmetic is kernel-checked: `u + ceil(log2 L) + 3 <= 8 (u + ln L)` for `L >= 2`, `u >= 3`, and `8 10^7 <= 2^c 10^-8` for every `c >= 53`, failing at `c = 52`. |
-| (2) If obstructed, the exact obstruction | **The lower bound alone does not imply the gate.** `gate_not_implied_by_lower_alone` exhibits `L = 2`, `u = 6`, `n = 1`: `10^-8 L (u + ln L) <= n` holds while `gate L u n = false`. The missing ingredient is exactly the sample-size choice `n >= 2^c N` (`c >= 53` suffices, the analysis uses `c = 200`); and the formalized lower bound is the `B = L` case (`Feasible5 L L`), the general `B >= L` form being source import (I1). |
-| (3) What must remain a prepared input | The input layout `GuardIn20Pre50` (registers `n`, `L`; low cells `u`, `n`, `rb`, `gb`; the read family and the genome copy), the sample-size choice `n >= 2^200 N` (an algorithm-design hypothesis, not a property of the read family), the encoding `delta = 2^-u` of the integer exponent, and the `B = L` restriction of the lower bound. `GateFacts n L u` and `gate L u n = true` are no longer prepared: they are derived. |
+| (2) If obstructed, the exact obstruction | **The lower bound alone does not imply the gate.** `gate_not_implied_by_lower_alone` exhibits `L = 2`, `u = 6`, `n = 1`: `10^-8 L (u + ln L) <= n` holds while `gate L u n = false`. The missing ingredient is exactly the sample-size choice `n >= 2^c N` (`c >= 53` suffices, the analysis uses `c = 200`); the lower bound is not a restriction: it is proved for every `B >= L` (`Noisy5LowerBoundAssembly.feasible5_NstarLB_le`, whose second component is `10^-8 L (log2(1/delta) + ln L)`) and `feasible5_mono` reduces `B >= L` to the `B = L` case (`Feasible5 L L`) used here. |
+| (3) What must remain a prepared input | The input layout `GuardIn20Pre50` (registers `n`, `L`; low cells `u`, `n`, `rb`, `gb`; the read family and the genome copy), the sample-size choice `n >= 2^200 N` (an algorithm-design hypothesis, not a property of the read family), and the encoding `delta = 2^-u` of the integer exponent. The lower bound is not a prepared input: `Noisy5LowerBoundAssembly.feasible5_NstarLB_le` proves `NstarLB B L delta <= n` for every `B >= L`, and `feasible5_mono` reduces any `B >= L` to `B = L`. `GateFacts n L u` and `gate L u n = true` are no longer prepared: they are derived. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
@@ -117,11 +120,15 @@ clean word-RAM model, including preprocessing and output.  The q56 packet
 removed the `B2` word fit.  This packet removes the gate arithmetic from the
 prepared inputs, conditionally on the sample-size choice: `gate L u n` and
 `GateFacts n L u` follow from `Feasible5 L L N (2^-u)` and `n >= 2^200 N`.
-It does not close E43, because the layout `GuardIn20Pre50` remains prepared,
-the sample-size choice is an algorithm-design input, and the formalized lower
-bound is the `B = L` case.
+It does not close E43, because the layout `GuardIn20Pre50` remains prepared
+and the sample-size choice is an algorithm-design input.  The lower bound is
+not a remaining input: `Noisy5LowerBoundAssembly.feasible5_NstarLB_le`
+proves the assembled general-`B` form `NstarLB B L delta <= n` for every
+`B >= L` (its second component is `10^-8 L (log2(1/delta) + ln L)`), and
+`feasible5_mono` reduces any `B >= L` to the `B = L` case that
+`gate_of_feasible_sample` states.
 
-STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50, the sample-size choice, and the B = L case of the lower bound (general B >= L is source import (I1)); the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
+STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50 and the sample-size choice; the B >= L lower bound is proved (Noisy5LowerBoundAssembly.feasible5_NstarLB_le) and feasible5_mono reduces any B >= L to the B = L case used here; the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
 
 ## 4. Secondary audit: `e43_global_runsW52` against `e43_global_runsW1`
 
@@ -212,7 +219,7 @@ registered endpoints reports only subsets of
   least sufficient shift (`c = 52` fails), and the margin at `2^200` is
   between `2^147` and `2^148`.  The lower bound alone does not imply the
   gate (exact witness `L = 2`, `u = 6`, `n = 1`).  E43 stays OPEN for the
-  layout, the sample-size choice and the `B = L` restriction.
+  layout and the sample-size choice.
 - **Epistemic class.** Kernel-checked Lean (one new module against an
   existing prefix; every registered endpoint reports only axioms among
   `[propext, Classical.choice, Quot.sound]`), plus statement-level parsing in
@@ -221,7 +228,12 @@ registered endpoints reports only subsets of
 - **Assumptions.** Exactly `epsilon = 1/20`; the scope lock of
   [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); the
   integer exponent `delta = 2^-u` with `u >= 3`; the sample-size choice
-  `n >= 2^200 N`; the `B = L` case of the lower bound.
+  `n >= 2^200 N`.  No `B`-restriction is assumed: `Feasible5 L L` is reached
+  from any `B >= L` by `feasible5_mono`, and the assembled general-`B` lower
+  bound is `Noisy5LowerBoundAssembly.feasible5_NstarLB_le`.  The existence of
+  a feasible `N` is not proved in the repository (`Nstar5` is defined
+  conditionally; a uniform upper bound is milestone 2), so the gate theorems
+  are conditional on `Feasible5`.
 - **Evidence.** [Noisy5BLGuardGateFromSample.lean](../../AssemblyP1/Noisy5BLGuardGateFromSample.lean),
   the registrations in [AssemblyP1.lean](../../AssemblyP1.lean),
   [verify_506_guard_q57.py](verify_506_guard_q57.py),
@@ -232,15 +244,18 @@ registered endpoints reports only subsets of
   expression alone (`gate_not_implied_by_lower_alone`); a first plan used
   the crude bound `ceilLog2 L <= L`, which does not give the conversion
   uniformly in `L`, so the minimality of `Nat.clog`
-  (`2 ^ (k - 1) < L`) is used instead.  The `B > L` lower bound and the
-  `N*` definition for general `B` are not formalized in the repository, so
-  no general-`B` derivation is claimed.
+  (`2 ^ (k - 1) < L`) is used instead.  The two-defect *proof* is at
+  `B = L`; the general `B >= L` statement is not missing, since
+  `Noisy5LowerBoundAssembly.feasible5_NstarLB_le` assembles it from the
+  adjacent-length bound and the `B = L` full-length bound, and
+  `feasible5_mono` reduces `B >= L` to `B = L`.
 - **Recommended next packet.** Either formalize the layout `GuardIn20Pre50`
   construction (the last E43 input of the operational chain), or extend the
-  two-defect lower bound to `B > L` and to the general `delta` form so that
-  `Feasible5 L L` can be replaced by `Feasible5 B L` in
-  `gate_of_feasible_sample`.  An independent review of this packet is the
+  two-defect lower bound itself to `B > L` and to the general `delta` form
+  (the assembled statements already exist, so this strengthens the proof,
+  not the interface).  An independent review of this packet is the
   natural companion.
 - **Branch and commit.** `research/506-s50-leanq57-20261222`, based on
-  `origin/optimal-noisy` (`295d2249`); Lean commit `6074a7ba` (the module,
+  `origin/optimal-noisy` (`295d2249` at the packet commit, merged with
+  `aaa2d3ed` in `2dd1157f`); Lean commit `6074a7ba` (the module,
   the registrations and the gate derivation).

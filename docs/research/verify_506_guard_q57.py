@@ -28,7 +28,7 @@ The script does not restate the Lean declarations by substring search.  It
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
     ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note, the
-    ``AUDIT``/``AUDIT-STATUS`` pair still quotes the q56 review's verdict and
+    ``AUDIT``/``AUDIT-STATUS`` pair quotes the q57 review's verdict and
     the label is still ``OPEN``;
   * the note still says E43 stays OPEN, still records the exact constants
     (``8 (u + ln L)``, ``2^53``, ``2^52``, ``2^147``, ``2^148``, ``8 10^7``,
@@ -232,13 +232,23 @@ REG_53 = [
     "#print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_not_implied_by_lower_alone",
 ]
 
-# The q56 review still cited by the E43 AUDIT line.
-REVIEW = "[lean-506-guard-q56-review-506.md](lean-506-guard-q56-review-506.md) §Overall"
+# The review cited by the E43 AUDIT line.
+REVIEW = "[lean-506-guard-q57-review-506.md](lean-506-guard-q57-review-506.md) §Overall"
 
 REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
-                  "**PASS with repairs R-Q56-1..4, E43 stays OPEN**")
+                  "**PASS with repairs R-Q57-1..4, E43 stays OPEN**")
 
 NOTE_CITATION = "[lean-506-guard-q57-506.md](lean-506-guard-q57-506.md) §3. E43"
+
+# Prose facts that occur more than once: a presence pin cannot catch a
+# mutation of a single occurrence, so the exact multiplicity is pinned too.
+NOTE_COUNTS = {
+    "kernel-checked two-defect lower bound": 3,
+    "feasible5_NstarLB_le": 6,
+    "`aaa2d3ed` in `2dd1157f`": 2,
+    "`295d2249` at the packet commit": 2,
+    "the margin at `2^200` is": 1,
+}
 
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
              "partial", "extern", "implemented_by", "opaque"]
@@ -387,10 +397,10 @@ def verify(gate_src: str, main: str, gap: str, note: str,
           "the E43 label is not OPEN")
     maudit = re.search(r"^AUDIT: (.*)$", block43, re.M)
     check(maudit is not None and norm(maudit.group(1)) == REVIEW,
-          "the E43 AUDIT no longer cites the q56 review")
+          "the E43 AUDIT does not cite the q57 review")
     mast = re.search(r"^AUDIT-STATUS: <<(.*)>>$", block43, re.M)
     check(mast is not None and norm(mast.group(1)) == norm(REVIEW_VERDICT),
-          "the E43 AUDIT-STATUS is not the q56 review verdict")
+          "the E43 AUDIT-STATUS is not the q57 review verdict")
     check(re.search(r"^## 3\. E43$", note, re.M) is not None,
           "the note has no section 3 'E43' for the E43 NOTE citation")
     mstat = re.search(r"^STATUS: <<(.*)>>$", block43, re.M)
@@ -424,8 +434,16 @@ def verify(gate_src: str, main: str, gap: str, note: str,
         "The lower bound alone does not imply the gate",
         "No discrepancy was found, so nothing was repaired.",
         "`GateFacts n L u` and `gate L u n = true` are no longer prepared: they are derived",
+        "kernel-checked two-defect lower bound",
+        "Build completed successfully (9373 jobs)",
+        "Noisy5LowerBoundAssembly.feasible5_NstarLB_le",
+        "`feasible5_mono` reduces",
+        "`aaa2d3ed` in `2dd1157f`",
     ]:
         check(marker in noted, "the note no longer records: " + marker)
+    for phrase, k in NOTE_COUNTS.items():
+        check(noted.count(phrase) == k,
+              "the note's occurrence count of %r changed" % phrase)
 
     # the audit of Section 4
     check(COST_EXPR in ram50 and COST_EXPR in ram52,
