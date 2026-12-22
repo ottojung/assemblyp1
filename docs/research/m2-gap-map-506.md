@@ -1755,6 +1755,31 @@ general `r0 <= L-1` (R-O1P-1) and `J* = TB` stay **OPEN**, ENTRY E10 stays
 on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
 is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 `r0 = 5` analogue packet).**
+The note [x10-o1-r05-506.md](x10-o1-r05-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_r05.py](verify_506_x10_o1_r05.py), `4272`
+checks with a pinned total, fatal blocks and semantic mutations, about `1.3`
+s) defines `FS(5)` (every `S in PB1` with `r0 = 5` has a separating `5`-set of
+span `L-1`; **OPEN**) and proves that `r0 = 5` already forces triple balance,
+hence `S in TB` (Lemma 1.1); the equal-length two-petal case is excluded in
+the covered range by the audited rotation theorem (Corollary 1.2, imported
+from [x10-o1-r04-506.md](x10-o1-r04-506.md)). At the difference level `FS(5)`
+is **refuted exactly**: at `L = 9` an integer circulation `E` on the `512`
+binary `9`-mers and a simple Hamiltonian `256`-cycle `C` have negative
+support exactly `C`, vanish at every marginal of order `<= 4` and at every
+full-span `5`-set, and separate at the short `5`-set `(0,1,2,3,4)` with
+pattern `00000` (`7252674016` against `T_{A0}(C) = 8`). With
+`m = 263782109575`, `c_S = E + m 1_C` is a nonnegative connected circulation
+of total `h = 67528220051200 = 256 m`, so its Euler circuit `S` is
+`4`-balanced against `C`, balanced at every full-span `5`-set and has
+`r0(S,C) = 5`; it is not claimed to be in `C_506` (no singleton fibre). A
+`C_506` witness at `r0 = 5` would still need the shared-one exclusion,
+length rigidity or `TB cap C_506` nonempty, all **OPEN**, and no general
+`r0` pattern is proved. `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**; no branch, selector
+or constant changes; `O1` stays **OPEN** on `Res400`, milestone 2 is not
+claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
