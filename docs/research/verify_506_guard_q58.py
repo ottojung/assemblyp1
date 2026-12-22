@@ -12,7 +12,7 @@ and compares each statement exactly:
     normalised statement (binders and type up to the proof), with a
     completeness check that rejects a new unpinned declaration and a
     duplicate-name check;
-  * the four registered endpoints are pinned in order in ``AssemblyP1.lean``
+  * the six registered endpoints are pinned in order in ``AssemblyP1.lean``
     and the module import is pinned;
   * no ``sorry``/``admit``/``axiom``/``constant``/``native_decide``/
     ``unsafe``/``partial``/``extern``/``implemented_by``/``opaque``;
@@ -167,6 +167,18 @@ EXPECTED = {
         "(if psiOK (AssemblyP1.Noisy5BLGuardGateFromSample."
         "gateFacts_of_feasible_sample hL2 hu3 hN hn).hn0 "
         "(by omega) hL2 u g rr then 1 else 0)",
+    "gate_of_feasible_sample_general":
+        "theorem gate_of_feasible_sample_general {B N n L : ℕ} {δ : ℝ} "
+        "(hL2 : 2 ≤ L) (hBL : L ≤ B) (hδ0 : 0 < δ) (hδ8 : δ ≤ 1 / 8) "
+        "(hN : AssemblyP1.Noisy5AdjacentLower.Feasible5 B L N δ) "
+        "(hn : 2 ^ 205 * N ≤ n) : "
+        "gate L (Nat.ceil (Real.log (1 / δ) / Real.log 2) + 2) n = true",
+    "gateFacts_of_feasible_sample_general":
+        "theorem gateFacts_of_feasible_sample_general {B N n L : ℕ} {δ : ℝ} "
+        "(hL2 : 2 ≤ L) (hBL : L ≤ B) (hδ0 : 0 < δ) (hδ8 : δ ≤ 1 / 8) "
+        "(hN : AssemblyP1.Noisy5AdjacentLower.Feasible5 B L N δ) "
+        "(hn : 2 ^ 205 * N ≤ n) : "
+        "GateFacts n L (Nat.ceil (Real.log (1 / δ) / Real.log 2) + 2)",
 }
 
 REG = [
@@ -174,6 +186,8 @@ REG = [
     "exists_guardIn20Pre50",
     "e43_global_runsW_all_layout",
     "e43_global_runsW_all_from_sample",
+    "gate_of_feasible_sample_general",
+    "gateFacts_of_feasible_sample_general",
 ]
 
 BANNED = re.compile(
@@ -294,6 +308,8 @@ def verify_note(text: str) -> None:
     check("E43 stays OPEN" in text, "note does not say E43 stays OPEN")
     check("803843 * (n * L + 1)" in text, "note misses the cost bound")
     check("2^200 N" in text, "note misses the sample-size choice")
+    check("2^205 N" in text, "note misses the general-delta sample size")
+    check("2^205" in text, "note misses the general-delta constant")
     for name in REG:
         check(name in text, "note misses endpoint " + name)
     check("## Ledger" in text, "note has no Ledger")
@@ -340,6 +356,14 @@ def mutations() -> None:
            "sample-size exponent")
     reject(verify_layout, mutated(layout, "Feasible5 L L N", "Feasible5 L (L + 1) N"),
            "Feasible5 parameters")
+    reject(verify_layout, mutated(layout, "2 ^ 205 * N ≤ n", "2 ^ 204 * N ≤ n"),
+           "general-delta exponent")
+    reject(verify_layout, mutated(layout, "(hBL : L ≤ B)", "(hBL : B ≤ L)"),
+           "general-delta B hypothesis")
+    reject(verify_layout,
+           mutated(layout, "Nat.ceil (Real.log (1 / δ) / Real.log 2) + 2",
+                   "Nat.ceil (Real.log (1 / δ) / Real.log 2) + 1"),
+           "general-delta exponent shift")
     reject(verify_layout, mutated(layout, "(hL2 : 2 ≤ L)", "(hL2 : 3 ≤ L)"),
            "weakened length hypothesis")
     reject(verify_layout, mutated(layout, "(2 * 56 ^ (L - 1))", "(2 * 56 ^ L)"),

@@ -10,9 +10,13 @@ addresses satisfies `GuardIn20Pre50` (`guardIn20Pre50_at`,
 (`e43_global_runsW_all_layout`, `K <= 803843 * (n L + 1)` and the correct
 output bit), and the gate and `GateFacts` can also be derived from a
 feasible sample size `N` at `delta = 2^-u` and the sample-size choice
-`n >= 2^200 N` (`e43_global_runsW_all_from_sample`). E43 stays OPEN for the
-sample-size choice, the existence of a feasible `N`, and the arithmetic
-admissibility `3 <= u`, `6 <= u`.**
+`n >= 2^200 N` (`e43_global_runsW_all_from_sample`). The general-`delta`
+form is also formalized: for any `0 < delta <= 1/8`, any `B >= L` and
+`n >= 2^205 N`, the gate holds at `u = ceil(log2(1/delta)) + 2`
+(`gate_of_feasible_sample_general`, `gateFacts_of_feasible_sample_general`),
+using the assembled `NstarLB <= N`. E43 stays OPEN for the sample-size
+choice, the existence of a feasible `N`, and the arithmetic admissibility
+`3 <= u`, `6 <= u`.**
 
 Session 58, 2026-12-22, branch `research/506-s50-leanq58-20261222`, based on
 `origin/optimal-noisy` (`306f2de0`).  Exactly `epsilon = 1/20`; no other
@@ -54,12 +58,14 @@ mutation suite).
 |---|---|
 | (1) Formalize the layout `GuardIn20Pre50` construction | **Done.** `guardIn20Pre50_at` proves all eight fields at `guardState n L u (2 * 56 ^ (L - 1)) (rbW n L u) (gbW n L u) cbW (gBaseW n L u) (qBaseW n L) (bndBaseW n L u) g rr`, and `exists_guardIn20Pre50` bundles it. No new hypothesis: `GateFacts n L u` and `2 <= L` are exactly those of the existing layout bundle. |
 | (2) The operational consequence | **Done at the same scope.** `e43_global_runsW_all_layout` is `e43_global_runsW_all` with its layout hypothesis discharged; `e43_global_runsW_all_from_sample` additionally derives `gate L u n = true` and `GateFacts n L u` from `Feasible5 L L N (2^-u)` and `n >= 2^200 N`. |
-| (3) What must remain a prepared input | The sample-size choice `n >= 2^200 N` (an algorithm-design hypothesis, not a property of the read family), the existence of a feasible `N` (`Feasible5`, not proved in the repository), and the arithmetic admissibility `3 <= u`, `6 <= u` of the exact chain. The layout is no longer an input. E43 stays OPEN. |
+| (2b) Extend to `B > L` and the general `delta` form (`2^205`) | **Done as a gate theorem.** `gate_of_feasible_sample_general` (and `gateFacts_of_feasible_sample_general`) takes `Feasible5 B L N delta` with `L <= B`, `0 < delta <= 1/8` and `n >= 2^205 N`, and concludes the gate at `u = ceil(log2(1/delta)) + 2`. The `B >= L` half is the assembled `Noisy5LowerBoundAssembly.feasible5_NstarLB_le`; the `2^205` half is the exponent shift `u <= log2(1/delta) + 3` plus `10^7 (t + 2 ln L + 7) <= 2^205 10^-8 (t + ln L)`. |
+| (3) What must remain a prepared input | The sample-size choice `n >= 2^200 N` (integer form) or `n >= 2^205 N` (general `delta`), an algorithm-design hypothesis, not a property of the read family; the existence of a feasible `N` (`Feasible5`, not proved in the repository); and the arithmetic admissibility `3 <= u`, `6 <= u` of the exact chain. The layout is no longer an input. E43 stays OPEN. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
 `AssemblyP1.lean`): `guardIn20Pre50_at`, `exists_guardIn20Pre50`,
-`e43_global_runsW_all_layout`, `e43_global_runsW_all_from_sample`.
+`e43_global_runsW_all_layout`, `e43_global_runsW_all_from_sample`,
+`gate_of_feasible_sample_general`, `gateFacts_of_feasible_sample_general`.
 
 ## 1. What is proved
 
@@ -101,6 +107,18 @@ New registered endpoints (each reports only axioms among
   `Feasible5 L L N ((1 / 2 : ℝ) ^ u)` and `2 ^ 200 * N <= n`
   (`gateFacts_of_feasible_sample`, `gate_of_feasible_sample` of
   `Noisy5BLGuardGateFromSample`).
+* **The general-`delta` gate** (`gate_of_feasible_sample_general`): for
+  `0 < delta`, `delta <= 1/8`, `L <= B`, `Feasible5 B L N delta` and
+  `2 ^ 205 * N <= n`, the gate holds at
+  `u = ceil(log2(1/delta)) + 2`.  Write `t = log2(1/delta)`.  From
+  `delta <= 1/8`, `t >= 3`; from `Nat.ceil` minimality,
+  `u <= t + 3`; `ceilLog2 L < 2 ln L + 1`; and
+  `NstarLB B L delta <= N` gives
+  `10^-8 L (t + ln L) <= N` because the second component of the `max` is
+  the two-defect bound.  Since `t >= 3` and `ln L >= 0`,
+  `t + 2 ln L + 7 <= 4 (t + ln L)`, and `4 * 10^7 <= 2^205 * 10^-8`, so
+  `2^205 N` dominates the gate's left side.  `gateFacts_of_feasible_sample_general`
+  adds `GateFacts n L u`.
 
 ## 2. Why the construction is the last layout input
 
@@ -131,7 +149,7 @@ any more.  E43 stays OPEN because the sample-size choice `n >= 2^200 N`, the
 existence of a feasible `N`, and the arithmetic admissibility `6 <= u`
 remain inputs of the assembled statements.
 
-STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The remaining E43 inputs of this chain are the sample-size choice n >= 2^200 N, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
+STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The general-delta form is gate_of_feasible_sample_general: for 0 < delta <= 1/8, B >= L and n >= 2^205 N, the gate holds at u = ceil(log2(1/delta)) + 2 (with gateFacts_of_feasible_sample_general), using the assembled NstarLB <= N. The remaining E43 inputs of this chain are the sample-size choice, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
 
 ## 4. Environment and checks
 
@@ -147,9 +165,9 @@ oleans of the library exist.
 * `lake env lean -DwarningAsError=true AssemblyP1/Noisy5BLGuardLayout.lean`
   succeeds with no warning.
 * `lake build AssemblyP1.Noisy5BLGuardLayout` completes
-  (`Build completed successfully (9430 jobs)`).
+  (`Build completed successfully (9431 jobs)`).
 * `lake build AssemblyP1` (the root) completes
-  (`Build completed successfully (10105 jobs)`); the four new
+  (`Build completed successfully (10105 jobs)`); the six new
   `#print axioms` lines print `[propext, Classical.choice, Quot.sound]`.
 * `lake build --wfail AssemblyP1` fails only on the pre-existing unused
   variable warning `AssemblyP1/Noisy5BLGuardRAM43.lean:1007:24` (`u`), which
@@ -166,8 +184,12 @@ oleans of the library exist.
   it, `e43_global_runsW_all_layout` applies `e43_global_runsW_all` there
   (`K <= 803843 * (n L + 1)`, correct output), and
   `e43_global_runsW_all_from_sample` also derives the gate and `GateFacts`
-  from `Feasible5 L L N (2^-u)` and `n >= 2^200 N`.  E43 stays OPEN for the
-  sample-size choice, the feasible-`N` existence and `6 <= u`.
+  from `Feasible5 L L N (2^-u)` and `n >= 2^200 N`.  The general-`delta`
+  form is `gate_of_feasible_sample_general` (and
+  `gateFacts_of_feasible_sample_general`): from `Feasible5 B L N delta`,
+  `L <= B`, `0 < delta <= 1/8` and `n >= 2^205 N`, the gate at
+  `u = ceil(log2(1/delta)) + 2`.  E43 stays OPEN for the sample-size
+  choice, the feasible-`N` existence and `6 <= u`.
 - **Epistemic class.** Kernel-checked Lean theorems for the construction and
   the two runtime endpoints (axioms `[propext, Classical.choice,
   Quot.sound]`); the finite verifier is evidence for the statement pins, not
@@ -176,7 +198,8 @@ oleans of the library exist.
   and `2 <= L` for the layout; additionally `3 <= u`, `6 <= u` and
   `gate L u n = true` for the runtime; in the sample form
   `Feasible5 L L N (2^-u)` (existence not proved) and the sample-size choice
-  `n >= 2^200 N`.
+  `n >= 2^200 N`; in the general-`delta` form `Feasible5 B L N delta`
+  (`L <= B`, `0 < delta <= 1/8`) and `n >= 2^205 N`.
 - **Evidence.** [Noisy5BLGuardLayout.lean](../../AssemblyP1/Noisy5BLGuardLayout.lean),
   the registrations in [AssemblyP1.lean](../../AssemblyP1.lean),
   [verify_506_guard_q58.py](verify_506_guard_q58.py),
@@ -193,11 +216,10 @@ oleans of the library exist.
   warning check is `lake env lean -DwarningAsError=true`.  (c) The q57
   prefix stopped at `RAM21`, so no theorem about `GuardIn20Pre50` could be
   built before the `RAM22..RAM52` chain was rebuilt here.
-- **Recommended next packet.** Extend the two-defect lower bound to `B > L`
-  and the general `delta` form (`2^205`) - the assembled statements already
-  exist, so this would strengthen the proof, not the interface - or derive
-  the sample-size choice from an algorithm-design constraint, which is the
-  remaining E43 input.
+- **Recommended next packet.** Derive the sample-size choice from an
+  algorithm-design constraint (the remaining E43 input), or compose the
+  general-`delta` gate with the runtime chain at `6 <= u` (automatic for
+  `delta < 1/8`) as a single capstone theorem.
 - **Branch and commit.** `research/506-s50-leanq58-20261222`, based on
   `origin/optimal-noisy` (`306f2de0`).  The Lean module and its registration
   are commit `ebc5f292`; this note, the verifier and the E43 update are the

@@ -2493,3 +2493,5 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardLayout.exists_guardIn20Pre50
 #print axioms AssemblyP1.Noisy5BLGuardLayout.e43_global_runsW_all_layout
 #print axioms AssemblyP1.Noisy5BLGuardLayout.e43_global_runsW_all_from_sample
+#print axioms AssemblyP1.Noisy5BLGuardLayout.gate_of_feasible_sample_general
+#print axioms AssemblyP1.Noisy5BLGuardLayout.gateFacts_of_feasible_sample_general
