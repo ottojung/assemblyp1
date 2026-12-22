@@ -34,6 +34,14 @@ shared with any other verifier).
 
 Overall for the packet: **PASS with repairs R-O5O3C-1--R-O5O3C-4**.
 
+Every claim of the note's Result is covered: (a) item 1, (b) items 1 and 4,
+(c) item 2, (d) item 3, (e) item 7. Every row of its ledger is covered by the
+corresponding verdict and by this review's ledger: the question (item 1), the
+result (items 1-3), the epistemic class and assumptions (item 7), the evidence
+(item 8), the failed approaches (item 6), the recommended next packet (kept,
+not upgraded) and the branch and commit (checked: `a873b406` is the parent of
+`a6852d82`).
+
 AUDIT-STATUS: <<Independent audit `o5order3caudit` (2026-12-22), [x10-o5-order3c-506-review.md](x10-o5-order3c-506-review.md) §0. Verdicts, verifier `verify_506_x10_o5_order3c_audit.py` (my own code, standard library only, no shared code, no repository module imported, `628` exact checks, `0` failed, `OK`, about `58` s, `51` MB peak): overall **PASS with repairs** R-O5O3C-1--R-O5O3C-4 (applied on this audit branch); the complete pair set (`79401` pairs, five classes), the exact maximum spanning tree over it (`W_full = 0.006366766337923`), the repaired baseline tree (`W_tree = 0.006366676148367`), the complete pair sum (`S_2 = 0.321530983717791`) and the class sums are independently reproduced, and a second maximum-spanning-tree algorithm (Prim) confirms the maximum; the repairs are the `(I-RES8)` citation (Lemma 3.1, not Theorem 3.2, gives the far-singleton reduction), safe truncated displays for `Triple_far`/`Quad_far`/`Quint_far`, exact `K_req`-based gap displays (`S_2 - K_req` was written as the insufficient `0.068582396718` instead of `0.068582396570...`), and a half-ulp nearest-cell pin in the packet verifier; the universal far-singleton statement stays **OPEN**; O5 stays **OPEN**.>>
 
 ## 1. What is proved, and what I re-derived
@@ -73,7 +81,7 @@ packet derives from them.
 * **Item 2, the gap to the `Q` target at `P = 1/3`: PASS with repair
   R-O5O3C-3.** The note does **not** claim closure: `Q <= 0.349478541742891`
   (a safe upper display; the exact upper value is
-  `0.3494785417428906...`) against `(7/30 - s)/2 <= 0.101949042`, with the
+  `0.3494785417428908...`) against `(7/30 - s)/2 <= 0.101949042`, with the
   `Q`-scale gap `0.247529500357667`. At `P = 1/3` the requirement is
   `K_req(P = 1/3) = 0.252000907...`, i.e. `39.58...` times `W_full` (the
   note's `39.6`). What was wrong is one input: `K_req - W_full` was displayed
@@ -132,7 +140,7 @@ packet derives from them.
   gap map (Section 3) were run as a black box; three one-ulp table-cell
   mutations survived because the nearest-cell check accepted either
   neighbouring grid point. R-O5O3C-4 tightens it to the half-ulp nearest and
-  the three are now caught. Seven prose/decimal mutations survive (unpinned
+  the three are now caught. Six prose/decimal mutations survive (unpinned
   Result decimals, the import citation, one duplicated phrase); they are
   pinned by this audit's verifier instead, and are recorded, not defects of
   the exact computation blocks.
@@ -254,7 +262,7 @@ durable logging.
   `Sigma0`, the far chain sums with a direct double loop, the full `79401`-edge
   set with class counts and sums, Kruskal and Prim, the `S_2` ledger, the
   `K_req`/`Q` gaps with safe-display directions, the `P = 1/3` requirement,
-  the three-term window, exact table/Result/Proposition parsing and `19`
+  the three-term window, exact table/Result/Proposition parsing and `23`
   required mutations).
 - **Failed approaches.** Section 4; none used.
 - **Recommended next packet.** As the packet recommends: a rigorous upper
