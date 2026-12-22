@@ -8,25 +8,26 @@ The script does not identify the Lean declarations by substring search.  It
 *parses* them out of the source (comments stripped, whitespace normalised)
 and compares each statement exactly:
 
-  * every declaration of ``Noisy5BLGuardLayout`` is pinned by its exact
-    normalised statement (binders and type up to the proof), with a
-    completeness check that rejects a new unpinned declaration and a
-    duplicate-name check;
+  * every declaration (``theorem`` or ``lemma``) of ``Noisy5BLGuardLayout``
+    is pinned by its exact normalised statement (binders and type up to the
+    proof), with a completeness check that rejects a new unpinned declaration
+    and a duplicate-name check;
   * the six registered endpoints are pinned in order in ``AssemblyP1.lean``
     and the module import is pinned;
   * no ``sorry``/``admit``/``axiom``/``constant``/``native_decide``/
     ``unsafe``/``partial``/``extern``/``implemented_by``/``opaque``;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
-    ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
+    ``NOTE`` and ``STATUS`` line, the ``AUDIT``/``AUDIT-STATUS`` pair quotes
+    this packet's review verdict, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note, and the label is
     still ``OPEN``;
   * the note says E43 stays OPEN, records the exact cost
     ``803843 * (n * L + 1)``, the sample-size choice ``2^200 N``, the four
     endpoint names and a complete Ledger;
   * the cross-reference to the source theorem ``e43_global_runsW_all`` in
-    ``Noisy5BLGuardRAM52``: its parsed statement contains the same program
-    ``.seq setupCode49 (globalCode n L)`` and the same cost bound
-    ``803843 * (n * L + 1)``;
+    ``Noisy5BLGuardRAM52``: its parsed statement is pinned exactly (the
+    program ``.seq setupCode49 (globalCode n L)``, the cost bound
+    ``803843 * (n * L + 1)`` and the ``GuardIn20Pre50`` input);
   * a statement-level mutation suite (statements, registrations, gap map,
     note) is rejected.
 
@@ -103,13 +104,15 @@ NAME_END = r"(?![A-Za-z0-9_'])"  # a name may end in an apostrophe: no \b
 
 
 def declarations(code: str):
-    """Yield (name, normalised statement) for every `theorem` at line start.
+    """Yield (name, normalised statement) for every `theorem` or `lemma` at
+    line start.
 
     The statement is the text from the keyword to the first top-level ``:=``
     (inclusive of the keyword and the name), with balanced brackets.
     """
     result = []
-    for m in re.finditer(r"^theorem\s+([A-Za-z0-9_']+)" + NAME_END, code, re.M):
+    for m in re.finditer(r"^(theorem|lemma)\s+([A-Za-z0-9_']+)" + NAME_END, code, re.M):
+        keyword, name = m.group(1), m.group(2)
         i = m.end()
         depth = 0
         while i < len(code):
@@ -121,7 +124,7 @@ def declarations(code: str):
             elif depth == 0 and code.startswith(":=", i):
                 break
             i += 1
-        result.append((m.group(1), norm("theorem " + m.group(1) + code[m.end():i])))
+        result.append((name, norm(keyword + " " + name + code[m.end():i])))
     return result
 
 
@@ -190,6 +193,22 @@ REG = [
     "gateFacts_of_feasible_sample_general",
 ]
 
+# The review cited by the E43 AUDIT line and its Overall verdict.
+REVIEW = "[lean-506-guard-q58-review-506.md](lean-506-guard-q58-review-506.md) §Overall"
+
+REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
+                  "**PASS with repairs R-Q58-1..4, E43 stays OPEN**")
+
+# The parsed statement of the source theorem in Noisy5BLGuardRAM52.
+RAM52_STATEMENT = (
+    "theorem e43_global_runsW_all {n L u : ℕ} (hF : GateFacts n L u) "
+    "(hL2 : 2 ≤ L) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true) "
+    "{g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)} "
+    "(hpre : GuardIn20Pre50 st L n u g rr) : ∃ t K, "
+    "Runs (.seq setupCode49 (globalCode n L)) st t K ∧ "
+    "K ≤ 803843 * (n * L + 1) ∧ "
+    "regVal t outOK = (if psiOK hF.hn0 (by omega) hL2 u g rr then 1 else 0)")
+
 BANNED = re.compile(
     r"(?<![A-Za-z0-9_'])(?:sorry|admit|axiom|constant|native_decide|"
     r"implemented_by|unsafe|partial|extern|opaque)(?![A-Za-z0-9_'])")
@@ -223,12 +242,8 @@ def verify_ram52(text: str) -> None:
     code = strip_comments(text)
     stmts = dict(declarations(code))
     check("e43_global_runsW_all" in stmts, "RAM52 has no e43_global_runsW_all")
-    stmt = stmts["e43_global_runsW_all"]
-    check("Runs (.seq setupCode49 (globalCode n L)) st t K" in stmt,
-          "RAM52 program changed")
-    check("K ≤ 803843 * (n * L + 1)" in stmt, "RAM52 cost bound changed")
-    check("GuardIn20Pre50 st L n u g rr" in stmt,
-          "RAM52 no longer starts from GuardIn20Pre50")
+    check(stmts["e43_global_runsW_all"] == RAM52_STATEMENT,
+          "the RAM52 source statement changed")
 
 
 def verify_main(text: str) -> None:
@@ -272,6 +287,10 @@ def verify_map(text: str) -> None:
     for key in ("AUDIT", "AUDIT-STATUS", "NOTE", "STATUS"):
         check(len(fields[key]) == 1, "E43 has %d %s lines" % (len(fields[key]), key))
     check(fields["LABEL"][0] == "OPEN", "E43 label is no longer OPEN")
+    check(fields["AUDIT"][0] == REVIEW,
+          "E43 AUDIT does not cite the q58 review")
+    check(fields["AUDIT-STATUS"][0].strip("<>") == REVIEW_VERDICT,
+          "E43 AUDIT-STATUS is not the q58 review verdict")
     check(fields["NOTE"][0] ==
           "[lean-506-guard-q58-506.md](lean-506-guard-q58-506.md) §3. E43",
           "E43 NOTE does not cite the q58 note")
@@ -387,6 +406,16 @@ def mutations() -> None:
     reject(verify_layout, mutated(layout, "import AssemblyP1.Noisy5BLGuardRAM52\n",
                                   "import AssemblyP1.Noisy5BLGuardRAM51\n"),
            "import")
+    reject(verify_layout, layout.replace(
+        "theorem exists_guardIn20Pre50",
+        "lemma extra_lemma : True := trivial\n\ntheorem exists_guardIn20Pre50", 1),
+        "unpinned lemma")
+
+    # the source statement in RAM52 is pinned exactly
+    ram52 = RAM52.read_text()
+    reject(verify_ram52, mutated(ram52, "(hF : GateFacts n L u)",
+                                 "(hF : GateFacts n L (u + 1))"),
+           "RAM52 statement parameters")
 
     # registration mutations
     reject(verify_main, mutated(main,
@@ -411,6 +440,12 @@ def mutations() -> None:
     reject(verify_map, mutated(gap, "NOTE: [lean-506-guard-q58-506.md]",
                                "NOTE: [lean-506-guard-q57-506.md]"),
            "NOTE re-pointed")
+    reject(verify_map, mutated(gap, "AUDIT: " + REVIEW,
+                               "AUDIT: [lean-506-guard-q57-review-506.md]"
+                               "(lean-506-guard-q57-review-506.md) §Overall"),
+           "AUDIT re-pointed")
+    reject(verify_map, mutated(gap, "E43 stays OPEN**>>", "E43 is proved**>>"),
+           "AUDIT-STATUS weakened")
     reject(verify_map, mutated(gap, "LABEL: OPEN\n", "LABEL: CONDITIONAL\n"),
            "label")
 

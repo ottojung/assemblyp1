@@ -48,10 +48,11 @@ all-`L` runtime theorem `e43_global_runsW_all` in
 [Noisy5BLGuardRAM52.lean](../../AssemblyP1/Noisy5BLGuardRAM52.lean).
 
 Companion finite verifier: [verify_506_guard_q58.py](verify_506_guard_q58.py)
-(standard library only; no randomness; it parses the declarations and
-statements of the new module instead of matching substrings, pins the
-registration list, the E43 entry and the note, and runs a statement-level
-mutation suite).
+(standard library only; no randomness; it parses the declarations (theorems
+and lemmas) and statements of the new module and the source statement in
+`Noisy5BLGuardRAM52` instead of matching substrings, pins the registration
+list, the E43 entry (including its `AUDIT`/`AUDIT-STATUS` pair) and the note,
+and runs a statement-level mutation suite).
 
 ## 0. Result
 
@@ -146,11 +147,15 @@ E43 is the worst-case `O(nL)` runtime of the whole guard `Psi_U'` in the
 clean word-RAM model, including preprocessing and output.  This packet
 removes the input layout from the operational chain: `GuardIn20Pre50` is
 inhabited at `guardState` and the all-`L` theorem `e43_global_runsW_all` is
-applied there, so no runtime theorem of this chain has a layout hypothesis
-any more.  E43 stays OPEN because the sample-size choice `n >= 2^200 N`
-(or `n >= 2^205 N` at general `delta`), the existence of a feasible `N`,
-and the arithmetic admissibility `3 <= u`, `6 <= u` remain inputs of the
-assembled statements.
+applied there, so the all-`L` runtime theorem of this chain is now stated at
+a constructed initial state.  The conditional q55 theorem
+`e43_global_runsW_cond` still takes the full layout `GuardIn20W1`;
+`setup_runs50` produces it from `GuardIn20Pre50`, but this packet does not
+formalize that composition (it is superseded for runtime by
+`e43_global_runsW_all`).  E43 stays OPEN because the sample-size choice
+`n >= 2^200 N` (or `n >= 2^205 N` at general `delta`), the existence of a
+feasible `N`, and the arithmetic admissibility `3 <= u`, `6 <= u` remain
+inputs of the assembled statements.
 
 STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The general-delta form is gate_of_feasible_sample_general: for 0 < delta <= 1/8, B >= L and n >= 2^205 N, the gate holds at u = ceil(log2(1/delta)) + 2 (with gateFacts_of_feasible_sample_general), using the assembled NstarLB <= N. The remaining E43 inputs of this chain are the sample-size choice, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
 

@@ -31,8 +31,9 @@ sample-size choice `n >= 2^200 N`
 for any `0 < delta <= 1/8`, any `B >= L` and `n >= 2^205 N`, the gate holds
 at `u = ceil(log2(1/delta)) + 2`, using the assembled `NstarLB <= N`
 (`AssemblyP1.Noisy5LowerBoundAssembly.feasible5_NstarLB_le`).  The
-sample-size choice (and the admissibility `6 <= u` of the exact arithmetic)
-therefore remains the only E43 input of this chain; E43 stays OPEN.
+sample-size choice, the existence of a feasible `N` and the admissibility
+`6 <= u` of the exact arithmetic therefore remain the E43 inputs of this
+chain; E43 stays OPEN.
 
 No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`,
 `opaque` or `extern` is used.
@@ -118,8 +119,9 @@ theorem e43_global_runsW_all_layout {n L u : ℕ} (hF : GateFacts n L u)
 /-- **The whole guard from the read family at the constructed layout.**  The
 gate and `GateFacts` are derived from a feasible sample size `N` at
 `delta = 2^-u` and the sample-size choice `n >= 2^200 N`; the layout is
-`guardIn20Pre50_at`.  The only remaining E43 input of this chain is the
-sample-size choice (and the arithmetic admissibility `6 <= u`). -/
+`guardIn20Pre50_at`.  The remaining E43 inputs of this chain are the
+sample-size choice, the existence of a feasible `N` and the arithmetic
+admissibility `6 <= u`. -/
 theorem e43_global_runsW_all_from_sample {N n L u : ℕ} (hL2 : 2 ≤ L)
     (hu3 : 3 ≤ u) (hu6 : 6 ≤ u)
     (hN : AssemblyP1.Noisy5AdjacentLower.Feasible5 L L N ((1 / 2 : ℝ) ^ u))
