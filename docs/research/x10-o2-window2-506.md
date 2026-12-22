@@ -8,7 +8,11 @@ other noise rate is considered. No Lean, no manuscript change, no milestone
 completion.
 **`(SUP')` on all of `R2_open`, `(P-complete)` and `(P-sound)` on `R2_open`,
 `(PSOUND)`, `X8'`, `O2` and milestone 2 remain open; no leaf is upgraded.**
-This note is **not yet audited**. The support-recovery half
+Independent audit (2026-12-22):
+[x10-o2-window2-506-review.md](x10-o2-window2-506-review.md), overall PASS
+with repairs `R-O2W2-1..9`, applied below with dated notes; the
+identification lower bound in `SQ_cb` and the `O2`/`E13` labels stay
+`OPEN`. The support-recovery half
 `(DET)`/`(MAR)`/guard/`(I)` is not addressed.
 
 This note works the recommended next packet (a) of
@@ -56,8 +60,8 @@ and exact arithmetic only; it checks no analytical proof of this note.
 
 | # | Packet item | Verdict |
 |---|---|---|
-| 1 | Close the two-sided window for the constant of `h*(L)`: matching upper and lower bounds, or narrow one side with an exact argument and state the exact new window | **NOT CLOSED in the full model; CLOSED in the codebook model `SQ_cb`.** In `SQ_cb` (Definition 2.1, the model in which the per-position steps of the audited proof of `(5.3)` are exact) the identification bound is proved and its exact value is `mu0`: every algorithm with success `>= 1/2` has expected cost at least `(mu0 - o(1)) h^alpha s^(1-alpha)/phi*` (Theorem 3.4), and `OPT-BLK` attains `mu0` (imported audited, Theorem 3.5). Hence the exact constant of `SQ_cb` is `phi*/mu0 = 0.5085...` (Corollary 3.6), and the two-sided window of the predecessor `[0.508, 1.233]` is the single point `phi*/mu0` in `SQ_cb`. For the full model the window is **not narrowed**: the transfer is blocked at the near-window cluster (Theorem 4.3), and the separated far set alone has exact mean `0.118... < 1` (Theorem 4.2), so it cannot give the needed `o(1)` one-hit bound. `h*(L)`'s window stays `[phi*/mu0, phi*/ln 2] = [0.508..., 1.231...]` (imported audited Theorem 3.3 of [x10-o2-constant-506.md](x10-o2-constant-506.md), with `R-O2C-*`). |
-| 2 | If the exact constant is unreachable, the exact obstruction with exact values at the tightest instance | **DELIVERED** in Section 4: the obstruction is the near-window cluster (the `O(L)` indices `y` with `|y - x*| < L-2`), whose membership events are conditioned on the source window and hence are not a product over queries. Exact values: the expected cluster count after a hit of total length `P` is `sum_{j=1}^{d} prod_i (1 - (3/2) j/d)^{p_i}`, which at `P = s` and `d = L` is asymptotic to `2L/(3P) = Omega(1)` (Theorem 4.3); at `L = 400`, `p = 6` it is exactly `48204694267564097/1278278045691904 = 37.71... > 37`, while at `h = 1200` the separated far set has `|Y| = 1` (computed exact, verifier Block F). |
+| 1 | Close the two-sided window for the constant of `h*(L)`: matching upper and lower bounds, or narrow one side with an exact argument and state the exact new window | **NOT CLOSED in the full model; in the codebook model `SQ_cb` only the algorithm side is proved (R-O2W2-3, R-O2W2-4).** In `SQ_cb` (Definition 2.1, the model in which the per-position steps of the audited proof of `(5.3)` are exact) `OPT-BLK` attains `mu0` (imported audited, Theorem 3.5), so `h*_cb(L)^alpha (log_4 h*_cb(L))^{1-alpha}/L >= phi*/mu0 - o(1)`. The matching identification bound `(mu0)` is **not proved**: the delivered Theorem 3.4 uses the false Lemma 2.3 (R-O2W2-2, R-O2W2-3), so the exact constant of `SQ_cb` is **OPEN** and the predecessor window `[0.508, 1.233]` is narrowed only on its left side there. For the full model the window is **not narrowed**: the transfer is blocked at the near-window cluster (Theorem 4.3), and the separated far set alone has exact mean `0.118... < 1` (Theorem 4.2), so it cannot give the needed `o(1)` one-hit bound. `h*(L)`'s window stays `[phi*/mu0, phi*/ln 2] = [0.508..., 1.231...]` (imported audited Theorem 3.3 of [x10-o2-constant-506.md](x10-o2-constant-506.md), with `R-O2C-*`). |
+| 2 | If the exact constant is unreachable, the exact obstruction with exact values at the tightest instance | **DELIVERED** in Section 4: the obstruction is the near-window cluster (the `O(L)` indices `y` with `|y - x*| < L-2`), whose membership events are conditioned on the source window and hence are not a product over queries. Exact values (with R-O2W2-5..7): the expected cluster count after a hit of total length `P` is `sum_{j=1}^{d} prod_i (1 - (3/2) j/d)^{p_i}` (exact for the averaged formula, not for the model expectation, R-O2W2-6), which at `P = s` and `d >= s` is asymptotic to `2L/(3P) = Omega(1)` (Theorem 4.3); at `L = 400`, `p = 6` it is exactly `48204694267564097/1278278045691904 = 37.71... > 37`, while at `h = 1200` the separated far set has `|Y| >= 1` (computed exact, verifier Block F). The `0.118` mean is at a one-hit transcript with disjoint queries and its Jensen consequence is repaired in R-O2W2-5. |
 | 3 | State exactly what is proved and what remains for `O2` | **DELIVERED** in Section 5 and the Ledger. `O2` stays **OPEN**: no branch is constructed, `(P-complete)` and `(P-sound)` on `R2_open` are untouched, and everything here is the `SQ` subset-query model on the uniform-truth ensemble, not the minimax threshold. |
 
 Nothing open is called proved. No lower bound for general `O(nL)` word-RAM
@@ -220,6 +224,17 @@ and the second factor is `Xi(T) * prod_i [(1-beta_i)/beta_i]^{1{x in A_i}}`.
 Multiplying gives `P(m) Xi(T) prod_{i: x in A_i} lam_i(1-beta_i)/((1-lam_i)beta_i)`.
 `[]`
 
+R-O2W2-1 (audit, 2026-12-22). The displayed factorization as written
+(`P(m) Xi(T) prod_{i: x in A_i} rho_i`) is **false**: the exact identity
+carries the `x`-independent factor `prod_i (1-lam_i)/(1-beta_i)`,
+`P(T | x*=x) = P(m) Xi(T) [prod_i (1-lam_i)/(1-beta_i)] prod_{i: x in A_i} rho_i`
+(exact counterexample `h = 2`, `d = 1`, `m = (0)`, `P = {0}`, `w = (0)`,
+`A = {0}`: the true value is `57/80` at `x*=0`, the displayed one `171/16`;
+audit verifier Block C). The consequence `P(x*=x | T) = R_x/sum R` is
+correct, because the missing factor does not depend on `x`. (Also,
+Definition 2.1 says "fix `x*`", while the posterior `P(x*=x | T)` treats it
+as uniform; the convention should be stated.)
+
 **Lemma 2.2 (source weights dominate). [proved]** `lam_i <= q_i = (19/20)^{p_i}`,
 with equality iff `w_i = m|_{P_i}`. Hence
 `rho_i <= rho_i^max = q_i(1-beta_i)/((1-q_i)beta_i)`, and `rho_i^max >= 1`
@@ -239,6 +254,18 @@ P(success) = E[ R_{x*} / sum_y R_y ] = E[ 1 / (1 + sum_{y != x*} R_y/R_{x*} ) ] 
 *Proof.* The output is a function of the transcript; given the transcript, the
 probability that it equals `x*` is the posterior mass `R_out/sum R`, and
 success means `out = x*`. `[]`
+
+R-O2W2-2 (audit, 2026-12-22). The identity `P(success) = E[R_{x*}/sum R]` is
+**false**. The proof's first sentence gives `P(success) = E[R_out/sum R]`;
+equality with `E[R_{x*}/sum R]` holds only if the output is sampled from the
+posterior. For the optimal (posterior-maximizing) output,
+`P(success) = E[max_x R_x/sum R] >= E[R_{x*}/sum R]`, with strict inequality
+in general: exact enumeration gives `P(success) = 419/640` against
+`E[R_{x*}/sum R] = 157459/249400` at `h = 4`, `d = 2`, `m = (0,1)`, one query
+`P = {0}`, `w = (0)`, and `17/20` against `243/290` at `h = 2`, `d = 1`
+(audit verifier Block C). Hence the one-hit bound of Lemma 3.1 bounds the
+success of posterior sampling, not the success of an arbitrary `SQ`
+algorithm.
 
 Lemma 2.2 shows `w_i = m|_{P_i}` maximizes `lam_i` (hence `rho_i`). The rest
 of the note assumes the canonical choice `w_i = m|_{P_i}`, for which
@@ -278,6 +305,15 @@ P(|A_{i1}| < h beta/2) <= Var(X)/(EX - h beta/2)^2 <= 4/(h beta) ,
 E[1/|A_{i1}|] <= 2/(h beta) + 4/(h beta) = 6/(h beta) .      []
 ```
 
+R-O2W2-8 (audit, 2026-12-22). The last Chebyshev step needs `h beta >= 4`:
+`Var/(EX - h beta/2)^2 = (h-1)(1-beta)/((h/2-1)^2 beta) <= 4/(h beta)` is
+equivalent to `h beta (h-1) >= 3h - 4`, which follows from `h beta >= 4`; it
+fails at `h = 1200`, `beta = 1/1200`, where the exact ratio is
+`4(h-1)^2/(h-2)^2 > 4/(h beta)` (audit verifier Block D). For `h beta <= 4`
+the conclusion `E[1/|A|] <= 6/(h beta)` holds trivially
+(`E[1/|A|] <= 1 <= 6/(h beta)`). By R-O2W2-2 the lemma bounds
+`E[R_{x*}/sum R]`, not the success probability.
+
 **Lemma 3.2 (long queries are paid for). [proved]** For a query with
 `p_i > s`, `q_i <= h^{-alpha}` and `cost_i >= p_i > s`; hence
 `sum_{p_i > s} q_i <= C h^{-alpha} / s` for total cost `C`.
@@ -307,7 +343,8 @@ with `phi(c) = 4^{-alpha c}/(1+4^{-c})` and
 correction `(1+R)^{-1} = 1 + O((|c|+log_4 s)/s)` is handled by the three-region
 argument of Theorem 2.2 there. `[]`
 
-**Theorem 3.4 (identification lower bound in `SQ_cb`). [proved]** In
+**Theorem 3.4 (identification lower bound in `SQ_cb`). [not proved as
+delivered; the lower bound is OPEN, R-O2W2-3]** In
 `SQ_cb`, for every algorithm with pairwise disjoint block queries, expected
 cost `C` and success at least `1/2`:
 
@@ -342,6 +379,17 @@ The independent indicators have `P(N >= 2) = 1 - prod_i(1-q_i)
 forces `M >= mu0 - o(1)`, and Lemma 3.3 gives
 `C >= M h^alpha s^{1-alpha}/phi* (1-o(1))`. `[]`
 
+R-O2W2-3 (audit, 2026-12-22). The proof is **not valid**: the one-hit term
+uses `P(success | one hit at i1) <= E[R_{x*}/sum R | one hit at i1]`, which
+is false (R-O2W2-2). The identification lower bound is therefore **OPEN**;
+what the note proves on this side is nothing beyond the imported upper bound
+of Theorem 3.5. Two further slips: `q_i/(h beta_i) = h^{-alpha-1}
+4^{(1-alpha)p_i}` is at most `h^{-alpha}` for `p_i <= s` (not
+`h^{-2alpha}`), and the short sum is still `6 M e^{-M} h^{-alpha} = o(1)`;
+and the theorem is stated for pairwise disjoint block queries only, while
+`h*_cb` ranges over all `SQ` algorithms, so Corollary 3.6 would also need a
+normal-form argument that is not supplied.
+
 **Theorem 3.5 (the algorithm attains `mu0`). [imported audited]** Theorem
 3.1 of [x10-o2-constant-506.md](x10-o2-constant-506.md) (with `R-O2C-2`,
 `R-O2C-3`) defines `OPT-BLK` with `t = ceil(mu0/q)` disjoint blocks at the
@@ -350,17 +398,20 @@ maximizing `p` and proves expected cost at most
 at least `1/2 - o(1)`. Its analysis uses only the marginals of Definition
 2.1, so it applies verbatim in `SQ_cb`.
 
-**Corollary 3.6 (exact constant of `SQ_cb`). [proved from Theorems 3.4,
-3.5]** Define `h*_cb(L)` by Definition 1.3 with `SQ` replaced by `SQ_cb` and
+**Corollary 3.6 (exact constant of `SQ_cb`). [upper side proved from
+Theorem 3.5; lower side NOT proved, R-O2W2-3, R-O2W2-4]** Define `h*_cb(L)`
+by §1.3 with `SQ` replaced by `SQ_cb` and
 `c_cb(L) = h*_cb(L)^alpha (log_4 h*_cb(L))^{1-alpha}/L`. Then
 
 ```
-c_cb(L) -> phi*/mu0 = 0.50859... (computed float; the statement is the limit)
+c_cb(L) -> phi*/mu0 = 0.50859...   (NOT proved; only c_cb >= phi*/mu0 - o(1) is)
 ```
 
-and the two-sided window `[phi*/mu0, phi*/ln 2]` of (3.3) is the single point
-`phi*/mu0` in `SQ_cb`. In cost units the exact constant is `mu0`: it is
-`1 - e^{-mu}(1+mu) = 1/2`'s root, not `ln 2` and not `1`.
+and the two-sided window `[phi*/mu0, phi*/ln 2]` of (3.3) would be the single
+point `phi*/mu0` in `SQ_cb`; only its left endpoint is established
+(R-O2W2-4). In cost units the algorithm's constant is `mu0`:
+`1 - e^{-mu}(1+mu) = 1/2`'s root, not `ln 2` and not `1`; whether it is the
+exact constant is **OPEN**.
 
 *Proof.* Theorem 3.5 gives `h*_cb(L) >= h` for every `h` with cost at most
 `L`, i.e. `c_cb >= phi*/mu0 - o(1)`. Theorem 3.4 gives the reverse bound at
@@ -368,13 +419,24 @@ and the two-sided window `[phi*/mu0, phi*/ln 2]` of (3.3) is the single point
 (Theorem 3.4 of [x10-o2-threshold-506.md](x10-o2-threshold-506.md) with
 `R-O2T-7`). `[]`
 
-**Remark 3.7.** The predecessor's Theorem 4.3 (`R-O2C-5`) proved `mu0`
-optimal only within the single-scale vote family. Corollary 3.6 proves it
-optimal among all disjoint-block algorithms of `SQ_cb`, because the
-identification step replaces the hit-based bound `P(some hit)` by the
-posterior mass: one hit leaves `h beta_i` candidates of weight at least
-`R_{x*}`. The gap `mu0/ln 2 = 2.42...` between the two techniques is exactly
-this identification factor.
+R-O2W2-4 (audit, 2026-12-22). Only `c_cb(L) >= phi*/mu0 - o(1)` follows
+(from Theorem 3.5); the reverse inequality needs the unproved Theorem 3.4
+(R-O2W2-3), so the exact constant of `SQ_cb` is **OPEN**. The proof also
+cites `R-O2T-7` for `L/h*_cb(L) -> 0`: that sandwich is for `h*(L)` of the
+model `SQ`, not `h*_cb`; the direction actually needed follows from Theorem
+3.5 itself (`h*_cb >= c (L/log L)^{1/alpha}`). Finally Theorem 3.5 gives
+success `1/2 - o(1)`, not `1/2`, so `h*_cb` is controlled at cost
+`(1+o(1)) L`; the window constant is unchanged.
+
+**Remark 3.7 (narrowed by R-O2W2-3).** The predecessor's Theorem 4.3
+(`R-O2C-5`) proved `mu0` optimal only within the single-scale vote family.
+The delivered Corollary 3.6 claimed to prove it optimal among all
+disjoint-block algorithms of `SQ_cb`; that is **not proved** (R-O2W2-3):
+the identification step would replace the hit-based bound `P(some hit)` by
+the posterior mass, but one hit leaves `h beta_i` candidates of weight at
+least `R_{x*}`, and the posterior mass at `x*` is not the success
+probability (R-O2W2-2). The gap `mu0/ln 2 = 2.42...` between the two
+constants is the size of the identification factor; closing it is **OPEN**.
 
 ## 4. The circular uniform ensemble: the transfer and its obstruction
 
@@ -426,6 +488,24 @@ independently across `i` and across `y in Y`, so `E[R_y] = Phi`; dividing by
 L phi*/mu0` by the normalization, and
 `e^{mu0}(4^{-c*})^{1-alpha} = e^{mu0}4^{-(1-alpha)c*}`. `[]`
 
+R-O2W2-5 (audit, 2026-12-22). (a) The formula
+`E[sum_{y in Y} R_y/R_{x*}] = |Y| Phi/prod_{i in H} rho_i` with
+`Phi = prod_i (1+(rho_i-1)beta_i)` needs the query position sets `P_i`
+pairwise disjoint (true for `OPT-BLK`, the application); for overlapping
+`P_i` the exact expectation is not the product: at `h = 3`, `d = 2`,
+`P_1 = {0}`, `P_2 = {0,1}`, `w_1 = (0)`, `w_2 = (0,0)` it is
+`r_1 r_2/16 + 3 r_1/16 + 12/16`, not
+`(1+(r_1-1)/4)(1+(r_2-1)/16)` (audit verifier Block E).
+(b) The limit is evaluated on a **one-hit** transcript (`P = p*`), not at a
+general `H`; the display should say so. (c) The Jensen sentence is **wrong**:
+Jensen gives `E[1/(1+sum_{y in Y} R_y/R_{x*})] >= 1/(1+0.118...) = 0.894...`,
+and `R_{x*}/sum R <= 1/(1+sum_Y)` pointwise, so no lower bound on
+`E[R_{x*}/sum R]` follows. It would contradict Lemma 3.1 at the same
+normalization: `h beta_{p*} = s 4^{-c*}` with `4^{c*} in (26,27)`, so
+`6/(h beta) < 162/262 = 0.618 < 0.894 = 500/559` at `s = 262`. The correct
+conclusion is that the separated far set alone cannot prove the `o(1)`
+one-hit bound.
+
 **Theorem 4.3 (the cluster obstruction). [proved; exact counts]** For
 `j = 1,...,d` let `ends(j) = {1,...,j} union {d-j+1,...,d}` be the symmetric
 difference between the middle at `x*` and the middle at `x* + j` (cyclic).
@@ -454,8 +534,19 @@ one window length.
 agrees with `z_{x*}` outside `ends(j)`; on `P_i cap ends(j)` it is uniform and
 matches `w_i` with probability `1/4` per position, independently. `[]`
 
+R-O2W2-6 (audit, 2026-12-22). (a)
+`E_P[4^{-|P cap ends(j)|}] = (1-(3/2)j/d)^p` is exact for `P` drawn with
+replacement; for a uniform `p`-subset it is a hypergeometric expectation,
+which differs (`d = 4`, `p = 2`, `j = 1`: exactly `11/32` against `25/64`;
+audit verifier Block F). The asymptotic
+`sum_j (1-(3/2)j/d)^P ~ 2d/(3P)` is unchanged. (b) "`d = L = Theta(s)`" is
+false for every `h in R2`: `h` can be `Theta(L)`, so `s = log_4 h` is only
+`Theta(log L)`; the count is `Omega(1)` for `P = O(s)` and `d >= s`. (c) The
+pinned rational at `L = 400`, `p = 6` is the exact value of the displayed
+formula, not of the model expectation.
+
 **Obstruction 4.4 (what is missing, exactly).** Let `Near(x*)` be the
-`2(L-2)` indices at distance `< L-2` from `x*`. The proof of Lemma 3.1 in the
+`2(L-3)+1 = 2L-5` indices at distance `< L-2` from `x*` (R-O2W2-7). The proof of Lemma 3.1 in the
 circular model needs a lower bound on `sum_{y != x*} R_y/R_{x*}`. The two
 computable parts are:
 
@@ -482,14 +573,21 @@ exact constant `mu0` needs `(NEAR)` with `c = 1 - o(1)` uniformly along
 `h = h*(L)`. Neither is proved here. `(NEAR)` is a statement about the
 circular ensemble; in `SQ_cb` it is Lemma 3.1.
 
+R-O2W2-7 (audit, 2026-12-22). The indices `y` with `|x*-y| < L-2` (the
+windows overlapping `z_{x*}`) number `2(L-3)+1 = 2L-5 = 795` at `L = 400`,
+not `2(L-2) = 796`. The packet verifier's check `2*(L-2) == 796` is
+arithmetic on the definition, not a model count.
+
 ## 5. What is proved, imported, finite, open
 
-**Proved here.** Lemma 2.1 (posterior weight identity in `SQ_cb`); Lemma 2.2;
-Lemma 2.3; Lemma 3.1 (one-hit bound, disjoint blocks); Lemma 3.2; Lemma 3.3
-(efficiency, exact maximum); Theorem 3.4 (identification lower bound in
-`SQ_cb`); Corollary 3.6 (exact constant of `SQ_cb`); Lemma 4.1 (far-index
-structure); Theorem 4.2 (separated-set mean `0.118`); Theorem 4.3 (cluster
-counts).
+**Proved here.** Lemma 2.1 (posterior identity in `SQ_cb`; the displayed
+factorization is repaired by R-O2W2-1); Lemma 2.2; Lemma 3.1 (one-hit
+posterior-mass bound, disjoint blocks, R-O2W2-8); Lemma 3.2; Lemma 3.3
+(efficiency, exact maximum); Lemma 4.1 (far-index structure); Theorem 4.2
+(separated-set mean `0.118` at a one-hit transcript with disjoint queries,
+R-O2W2-5); Theorem 4.3 (cluster counts, R-O2W2-6). **Not proved:** Theorem
+3.4 (identification lower bound in `SQ_cb`, R-O2W2-3) and hence the lower
+side of Corollary 3.6 (R-O2W2-4); Lemma 2.3 is false (R-O2W2-2).
 
 **Imported audited (or at the recorded repaired scope).** The benchmark,
 `C_506`, `R2`, `K`, `N*` (composition3 §1); `R2_small` and `G_tau`
@@ -508,7 +606,9 @@ constants at `s = 256, 1024, 4096`; Block E the separated-set constant
 `0.118` in `(0.117, 0.119)`; Block F the cluster and overlap counts; Block G
 mutations.
 
-**Open.** `(NEAR)` and with it the exact constant of `h*(L)`; the exact
+**Open.** The identification lower bound `(mu0)` in `SQ_cb` (Theorem 3.4,
+R-O2W2-3) and the exact constant of `SQ_cb`; `(NEAR)` and with it the exact
+constant of `h*(L)`; the exact
 minimum of `s` in the support-recovery line (`R-O2SR`); the minimax/worst-case
 threshold; adaptive subset queries; comparison-augmented queries; the
 support-recovery half; `(SUP')` on `R2_open`; `(P-complete)` and `(P-sound)`
@@ -555,12 +655,12 @@ mutation block). Blocks:
 of `h*(L)` be closed by an identification-based lower bound, or what exactly
 obstructs it?
 
-**Result.** Not closed in the full model; closed in the codebook model. In
-`SQ_cb` the identification bound is proved and the exact constant is
-`phi*/mu0`: every algorithm with success `>= 1/2` has cost at least
-`(mu0-o(1)) h^alpha s^{1-alpha}/phi*` (Theorem 3.4) and `OPT-BLK` attains
-`mu0` (Theorem 3.5, imported audited), so `c_cb(L) -> phi*/mu0 = 0.5085...`
-(Corollary 3.6). For the circular uniform ensemble the transfer is blocked at
+**Result.** Not closed in the full model; in the codebook model `SQ_cb` only
+the algorithm side is proved. `OPT-BLK` attains `mu0` (Theorem 3.5, imported
+audited), so `c_cb(L) >= phi*/mu0 - o(1)`; the matching identification lower
+bound `(mu0)` is **OPEN**, because the delivered proof uses the false Lemma
+2.3 (R-O2W2-2, R-O2W2-3), so `c_cb(L) -> phi*/mu0` is **not** proved
+(Corollary 3.6 narrowed by R-O2W2-4). For the circular uniform ensemble the transfer is blocked at
 the near-window cluster: the separated far set has exact mean
 `0.118... < 1` (Theorem 4.2), so it cannot even prove a constant one-hit
 bound by a moment argument, while the `2(L-2)` near indices have an
@@ -570,8 +670,10 @@ are not products over queries (Obstruction 4.4). The missing statement
 `[phi*/mu0, phi*/ln 2] = [0.508..., 1.231...]` and `O2` stays **OPEN**.
 
 **Epistemic class.** Proved here: the `SQ_cb` posterior identity, the
-one-hit Chebyshev bound, the `SQ_cb` exact-constant theorem, the far-index
-structure, the separated-set mean and the cluster count. Imported audited:
+one-hit Chebyshev bound on the posterior mass (R-O2W2-8), the far-index
+structure, the separated-set mean and the cluster count; the `SQ_cb`
+identification lower bound is **OPEN** (R-O2W2-3) and the exact constant of
+`SQ_cb` is not established (R-O2W2-4). Imported audited:
 the benchmark, `SQ`, `(5.3)`, the sharp maximum, `OPT-BLK`, the `ln 2`
 lower bound, the window, `h*(L)`, the sandwich. Computed exact: the
 verifier's certified intervals and pinned rationals. Computed float
