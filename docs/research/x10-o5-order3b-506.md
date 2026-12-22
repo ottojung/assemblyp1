@@ -293,9 +293,10 @@ None is retried here; each is recorded so a later packet does not repeat it.
 
 * *The tree/union family*: capped at `K` by (I-O3) Theorem 2.3; the exact
   maximum over the computed edge set is `0.006371298`, `2.5%` of `K_req`.
-* *The near-near three-origin input*: exactly `0.004772078` at `F1_140`, the
-  largest near-near edge is `4.778e-5`
-  ([x10-o5-order3-506.md](x10-o5-order3-506.md) Section 4); exhausted there.
+* *The near-near three-origin input*: exactly `0.004772078` at `F1_140`
+  ([x10-o5-order3-506.md](x10-o5-order3-506.md) Section 4), the largest
+  near-near edge below `5 x 10^{-5}` (computed here in `[E]`); exhausted
+  there.
 * *The three-term Bonferroni certificate*: needs `S_3 < S_2 - K_req`; the pair
   side gives `S_2 - K_req >= 0.009032` and the triple side gives
   `S_3 >= 0.006262`, with no upper bound on `S_3` (Section 4).

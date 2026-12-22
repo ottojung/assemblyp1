@@ -46,7 +46,7 @@ from verify_506_x10_o5_order3 import F1_140, hit_prob, pair_prob, j3, near_near
 
 CHECKS = 0
 FAILS = []
-EXPECTED_CHECKS = 574
+EXPECTED_CHECKS = 575
 
 P_LOC = FS.P_LOC
 LN2_LO, LN2_HI = FS.LN2_LO, FS.LN2_HI
@@ -304,10 +304,14 @@ def block_tree():
     far = [d for d in range(1, L) if cyc(d, 0, L) >= 31]
     t0 = time.time()
     edges = []
+    nn_weights = []
     for i, a in enumerate(near):
         for b in near[i + 1:]:
-            edges.append((j3(wd, a, b), a % L, b % L))
+            wt = j3(wd, a, b)
+            nn_weights.append(wt)
+            edges.append((wt, a % L, b % L))
     n_nn = len(edges)
+    check(max(nn_weights) < Fr(5, 100000), "[E] largest near-near edge below 5e-5")
     for a in near:
         for b in range(1, L):
             if b in near_set:
