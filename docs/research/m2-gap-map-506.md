@@ -1720,11 +1720,40 @@ numerators `0/401` against the exact `4164745301` boundary at `L = 400`),
 and `S_401` lies in `A3*`, not in `TB`. On the next front the merged petals
 work did not close it: Theorem 5.1 of the note proves that a two-petal word
 with `V(Y)` not contained in `V(C)` is not `(L-1)`-balanced, so
-`r0 <= L-1`; hence every two-petal truth has `r0 <= L-1`, every two-petal
-`TB` truth has `4 <= r0 <= L-1`, and the two-petal part of the `r0 = L`
+`r0 <= L-1`; hence every two-petal truth has `r0 <= L-1`, a two-petal
+`TB` truth has `3 <= r0 <= L-1` (with `4 <= r0` when it is triple-balanced,
+in particular at `L = 400`), and the two-petal part of the `r0 = L`
 band is empty. The shared-one exclusion at `p, q >= L`, length rigidity and
 `TB cap C_506` stay **OPEN**; no branch, selector or constant changes;
 `O1` stays **OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-22, O1 `S_401` witness + two-petal vertex-count
+audit).** Independent audit
+[x10-o1-s401-506-review.md](x10-o1-s401-506-review.md) §0. Verdicts of
+[x10-o1-s401-506.md](x10-o1-s401-506.md) (verifier written for the audit,
+[verify_506_x10_o1_s401_audit.py](verify_506_x10_o1_s401_audit.py), `1327`
+exact checks with a pinned total, about `11` s and `38` MB peak RSS; the
+packet verifier reruns green at `100` checks, about `8` s): Overall for merge
+into `optimal-noisy`: **PASS with repairs** R-O1S4-1-R-O1S4-5 (applied on
+this audit branch); every packet item passes after the repairs and O1 stays
+**OPEN**. The witness data, the bouquet structure, the `CCC (0,1,3)`
+certificate (`e = 0`, `d_h = 1`, `N_P = 401`,
+`Var_P = 3440592013777/12243868844032`,
+`560 Var_P L/C' = 430074001722125/8559084687109820416 < 1`), the
+`4164745301` vertex boundary and the exhaustive `B(2,3)`/`B(2,4)` counts
+(`19`/`179` cycles, `555`/`67467` instances, `0` balanced) all reproduce
+independently, and Theorem 5.1 is re-derived. The repairs are: R-O1S4-1
+`r0 >= 4` for a two-petal `TB` truth only when it is triple-balanced (R-TB1;
+automatic at `L = 400`); R-O1S4-2 the `|Y| = 1` case added to Corollary
+5.2's proof; R-O1S4-3 Sec. 5.2 qualified by the sub-threshold `p != q` case
+of R-O1PE-1; R-O1S4-4 the share import qualified by triple balance (R-S3);
+R-O1S4-5 `C_Q`, `Qmax` and `C = 2^4149` are imported, not recomputed in
+`[A]`. Nothing is upgraded: `TB cap C_506` is neither shown empty nor
+nonempty, the shared-one exclusion at `p, q >= L`, length rigidity, the
+general `r0 <= L-1` (R-O1P-1) and `J* = TB` stay **OPEN**, ENTRY E10 stays
+`LABEL: OPEN`, no branch, selector or constant changes, `O1` stays **OPEN**
+on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
+is no `axiom`/`sorry`/`admit`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
