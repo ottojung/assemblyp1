@@ -172,7 +172,10 @@ Free memory was checked before each build, and the disk stayed above the
 6 GB floor (7.7 GB free after the builds).
 
 * `lake build AssemblyP1.Noisy5BLGuardCapstone` completes
-  (`Build completed successfully (9440 jobs)`).
+  (`Build completed successfully (9440 jobs)`); `lake env lean
+  -DwarningAsError=true` on the module succeeds with no warning.  (`lake
+  build --wfail` on the module stops during replay at the pre-existing
+  unused-variable warning of `Noisy5BLGuardRAM43`, not in this module.)
 * `lake env lean` on a probe importing the module prints for
   `e43_guardSampleSize_general` and `vumFits_at_u34_of_gateSmall_any` only
   `[propext, Classical.choice, Quot.sound]`.
@@ -227,6 +230,7 @@ Free memory was checked before each build, and the disk stayed above the
   `B > L` feasible-`N` existence (milestone 2); or derive the general
   sample-size choice `n >= 2^205 sampleSize L delta`.
 - **Branch and commit.** `research/506-s50-leanq60-20261222`, based on
-  `origin/optimal-noisy` (`71992ea6`).  The module and its registration are
-  commit `a1c60371`; the note, verifier and E43 update follow, and the branch
-  tip carries the final revision of this note.
+  `origin/optimal-noisy` (`71992ea6`, merged with `a873b406` before the
+  final push).  The module and its registration are commit `a1c60371`; the
+  note, verifier and E43 update are `7a8b746d`; the branch tip carries the
+  final revision of this note.
