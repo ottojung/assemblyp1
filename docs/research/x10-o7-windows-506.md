@@ -87,7 +87,7 @@ both truths are invariant under `w_j -> w_{j'}`, hence `phi_x(w_j)` and
 `u_g(w_j,7/8)` do not depend on `j`.* Write `ell*_mid = u_g(w_1,7/8)`.
 
 *Proof (R-O7WD-2: the earlier proof rotated the truth, which does not act on
-the read coordinates; exact counterexample `q_g(AAAC) != q_g(CAAA)` at
+the read coordinates; exact counterexample `q_g(AAAC) != q_g(AACA)` at
 `L = 4`).* Every length-`L` window of `g_L` is `A^{L-2}` in its middle, so the
 window multiset `{A^L x 13} u {w_j x 2 : 1 <= j <= L-2} u {w_0, w_{L-1}} u
 {B}` is invariant under every permutation of the middle positions `1..L-2`
@@ -372,7 +372,7 @@ constants and Theorem W1 were independently reproduced.
   sentence for `(MinL)`/`(Orth)` are withdrawn; both stay OPEN.
 - **R-O7WD-2.** Lemma E1's proof rotated the truth, which leaves the read law
   unchanged but does not map `w_j` to `w_{j+1}` on the read side; exact
-  counterexample at `L = 4`, `q_g(AAAC) != q_g(CAAA)`. Replaced by the proof
+  counterexample at `L = 4`, `q_g(AAAC) != q_g(AACA)`. Replaced by the proof
   from the invariance of the truth's window multiset under permutations of
   the middle positions (every window of `g_L` is `A^{L-2}` in the middle).
   The conclusion is verified finite for `L = 3..15` as well.
