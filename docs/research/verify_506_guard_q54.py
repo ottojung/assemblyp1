@@ -242,9 +242,9 @@ REG_50 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM50.GuardIn20Pre49.toGuardIn20Pre50",
 ]
 
-# The verdict of the q53 review, still quoted by the E43 gap-map entry.
+# The verdict of the q54 review, quoted by the E43 gap-map entry.
 REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
-                  "**PASS with repairs R-Q53-1..7, E43 stays OPEN**")
+                  "**PASS with repairs R-Q54-1..2, E43 stays OPEN**")
 
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
              "partial", "extern", "implemented_by", "opaque"]
@@ -342,11 +342,11 @@ def verify(ram50: str, main: str, gap: str, note: str) -> None:
           "the E43 label is not OPEN")
     maudit = re.search(r"^AUDIT: (.*)$", block43, re.M)
     check(maudit is not None and norm(maudit.group(1)) ==
-          "[lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md) §Overall",
-          "the E43 AUDIT does not cite the q53 review")
+          "[lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall",
+          "the E43 AUDIT does not cite the q54 review")
     mast = re.search(r"^AUDIT-STATUS: <<(.*)>>$", block43, re.M)
     check(mast is not None and norm(mast.group(1)) == norm(REVIEW_VERDICT),
-          "the E43 AUDIT-STATUS is not the q53 review verdict")
+          "the E43 AUDIT-STATUS is not the q54 review verdict")
     check(re.search(r"^## 3\. E43$", note, re.M) is not None,
           "the note has no section 3 'E43' for the E43 NOTE citation")
     mstat = re.search(r"^STATUS: <<(.*)>>$", block43, re.M)
@@ -462,9 +462,14 @@ def run_mutations(ram50: str, main: str, gap: str, note: str) -> None:
                 note, "E43 STATUS changed")
     expect_fail(ram50, main,
                 in_e43(lambda b: b.replace(
-                    "AUDIT: [lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md) §Overall",
-                    "AUDIT: [lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall", 1), gap),
+                    "AUDIT: [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall",
+                    "AUDIT: [lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md) §Overall", 1), gap),
                 note, "E43 AUDIT re-pointed")
+    expect_fail(ram50, main,
+                in_e43(lambda b: b.replace(
+                    "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q54-1..2, E43 stays OPEN**>>",
+                    "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**>>", 1), gap),
+                note, "E43 AUDIT-STATUS weakened")
     expect_fail(ram50, main,
                 in_e43(lambda b: b.replace(
                     "NOTE: [lean-506-guard-q54-506.md](lean-506-guard-q54-506.md) §3. E43",

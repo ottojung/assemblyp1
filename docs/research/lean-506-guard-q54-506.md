@@ -191,8 +191,9 @@ pre-existing dependency warning.
 - **Epistemic class.** Kernel-checked Lean (`Noisy5BLGuardRAM50` built
   against a locally rebuilt prefix; every registered endpoint reports only
   axioms among `[propext, Classical.choice, Quot.sound]`), plus a structural
-  and statement-level check of the parsed declarations in the verifier.  Not
-  yet independently reviewed.
+  and statement-level check of the parsed declarations in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20`; the scope lock of
   [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); in the
   assembled statements `GateFacts n L u` and `2 <= L`; the
