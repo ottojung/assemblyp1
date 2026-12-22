@@ -364,7 +364,9 @@ succeeds (warning-free); `RAM43` keeps its pre-existing warning.
   line by line.
 - **Branch and commit.** `research/506-s50-leanq56chk-20261222`, based on
   `origin/research/506-s50-leanq56-20261222` (`a9897ff9`) merged with
-  `origin/optimal-noisy` (`f280baf1`).
+  `origin/optimal-noisy` (`f280baf1`). A `git merge-tree` of this branch
+  into the `origin/optimal-noisy` tip at review time (`9a0912b0`) is clean
+  (exit 0, no conflict).
 
 ## Overall
 
