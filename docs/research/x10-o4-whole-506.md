@@ -6,13 +6,15 @@ piece `RES \ H_R1`, and takes up the whole-read certificate recommended by
 [x10-o4-resid-506.md](x10-o4-resid-506.md) after the fixed-order obstructions.
 It (1) defines the certificate `WR` (tag `26` `WPS`) exactly, (2) proves its
 deterministic classification half exactly (it accepts every `RES \ H_R1`
-member as a word and rejects every `S_506` truth outside `H_R1`), and (3)
+member as a word and rejects every truth outside the piece, in particular
+every truth in `H_R1`; repair R-O4WH-2), and (3)
 proves the exact obstruction of its whole-read `10`-mer threshold conjunct on
 an explicit piece member: the exact false-match weight is
 `38909342926931/1920000000000 = 20.2652... > 1/2`, so the threshold set
 contains a false `10`-mer and the certificate rejects that truth with
-probability `1 - exp(-n * 0.0036369...)`. It also proves the exact anagram
-invariance of the expected max-shift score and records the exact inverse
+probability at least `1 - exp(-n * 0.0036369...)` (repair R-O4WH-6). It also
+proves the exact anagram invariance of the expected score at each shift and
+records the exact inverse
 channel amplification. It is **not** a closure: no read-side certificate of
 the piece is proved, and O4 stays **OPEN**, E22 stays **OPEN**. Not
 Lean-checked. Exactly `eps = 1/20` symmetric substitution; no other noise
@@ -66,7 +68,8 @@ Definition P and Definition V are as in
 * **The classification half is exact (Theorem 2.1; proved here).** The
   deterministic conjunct is exactly `g in RES \ H_R1`: it accepts every
   member of the piece, rejects every word outside it (in particular every
-  `S_506` truth outside `H_R1`), and any accepted certificate has `g` in the
+  truth in `H_R1` and every truth outside `RES`; repair R-O4WH-2), and any
+  accepted certificate has `g` in the
   piece. This is the one-sided statement proved in full.
 * **Work (Theorem 2.2; proved here).** `check_26` is deterministic and
   worst-case `O(nL)` word-RAM on every input: the envelope rejects `n < L`
@@ -86,15 +89,18 @@ Definition P and Definition V are as in
   So `check_26` rejects this piece member with probability at least
   `1 - 2^-u`, and no tag whose acceptance requires `F subset T_g` is
   `(P-complete)` on `RES \ H_R1`.
-* **Anagram invariance of the max-shift score (Theorem 4.1; proved here).**
-  For every truth `S`, every length-`L` word `g` and every shift `r`,
-  `E[score_g(r)] = L/60 + (14/15) (1/L) sum_a c_a(g) m_a(S)`, independent of
-  `r`; in particular every anagram of `S` has the same expected score as
-  `S` at every shift, and over all `g` the maximum is
-  `L/60 + (14/15) max_a m_a(S)` at a constant word on a most frequent
+* **Anagram invariance of the expected score at each shift (Theorem 4.1;
+  proved here).**
+  For every truth `S` of length `h`, every length-`L` word `g`, every shift
+  `r` and `score_g(r)` the `n`-read score of Section 4,
+  `E[score_g(r)] = n ( L/60 + (14/15) (1/h) sum_a c_a(g) m_a(S) )`,
+  independent of `r` (repair R-O4WH-1); at the slice `h = L`, every anagram
+  of `S` has the same expected score as `S` at every shift, and over all `g`
+  the maximum is `n ( L/60 + (14/15) max_a m_a(S) )` at a constant word on a
+  most frequent
   letter. Hence no mean-based argument can separate a truth from an
   anagram, and the separation of anagram pairs (the `L = 2000` collision
-  pair is not one) is a genuinely second-order question.
+  pair is one; repair R-O4WH-3) is a genuinely second-order question.
 * **Inverse channel amplification (Section 5; exact linear algebra, method
   obstruction).** The one-coordinate inverse channel `M = K^{-1}` has
   `M 1 = 1` and `M v = (15/14) v` on sum-zero `v`; at order `k` the inverse
@@ -130,7 +136,7 @@ multiset of `9`-mers (`x10-res` Definition `D13`), equal to `D10_X(e f[8])`.
 | (I-SPEC) | at `h = L`, `C_506(L) = H_10(L)` = primitive length-`L` words | composition3 Section 1.1 | imported audited |
 | (I-YARD) | `10^-8 L(t+ln L) <= N*(L,L,delta)`, `t = log2(1/delta)` | composition3 `X5(3)` | imported audited |
 | (I-FE) | exact cyclic `9`-mer counts at exponent `v` for `n >= 14000 L(v+ln L)`, `O(nL)` work | [linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) Theorem A1 + audit; [full-read-dispatch-506.md](full-read-dispatch-506.md) Theorem 2.1 | imported audited |
-| (I-BERN) | one-sided Bernstein: iid `X_t` in `[0,b]` with mean `mu`, `P[sum X_t <= n/2] <= exp(-n (mu-1/2)^2/(2 b mu + (2/3) b (mu-1/2)))` | [x10-shiftmass-506.md](x10-shiftmass-506.md) Section 1 + audit | imported audited (form) |
+| (I-BERN) | one-sided Bernstein (general form): iid `X_t` with mean `mu`, variance `sigma^2` and `X_t - mu <= b`, `P[sum (X_t-mu) >= n delta] <= exp(-n delta^2/(2(sigma^2 + b delta/3)))` for `delta > 0`; the `[0,b]` form of Theorem 3.4 is its specialization at `sigma^2 <= b mu` and `delta = mu - 1/2` (repair R-O4WH-5) | [x10-shiftmass-506.md](x10-shiftmass-506.md) Section 1 + audit | imported audited (form) |
 | (I-DEF) | `H_10`, `SING`, `SUPERLIN`, `A_dag`, `H_V`, `H_ACAG^bal`, `H_R1`, `R1mult`, `NP1-home`, `RES`, `VC`, `H_max` | [full-read-bl-anchor-506.md](full-read-bl-anchor-506.md) Sections 2, 5.2 + [reaudit](full-read-bl-anchor-reaudit-506.md); [x10-decoder-506.md](x10-decoder-506.md) Section 2 | imported audited |
 | (I-PIECE) | `H_10 \ VC = (RES \ H_R1) u ((SUPERLIN \ COVER_anchor) \ (A_dag u H_R1)) u (NP1-home \ VC)` (disjoint union) | [x10-decoder-506.md](x10-decoder-506.md) Section 6.2 | imported audited |
 | (I-SPLIT) | `RES \ H_R1 = H_T u R_res`; `out13` at tag `13` `(P-complete)` on `H_T` at `3x10^12 N*` and slice `(P-sound)` at `3x10^12` for every length-`L` truth | [x10-res-506.md](x10-res-506.md) Theorems R13-C, R13-S, Section 7 + [audit](x10-res-audit-506.md) (F1-F15) | imported audited |
@@ -144,9 +150,14 @@ noise rate appears.
 
 ## 2. The certificate `WR` (tag `26` `WPS`), exactly
 
-Tag `26` is free in the registry of the merged notes (tags `0`-`20`
-registered, `21`-`25` registered by the notes listed in (I-REG) of
-[x10-o4-ho-506.md](x10-o4-ho-506.md)). `WR` is an extension tag in the sense
+Tag `26` is free in the registry of the merged notes: the shared `VERIFY_u`
+dispatches tags `0`-`9`; the extension registrations of the O4 line are `21`
+([x10-o4-dec-506.md](x10-o4-dec-506.md)), `22`
+([x10-o4-slice-506.md](x10-o4-slice-506.md)), `23`
+([x10-o4-np1-506.md](x10-o4-np1-506.md), unaudited, R-O4NP-9), `24`
+([x10-o4-ho-506.md](x10-o4-ho-506.md), unaudited) and `25`
+([x10-o4-pcomp-506.md](x10-o4-pcomp-506.md)); `(I-REG)` of the ho note lists only
+`0`-`20` plus `21`-`23` (repair R-O4WH-4). `WR` is an extension tag in the sense
 of (I-ENV): it keeps the shared envelope and the shared `(g,c)` core and adds
 the checks below after them.
 
@@ -178,8 +189,9 @@ saturated header caps first, rejecting unless `n >= L`, `L <= |g| <= n+L+1`):
 **Theorem 2.1 (classification half; proved here).** *For every length-`L`
 word `g` the deterministic conjunct of step 3 holds if and only if
 `g in RES \ H_R1`. Consequently (a) it accepts every member of the piece,
-(b) it rejects every word outside the piece, in particular every `S_506`
-truth outside `H_R1`, and (c) every accepted certificate has `g` in the
+(b) it rejects every word outside the piece, in particular every truth in
+`H_R1` and every truth outside `RES` (repair R-O4WH-2), and (c) every
+accepted certificate has `g` in the
 piece.*
 
 *Proof.* Step 3 is by definition the membership predicate of the piece,
@@ -244,9 +256,13 @@ FW(S, e c)  >=  (m_e) (19/20)^9 (1/60).
 in general (choose `c` with `D10_S(e c) <= m_e/4`).*
 
 *Proof.* `FW(S,U) = sum_p prod_i K(S_{p+i},U_i) >= sum_{p : S_{p..p+8} = e}
-prod_i K(e_i, U_i)`; for `U = e c` the inner product is
-`(19/20)^9 K(e_0, c) = (19/20)^9 (1/60)` for each `c != e_0`, and there are
-`m_e - D10_S(e c) >= m_e` such positions at `D10_S(e c) = 0`. The numeric
+prod_i K(e_i, U_i)`. For such a `p` and `U = e c` the first nine factors are
+`(19/20)^9` and the last is `K(S_{p+9}, c)`: it is `19/20` exactly on the
+`D10_S(e c)` positions whose successor is `c`, and `1/60` on the other
+`m_e - D10_S(e c)`. Hence the sum is
+`(m_e - D10_S(e c)) (19/20)^9 (1/60) + D10_S(e c) (19/20)^10`
+`>= (m_e - D10_S(e c)) (19/20)^9 (1/60)` (repair R-O4WH-8; the target wrote
+`K(e_0, c)` for the last factor and a garbled position count). The numeric
 threshold is `47 (19/20)^9 (1/60) < 1/2 < 48 (19/20)^9 (1/60)` (verified
 exact; `(19/20)^9(1/60) = 322687697779/30720000000000 = 0.0105041...`). `[]`
 
@@ -292,8 +308,10 @@ rejects the truth `g = S` with probability at least `1 - 2^-u`: no tag whose
 acceptance requires `F subset T_g` is `(P-complete)` on `RES \ H_R1`.*
 
 *Proof.* `E[N(U)] = n FW(S,U) = n mu` by Definition 3.1 and the uniformity
-of the read start. `Var(X_j) <= L E[X_j]` since `0 <= X_j <= L`. Bernstein
-((I-BERN), form audited) at threshold `n/2` gives the display. The numeric
+of the read start. `Var(X_j) <= L E[X_j]` since `0 <= X_j <= L`. The
+audited general Bernstein form (I-BERN) with `b = L`, `sigma^2 <= L mu` and
+`delta = mu - 1/2 > 0` at threshold `n/2` gives the display
+(repair R-O4WH-5). The numeric
 bound is `L g(mu) = 7.2739...`; `u ln 2 <= u (7/10) <= L g(mu)` for
 `u <= 10` (the largest such integer is pinned in the verifier). `[]`
 
@@ -319,31 +337,37 @@ for `n >= L`; what is not known is how to optimise the mixture over `g` in
 `O(nL)` (the per-position argmax is attained by constant words, so the
 maximum of the mixture is not the maximum of the score at a fixed `g`).
 
-**Theorem 4.1 (score mean; proved here).** *Let `S` be any truth (any `h`,
-any `B`), `g` a length-`L` word and `r` a shift. Then*
+**Theorem 4.1 (score mean; proved here).** *Let `S` be any truth of length
+`h` (any `B >= h`), `g` a length-`L` word, `r` a shift, and
+`score_g(r) = sum_{j=1}^n sum_i 1[Y_{j,i} = g_{i+r}]` the `n`-read score of
+Section 4. Then*
 
 ```
-E[score_g(r)] = L/60 + (14/15) (1/L) sum_a c_a(g) m_a(S),
+E[score_g(r)] = n ( L/60 + (14/15) (1/h) sum_a c_a(g) m_a(S) ),
 ```
 
-*independently of `r`. In particular every anagram `g` of `S` has
-`E[score_g(r)] = E[score_S(r)] = L/60 + (14/15)(1/L) sum_a m_a(S)^2` at every
-shift. Over all length-`L` words `g` the maximum is
-`L/60 + (14/15) max_a m_a(S)`, attained by the constant word on a most
+*independently of `r` (repair R-O4WH-1: the score is a sum over `n` reads and
+the truth has length `h`, not `L`). At the slice `h = L`, every anagram `g` of
+`S` has
+`E[score_g(r)] = E[score_S(r)] = n ( L/60 + (14/15)(1/L) sum_a m_a(S)^2 )` at
+every shift. Over all length-`L` words `g` the maximum at `h = L` is
+`n ( L/60 + (14/15) max_a m_a(S) )`, attained by the constant word on a most
 frequent letter.*
 
 *Proof.* For one read position,
 `E[1[Y_i = a]] = sum_x (1/h) K(S_x, a) = 1/60 + (14/15) m_a(S)/h`, independent
-of `i`; summing over `i` and using `c_a(g)` gives the display. The maximum of
-`sum_a c_a(g) m_a(S)` over compositions `c` of `L` is `L max_a m_a(S)` (put
-all mass on a largest `m_a`), and `sum_a m_a(S)^2 <= L max_a m_a(S)` with
-equality exactly when `m(S)` is uniform on its support. `[]`
+of `i`; summing over `i`, over the `n` reads and using `c_a(g)` gives the
+display. The maximum of `sum_a c_a(g) m_a(S)` over compositions `c` of `L` is
+`L max_a m_a(S)` (put all mass on a largest `m_a`), and at `h = L`
+`sum_a m_a(S)^2 <= L max_a m_a(S)` with equality exactly when `m(S)` is
+uniform on its support. `[]`
 
-*Remark 4.2.* The theorem is about means only. It says that any proof that
-the max-shift score is sound must be at least second order in the count
-fluctuations, and that anagram pairs are a first-order kernel of the score
+*Remark 4.2.* The theorem is about means only (the per-read mean is the
+`n = 1` case). It says that any proof that the max over shifts of the score
+is sound must be at least second order in the count fluctuations, and that
+anagram pairs are a first-order kernel of the score
 statistic (not the only tie: `S = AAAACCCC` and the constant word `A^8` both
-have mean `58/15`). Exact one-read instance (computed exact, evidence only):
+have per-read mean `58/15`). Exact one-read instance (computed exact, evidence only):
 at `L = 8`, `S = AAAACCCC` and the anagram `g = AACCAACC` (not a rotation),
 over all `4^8` reads the probability `Pr[max_r score_g(r) >= max_r
 score_S(r)]` is exactly `2521/4096`.
@@ -381,8 +405,9 @@ estimator is not of this form.
 `O(nL)` work (Definitions 2.1-2.2, Theorem 2.2); the exact classification
 half (Theorem 2.1); the multiplicity criterion (Theorem 3.2); the exact
 false-match weight at the piece instance and the resulting threshold
-obstruction (Theorems 3.3-3.4); the anagram invariance of the expected
-max-shift score with an exact one-read instance (Theorem 4.1, Remark 4.2);
+obstruction (Theorems 3.3-3.4); the shift-independence of the expected
+score and, at the slice, its anagram invariance, with an exact one-read
+instance (Theorem 4.1, Remark 4.2);
 the inverse channel eigen-structure (Theorem 5.1).
 
 **Open (the remainder of E22 / O4).**
@@ -395,7 +420,7 @@ the inverse channel eigen-structure (Theorem 5.1).
    ([x10-o4-k4-506.md](x10-o4-k4-506.md), R-O4K in force).
 2. The whole-read `10`-mer threshold cannot serve it (Theorem 3.4).
 3. The exact likelihood's optimisation over `g` in `O(nL)` is open
-   (Section 4); the mean of the max-shift score cannot separate anagrams
+   (Section 4); the expected score at each shift cannot separate anagrams
    (Theorem 4.1).
 4. The other two E22 pieces, `L in [400, 2000)` decoding, and full
    `(P-sound)` for `B > L` (the guard half `Psi_long` is E20
@@ -412,7 +437,8 @@ Milestone 2 is not complete. `(Info-Upper)` stays a **conjecture**.
   (Theorem 3.4); it is the `H_T` mechanism and does not extend.
 * **Fixed-order statistics.** Obstructed up to order `3` and width `L/5` by
   the recorded collisions; order `k >= 4` open.
-* **Max-shift score means.** Anagram-invariant (Theorem 4.1); no
+* **Score means at each shift.** Shift-independent and, at the slice,
+  anagram-invariant (Theorem 4.1); no
   first-order separation.
 * **Linear spectrum inversion at high order.** Amplification
   `(15/14)^k` (Theorem 5.1), so polynomial sample sizes reach only order
@@ -460,21 +486,81 @@ asserted):
 
 Every block failure is fatal; the total check count is asserted per mode.
 
+## 9. Repairs applied by the independent audit (2026-12-22)
+
+This audit is [x10-o4-whole-506-review.md](x10-o4-whole-506-review.md)
+(R-O4WH-1--R-O4WH-8). The repaired note is unaudited.
+
+- **R-O4WH-1 (Theorem 4.1, the Result bullet, Remark 4.2 and the Ledger).**
+  The `n`-read score `score_g(r) = sum_{j=1}^n sum_i 1[Y_{j,i} = g_{i+r}]`
+  is a sum over `n` reads, so its mean is `n (L/60 + (14/15)(1/h)
+  sum_a c_a(g) m_a(S))`; the target displayed the per-read mean without the
+  factor `n`, and wrote `1/L` although the truth has length `h` (the proof
+  itself uses `m_a(S)/h`). The anagram clause and the maximum formula are
+  restated at the slice `h = L`. "Anagram invariance of the max-shift
+  score" is narrowed to the expected score at each shift: the theorem does
+  not compute `E[max_r score_g(r)]`.
+- **R-O4WH-2 (Theorem 2.1(b), the Status and Result bullets, the Ledger,
+  and the O4 gap-map paragraph).** "Rejects every `S_506` truth outside
+  `H_R1`" is false: a truth in `RES \ H_R1` is outside `H_R1` and is
+  accepted by step 3 (the note's own piece witness `S` is such a truth).
+  The exact one-sided statement is `g in RES \ H_R1`, i.e. a truth is
+  accepted exactly when it is in the piece; the rejected truths are those
+  in `H_R1` and those outside `RES`. Narrowed to that statement.
+- **R-O4WH-3 (Result bullet on Theorem 4.1).** The `L = 2000` collision
+  pair of [x10-o4-slice-506.md](x10-o4-slice-506.md) Theorem 5.1 has
+  identical letter counts, hence is an anagram pair, not a non-anagram
+  pair; the parenthetical is corrected to "is one".
+- **R-O4WH-4 (Section 2, tag registry).** `(I-REG)` of
+  [x10-o4-ho-506.md](x10-o4-ho-506.md) lists `0`-`20` plus `21`-`23`, not
+  `21`-`25`; tag `24` is the ho extension (unaudited), tag `25` the pcomp
+  extension, and the shared `VERIFY_u` dispatches only `0`-`9`. The
+  registry sentence is corrected; tag `26` is used nowhere else.
+- **R-O4WH-5 (Import table `(I-BERN)` and Theorem 3.4).** The audited form
+  in [x10-shiftmass-506.md](x10-shiftmass-506.md) Section 1 is the general
+  one-sided Bernstein inequality for `X_t` with mean `mu`, variance
+  `sigma^2` and `X_t - mu <= b`. The target displayed the `[0,b]` form
+  directly as imported. The general form is now quoted and the specialization
+  (`b = L`, `sigma^2 <= L mu`, `delta = mu - 1/2`) is derived in Theorem
+  3.4's proof; the exponent `g(mu)` is unchanged.
+- **R-O4WH-6 (Status, Result bullet, Ledger and the O4 gap-map
+  paragraph).** The rejection probability is at least
+  `1 - exp(-n g(mu))` (Theorem 3.4), not equal to it; the three occurrences
+  of the equality are narrowed to lower bounds.
+- **R-O4WH-8 (Theorem 3.2 proof).** The last channel factor of a window
+  with `9`-prefix `e` is `K(S_{p+9}, c)`, not `K(e_0, c)`; it is `19/20`
+  exactly on the `D10_S(e c)` positions with successor `c` and `1/60`
+  otherwise. The proof is rewritten; the bound and the numeric threshold
+  are unchanged.
+- **R-O4WH-7 (companion verifier; recorded, not edited).** The verifier is
+  exact and fatal on every block, and its totals are asserted (`157`
+  default, `163` with `--long`). Three defects are recorded: the `[H]`
+  comment for the divisor lag says `D_50 = 8` while the exact value is
+  `11` (the mutation still fails, so the check is unaffected); `[E]` checks
+  the per-read mean formula only, not the `n`-read score of Theorem 4.1;
+  and `ok('L/8 > 1')`, `ok('2000/7 < 361')` are trivial. `[H]`'s pins are
+  exact value comparisons (not substring tests), and `14` further
+  statement-level mutations of the verifier are all caught (audit
+  verifier, `--target-mutations`).
+
 ## Ledger
 
 - **Question.** At exactly `eps = 1/20`, gap-map leaf O4, E22 at the slice
   `B = L`, first piece `RES \ H_R1`: define a whole-read certificate exactly
-  and prove it accepts every piece member and rejects every `S_506` truth
-  outside `H_R1`, or give the exact obstruction with exact values.
+  and prove it accepts every piece member and rejects every truth outside
+  the piece, or give the exact obstruction with exact values.
 - **Result.** The certificate `WR` (tag `26` `WPS`) is defined exactly with
   worst-case `O(nL)` work. Its deterministic classification half is proved
   exactly: it accepts every piece member as a word and rejects every truth
-  outside `H_R1` (Theorem 2.1). Its whole-read `10`-mer threshold conjunct
+  outside the piece, in particular every truth in `H_R1` (Theorem 2.1;
+  repair R-O4WH-2). Its whole-read `10`-mer threshold conjunct
   is obstructed on the explicit piece word at `L = 2000`: the exact
   false-match weight is `38909342926931/1920000000000 = 20.2652...`, so the
   threshold set contains the false `10`-mer `A^9T` and the certificate
-  rejects the truth with probability `1 - exp(-n 0.0036369...)` (Theorems
-  3.3-3.4). The expected max-shift score is proved anagram-invariant
+  rejects the truth with probability at least
+  `1 - exp(-n 0.0036369...)` (Theorems
+  3.3-3.4; repair R-O4WH-6). The expected score at every shift is proved
+  shift-independent and, at the slice, anagram-invariant
   (Theorem 4.1) and the inverse channel amplification is exactly
   `(15/14)^k` (Theorem 5.1). No read-side certificate of the piece is
   proved. O4 stays **OPEN**; E22 stays **OPEN**; milestone 2 is not
@@ -489,7 +575,7 @@ Every block failure is fatal; the total check count is asserted per mode.
 - **Evidence.** Sections 2-5; `verify_506_x10_o4_whole.py` blocks
   `[A]`-`[H]`.
 - **Failed approaches.** The whole-read `10`-mer threshold on the piece
-  (Theorem 3.4); first-order separation by the max-shift score (Theorem
+  (Theorem 3.4); first-order separation by the expected score (Theorem
   4.1); linear spectrum inversion at high order (Theorem 5.1); fixed-order
   statistics up to order `3` and width `L/5` (recorded, R-O4RS).
 - **Recommended next packet.** A read-side certificate of `RES \ H_R1` that
