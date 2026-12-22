@@ -7,7 +7,9 @@ substitution throughout; no other noise rate is considered. No Lean, no
 manuscript change, no milestone completion.
 **`O2`, `E13`, `X8'`, `(P-complete)` and `(P-sound)` on `R2_open`, `(SUP')`
 and milestone 2 remain open; no leaf is upgraded.** This note is
-**unaudited**; its labels are the note's own.
+**unaudited**; its labels are the note's own. Independent audit
+(2026-12-22): [x10-o2-uniform-506-review.md](x10-o2-uniform-506-review.md),
+overall PASS with repairs `R-O2U-1..7`, applied below with dated notes.
 
 This note is the packet recommended by
 [x10-o2-fluct-506-review.md](x10-o2-fluct-506-review.md) §11: the
@@ -41,10 +43,10 @@ analytical proof.
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | The exact scaling of the fluctuation | **DETERMINED (proved here, Theorem 2.3).** At a mass difference `s` the per-read chi-square (an upper bound on the variance) is `s^2 K_1 + o(s^2)` and the per-read KL is `(s^2/2) K_1 + O(s^3)`, `K_1 = 45472/855`; at the smallest possible `s = 1/h` both are `Theta(h^{-2})`, so the fluctuation of `J` reads is on the scale `h^{-1} sqrt(J t)` and the recorded `O(sqrt(J t))` is larger by `Theta(h)`. The profile maximum over the simplex is a separate term of size `O(ln J + x)` (Theorem 3.2), not of size `sqrt(J t)`. |
+| 1 | The exact scaling of the fluctuation | **DETERMINED at one differing coordinate (proved here, Theorem 2.3); upper scale in general.** For the two-word one-coordinate mixture at mass difference `s` the per-read chi-square is exactly `s^2 K_1` and the per-read KL is `(s^2/2) K_1 + O(s^3)`, `K_1 = 45472/855`; for a general mixture Theorem 2.2 proves only `chi2 <= K_2 s^2` and `KL <= chi2`, and `s^2 K_1` is neither an upper nor a lower bound (audit `R-O2U-1`). At `s = 1/h` (the proved lower bound, not attained, `R-O2U-7`) the exact two-point instance is `Theta(h^{-2})` and every instance has `chi2 = O(h^{-2})`, so the fluctuation of `J` reads is at most on the scale `h^{-1} sqrt(J t)` and the recorded `O(sqrt(J t))` is larger by `Theta(h)`. The profile maximum over the simplex is a separate term of size `O(ln J + x)` (Theorem 3.2), not of size `sqrt(J t)`. |
 | 2 | The uniform-in-`h` fluctuation bound | **PROVED here with exact constants (Theorem 3.1, Theorem 3.2).** Bernstein for the fixed model with an `h`-independent sup norm: `b = |U| ln 60 + KL <= 6 ln 60 + ln 3 < 25.67`. The profile maximum over all models and all weights is at most `G(x) = 1 + x + 2 ln(1944000 J) + 18 ln 2` with probability `>= 1 - e^{-x}`. Neither constant depends on `h` or `L`. |
-| 3 | The exact obstruction at the tightest instance | **PROVED here (Theorem 4.2, Corollary 4.3).** On `R2_small` with a component `c_G >= 2`, at the smallest possible mass deficit `s = 1/h`, the selection rule fails to select `G` with probability at least `1 - e^{-50} - e^{-50}` for every `h >= H_0 = 3014267` (`L = 400`, `J <= Jmax`); `H_0 < K(400) = 16356417`. `(MAR)` also fails for every `h >= 199144` there, so this is not a counterexample to Lemma 5.2: it is the exact obstruction to proving it by any improvement of the fluctuation bound. |
-| 4 | Lemma 5.2 as a whole | **OPEN.** The present-class half is proved from `(DET)` (imported audited, `R-O2FL` Theorem 2.1); the separation half has the scale and the uniform bound above, the sup over weights remains open, and the obstruction of item 3 closes it for `h >= H_0`. No counterexample to Lemma 5.2 is claimed. |
+| 3 | The exact obstruction at the tightest instance | **PROVED here, conditionally on `Uhat = U` and the plurality event (Theorem 4.2, Corollary 4.3).** On `R2_small` with a component `c_G >= 2`, at mass deficit `s = 1/h` (the proved lower bound; it is not attained, `R-O2U-7`), the selection rule fails to select `G` with probability at least `1 - e^{-50} - e^{-50}` for every `h` with `H_0 <= h < K(400) = 16356417` (`L = 400`, `J <= Jmax`, `H_0 = 3014267`). `(MAR)` also fails for every `h >= 199144` there, so this is not a counterexample to Lemma 5.2: it is the exact obstruction to proving it by any improvement of the fluctuation bound. Since `(DET)` fails at the instance, `Uhat = U` is not discharged there (audit `R-O2U-4`). |
+| 4 | Lemma 5.2 as a whole | **OPEN.** The present-class half is proved from `(DET)` (imported audited, `R-O2FL` Theorem 2.1); the separation half has the scale and the uniform bound above, the sup over weights remains open, and the obstruction of item 3 is conditional (`Uhat = U`) and does not close it. No counterexample to Lemma 5.2 is claimed. |
 | 5 | `(DET)` | **Unaffected.** `(DET)` is the split-set condition of Lemma 5.1 and says nothing about the model-selection step (`R-O2FL` Sec. 7). |
 
 Labels: **proved here** is a mathematical argument in this note;
@@ -215,17 +217,48 @@ some `xi in (0,s)`, and `1 + xi u >= 1 - s max|u| >= 1 - 60 s`. Summing
 against `q_a` gives (2.2) with `sum q_a |u|^3 <= max|u| sum q_a u^2
 <= 60 K_1`. `[]`
 
-**The scale (proved here from Theorem 2.3).** At the smallest possible mass deficit `s = 1/h` the per-read
-mean is `KL = K_1/(2h^2) + O(h^{-3})` and the per-read variance is at most
-`chi2 = K_1/h^2`: both are `Theta(h^{-2})`. Over `J` reads the standard
-deviation of `S_beta` is `Theta(sqrt(J t)/h)` and the signal is
-`Theta(J/h^2)`; they are comparable exactly when `J = Theta(h^2)`. The
+**The scale (proved here from Theorem 2.3 and Theorem 2.2).** In the exact two-point one-coordinate
+instance of Theorem 2.3 at `s = 1/h` the per-read mean is
+`KL = K_1/(2h^2) + O(h^{-3})` and the per-read chi-square is exactly `K_1/h^2`:
+both are `Theta(h^{-2})`. The lower bound `s >= 1/h` is not shown to be
+attained: `s = 1/h` forces `M_G = h` and `m_max = h-1`, hence two distinct
+windows, which is impossible for a primitive word (R-O2U-7). For a general mixture
+only `chi2 <= K_2 s^2 <= K_2/h^2` and `KL <= chi2` are proved, and the exact
+constant is not `K_1` there (audit `R-O2U-1`). Over `J` reads the standard
+deviation of `S_beta` is at most `sqrt(J K_2 t)/h` and the signal is
+`J KL_beta <= J K_2/h^2`; they are comparable when `J = Theta(h^2)`. The
 recorded `O(sqrt(J log(1/eps)))` ([r2-sup3-506.md](r2-sup3-506.md) §5.2,
 **imported audited** as a sketch) is the `s = Theta(1)` scale: at `s = 1/h`
 it is `Theta(h)` times the true chi-square scale. It is not merely
-conservative: it hides the fact that the two sides of the separation are
-both of order `h^{-2}` per read, so that the decisive ratio is
+conservative: it hides the fact that in the exact instance both sides of the
+separation are of order `h^{-2}` per read, so that the decisive ratio is
 `h/sqrt(J)` and not `sqrt(J)`.
+
+R-O2U-1 (audit, 2026-12-22). The delivered §0 row 1 and scale paragraph stated
+the exact `s^2 K_1` expansion for a general mass deficit. It is proved only for
+the two-point one-coordinate mixture (Theorem 2.3). With three windows at one
+coordinate and weights `1/3` each (`s = 2/3`) the exact chi-square is
+`92512/7695`, less than `s^2 K_1 = 181888/7695`, while with weights
+`1/2, 1/2` on two windows (`s = 1/2`) it is `23128/855`, larger than
+`s^2 K_1`; so `s^2 K_1` bounds it on neither side (verifier Block G). Theorem
+2.2's `K_2 s^2` remains the proved upper bound, and the scale conclusion
+(`h^{-1} sqrt(J t)` as an upper scale, attained in order at the abstract exact
+instance) is unchanged. The statements are narrowed above.
+
+R-O2U-7 (audit, 2026-12-22). The lower bound `s = 1 - max_w beta*_w >= 1/h`
+is correct, but it is not attained. `s = 1/h` means
+`(M_G - m_max)/M_G = 1/h`, i.e. `M_G (h-1) = h m_max`; since
+`gcd(h, h-1) = 1` and `M_G <= h`, this forces `M_G = h` and `m_max = h-1`.
+The remaining windows then have total multiplicity `1`, so there is exactly
+one other window and `c_G = 2`. Both transitions between the two windows
+occur (both occur in the word), so `w_2 = shift(w_1) + c` and
+`w_1 = shift(w_2) + c'`, hence `w_1 = shift^2(w_1) + cc'` and both windows
+have period 2; then every window has period 2 and `S` has period 2 (or
+period 1 for odd `h`), contradicting primitivity. So no `S in C_506` has a
+mass vector with `s = 1/h`: the exact instance of Theorem 2.3 is an abstract
+two-point mixture, and the example `M_G = h`, `m = (h-1, 1)` in Corollary 4.3
+does not exist. The corollary is explicitly vacuous in that case; whether
+`s` can be small enough on `R2_small` for the obstruction to bite is open.
 
 The second correction is the profile term. `max_beta` over the simplex is
 not a fluctuation of the sum at a fixed `beta`: it is the gain of a
@@ -243,7 +276,7 @@ In the setting of Sec. 1, for every model `W`, every `beta` and every
 `t >= 0`,
 
 ```
-P( S_beta - J KL_beta >= sqrt(2 J chi2_beta t) + (2/3) b_beta t ) <= e^{-t},
+P( J KL_beta - S_beta >= sqrt(2 J chi2_beta t) + (2/3) b_beta t ) <= e^{-t},
 b_beta <= |U| ln 60 + KL_beta <= 6 ln 60 + ln 3 < 25.67.            (3.1)
 ```
 
@@ -260,6 +293,14 @@ audited**, `R-O2FL`), `E_q (log X)^2 <= chi2(q||p)` for `X = p/q`, from
 inequality for iid summands (standard mathematics: the mgf bound
 `log E e^{theta X} <= theta^2 V/(2(1 - theta b/3))` for
 `0 <= theta < 3/b`) gives (3.1). `[]`
+
+R-O2U-2 (audit, 2026-12-22). The delivered (3.1) had the tail reversed:
+`S_beta - J KL_beta = -sum_r (ell_beta - E ell_beta)`, so it is the lower tail
+of `S_beta` that Bernstein does *not* bound with `b_beta` (the reversed
+summands have the one-sided bound `ln 648000 - KL_beta`, which can exceed
+`b_beta`). The display is corrected to the upper tail of the centered sum,
+which is exactly what the `Consequently` line and Theorem 5.1 item 2 use; the
+proof text is unchanged and now matches the display.
 
 ### 3.2 The profile maximum over the simplex
 
@@ -294,10 +335,15 @@ P( max_beta sum_r log(p_beta/q) >= x' + 1 ) <= (1944000 J)^2 e^{-x'}.
 ```
 
 There are at most `C(66,3) = 45760 < 64^3 = 2^18` models; another union
-bound with `x' = x + 18 ln 2` gives (3.2). `[]`
+bound with `x' = x + 18 ln 2 + 2 ln(1944000 J)` gives (3.2). `[]`
+
+R-O2U-3 (audit, 2026-12-22). The delivered proof chose `x' = x + 18 ln 2`,
+which leaves the net factor uncanceled: the resulting bound is
+`(1944000 J)^2 e^{-x}`, not `e^{-x}`. The correct choice is displayed. The
+statement (3.2) is unchanged and correct.
 
 **Remark 3.3 (what the two bounds do and do not give). [proved here]**
-Theorem 3.1 controls, for each fixed `beta`, the upper fluctuation of
+Theorem 3.1 controls, for each fixed `beta`, the lower fluctuation of
 `S_beta` at the exact scale, with `h`-independent constants; Theorem 3.2
 controls the upper fluctuation of the profile maximum, which is what the
 obstruction below needs. Neither controls `min_beta S_beta`, i.e., the
@@ -340,7 +386,7 @@ family. No choice of `phi` gives a positive exponent when
 In the setting of Sec. 1, let `G` be a component with `c_G >= 2`,
 `W1 = {w1}` a one-word submodel of `G`, `chi2_1 = chi2(q||q_{w1})`, `J` the
 cluster read count and `M = L`. If `M - G(x) >= J ln(1 + chi2_1)`, then on
-the plurality event
+the split-set event `Uhat = U` (Lemma 5.1) and the plurality event
 
 ```
 P( the selection rule does not select G ) >=
@@ -357,6 +403,14 @@ J ln(1+chi2_1)))` one has `sum_r log q_{w1}(Y_r) >= sum_r log q(Y_r) -
 maximum; it has one word and `G` has `c_G >= 2`, so the smallest model
 within `M` of the maximum is not `G`. `[]`
 
+R-O2U-4 (audit, 2026-12-22). The selection rule of [r2-sup3-506.md](r2-sup3-506.md)
+§5.2 is defined on `Uhat = U` (Lemma 5.1); the delivered theorem named only the
+plurality event. The hypothesis is added here and in Corollary 4.3 and the
+ledger. `(DET)` implies `Uhat = U`, but `(DET)` fails at the instance of
+Corollary 4.3 (`J/h^2 <= Jmax/H_0^2 < 0.07` against `2 ln(8 L Bcap/eps) > 59`
+at `Bcap >= h` and `eps = 1/1000`), so the obstruction is conditional: by itself it does not
+show that the algorithm fails there.
+
 ### 4.3 The tightest instance and the exact threshold
 
 **Corollary 4.3 (tightest instance, L = 400). [proved here; the threshold arithmetic is computed exact, verifier Block E]**
@@ -369,10 +423,11 @@ H_0 = smallest h with h^2 T >= Jmax K_2.
 ```
 
 Then `T in (203.22, 203.23)` and `H_0 = 3014267`, with
-`H_0 < K(400) = 16356417`. For every `h >= H_0`, every component with
-`c_G >= 2`, every mass vector with `s = 1 - max_w beta*_w = 1/h` (for
-example `M_G = h` and a window of multiplicity `h-1`) and every
-`J <= Jmax`, the selection rule fails with
+`H_0 < K(400) = 16356417`. For every `h` with `H_0 <= h < K(400)` (so
+`h in R2`), every component with
+`c_G >= 2`, every mass vector with `s = 1 - max_w beta*_w = 1/h` (no such
+mass vector exists, R-O2U-7, so the statement is vacuous), every
+`J <= Jmax`, on `Uhat = U` and the plurality event, the selection rule fails with
 
 ```
 P( selection != G ) >= 1 - e^{-50} - e^{-50}.                       (4.4)
@@ -395,6 +450,11 @@ obstruction there is overwhelming. The threshold `H_0` is exact for this
 bound: `(H_0-1)^2 T < Jmax K_2` (pinned), so at `h = H_0 - 1` the mean
 term `Jmax K_2/h^2` already exceeds `T` and the exponent is at most `50`
 up to the width of the log bracket.
+
+R-O2U-5 (audit, 2026-12-22). The delivered corollary said "for every
+`h >= H_0`" without the `R2` upper bound; `R2` has `h < K`, so the range is
+`H_0 <= h < K(400)`. It is nonempty because `H_0 < K(400)`, but `h >= H_0`
+alone includes `h` outside `R2`. The statement and the §0 row 3 are narrowed.
 
 **Remark 4.4 (general margin). [proved here; computed exact]**
 Theorem 4.2 and its corollary are stated for the margin `M = L` of
@@ -515,16 +575,18 @@ milestone 2. `O2` stays **OPEN**.
 * **Question.** Is there a uniform-in-`h` fluctuation bound for the
   separation step of Lemma 5.2 with the correct scaling, and what is its
   exact status?
-* **Result.** The correct scale is `h^{-1} sqrt(J t)` (per-read KL and
-  chi-square are `Theta(h^{-2})` at mass deficit `1/h`), not
+* **Result.** The correct upper scale is `h^{-1} sqrt(J t)` (in the exact
+  two-point instance the per-read KL and chi-square are `Theta(h^{-2})` at
+  mass deficit `1/h`; in general `chi2 <= K_2/h^2`), not
   `sqrt(J t)`: the recorded scale is `Theta(h)` too large and has the
   wrong shape for the profile maximum (`O(ln J + x)`). An `h`-uniform
   Bernstein bound is proved with `b <= 6 ln 60 + ln 3 < 25.67`, and an
   exact profile e-value bound with `G(x) = 1 + x + 2 ln(1944000 J) +
-  18 ln 2`. The exact obstruction is proved: at the tightest instance
-  `s = 1/h` the selection rule fails with probability
-  `>= 1 - 2 e^{-50}` for every `h >= H_0 = 3014267` (`L = 400`), inside
-  `R2`; `(MAR)` fails there too, so Lemma 5.2 is not refuted. Lemma 5.2
+  18 ln 2`. The exact obstruction is proved conditionally on `Uhat = U`:
+  at `s = 1/h` (not attained, `R-O2U-7`) the selection rule fails with
+  probability `>= 1 - 2 e^{-50}` for every `h` with `H_0 <= h < K`
+  (`H_0 = 3014267`, `L = 400`); `(MAR)` and `(DET)` fail there too, and
+  `Uhat = U` is not discharged, so Lemma 5.2 is not refuted. Lemma 5.2
   stays **OPEN**; `O2` and `E13` stay **OPEN**.
 * **Epistemic class.** Theorems 2.1, 2.2, 2.3, 3.1, 3.2, 4.1, 4.2,
   Corollary 4.3 and Theorem 5.1 are proved here (with the stated audited
@@ -534,8 +596,8 @@ milestone 2. `O2` stays **OPEN**.
   claimed.
 * **Assumptions.** Exactly `epsilon = 1/20`; the scope lock; `L >= 400`;
   `S in C_506 cap R2`; `R2_small` (`c_G <= 3`, diameter `<= 2`); the exact
-  cluster of Lemma 4.1; the plurality event; `J <= m <= 60 L Kguard`;
-  `M = L`.
+  cluster of Lemma 4.1; `Uhat = U` (the split-set event of Lemma 5.1); the
+  plurality event; `J <= m <= 60 L Kguard`; `M = L`.
 * **Evidence.** The proofs above and the exact verifier
   [`verify_506_x10_o2_uniform.py`](verify_506_x10_o2_uniform.py)
   (`108` checks default, `2107` with `--slow`, ten semantic mutations).
