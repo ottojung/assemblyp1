@@ -10,19 +10,20 @@ hypothesis of the global guard theorem `e43_global_runsW1`, discharged only on
 the branch `L <= 17` (`e43_global_runsW_small1`).  `Noisy5BLGuardRAM46` showed
 that the fit is false in general, even under the gate facts.  This module:
 
-* names the fit (`B2Fits n L`) and proves it for every `L <= 53` once `L <= n`
-  (`b2_lt_width53`), so the branch is no longer tied to `17`; the range is
-  sharp for that argument (`b2Fits_54_54_fails`: at `n = L = 54` it fails, and
-  `b2Fits_53_53` shows the boundary is attained);
-* proves it under the gate for every `L <= 127` (`b2_lt_width_gate127`), where
-  `n >= 10^7 L (u + ceilLog2 L + 3)` forces `n` to grow with `L`;
+* names the fit (`B2Fits n L`) and proves it for every `L <= 97` from
+  `35 <= W n L` alone (`b2_lt_width97`): the width is at least `560` bits and
+  `2 * 56^96 < 2^560`.  The range is sharp for that argument
+  (`b2Fits_98_1369568_fails`: at `L = 98` and `n = 1369568`, where `W n L` is
+  exactly `35`, the fit fails);
+* proves it under the gate for every `L <= 130` (`b2_lt_width_gate130`),
+  where `n >= 10^7 L (u + ceilLog2 L + 3)` forces `n` to grow with `L`;
 * shows the fit cannot be avoided by changing the `56 ^ (L - 1)` loop bound:
   the denominator of the exact linear-test difference is
   `L * n * (2 * 56 ^ (L - 1))` (`diffSmall_den_eq`), so any word that holds the
   denominator also holds `B2` (`den_lt_width_implies_b2Fits`);
 * restates the exact conditional theorem that remains
   (`e43_global_runsW_cond`, total `C = 803542`) and the two wider unconditional
-  branches (`e43_global_runsW_small53`, `e43_global_runsW_gate127`), each with
+  branches (`e43_global_runsW_small97`, `e43_global_runsW_gate130`), each with
   `C = 803843`.
 
 E43 stays OPEN: the general theorem still assumes `B2Fits n L`.
@@ -77,145 +78,81 @@ theorem width_mono_n {n n' L : ℕ} (h : n ≤ n') : width n L ≤ width n' L :=
 /-- The fit is monotone in the number of reads. -/
 theorem b2Fits_mono_n {n n' L : ℕ} (h : n ≤ n') (hf : B2Fits n L) : B2Fits n' L := by
   unfold B2Fits at *
-  exact lt_of_lt_of_le hf (Nat.pow_le_pow_right (by norm_num) (width_mono_n h))
+  exact lt_of_lt_of_le hf (Nat.pow_le_pow_right (n := 2) (by norm_num) (width_mono_n h))
 
 /-- `2 ^ ·` is monotone. -/
 theorem pow_two_le_of_le {a b : ℕ} (h : a ≤ b) : (2 : ℕ) ^ a ≤ 2 ^ b :=
   Nat.pow_le_pow_right (n := 2) (i := a) (j := b) (by norm_num) h
 
-/-! ## 2. The branch `L <= 53` under `L <= n` -/
+/-! ## 2. The branch `L <= 97` from the width alone -/
 
 set_option maxRecDepth 10000 in
 set_option exponentiation.threshold 4096 in
-/-- `2 * 56^43` fits in `256` bits. -/
-theorem b2_44_lt : 2 * 56 ^ 43 < 2 ^ 256 := by decide
+/-- `2 * 56^96` fits in `560 = 16 * 35` bits. -/
+theorem b2_97_lt : 2 * 56 ^ 96 < 2 ^ 560 := by decide
 
-set_option maxRecDepth 10000 in
-set_option exponentiation.threshold 4096 in
-/-- `2 * 56^52` fits in `303` bits. -/
-theorem b2_53_lt : 2 * 56 ^ 52 < 2 ^ 303 := by decide
-
-set_option maxRecDepth 10000 in
-set_option exponentiation.threshold 4096 in
-/-- `2 * 56^62` fits in `672` bits. -/
-theorem b2_62_lt : 2 * 56 ^ 62 < 2 ^ 672 := by decide
-
-set_option maxRecDepth 10000 in
-set_option exponentiation.threshold 4096 in
-/-- `2 * 56^126` fits in `736` bits. -/
-theorem b2_126_lt : 2 * 56 ^ 126 < 2 ^ 736 := by decide
-
-/-- For `L <= n` and `L <= 53` the `B2` word fit holds.  The three ranges are
-`L <= 17` (the q15 theorem), `18 <= L <= 44` (width at least `256` from
-`n >= L >= 18`, `B2 <= 2 * 56^43 < 2^256`) and `45 <= L <= 53` (width at least
-`304` from `n >= L >= 45`, `B2 <= 2 * 56^52 < 2^303`). -/
-theorem b2_lt_width53 {n L : ℕ} (hW : 35 ≤ W n L) (hn : L ≤ n) (h53 : L ≤ 53) :
-    B2Fits n L := by
+/-- The fit holds for every `L <= 97` once the width is at least `35` bits:
+`width n L = 16 * W n L >= 560` and `B2 <= 2 * 56^96 < 2^560`. -/
+theorem b2_lt_width97 {n L : ℕ} (hW : 35 ≤ W n L) (h97 : L ≤ 97) : B2Fits n L := by
   unfold B2Fits
-  by_cases h17 : L ≤ 17
-  · exact b2_lt_width hW h17
-  · have h18 : 18 ≤ L := by omega
-    have hLL : L * L ≤ n * L := Nat.mul_le_mul_right L hn
-    by_cases h44 : L ≤ 44
-    · have hlog8 : 8 ≤ Nat.log 2 (n * L + L + 2) := by
-        refine (Nat.le_log_iff_pow_le (b := 2) (by norm_num) (x := 8)
-          (y := n * L + L + 2) (by positivity)).2 ?_
-        have h1 : (2 : ℕ) ^ 8 ≤ 18 * 18 := by norm_num
-        have h2 : 18 * 18 ≤ L * L := Nat.mul_le_mul h18 h18
-        omega
-      have hw : 256 ≤ width n L := by
-        unfold width W AssemblyP1.CleanTableCost.wordBits
-        omega
-      have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 43 :=
-        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 43)
-          (by norm_num) (by omega))
-      exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_44_lt (pow_two_le_of_le hw))
-    · have h45 : 45 ≤ L := by omega
-      have hlog11 : 11 ≤ Nat.log 2 (n * L + L + 2) := by
-        refine (Nat.le_log_iff_pow_le (b := 2) (by norm_num) (x := 11)
-          (y := n * L + L + 2) (by positivity)).2 ?_
-        have h1 : (2 : ℕ) ^ 11 ≤ 45 * 45 + 45 + 2 := by norm_num
-        have h2 : 45 * 45 ≤ L * L := Nat.mul_le_mul h45 h45
-        omega
-      have hw : 304 ≤ width n L := by
-        unfold width W AssemblyP1.CleanTableCost.wordBits
-        omega
-      have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 52 :=
-        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 52)
-          (by norm_num) (by omega))
-      have h303 : (2 : ℕ) ^ 303 ≤ 2 ^ width n L := pow_two_le_of_le (by omega)
-      exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_53_lt h303)
-
-set_option maxRecDepth 10000 in
-set_option exponentiation.threshold 4096 in
-/-- The boundary is attained: the fit holds at `n = L = 53`. -/
-theorem b2Fits_53_53 : B2Fits 53 53 := by
-  unfold B2Fits
-  decide
-
-set_option maxRecDepth 10000 in
-set_option exponentiation.threshold 4096 in
-/-- The range `L <= 53` is sharp for the `L <= n` argument: at `n = L = 54`
-the fit already fails, so no branch `L <= K` with `54 <= K` can be proved from
-`L <= n` alone. -/
-theorem b2Fits_54_54_fails : ¬ B2Fits 54 54 := by
-  unfold B2Fits
-  decide
-
-/-! ## 3. The fit under the gate for `L <= 127` -/
-
-/-- Under the gate (`u >= 3`, `L >= 2`) the fit holds for every `L <= 127`.
-The gate gives `n >= 10^7 L (u + ceilLog2 L + 3) >= 7 * 10^7 L`, so
-`n * L >= 7 * 10^7 L^2`, which is at least `2^34` for `18 <= L <= 63` and at
-least `2^38` for `64 <= L <= 127`; the corresponding widths `672` and `736`
-exceed `2 * 56^62` and `2 * 56^126`. -/
-theorem b2_lt_width_gate127 {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
-    (hu : 3 ≤ u) (h127 : L ≤ 127) : B2Fits n L := by
-  have hW : 35 ≤ W n L := (gate_facts hgate hL hu).1
-  have hg : 10 ^ 7 * L * (u + ceilLog2 L + 3) ≤ n := (gate_eq_true_iff L u n).mp hgate
-  have hclog1 : 1 ≤ ceilLog2 L :=
-    Nat.clog_pos (by norm_num : 1 < 2) (by omega : 1 < L)
-  have hn : 7 * 10 ^ 7 * L ≤ n := by
-    have h7 : 7 ≤ u + ceilLog2 L + 3 := by omega
-    have h := Nat.mul_le_mul_left (10 ^ 7 * L) h7
+  have hw : 560 ≤ width n L := by
+    unfold width W AssemblyP1.CleanTableCost.wordBits at *
     omega
+  have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 96 :=
+    Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 96)
+      (by norm_num) (by omega))
+  exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_97_lt (pow_two_le_of_le hw))
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 4096 in
+/-- The range `L <= 97` is sharp from the width alone: at `L = 98` and
+`n = 1369568` the width exponent is exactly `35` (`2^27 <= n L + L + 2 < 2^28`)
+yet `2 * 56^97 > 2^560`. -/
+theorem b2Fits_98_1369568_fails : ¬ B2Fits 1369568 98 := by
   unfold B2Fits
-  by_cases h17 : L ≤ 17
-  · exact b2_lt_width hW h17
-  · have h18 : 18 ≤ L := by omega
+  decide
+
+/-! ## 3. The fit under the gate for `L <= 130` -/
+
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 4096 in
+/-- `2 * 56^129` fits in `752 = 16 * 47` bits. -/
+theorem b2_130_lt : 2 * 56 ^ 129 < 2 ^ 752 := by decide
+
+/-- Under the gate (`u >= 3`, `L >= 2`) the fit holds for every `L <= 130`.
+Beyond `97` the gate gives `n >= 7 * 10^7 L` (as `u + ceilLog2 L + 3 >= 7`),
+so `n * L >= 7 * 10^7 L^2 >= 7 * 10^7 * 98^2 >= 2^39`, the width is at least
+`752` bits, and `B2 <= 2 * 56^129 < 2^752`. -/
+theorem b2_lt_width_gate130 {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (h130 : L ≤ 130) : B2Fits n L := by
+  have hW : 35 ≤ W n L := (gate_facts hgate hL hu).1
+  by_cases h97 : L ≤ 97
+  · exact b2_lt_width97 hW h97
+  · have h98 : 98 ≤ L := by omega
+    have hg : 10 ^ 7 * L * (u + ceilLog2 L + 3) ≤ n := (gate_eq_true_iff L u n).mp hgate
+    have hclog1 : 1 ≤ ceilLog2 L :=
+      Nat.clog_pos (by norm_num : 1 < 2) (by omega : 1 < L)
+    have hn : 7 * 10 ^ 7 * L ≤ n := by
+      have h7 : 7 ≤ u + ceilLog2 L + 3 := by omega
+      have h := Nat.mul_le_mul_left (10 ^ 7 * L) h7
+      omega
     have hnL : 7 * 10 ^ 7 * L * L ≤ n * L := Nat.mul_le_mul_right L hn
-    by_cases h63 : L ≤ 63
-    · have hlog34 : 34 ≤ Nat.log 2 (n * L + L + 2) := by
-        refine (Nat.le_log_iff_pow_le (b := 2) (by norm_num) (x := 34)
-          (y := n * L + L + 2) (by positivity)).2 ?_
-        have h1 : (2 : ℕ) ^ 34 ≤ 7 * 10 ^ 7 * 18 * 18 := by norm_num
-        have h2 : 7 * 10 ^ 7 * 18 * 18 ≤ 7 * 10 ^ 7 * L * L := by
-          have := Nat.mul_le_mul h18 h18
-          nlinarith
-        omega
-      have hw : 672 ≤ width n L := by
-        unfold width W AssemblyP1.CleanTableCost.wordBits
-        omega
-      have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 62 :=
-        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 62)
-          (by norm_num) (by omega))
-      exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_62_lt (pow_two_le_of_le hw))
-    · have h64 : 64 ≤ L := by omega
-      have hlog38 : 38 ≤ Nat.log 2 (n * L + L + 2) := by
-        refine (Nat.le_log_iff_pow_le (b := 2) (by norm_num) (x := 38)
-          (y := n * L + L + 2) (by positivity)).2 ?_
-        have h1 : (2 : ℕ) ^ 38 ≤ 7 * 10 ^ 7 * 64 * 64 := by norm_num
-        have h2 : 7 * 10 ^ 7 * 64 * 64 ≤ 7 * 10 ^ 7 * L * L := by
-          have := Nat.mul_le_mul h64 h64
-          nlinarith
-        omega
-      have hw : 736 ≤ width n L := by
-        unfold width W AssemblyP1.CleanTableCost.wordBits
-        omega
-      have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 126 :=
-        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 126)
-          (by norm_num) (by omega))
-      exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_126_lt (pow_two_le_of_le hw))
+    unfold B2Fits
+    have hlog39 : 39 ≤ Nat.log 2 (n * L + L + 2) := by
+      refine (Nat.le_log_iff_pow_le (b := 2) (by norm_num) (x := 39)
+        (y := n * L + L + 2) (by positivity)).2 ?_
+      have h1 : (2 : ℕ) ^ 39 ≤ 7 * 10 ^ 7 * 98 * 98 := by norm_num
+      have h2 : 7 * 10 ^ 7 * 98 * 98 ≤ 7 * 10 ^ 7 * L * L := by
+        have := Nat.mul_le_mul h98 h98
+        nlinarith
+      omega
+    have hw : 752 ≤ width n L := by
+      unfold width W AssemblyP1.CleanTableCost.wordBits
+      omega
+    have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 129 :=
+      Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 129)
+        (by norm_num) (by omega))
+    exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_130_lt (pow_two_le_of_le hw))
 
 /-! ## 4. The fit is intrinsic to the statistic, not to the loop bound -/
 
@@ -278,27 +215,27 @@ theorem e43_global_runsW_of_fit {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 �
     omega
   omega
 
-/-- The whole guard in `O(nL)` on the wider branch `L <= 53` (`L <= n` is a
-gate fact). -/
-theorem e43_global_runsW_small53 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
-    (hL53 : L ≤ 53) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
+/-- The whole guard in `O(nL)` on the branch `L <= 97` (only `GateFacts` is
+needed: its `hW` gives the width). -/
+theorem e43_global_runsW_small97 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
+    (hL97 : L ≤ 97) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
     {g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)}
     (hpre : GuardIn20Pre50 st L n u g rr) :
     ∃ t K, Runs (.seq setupCode49 (globalCode n L)) st t K ∧
       K ≤ 803843 * (n * L + 1) ∧
       regVal t outOK = (if psiOK hF.hn0 (by omega) hL2 u g rr then 1 else 0) :=
   e43_global_runsW_of_fit hF hL2 hu3 hu6 hgate
-    (b2_lt_width53 hF.hW hF.hLN hL53) hpre
+    (b2_lt_width97 hF.hW hL97) hpre
 
-/-- The whole guard in `O(nL)` under the gate on `L <= 127`. -/
-theorem e43_global_runsW_gate127 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
-    (hL127 : L ≤ 127) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
+/-- The whole guard in `O(nL)` under the gate on `L <= 130`. -/
+theorem e43_global_runsW_gate130 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
+    (hL130 : L ≤ 130) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
     {g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)}
     (hpre : GuardIn20Pre50 st L n u g rr) :
     ∃ t K, Runs (.seq setupCode49 (globalCode n L)) st t K ∧
       K ≤ 803843 * (n * L + 1) ∧
       regVal t outOK = (if psiOK hF.hn0 (by omega) hL2 u g rr then 1 else 0) :=
   e43_global_runsW_of_fit hF hL2 hu3 hu6 hgate
-    (b2_lt_width_gate127 hgate hL2 hu3 hL127) hpre
+    (b2_lt_width_gate130 hgate hL2 hu3 hL130) hpre
 
 end AssemblyP1.Noisy5BLGuardRAM51
