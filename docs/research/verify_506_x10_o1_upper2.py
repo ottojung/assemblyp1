@@ -391,6 +391,17 @@ def block_E():
              "ratio prefix at 2e10")
     check_eq(dec(band_cert(10 ** 12, 17, CP)[1]), "0.009008603255",
              "ratio prefix at 1e12")
+    # the first certified degree beyond the crossover
+    def dprime(L):
+        x = 17
+        while True:
+            row = band_cert(L, x, CP)
+            if row is not None and row[0]:
+                return x
+            x += 1
+
+    check_eq([dprime(L) for L in (10 ** 10, 10 ** 12, 10 ** 15, 10 ** 18)],
+             [18, 27, 42, 56], "D'(L) rows")
     # the coarse rigorous bound: LB(400) >= UB3(400) and UB3 - LB is
     # increasing on [Ld, infinity), so the crossing is certified
     def LB(x):
@@ -572,7 +583,7 @@ def block_G():
 
 
 # ================================================================ main
-CHECKS_PINNED = 510
+CHECKS_PINNED = 511
 
 
 def main():
