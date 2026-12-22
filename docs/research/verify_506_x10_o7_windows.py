@@ -447,8 +447,8 @@ def fact(k):
 
 def inv_sqrt_2pi_bracket():
     """(lo,hi) for 1/sqrt(2 pi) from pi in (333/106, 355/113)."""
-    lo = sqrt_bracket(Fr(106, 666))[0]
-    hi = sqrt_bracket(Fr(113, 710))[1]
+    lo = sqrt_bracket(Fr(113, 710))[0]
+    hi = sqrt_bracket(Fr(106, 666))[1]
     return lo, hi
 
 
