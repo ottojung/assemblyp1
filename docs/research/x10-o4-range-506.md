@@ -11,7 +11,7 @@ extension at `L = 400`; (3) extends the anchor decoder `ADM` to
 lemmas are re-proved at `L >= 400`, the home class is proved to be exactly
 the words with a letter of multiplicity `1`, and the decoder is
 `(P-complete)` on it at `10^5 L(u+5) <= 10^13 N*(B,L,2^-v)`, slice `(P-sound)` at
-`10^13 N*(L,L,2^-v)` and worst-case `O(nL)`; (4) records that this does
+`10^13 N*(L,L,2^-v)` and worst-case `O(nL)` under the envelope `n >= L`; (4) records that this does
 **not** close the range: an explicit piece member at `L = 400` with no
 singleton letter is blind to every fixed-width spectrum up to width `90`.
 It is **not** a closure: O4 stays **OPEN**, E22 stays **OPEN**, and no
@@ -115,19 +115,20 @@ statement; the reason column is what the source says.
 
 | Object | Gate | Why `L >= 2000` |
 |---|---|---|
-| `D(L)` of the pair scan | `D = 1000` at `2000 <= L < 4000`, `2000` at `L >= 4000`, and `D(L) <= L/2` | the merged lag bound is defined by these cutoffs; the variance proof needs `d <= L/2` ([x10-o4-next-506.md](x10-o4-next-506.md) Lemma 4.1) |
+| `D(L)` of the pair scan | `D = 1000` at `2000 <= L < 4000`, `2000` at `L >= 4000`, and `D(L) <= L/2` | the merged lag bound is defined by these cutoffs ([x10-o4-next-506.md](x10-o4-next-506.md) Definition 3.1); the variance proof needs `d <= L/2` (Lemma 4.1 there) |
 | pair variance `(I-PAIR-VAR)` | `Var(Z_d^{a,c}) <= 1002/L`, `L >= 2000`, `d <= D(L)` | audited statement at that scope ([x10-o4-next-506.md](x10-o4-next-506.md) Lemma 4.1 + review) |
 | gate lemma | `10^5 L(v+2) <= 10^13 N*` for `L >= 2000` | its proof derives `ln L > 2` from `L > 1024` ([x10-o4-next-506.md](x10-o4-next-506.md) Lemma 4.3); the conclusion already holds at `L >= 400` |
 | `ADM`, `H_adm(D)`, `check_ADM` | `L >= 2000` | definitions and branch gate ([x10-o4-dec-506.md](x10-o4-dec-506.md) Definitions 4.1, 4.2, 8.1; Theorem 8.1) |
 | `PAIRWG2`, `ADMG` scheduling | `L >= 2000` | the branch gates; hence `k = 5` at `400 <= L < 2000` ([x10-o4-adm-506.md](x10-o4-adm-506.md) Section 4.1; [x10-o4-reg-506.md](x10-o4-reg-506.md) `(I-CUR)`; repair R-O4A-4) |
 | `NP1-home` | `L >= 2000` | it is defined for `L >= 2000` only ([x10-o4-np1-506.md](x10-o4-np1-506.md) Section 2; [x10-o4-resid-506.md](x10-o4-resid-506.md) Section 5) |
-| `WIDE2`, `H_300` | `L >= 2000` | the classes of [x10-o4-next-506.md](x10-o4-next-506.md) Section 2.1 and [x10-o4-hguard-506.md](x10-o4-hguard-506.md) |
+| `WIDE2`, `H_300` | `L >= 2000` | the classes of [x10-o4-next-506.md](x10-o4-next-506.md) Section 2.1, [x10-o4-nonloc-506.md](x10-o4-nonloc-506.md) Definition 3.1 and [x10-o4-hguard-506.md](x10-o4-hguard-506.md) |
 
 At `L >= 2000` the composition is `k = 6` (five branches of `(I-CUR)` plus
 `PAIRWG2`) before tag `21`, and `k = 7` with tag `21`; at `400 <= L < 2000`
 it is the five branches of `(I-CUR)`. The tags not gated at `2000` by the
 table include the shared `0`-`9`, tag `13` (`H_T`) and tag `22` (`out22`,
-`L >= 400`, on the repaired `E(T_S) <= 1` scope). Nothing in the merged
+`L >= 400`, slice `(P-sound)` on the repaired `E(T_S) <= 1` scope,
+`(P-complete)` on `E <= 1`). Nothing in the merged
 record is a decoder of the whole slice at `400 <= L < 2000`.
 
 **Lemma 1.1 (reversal; proved here).** *For every circular word `S` of length
@@ -324,12 +325,27 @@ composed constant stays `C_0^comp = 2^4148`, `C = 2^4149`. Then for
 4.1 with `k = 6`: `(k+1) 2^-u = 7 * 2^{-(ti+4)} = (7/16) 2^-ti <= 2^-ti`;
 `125*2^205 <= 2^4148` and `125*10^18 <= 2^4148`; `(I-SHIFT)` turns
 `N*(delta)` into `N*(2^-u)` up to the factor `125` (`u - t <= 5`). The
-dispatch gate follows from `n >= 2^4148 N* >= 2^4140 L(t + ln L)` and
+dispatch gate follows from `n >= 2^4148 N* >= 2^4120 L(t + ln L)` and
 `ti+b <= t+2+(3/2)ln L <= 2(t+ln L)` (as `t >= 3`), so
-`10^5(ti+b) <= 2*10^5(t+ln L) <= 2^4140(t+ln L)`; the guard needs
-`v + ln L = ti+7+ln L <= 4(t+ln L)` and `4*2^29 <= 2^31 <= 2^4140`. Each
+`10^5(ti+b) <= 2*10^5(t+ln L) <= 2^4120(t+ln L)`; the guard needs
+`v + ln L = ti+7+ln L <= 4(t+ln L)` and `4*2^29 <= 2^31 <= 2^4120`. Each
 branch's `(P-sound)` transfers by `(I-SHARED)`; `ADME`'s is Theorem 2.4(2)
 and its `(P-complete)` is Theorem 2.4(1). `[]`
+
+> **Repair R-O4RG-2 (2026-12-22, independent audit).** The target displayed
+> `n >= 2^4148 N* >= 2^4140 L(t + ln L)` (twice, for the dispatch gate and
+> the guard). The second inequality is false: `(I-YARD)` gives
+> `N* >= 10^-8 L(t+ln L)` and `2^4148 10^-8 = 2^4121.4... < 2^4140`
+> (`2^4148/2^4140 = 2^8 = 256 < 10^8`). The true bound is
+> `n >= 2^4120 L(t+ln L)` (`2^28 > 10^8`), and the conclusions are
+> unchanged: `2*10^5 <= 2^18 <= 2^4120` and `2^31 <= 2^4120`. The verifier
+> of this audit checks both the false display and the repaired one exactly.
+
+> **Repair R-O4RG-1 (2026-12-22, independent audit).** The Status line and
+> the ledger's Result row abbreviated the work claim to `O(nL)`. Theorem
+> 2.4(3) proves `O(nL)` only under the envelope `n >= L` (the placement term
+> is `O(L^2)`, which the envelope absorbs), which is the guard the selector
+> has; both places now state the envelope. Nothing else changes.
 
 ## 3. What remains in the range, and an exact piece witness at `L = 400`
 
@@ -379,13 +395,29 @@ half (O5/E23; guard half `Psi_long` is E20 PROVED-AUDITED) are unchanged.
 Proposition 1.3 (exact values), Lemmas 2.1-2.5, Theorems 2.4-2.5, and the
 `L = 400` instance of Proposition 3.1.
 
-**Imported audited.** The definitions of the piece and classes, `(I-PV)`,
-`(I-SPEC)`, `(I-YARD)`, `(I-MEAN)`, `(I-LET-VAR)`, `(I-BERN)`, `(I-LN2)`,
+**Imported audited.** The definitions of the piece and classes, `(I-PV)`
+(including monotonicity of `N*` in `B`), `(I-SPEC)`, `(I-YARD)`,
+`(I-MEAN)`, `(I-LET-VAR)`, `(I-BERN)`, `(I-LN2)`,
 `(I-CUR)`, `(I-SHIFT)`, the guard, the shared verifier and selector, and the
 `ADM` theorems at their `L >= 2000` scope (with R-O4D-1--R-O4D-7,
 R-O4A-1--R-O4A-6, R-O4RS-1--R-O4RS-9, R-O4K-1--R-O4K-11,
-R-O4WH-1--R-O4WH-8, R-O4E1-1--R-O4E1-8 and R-O4S2-1--R-O4S2-6 in force).
+R-O4WH-1--R-O4WH-8, R-O4E1-1--R-O4E1-8, R-O4S2-1--R-O4S2-6,
+R-O4SL-1--R-O4SL-7, R-O4NP-1--R-O4NP-9, R-O4H-1--R-O4H-9,
+R-O4H2-1--R-O4H2-6, R-O4PC-1--R-O4PC-10, R1-R4 of x10-o4-next and R1 of
+x10-o4-wide in force).
 The repaired notes are unaudited.
+
+> **Repair R-O4RG-3/4/5 (2026-12-22, independent audit).** The import
+> sentence is completed with the repair families actually in force for the
+> merged notes it cites (R-O4SL, R-O4NP, R-O4H, R-O4H2, R-O4PC, R1-R4 of
+> x10-o4-next, R1 of x10-o4-wide) and with `N*` monotonicity in `B`, which
+> Lemma 2.2 uses. The Section 1 table now cites `D(L)` to Definition 3.1 of
+> x10-o4-next (not Lemma 4.1) and `H_300` to Definition 3.1 of
+> x10-o4-nonloc (the hguard note only guards `PAIR300`). The tag-`22`
+> sentence now distinguishes the slice `(P-sound)` on `E(T_S) <= 1`
+> (R-O4SL-3) from the `(P-complete)` on `E <= 1` (R-O4E1-2), so it cannot be
+> read as a `(P-complete)` at `E(T_S) <= 1`, which the e1 audit refuted.
+> Nothing is upgraded.
 
 **Open.** The no-singleton part of `[400, 2000)`; the rest of
 `RES \ H_R1`; the `SUPERLIN` piece and `NP1-home \ VC`; the general `H_10`
@@ -466,7 +498,7 @@ OPEN; `(Info-Upper)` stays a conjecture; milestone 2 is not complete.**
   (`<= 1002/L`), the gate (`10^5 L(v+2) <= 10^13 N*(B,L,2^-v)`) and the whole `ADM`
   analysis extend to `400 <= L < 2000`; the home class is exactly the
   singleton-letter words; the decoder is `(P-complete)` there at `10^13 N*(B,L,2^-v)`,
-  slice `(P-sound)`, and `O(nL)`, and the selector at tag `27` has `k = 6`
+  slice `(P-sound)`, and `O(nL)` under the envelope `n >= L`, and the selector at tag `27` has `k = 6`
   with `C = 2^4149` unchanged. The range is not closed: at `L = 400` the
   block pair `(90,92,94,108)` is a piece member with no singleton and equal
   `j`-window multisets for all `j <= 90` (first separating width `94`).
