@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q57-review-506.md](lean-506-guard-q57-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q57-1..4, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q57-506.md](lean-506-guard-q57-506.md) §3. E43
-STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50 and the sample-size choice; the B >= L lower bound is proved (Noisy5LowerBoundAssembly.feasible5_NstarLB_le) and feasible5_mono reduces any B >= L to the B = L case used here; the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
+NOTE: [lean-506-guard-q58-506.md](lean-506-guard-q58-506.md) §3. E43
+STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The remaining E43 inputs of this chain are the sample-size choice n >= 2^200 N, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN

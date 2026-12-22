@@ -78,6 +78,13 @@ theorem guardIn20Pre50_at {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
       hReads := reads_at hLa hL0
       hGenome := genome_at hLa }
 
+/-- A concrete admissible instance, so `GateFacts` (and hence the layout
+construction) is not vacuous: `n = 140000000`, `L = 2`, `u = 3`, where the
+gate is `10^7 * 2 * (3 + 1 + 3) <= 140000000`. -/
+theorem gateFacts_witness : GateFacts 140000000 2 3 :=
+  GateFacts.of_gate (L := 2) (u := 3) (n := 140000000)
+    (by decide) (by norm_num) (by norm_num)
+
 /-- **Existence form.**  For every admissible `n`, `L` (`GateFacts n L u`),
 every `2 <= L`, every genome read and every read family, some state of the
 guard's width satisfies `GuardIn20Pre50`. -/
