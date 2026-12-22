@@ -384,8 +384,12 @@ Minimality in the pinned family: `L = 16` is the smallest admissible `L`
 (`6L > 5m = 95` forces `L >= 16`); `q = 2` is the smallest possible; and
 `G = 17` is the smallest `G` with a witness in the exact scan
 `q <= 4`, `D0 <= 2`, `G < 17`, every `rho`, every `k` with `q | k`,
-every admissible `L` (COMPUTED exact, pinned in the verifier). This does
+every admissible `L <= G` (COMPUTED exact, pinned in the verifier). This does
 not affect the `L = G` conjecture, which is only about the slice `L = G`.
+*(Audit repair R-O3CL-1, 2026-12-22: the sentence said "every admissible `L`",
+but the packet verifier's scan is `L <= G` only; it is narrowed to the pinned
+family. The audit verifier additionally scans every admissible `L <= m` and
+finds no witness for `G < 17` either, so the claim itself is unchanged.)*
 
 ## 8. What is proved and what remains
 
@@ -449,7 +453,9 @@ is fatal -- `check` raises `CheckError` and `main` propagates it -- and
   the pinned linear certificates of Sec. 7.2.
 - **H**. The witness `(2,2,17,2,16,01)`: `E`-zero, `cut_rho = 2`,
   `b != 0`, admissible; and the cross-`q` no-witness check for
-  `q <= 4`, `D0 <= 2`, `G < 17` (`408` evaluated triples).
+  `q <= 4`, `D0 <= 2`, `G < 17` (`408` evaluated word instances).
+  *(Audit repair R-O3CL-2, 2026-12-22: the `408` count is over
+  `(tuple, word)` evaluations, not triples.)*
 - **M** (`--mutate`, `9/9` caught). Semantic mutations: the circular
   quadratic part; the sliding sum with `h-1` terms; the seed range extended
   by one; the `E`-range shortened by one; the cut off by one; the edge sign
