@@ -171,7 +171,21 @@ EXPECTED_CHAIN21 = {
 }
 
 
-REG = []  # no registered endpoint is added in this packet
+REG = [
+    "AssemblyP1.Noisy5BLGuardVUM.gate_facts_any",
+    "AssemblyP1.Noisy5BLGuardVUM.vumFits_of_gate_any",
+    "AssemblyP1.Noisy5BLGuardVUM.umCode_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUM.vumBody_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUM.vumBody_inv_any",
+    "AssemblyP1.Noisy5BLGuardVUM.vumLoop_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUM.vumPre_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUM.vumCode_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUM.umSmallStage_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUMChain.afterQ_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUMChain.guardMid_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUMChain21.tail_runs_any",
+    "AssemblyP1.Noisy5BLGuardVUMChain21.bndGuard_runs_any",
+]
 
 # The review cited by the E43 AUDIT line (q60 review, unchanged).
 REVIEW = "[lean-506-guard-q60-review-506.md](lean-506-guard-q60-review-506.md) §Overall"
@@ -314,9 +328,13 @@ def verify_note(text: str) -> None:
 def verify_main(text: str) -> None:
     code = strip_comments(text)
     regs = re.findall(
-        r"^#print axioms AssemblyP1\.Noisy5BLGuardVUM(?:Chain21|Chain)?\.([A-Za-z0-9_']+)$",
+        r"^#print axioms (AssemblyP1\.Noisy5BLGuardVUM(?:Chain21|Chain)?\.[A-Za-z0-9_']+)$",
         code, re.M)
     check(regs == REG, "registration list changed: " + repr(regs))
+    for path in MODULES:
+        module = path[:-len(".lean")].replace("/", ".")
+        check(code.count("import " + module + "\n") == 1,
+              "import missing or duplicated in the root: " + path)
 
 
 # ---------------------------------------------------------------------------
@@ -346,6 +364,7 @@ def mutations() -> None:
     texts = {p: (ROOT / p).read_text() for p in paths}
     gap = MAP.read_text()
     note = NOTE.read_text()
+    main = (ROOT / "AssemblyP1.lean").read_text()
 
     v, c, c21 = (texts["AssemblyP1/Noisy5BLGuardVUM.lean"],
                  texts["AssemblyP1/Noisy5BLGuardVUMChain.lean"],
@@ -404,6 +423,17 @@ def mutations() -> None:
            mutated(c21, "(hu : 3 ≤ u)", "(hu : 6 ≤ u)"))
     reject(verify_module, "AssemblyP1/Noisy5BLGuardVUMChain21.lean",
            c21 + "\ntheorem q61_extra : True := trivial\n")
+
+    # registration in the root
+    reject(verify_main,
+           main.replace("#print axioms AssemblyP1.Noisy5BLGuardVUM.vumCode_runs_any",
+                        "#print axioms AssemblyP1.Noisy5BLGuardVUM.vumCode_runs"))
+    reject(verify_main,
+           main.replace("#print axioms AssemblyP1.Noisy5BLGuardVUMChain21.bndGuard_runs_any\n", ""))
+    reject(verify_main,
+           main + "\n#print axioms AssemblyP1.Noisy5BLGuardVUM.gate_facts_any\n")
+    reject(verify_main,
+           main.replace("import AssemblyP1.Noisy5BLGuardVUM\n", ""))
 
     # gap map
     reject(verify_map,

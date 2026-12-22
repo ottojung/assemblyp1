@@ -9,8 +9,8 @@ and `AssemblyP1/Noisy5BLGuardVUMChain21.lean`. Goal (1) is done: the
 partial: `3 <= u` is re-threaded through the `RAM19` links
 (`afterQ_runs`, `guardMid_runs`) and the `RAM21` links (`tail_runs`,
 `bndGuard_runs`); the chain above `RAM21` still declares `6 <= u` at the
-sites listed in Section 3. No registered endpoint is added and E43 stays
-OPEN.**
+sites listed in Section 3. The thirteen theorems are registered in `AssemblyP1.lean` and the root
+`AssemblyP1` builds; E43 stays OPEN.**
 
 Session 61, 2026-12-22, branch `research/506-s50-leanq61-20261222`, based on
 `origin/optimal-noisy` (`6446757f`).  Exactly `epsilon = 1/20`; no other
@@ -54,10 +54,9 @@ and the note, and runs a statement-level mutation suite).
 | (3) Exact obstruction | The `(V)`/`(UM)` obstruction is **removed**. What remains is the number of chain modules still declaring `6 <= u`: 19 modules with 59 binder sites (`RAM18`'s four `(S)`-chain sites included) (Section 3). It is a mechanical-but-large refactor, not a missing lemma. |
 | (4) Prepared inputs | The chain's `6 <= u` above `RAM21`; the existence of a feasible `N` for `B > L` (milestone 2); the sample-size choice `n >= 2^205 sampleSize L delta`. E43 stays OPEN. |
 
-No new registered endpoint: the theorems are kernel-checked module theorems
-of the three new modules, and the root cannot be built in this worktree from
-the available `.lake` prefix (Section 4), so nothing is registered in
-`AssemblyP1.lean`.  They are not claimed as endpoints.
+The thirteen theorems are registered in `AssemblyP1.lean` (Section 4) and
+the root `AssemblyP1` builds.  They strengthen the runtime chain; they are
+not a new capstone for E43, which stays OPEN.
 
 ## 1. The `(V)`/`(UM)` stage at every exponent
 
@@ -137,7 +136,7 @@ source at this tip):
 lower bounds), and `n >= 2^205 sampleSize L delta` is still an
 algorithm-design hypothesis.
 
-STATUS: <<E43 stays OPEN. q61 removes the (V)/(UM) 3 <= u obstruction: Noisy5BLGuardVUM proves umCode_runs_any, vumBody_runs_any, vumBody_inv_any, vumLoop_runs_any, vumPre_runs_any and vumCode_runs_any with no 3 <= u (same costs 41/115/115/465/53/525) and umSmallStage_runs_any at 3 <= u (cost 519); Noisy5BLGuardVUMChain re-threads RAM19 (afterQ_runs_any, guardMid_runs_any) and Noisy5BLGuardVUMChain21 re-threads RAM21 (tail_runs_any, bndGuard_runs_any) at 3 <= u. No registered endpoint is added. Still open: the chain above RAM21 declares 6 <= u at 59 binder sites in 19 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
+STATUS: <<E43 stays OPEN. q61 removes the (V)/(UM) 3 <= u obstruction: Noisy5BLGuardVUM proves umCode_runs_any, vumBody_runs_any, vumBody_inv_any, vumLoop_runs_any, vumPre_runs_any and vumCode_runs_any with no 3 <= u (same costs 41/115/115/465/53/525) and umSmallStage_runs_any at 3 <= u (cost 519); Noisy5BLGuardVUMChain re-threads RAM19 (afterQ_runs_any, guardMid_runs_any) and Noisy5BLGuardVUMChain21 re-threads RAM21 (tail_runs_any, bndGuard_runs_any) at 3 <= u. The thirteen theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the chain above RAM21 declares 6 <= u at 59 binder sites in 19 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 
 ## 4. Environment and checks
 
@@ -156,10 +155,11 @@ free memory checked before each one.
   `umSmallStage_runs_any`, `afterQ_runs_any`, `guardMid_runs_any`,
   `tail_runs_any`, `bndGuard_runs_any`) reports exactly
   `[propext, Classical.choice, Quot.sound]`.
-* The root `AssemblyP1` is not built: the available prefix stops above
-  `RAM21`, so the modules from `Noisy5BLGuardRAM22` to the capstone would have
-  to be built first; this packet spent its build budget on the three new
-  modules and does not claim a root build.
+* The chain `Noisy5BLGuardRAM22`-`RAM52`, `Layout`, `SampleSize`,
+  `Capstone` was then built and `lake build AssemblyP1` (the root, with the
+  registration) completes: `Build completed successfully (10110 jobs)`.
+  Each of the thirteen registration lines prints only
+  `[propext, Classical.choice, Quot.sound]`.
 * `python3 docs/research/verify_506_guard_q61.py` prints
   `OK: ... checks, ... mutations rejected`;
   `python3 docs/research/verify_506_m2_gap_map.py` prints
@@ -175,7 +175,8 @@ free memory checked before each one.
   (`Noisy5BLGuardVUM`, nine theorems), the `(S)` letter-mean stage at
   `3 <= u`, and four chain links (`RAM19` `afterQ`/`guardMid`, `RAM21`
   `tail`/`bndGuard`) are re-proved at `3 <= u` in
-  `Noisy5BLGuardVUMChain`/`Noisy5BLGuardVUMChain21`.  The chain above
+  `Noisy5BLGuardVUMChain`/`Noisy5BLGuardVUMChain21`; all thirteen are
+  registered in `AssemblyP1.lean` and the root builds.  The chain above
   `RAM21` still carries `6 <= u`; E43 stays OPEN.
 - **Epistemic class.** Kernel-checked Lean theorems for all thirteen
   statements (axioms `[propext, Classical.choice, Quot.sound]`); the finite
