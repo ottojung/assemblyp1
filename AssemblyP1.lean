@@ -86,6 +86,7 @@ import AssemblyP1.Noisy5BLGuardRAM51
 import AssemblyP1.Noisy5BLGuardRAM52
 import AssemblyP1.Noisy5BLGuardGateFromSample
 import AssemblyP1.Noisy5BLGuardLayout
+import AssemblyP1.Noisy5BLGuardSampleSize
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2495,3 +2496,13 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardLayout.e43_global_runsW_all_from_sample
 #print axioms AssemblyP1.Noisy5BLGuardLayout.gate_of_feasible_sample_general
 #print axioms AssemblyP1.Noisy5BLGuardLayout.gateFacts_of_feasible_sample_general
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.feasible5_sampleSize
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.exists_feasible5
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.sampleSize_le_upper
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.gate_guardSample
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.gateFacts_guardSample
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.e43_guardSample
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.gate_of_feasible_sample_53
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.sampleSize_le_const_mul_Nstar5
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.guardSample_le_const_mul_Nstar5
+#print axioms AssemblyP1.Noisy5BLGuardSampleSize.e43_global_runsW_all_general
