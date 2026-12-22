@@ -4,7 +4,7 @@
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardSampleSize.lean`. At `B = L` the two remaining
 E43 inputs "existence of a feasible `N`" and "the sample-size choice" are
-reduced to kernel-checked theorems: `feasible5_sampleSize` and
+now kernel-checked theorems: `feasible5_sampleSize` and
 `exists_feasible5` prove `Feasible5 L L (sampleSize L delta) delta` for the
 explicit `sampleSize = ceil(14000 L (log2(1/delta) + ln L))`, and at the
 design `guardSample L u = 2^200 * sampleSize L (2^-u)` the gate, the
@@ -110,7 +110,8 @@ gate or `GateFacts` input.  What is *chosen* is `n`; what is *proved* is
 that the choice meets the gate and the runtime bound.
 
 The choice is also competitive.  `Nstar5` is the least feasible sample
-size and `NstarLB <= Nstar5` (`Nstar5_NstarLB_le`), whose second component
+size (`exists_feasible5` supplies its existence hypothesis) and
+`NstarLB <= Nstar5` (`Nstar5_NstarLB_le`), whose second component
 is `10^-8 L (log2(1/delta) + ln L)`; with `sampleSize <= 15000 X` this gives
 
 `sampleSize L delta <= 15000 * 10^8 * Nstar5 L L delta`
@@ -173,7 +174,7 @@ finished.
 * `python3 docs/research/verify_506_guard_q59.py` prints
   `OK: 103 checks, 30 mutations rejected`;
   `python3 docs/research/verify_506_m2_gap_map.py` prints
-  `OK: 1538 gap-map checks passed` and
+  `OK: 1542 gap-map checks passed` and
   `python3 scripts/check-research-docs.py` prints
   `research documentation integrity checks passed`.
 
@@ -220,6 +221,7 @@ finished.
   or instantiate the general-`delta` capstone at the explicit `B = L`
   sample size as a registered endpoint.
 - **Branch and commit.** `research/506-s50-leanq59-20261222`, based on
-  `origin/optimal-noisy` (`39e9d441`).  The module and its registration are
-  commit `82afe543`; the note, verifier and E43 update follow on the same
-  branch, whose tip carries the final revision of this note.
+  `origin/optimal-noisy` (`39e9d441`, merged with `fe45a2b0` before the
+  final push).  The module and its registration are commit `82afe543`; the
+  note, verifier and E43 update `b0c685df`, merged with `origin/optimal-noisy`
+  in `e8fe6347`; the branch tip carries the final revision of this note.
