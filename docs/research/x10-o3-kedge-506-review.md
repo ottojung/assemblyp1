@@ -28,7 +28,9 @@ unchanged: exactly `eps = 1/20`, `c = 2`, `5m < 6L`, unknown length
 target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and
 `0 < delta <= 1/8`, worst-case word-RAM `O(nL)`.
 
-Documents read before starting, in their repaired forms: the scope lock
+Documents consulted before starting, in their repaired forms (full text for
+the packets imported here, their repair sections and the gap-map
+`AUDIT-STATUS` summaries for the rest): the scope lock
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); the O3
 and E16 entries of [m2-gap-map-506.md](m2-gap-map-506.md) with all their
 `AUDIT-STATUS` paragraphs;
@@ -218,6 +220,31 @@ the whole cube). The `1 < g_1 < q` case is explicitly left OPEN, and no
 claim is made for `q ∤ k`. The audit verifier scans the consequence:
 `232` `E`-zero words at `k >= 2q` and `264` at `k = q`, every one with
 `cut_rho = 0` and `b = 0`.
+
+**Every claim of the note's Result and every row of its verdict table.**
+
+| note row | audit |
+|---|---|
+| 1 START-VANISH | PASS with R-O3KE-1 (Sec. 1) |
+| 2 TAIL-VANISH | PASS (Sec. 2) |
+| 3 CROSS | PASS with R-O3KE-2 (Sec. 3) |
+| 4 Theorem K-EDGE | PASS (Sec. 4) |
+| 5 Conjecture K-EDGE at `d = q` | PASS: the special case `D0 = 1` of Theorem K-EDGE, matching the band note's statement (Sec. 4) |
+| 6 CLAIM-S-QK | PASS (Sec. 5) |
+| 7 `k = q` case of Claim S | PASS: imported CLAIM-S-BAND at its audited scope, spot-checked in `COROKQ` (Secs. 5, 8) |
+| 8 `g_1 < q` part of Claim S | correctly OPEN, unchanged (Sec. 5) |
+| 9 `Z-G-LOCUS` at `L = G` for `q ∤ k` | correctly OPEN, unchanged |
+| 10 `Z-UNION` for `L < G`, the `L < G` symmetry | correctly OPEN, unchanged |
+| 11 `E-FORCE` for `rho != 0`, `ROT-CLS-(1)` for `h >= 2d` | correctly OPEN, unchanged |
+| 12 `c = 3` | correctly NOT STARTED |
+| 13 O3 / E16 / leaves | correctly UNCHANGED, O3 OPEN (Sec. 9) |
+
+The ledger's Question, Epistemic class and Assumptions are accurate; its
+Result is accurate after R-O3KE-1..4; its Evidence counts match the
+verifier; its Failed approaches are the chain's recorded list, none
+retried; the Recommended next packet is the correct one for the proved
+subcase. The Branch-and-commit line carries the stale base reference
+remarked in Sec. 9.
 
 ## 6. Item 6: the narrowing in `68570d2f` (PASS)
 
