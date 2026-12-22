@@ -242,5 +242,6 @@ warning.
   `56 ^ (L - 1)` in one word.  Independently, an audit of this packet.
 - **Branch and commit.** `research/506-s50-leanq55-20261222`, based on
   `origin/optimal-noisy` (`53422dbf`); commits `c0473a55`, `b45b0994`,
-  `391948fa` (the Lean module and registrations) and the documentation
-  commit.
+  `391948fa` (the Lean module and registrations), `4e002d9a` (the
+  documentation) and the merge `386c3434` with `origin/optimal-noisy`
+  (`72aecf9c`).
