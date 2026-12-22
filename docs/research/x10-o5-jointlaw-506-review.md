@@ -200,7 +200,7 @@ recorded and not used.
 * `python3 docs/research/verify_506_x10_o5_jointlaw.py`:
   `1236 checks, 0 failed`, `OK`, `12.6 s`, `34.7 MB` peak.
 * `python3 docs/research/verify_506_x10_o5_jointlaw_audit.py`:
-  `536 checks, 0 failed`, `OK` (standard library only, no shared code).
+  `537 checks, 0 failed`, `OK` (standard library only, no shared code).
 * `python3 docs/research/verify_506_m2_gap_map.py`: `OK`.
 * `python3 scripts/check-research-docs.py`: passed.
 
@@ -221,7 +221,7 @@ recorded and not used.
 - **Assumptions.** Exactly `eps = 1/20`; the #506 scope lock; slice `B = L`;
   `L >= 400`; Definition P/V; the Section 1 imports at their audited scopes
   and repaired forms.
-- **Evidence.** `verify_506_x10_o5_jointlaw_audit.py` (536 checks: own
+- **Evidence.** `verify_506_x10_o5_jointlaw_audit.py` (537 checks: own
   constants, exhaustive small instances, the X6080 control, the eight-word
   ledger, the order-3 terms, imports, scope, and the mutation harness).
 - **Failed approaches.** None used; the packet's Section 6 list is recorded,
