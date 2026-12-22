@@ -191,6 +191,18 @@ needed for it. That is why the classification half is exact and why the whole
 difficulty of the certificate is on the read side: an accepted `g` must also
 be the truth, and the read-side conjuncts are what must rule out a wrong `g`.
 
+**Corollary 2.4 (the obstruction is exactly step 5; proved here).** *At
+`n >= 14000 L(u+2+ln L)` and `L >= 400`, for every `S in RES \ H_R1` the
+steps 1-4 of `check_26` accept `g = S` with probability at least
+`1 - 2^{-(u+1)}`: the caps, the primitivity, the membership and the spectrum
+equality all hold on the (I-FE) good event. Hence every failure of `WR` on
+the piece at that gate is caused by the whole-read `10`-mer threshold of
+step 5.*
+
+*Proof.* (I-FE) at exponent `u+1` gives `Dhat = D_9(S)` with probability
+`>= 1 - 2^{-(u+1)}`; `D_9(g) = Dhat` is then the payload equality. The other
+conjuncts of steps 1-4 are deterministic and true for `S` in the piece. `[]`
+
 **Theorem 2.2 (work; proved here).** *`check_26` is fixed, deterministic and
 worst-case `O(nL)` word-RAM on every input, with an absolute constant.*
 
