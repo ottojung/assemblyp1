@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q55-1..2, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q55-506.md](lean-506-guard-q55-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM51 names the B2 word fit as B2Fits n L. b2_lt_width97 proves it for L <= 97 from 35 <= W n L alone (width >= 560 bits), sharp at L = 98, n = 1369568; b2_lt_width_gate135 proves it under the gate for L <= 135, exact by gate135_sharp (at L = 136, u = 3, n = 19040000000 the gate holds and the fit fails). diffSmall_den_eq shows the exact difference's denominator is L * n * (2 * 56^(L-1)), so den_lt_width_implies_b2Fits shows no 56^(L-1) loop bound can avoid the fit. The exact conditional theorem remains e43_global_runsW_cond (hfit : B2Fits n L, C = 803542); e43_global_runsW_small97 and e43_global_runsW_gate135 give C = 803843. The fit is still not discharged in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
+AUDIT: [lean-506-guard-q56-review-506.md](lean-506-guard-q56-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q56-1..4, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q56-506.md](lean-506-guard-q56-506.md) §3. E43
+STATUS: <<E43 stays OPEN only for the remaining inputs, not for B2: Noisy5BLGuardRAM52 proves that low cell 2 is read only on the L <= 17 branch (lGuard_runs_big for 18 <= L, bigCode_runsW52, e43_runsW52) and that b2Code terminates in 6 L + 11 steps at any width (b2Code_runs_any), so no B2Fits hypothesis is needed: e43_global_runsW52 runs the whole pipeline in C = 803542, e43_global_runsW52_of_setup with the setup in C = 803843 for 18 <= L, and e43_global_runsW_all gives C = 803843 for every L (combining the q55 width branch for L <= 97 with the no-fit branch for L >= 98). B2Fits remains false in general (gate135_sharp at L = 136), so it is an eliminated hypothesis, not a discharged fact; no multi-word or modular arithmetic is needed.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -1503,6 +1503,75 @@ the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays
 on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
 is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 joint-weight structure packet).**
+The note [x10-o1-struct-506.md](x10-o1-struct-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_struct.py](verify_506_x10_o1_struct.py),
+`473` checks with a pinned total, fatal blocks and semantic mutations, about
+`4` s and `15` MB peak RSS) attacks the joint-weight optimum `(4.1)` of the
+product arm structurally. New **proved**: `(4.1)` is exactly the cosine
+maximization `cos_D(z,z*)^2` over pure tensors, `z* = (mu_S-mu_C)/mu_S`,
+`D = diag(mu_S)` ([x10-o1-struct-506.md](x10-o1-struct-506.md) §2.1); every
+maximizer is a common fixed point of the exact slice updates
+`U_t(z') = diag(g)^{-1} b`, each of which never decreases the ratio and is
+exact in its slice (§2.2); and the exact recursion
+`kappa_best(L) <= sum_a w_a kappa_best(a)` over the four slices,
+`w_a = F_a/sum F`, with equality iff one `z'` is simultaneously optimal for
+every positive-weight slice (§2.3). The coordinate-subset families are
+exactly solvable (`kappa_best(L) >= kappa_best(B)`; the exact one-factor
+value `f_t^T diag(mu_t)^{-1} f_t` and the exact single-pattern value
+`max_a f(a)^2/mu(a)`, §3.1), and at `L = 2` the problem reduces exactly to
+`max_v sum_i (F_i.v)^2/(MU_i.v^2)` on `P^3` with the quadratic critical
+system `u_i g_i = (Fv)_i`, `v_j h_j = (F^T u)_j` (§3.2). Exact rational
+ascent (strictly increasing at every accepted step) pins witnesses
+`A: 0.96590...`, `G: 0.52743...`, `C: 0.94897...`, `E: 0.49834...`, all
+strictly above the [x10-o1-jointw-506.md](x10-o1-jointw-506.md) pins, the
+`(0,2)`-marginal of `E` gives `0.50748...` with a certified pair upper end
+`19/20`, and at `P` and `B` the ascent reaches `kappa = 1` exactly, so `z*`
+is pure there and `kappa_best = 1` is decided (§3.3). The general optimum
+stays the best rank-one approximation with no closed form; at `E` the
+recursion weights are pinned and the weighted slice bound is `>= 0.993`, so
+the recursion cannot certify `E` usefully, and the exact branch and bound at
+an `L = 3` slice exceeds `2000` boxes at target `999/1000` (§4). No `J*`
+band is closed: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**, no branch, selector
+or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not
+claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
+**AUDIT-STATUS (2026-12-22, O1 joint-weight structure audit).** Independent
+audit [x10-o1-struct-506-review.md](x10-o1-struct-506-review.md) §0. Verdicts
+of [x10-o1-struct-506.md](x10-o1-struct-506.md) (verifier written for the
+audit, [verify_506_x10_o1_struct_audit.py](verify_506_x10_o1_struct_audit.py),
+`769` exact checks with a pinned total, about `1` min `40` s and `17` MB peak
+RSS; the packet verifier reruns green at `473` checks): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1ST-1-R-O1ST-8 (applied on this
+audit branch); every packet item passes after the repairs and O1 stays
+**OPEN**. The cosine form, the exact slice update and its equality criterion,
+the fixed-point characterization, the exact recursion with its equality
+criterion, the `L = 2` reduction and its critical system are re-derived, and
+every pinned computation reproduces on independent code (Table 3.1, the six
+witness pins with their improvement over the jointw pins, the recursion
+weights and the weighted slice lower bound `0.99309...`, the `16407`/`10743`/
+`1535` box certificates). The repairs are: R-O1ST-1 the coordinate-subset
+inequality holds for `kappa_B^amb = (Varf_B/Varf) kappa_B^marg`, not for the
+marginal `kappa_B` (`|B| = 1` gives `kappa_B = 1` while `kappa_best(A) <=
+99/100`); R-O1ST-2 the `(0,2)`-marginal of E gives `0.50748...` only as
+`kappa^marg` -- the ambient value is `0.34498...`, below the full-space
+witness `0.49834...`, and the pair upper end `19/20` is marginal (the packet
+verifier's cross-normalized comparison is repaired, same check count);
+R-O1ST-3 the second-moment ratio is a lower bound for `N^2/Var_S`, not an
+upper bound for the `J*` ratio (R-O1JW-3); R-O1ST-4 the every-`L` `r0 <= 16`
+coverage is pair Proposition 5.7, tb2 Corollary 3.4 only reaching
+`L = 5067339331` (R-O1TB2-3); R-O1ST-5 the band statement is qualified by the
+padded-arm crossovers (`8208484465` at `C'`, `147753722246` at `C_Q(3)`);
+R-O1ST-6 `f != 0` in the cosine/attainment statements; R-O1ST-7 the
+zero-vector proportionality convention and the degenerate one-factor
+attainment; R-O1ST-8 the `L = 2` caps are the jointw verifier's and `P`, `B`
+are exact (not "only brackets"). No label is upgraded: `J* = TB`,
+`TB cap C_506`, `r0 <= L-1` (R-O1P-1), the shared-one exclusion and length
+rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or
+constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed,
+exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -1795,6 +1864,10 @@ checks, no shared code): Overall for merge into `optimal-noisy`: **PASS with rep
 **Progress (session 50, 2026-12-21, `research/506-s50-o2support-20261221`, UNAUDITED).** [x10-o2-support-506.md](x10-o2-support-506.md) §0 evaluates the four conditions `(DET)`, `(MAR)`, the guard and `(I)` of [r2-sup3-506.md](r2-sup3-506.md) for `VOTE`'s block data at the ladder `V_2`, `V_3 = S`, `V_4` (`L = 400`) and constructs no branch; `O2` stays **OPEN**. At `u = 3`, `B = h` and `n = 225 h^4` (the reference promise scale): the guard is proved for all of `R2` (`U >= Bcap_eff`, `m >= 60 L Bcap_eff`); `(MAR)` is proved at the three instances on the clustering event (`26 J_min/h^2 = 444.53, 666.79, 889.06` against `412.48`); `(DET)` is refuted at `V_2` (mean `J = 21884498.48` below the threshold `27728989.56`, failure probability at least `1 - e^{-688483}`) and holds on an event at `V_3` (failure at most `400 e^{-718490}`) and `V_4`; `(I)` is refuted at all three for every `m <= 60 L Kguard`, `M_G <= h`, `Bcap_eff >= h`, the mass term alone exceeding the threshold with exact ratios at least `19.5`, `101.4`, `326.4` (uniform in `n`, `B` and `u`). Hence the four conditions cannot all be established for VOTE's block data. `V_2` is in `R2_pair`, already covered by the audited [r2-sup2-506.md](r2-sup2-506.md) `(SUP')`; at the pair the guard/`(DET)`/`(MAR)` conditions hold on an event, so the support half is conditional only on [r2-sup3-506.md](r2-sup3-506.md) Theorem 7.1 and its recorded Lemma 5.2 sketch, while `(I)` obstructs the weight clause everywhere. Companion exact verifier: `verify_506_x10_o2_support.py` (`30440` checks). This is a progress note, not an audit, and it upgrades no label.
 
 **AUDIT-STATUS (2026-12-21, O2 support audit).** Independent audit [x10-o2-support-506-review.md](x10-o2-support-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_support_audit.py](verify_506_x10_o2_support_audit.py), `5512` exact checks (`5460` main plus `16` mutations), about `20` s and `43` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2SU-1..7 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
+**Progress (session 50, 2026-12-22, `research/506-s50-o2fluct-20261222`, UNAUDITED).** [x10-o2-fluct-506.md](x10-o2-fluct-506.md) §0. Verdicts determines the exact status of the Lemma 5.2 fluctuation bound of [r2-sup3-506.md](r2-sup3-506.md) §5.2 and constructs no branch; `O2` stays **OPEN**. The present-class inequality is implied by `(DET)` with exact constants: its coefficient is `kappa(h) J/h^2` with `kappa` increasing and `kappa(400) = 2689600000/1241 > 2.16 x 10^6`, so `(DET)` gives it with a factor `> 4.3 x 10^6` (Theorem 2.1). `(MAR)` does not cover the margin `M = L` under the sketch's own `KL >= (3/2)/h^2`: the expected gap is `(3L + 54 ln 2)/52 < L`, short by a ratio at most `49/3` (asymptotically `49/3`; `15.81` at `L = 400`, and the margin/mean ratio is at least `16.8`) (Theorem 3.1). The fluctuation term is open and mis-scaled: the exact per-read variance is at most the reverse chi-square, `Theta(1/h^2)` at a mass difference `1/h`, so the scale is `sqrt(J t)/h` and not `sqrt(J t)` (Theorem 4.1); the crude sup-norm Bernstein bound does not close it (Theorem 4.2). The exact obstruction: the fluctuation-to-signal ratio is `sqrt(8 t h^2/(9J))`, `> 1` for every `h >= 321000` at `L = 400` (every `J <= 60 L Kguard`), and `31.24` at `h = 10^7`, so no fixed-constant linear condition controls the fluctuation at large `h` (Theorem 5.1). At the `(MAR)` boundary with the second-order constant `26/h^2` the noncentrality exceeds the margin `2L` by only `36 ln 2 = 24.95`, below one standard deviation `40.6`, so `(MAR)` is a mean condition and not a tail condition (Theorem 5.2). The sketch's printed `2(14/15)^2/(19/20) >= 3` is arithmetically false (`1568/855 = 1.83`); with both letters the one-coordinate chi-square is `45472/855 = 53.18`. Lemma 5.2 remains **OPEN** (no counterexample claimed); the exact one-coordinate instance has `h^2 KL = 25.45` at `h = 400` and `26.59` at `h = 10^7` (computed exact, evidence only). Companion exact verifier: `verify_506_x10_o2_fluct.py` (`63` checks default, `4663` with `--slow`). This is a progress note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-22, O2 fluctuation audit).** Independent audit [x10-o2-fluct-506-review.md](x10-o2-fluct-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_fluct_audit.py](verify_506_x10_o2_fluct_audit.py), `261` exact checks including a `17`-mutation black-box matrix on the packet verifier, about `0.6` s and `16` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2FL-1..6 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
 **Closes M2 if proved?** One of the four; see O1.
 
