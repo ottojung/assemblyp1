@@ -128,7 +128,7 @@ for the lag cap, made exact.
 fatal and non-vacuous. The statement-level pin gap is the reason the false
 general clause escaped: `[E]` pins the lines it pins exactly, but the
 Theorem 1.5 statement and most Result-bullet numbers are not pinned. My
-verifier pins `128` full lines of the repaired note and rejects `19` exact
+verifier pins `128` full lines of the repaired note and rejects `18` exact
 mutations of them.
 
 ## 3. Mutation matrix (block `[F]` of the audit verifier, `--mutations`)
