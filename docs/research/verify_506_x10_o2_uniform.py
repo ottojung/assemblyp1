@@ -36,7 +36,7 @@ from itertools import product
 import sys
 
 CHECKS = 0
-PINNED = 102
+PINNED = 108
 
 L0 = 400
 
@@ -269,6 +269,20 @@ def main(slow):
     check(J * K2 / (h * h) < 19, "J chi2 < 19 at h = 10^7")
     # at h = H_0 the exponent is exactly at the boundary 50
     check(J * K2 / (H0 * H0) <= t_hi, "mean term below T at H_0")
+    # (MAR) fails for every h >= 199144 and holds at h = 199143
+    ln2 = ln_bounds(Fraction(2))
+    mar_lo = 26 * J / (400 + 18 * ln2[1])
+    mar_hi = 26 * J / (400 + 18 * ln2[0])
+    check(199143 ** 2 <= mar_lo, "(MAR) holds at h = 199143")
+    check(199144 ** 2 > mar_hi, "(MAR) fails at h = 199144")
+    # general margin: H_0(200) = 23918654 > K(400)
+    t200_lo = 200 - g_hi - 50
+    t200_hi = 200 - g_lo - 50
+    H200 = 23918654
+    check(H200 * H200 * t200_lo >= J * K2, "exponent >= 50 at H_0(200)")
+    check((H200 - 1) * (H200 - 1) * t200_hi < J * K2, "H_0(200) is exact")
+    check(H200 > K400, "the M = 200 obstruction is empty at L = 400")
+    check(H0 < H200, "H_0 is decreasing in the margin")
 
     # ------------------------------------------------------------ F
     block("F: the ladder instances are not obstructed")
@@ -278,7 +292,7 @@ def main(slow):
     check(chi2(q, p) == K2 / 4, "V_2 chi2 = K_2/4 exactly")
     lo, hi = kl_bounds(q, p)
     check(lo > 3, "V_2 KL > 3")
-    check(21884498 * chi2(q, p) > 400, "V_2 mean term above the margin")
+    check(12000 * chi2(q, p) > 10 ** 6, "V_2 J chi2 above 10^6 at J = 30L")
     # V_3: words AC, GT, CA, masses 1/3
     q = mixture([(0, 1), (2, 3), (1, 0)], [Fraction(1, 3)] * 3)
     p = mixture([(0, 1)], [Fraction(1)])
@@ -286,7 +300,7 @@ def main(slow):
     check(chi2(q, p) < K2 * Fraction(4, 9), "V_3 chi2 below the s = 2/3 bound")
     lo, hi = kl_bounds(q, p)
     check(Fraction(399, 100) < lo and hi < Fraction(400, 100), "V_3 KL in (3.99, 4)")
-    check(73860182 * chi2(q, p) > 400, "V_3 mean term above the margin")
+    check(12000 * chi2(q, p) > 10 ** 6, "V_3 J chi2 above 10^6 at J = 30L")
 
     # ------------------------------------------------------------ G
     block("G: mutations")
