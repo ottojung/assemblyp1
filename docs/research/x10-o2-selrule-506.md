@@ -2,12 +2,15 @@
 
 Status: **research note, partial result; exact thresholds and exact obstructions.**
 Session 50, 2026-12-22, branch `research/506-s50-o2selrule-20261222`, based on
-`origin/optimal-noisy` at `dc4e9b46`. Exactly `epsilon = 1/20` symmetric
+`origin/optimal-noisy` (merged tip `a873b406`; the prompt's reading tip was
+`dc4e9b46`). Exactly `epsilon = 1/20` symmetric
 substitution throughout; no other noise rate is considered. No Lean, no
 manuscript change, no milestone completion.
 **`O2`, `E13`, `X8'`, `(P-complete)` and `(P-sound)` on `R2_open`, `(SUP')`
-and milestone 2 remain open; no leaf is upgraded.** This note is
-**unaudited**; its labels are the note's own.
+and milestone 2 remain open; no leaf is upgraded.** Independent audit
+(2026-12-22): [x10-o2-selrule-506-review.md](x10-o2-selrule-506-review.md),
+overall PASS with repairs `R-O2SR-1..10`, applied below with dated notes;
+the `O2`/`E13` labels stay `OPEN`.
 
 This note is the packet recommended as (b) by
 [x10-o2-uniform-506-review.md](x10-o2-uniform-506-review.md) §11 (and as (c) by
@@ -45,10 +48,10 @@ it checks no analytical proof.
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | A different selection rule: margin `O(1)`, or a profile-calibrated likelihood-ratio threshold | **STATED EXACTLY AND PARTIALLY PROVED; NOT BELOW `H_0`.** The two rules coincide: a margin rule with margin `M` *is* the likelihood-ratio threshold rule with threshold `M` (Definition 2.1), and the profile calibration gives exactly `M = G(x)` (Lemma 2.2, **proved here**): `G(x)` is the smallest margin that the profile e-value bound certifies, and `G(50) in (146.77, 146.78) < L` at `L = 400`, `J = Jmax` (**computed exact**). The exact criterion at `M = G(x)` (Theorem 3.1) certifies the separation at `L = 400`, `J = Jmax`, `t = 50 ln 2` for `h <= H_1 = 32767` (one-word submodel, proved coefficient `20` and crude variance `K_2`) and `h <= H_2 = 2286` (all submodels at the Pinsker floor); at the exact-variance limit coefficient `K_1/2` it would reach `H_1* = 117540`, which is **computed exact** only (`K_1/2` is a limit, not a finite-`s` lower bound, `R-O2SC-4`). The audited `M = L` values in the same bookkeeping are `32129`, `2282`, `105178`. Below `H_0` the rule is **not** certified: Theorem 4.1 (**proved here**) shows that for every instance with mass deficit `s <= 1/Hs = 1/144493` and every margin `M >= G(x)` the mean separation cannot be paid, `Jmax kappa(W) <= M + A(t)`. |
-| 2 | If obstructed: the exact obstruction at the tightest instance | **PROVED (rule-independent) WITH EXACT CONSTANTS, CONDITIONAL ON `s`.** Theorem 5.1 (**proved here**): for *every* selection rule and the same-deficit pair of Sec. 5.1, the sum of the two error probabilities is at least `1 - sqrt(z)` with `z = J (1 - rho_hi)`, `rho_hi` an exact rational upper bracket of the Hellinger affinity. At `J = Jmax`, `m = 4`: `z in (99,100)` at `h = H_0`; `z <= 1/4` (hence error sum `>= 1/2`) for every `h >= 60191641`; at `J = 30L` the threshold is `H30 = 6915` (**computed exact**). The bound weakens with `s` and is vacuous at the audited ladder masses (`V_2`/`V_3`: `KL in (0.34,0.35)` at `J = 30L`, **computed exact**). What decides the force is `s`, whose minimum on `R2_small` is **open**. |
+| 1 | A different selection rule: margin `O(1)`, or a profile-calibrated likelihood-ratio threshold | **STATED EXACTLY AND PARTIALLY PROVED; NOT BELOW `H_0`.** The two rules coincide: a margin rule with margin `M` *is* the likelihood-ratio threshold rule with threshold `M` (Definition 2.1), and the profile calibration gives exactly `M = G(x)` (Lemma 2.2, **proved here**): `G(x)` is the smallest margin that the profile e-value bound certifies, and `G(50) in (146.77, 146.78) < L` at `L = 400`, `J = Jmax` (**computed exact**). The exact criterion at `M = G(x)` (Theorem 3.1) certifies the separation at `L = 400`, `J = Jmax`, `t = 50 ln 2` for `h <= H_1 = 32767` (one-word submodel, proved coefficient `20` and crude variance `K_2`) and `h <= H_2 = 2286` (one-word submodels at the Pinsker floor; the two-word `chi2_max` is not bounded by `K_2 s_W^2`, `R-O2SR-4`); at the exact-variance limit coefficient `K_1/2` (one differing coordinate, `|U| = 1`) it would reach `H_1* = 117540`, which is **computed exact** only (`K_1/2` is a limit, not a finite-`s` lower bound, `R-O2SC-4`). With the same worst-case additive term the `M = L` values are `32129`, `2282`, `105178` (the supclose review's table, using the per-row `k`, gives the audited `32203`, `2283`, `106435`, `R-O2SR-9`). Below `H_0` the rule is **not** certified: Theorem 4.1 (**proved here**, at one differing coordinate `d = 1`, `R-O2SR-3`) shows that for every instance with mass deficit `s <= 1/Hs = 1/144493` and every margin `M >= G(x)` the mean separation cannot be paid, `Jmax kappa(W) <= M + A(t)`. |
+| 2 | If obstructed: the exact obstruction at the same-deficit pair | **PROVED (rule-independent) WITH EXACT CONSTANTS, CONDITIONAL ON `s`.** Theorem 5.1 (**proved here**): for *every* selection rule and the same-deficit pair of Sec. 5.1, the sum of the two error probabilities is at least `1 - sqrt(z)` with `z = J (1 - rho)`, `rho` the Hellinger affinity, bracketed exactly from both sides (`rho_lo <= rho <= rho_hi`; the `z <= 1/4` pins use `rho_lo`). At `J = Jmax`, `m = 4`: `z in (99,100)` at `h = H_0`; `z <= 1/4` (hence error sum `>= 1/2`) for every `h >= 60215014`; at `J = 30L` the threshold is `H30 = 6915` (**computed exact**). The bound weakens with `s` and is vacuous at the audited ladder masses (`V_2`/`V_3`: `KL in (0.34,0.35)` at `J = 30L`, **computed exact**). What decides the force is `s`, whose minimum on `R2_small` is **open**. |
 | 3 | The weight clause `(I)` | **NOT REOPENED; IMPORTED AUDITED REFUTATION.** `(I)` fails at `V_2`, `V_3`, `V_4` for every admissible parameter for the audited route ([x10-o2-support-506.md](x10-o2-support-506.md) Theorem 6.1, **imported audited** via `R-O2SU`); a different weight estimator is **open** and is not decided here. |
-| 4 | What is proved and what remains for `O2` | **`O2` stays OPEN.** Proved here: Lemma 2.2 (calibration), Theorem 3.1 (criterion at `M = G(x)`), Theorem 3.2 (thresholds, with the exact comparisons), Lemma 4.1 (monotone `KL_1`), Lemma 4.2 (`kappa <= KL_1(s)`), Theorem 4.1 (mean obstruction), Theorem 5.1 (two-point), Theorem 5.4 (the coefficient identity). Computed exact (evidence only): the threshold table of Sec. 3, the KL series of Sec. 5.1, the `z` pins. Open: the minimum mass deficit on `R2_small`, the sup over weights, `(SUP')` on `R2_open`, the branch `X8'`, `O2`, `E13`, milestone 2. |
+| 4 | What is proved and what remains for `O2` | **`O2` stays OPEN.** Proved here: Lemma 2.2 (calibration), Theorem 3.1 (criterion at `M = G(x)`, with the narrowed selection conclusion of `R-O2SR-5`), Theorem 3.2 (the `H_1` row with the case split of `R-O2SR-4`; the `H_2` row at one-word submodels; `H_1*` computed exact only), Lemma 4.1 (monotone `KL_1`, with the corrected identity `R-O2SR-1`), Lemma 4.2 (`kappa <= d KL_1(s)`, `R-O2SR-2`), Theorem 4.1 (mean obstruction at `d = 1`, `R-O2SR-3`), Theorem 5.1 (two-point), Theorem 5.4 (the coefficient identity). Computed exact (evidence only): the threshold table of Sec. 3, the KL series of Sec. 5.1, the `z` pins. Open: the minimum mass deficit on `R2_small`, the sup over weights, `(SUP')` on `R2_open`, the branch `X8'`, `O2`, `E13`, milestone 2. |
 
 Nothing open is called proved. No lower bound for general `O(nL)`
 word-RAM algorithms is claimed.
@@ -196,8 +199,9 @@ calibrate, only the constant `M`.
 
 ## 3. The exact criterion at the calibrated margin
 
-**Theorem 3.1 (criterion at `M = G(x)`). [proved here from imported audited]**
-Let `M = G(x)`. If for every strict submodel `W` (`|W| < c_G`, `k = |W|`)
+**Theorem 3.1 (criterion at `M = G(x)`). [proved here from imported audited,
+narrowed by `R-O2SR-5`]** Let `M = G(x)`. If for every strict submodel `W`
+(`|W| < c_G`, `k = |W|`)
 
 ```
 J kappa(W) - M > sqrt(2 J chi2_max(W) t) + (2/3) B t + 3
@@ -205,12 +209,28 @@ J kappa(W) - M > sqrt(2 J chi2_max(W) t) + (2/3) B t + 3
 chi2_max(W) = max_beta chi2(q||p_{W,beta}),
 ```
 
-then the `M`-rule selects `G` with probability at least
-`1 - e^{-x} - 7 e^{-t}`.
+then, with probability at least `1 - e^{-x} - 7 e^{-t}`, every strict
+submodel is outside the margin and `G` is a candidate, so the `M`-rule
+selects a model of size at least `c_G` (it selects `G` if `G` is the
+lexicographically first size-`c_G` candidate, `R-O2SR-5`).
 
 *Proof.* Theorem 4.1(1) of [x10-o2-supclose-506.md](x10-o2-supclose-506.md)
 with `R-O2SC-2` (the sum over the at most `7` strict submodels gives
 `7 e^{-t}`), and Lemma 2.2(1) for the candidate property of `G`. `[]`
+
+R-O2SR-5 (audit, 2026-12-22). The selection conclusion needs two
+bookkeeping inputs that the proof does not supply. (a) The "at most `7`"
+strict submodels are the subsets of `G`; the candidate family contains every
+model of at most three words from the `4^{|U|}` available words, so a
+union bound over all of them has `ln(#models)` (at most `ln(43744)` at
+`|U| = 3`), not `ln 7`. (b) A model `W' != G` of the *same* size `c_G` that
+is within `M` of the maximum and lexicographically first is selected by the
+rule, and (3.1) only covers `|W| < c_G`. The theorem's conclusion is
+therefore narrowed: under (3.1) the rule selects a model of size at least
+`c_G` (and `G` if `G` is the first size-`c_G` candidate). A same-size `W'`
+misses a true word of mass `beta*_w`, and its outside mass is
+`s_{W'} >= beta*_w`, so whether it is separated is part of the open
+mass-deficit question of Sec. 6.
 
 **Theorem 3.2 (exact thresholds at `L = 400`). [proved here from Theorem
 3.1; computed exact, verifier Block C]** At `L = 400`, `J = Jmax =
@@ -218,15 +238,18 @@ with `R-O2SC-2` (the sum over the at most `7` strict submodels gives
 with the proved constants for
 
 ```
-h <= H_1 = 32767      (one-word submodel, kappa >= 20 s^2, chi2 <= K_2 s^2),
-h <= H_2 = 2286       (every submodel, kappa >= (98/75) s_W^2, chi2 <= K_2 s^2),
+h <= H_1 = 32767      (one-word submodel, kappa >= 20 s^2 for s <= 1/400,
+                      Pinsker floor beyond, chi2 <= K_2 s^2),
+h <= H_2 = 2286       (one-word submodel, kappa >= (98/75) s_W^2,
+                      chi2 <= K_2 s^2),
 ```
 
-and, with the exact one-word variance `chi2 = K_1 s^2` and the limit
-coefficient `K_1/2` (not a proved finite-`s` lower bound, `R-O2SC-4`),
-`h <= H_1* = 117540` (computed exact only). Both sides of every threshold
+and, with the exact one-word variance `chi2 = K_1 s^2` at one differing
+coordinate (`|U| = 1`) and the limit coefficient `K_1/2` (not a proved
+finite-`s` lower bound, `R-O2SC-4`), `h <= H_1* = 117540` (computed exact
+only). Both sides of every threshold
 are pinned: the criterion holds at `H_i` and fails at `H_i + 1`. In the
-same bookkeeping with the audited margin `M = L` the values are `32129`,
+same bookkeeping with the margin `M = L` the values are `32129`,
 `2282` and `105178`, so the calibrated margin improves them by exactly
 `638`, `4` and `12362` (these are not the quoted values of `R-O2SC-6`,
 `32203`, `2283`, `106435`, which use a slightly different convention; the
@@ -239,10 +262,26 @@ variance bound `chi2 <= K_2 s_W^2` (Theorem 2.2 there), `s_W >= 1/h`,
 `J <= Jmax`, `k <= 3`; the threshold comparison is the exact quadratic
 inequality with rational log brackets (verifier Block C). `[]`
 
+R-O2SR-4 (audit, 2026-12-22). Three range restrictions are missing.
+(i) `kappa >= 20 s_W^2` is Lemma 2.3 only for `s_W <= 1/400`; at `s = 1/48`
+the exact value is below `20 s^2` (audit verifier Block C). The proof is
+repaired by a case split: for `s_W <= 1/400` use Lemma 2.3 (the criterion
+is increasing in `s` above `1/h`); for `s_W >= 1/400` use the Pinsker
+floor, whose criterion at `1/400` is already satisfied at `h = H_1`
+(checked exactly). (ii) `chi2_max(W) <= K_2 s_W^2` is Theorem 2.2 for a
+one-word `W` only; for a two-word `W` it is false: at
+`G = {(0,0),(0,1),(1,1)}`, `beta* = (4/10,5/10,1/10)`,
+`W = {(0,0),(0,1)}`, `s_W = 1/10`, the exact maximum is
+`876552376/18275625 = 47.96... > K_2 s_W^2 = 29.34...` (audit verifier
+Block C). The `H_2` row is narrowed to one-word submodels. (iii)
+`chi2 = K_1 s^2` is exact only at one differing coordinate
+(`|U| = 1`, Theorem 2.2); `H_1*` is narrowed there and remains computed
+exact only.
+
 **Remark 3.3. [proved here]** The thresholds of Theorem 3.2 are not a
 uniform range: `H_1` uses the one-word submodel only, `H_2` the Pinsker
-floor for every submodel, and `H_1*` an unproved coefficient. None of them
-reaches `H_0`; the reason is Sec. 4.
+floor for a one-word submodel, and `H_1*` an unproved coefficient at
+`|U| = 1`. None of them reaches `H_0`; the reason is Sec. 4.
 
 ## 4. The exact mean obstruction at the calibrated margin
 
@@ -250,30 +289,50 @@ reaches `H_0`; the reason is Sec. 4.
 `q_s = (1-s) p + s r` on one coordinate (`p = q_{w_1}`, `r = q_{w_2}`),
 
 ```
-KL(q_s || p) =: KL_1(s),      d/ds KL_1(s) = KL(r||p) + KL(p||q_s) >= 0.
+KL(q_s || p) =: KL_1(s),      d/ds KL_1(s) = KL(r||p) + KL(p||q_s) - KL(r||q_s).
 ```
 
+The derivative is `>= 0` (the lemma's conclusion), by convexity of
+`s -> KL(q_s||p)` and derivative `0` at `s = 0`; see `R-O2SR-1`.
+
 *Proof.* `d/ds KL(q_s||p) = sum (r-p) ln(q_s/p) = sum (r-p) ln q_s
-- sum (r-p) ln p` and `sum (r-p) = 0`; `sum r ln(q_s/p) = KL(r||p) >= 0`
-and `-sum p ln(q_s/p) = KL(p||q_s) >= 0`. `[]`
+- sum (r-p) ln p` and `sum (r-p) = 0`; the exact identity is
+`d/ds KL(q_s||p) = KL(r||p) + KL(p||q_s) - KL(r||q_s)`. Positivity also
+follows directly: `s -> KL(q_s||p)` is convex (`KL` is convex in its first
+argument and `q_s` is affine) and its derivative at `s = 0` is `0`. `[]`
+
+R-O2SR-1 (audit, 2026-12-22). The delivered last step claimed
+`sum r ln(q_s/p) = KL(r||p)`; the missing term is `-KL(r||q_s)` (exact
+log-linear check at `s = 1/3` in the audit verifier). The monotonicity of
+`KL_1` is unaffected (convexity, derivative `0` at `0`).
 
 **Lemma 4.2 (`kappa` upper bound). [proved here]** Let `G = {w_1, w_2}` be a
 two-window component with `M_G <= h` and masses `(M_G - m, m)`, so
 `s = m/M_G`, and let `W = {w_1}` be the one-word strict submodel. Then
 
 ```
-kappa(W) <= KL(q||q_{w_1}) = KL_1(s) <= KL_1(1/h).                   (4.1)
+kappa(W) <= KL(q||q_{w_1}) = d KL_1(s),   s >= 1/h,                 (4.1)
 ```
 
+with `d` the number of coordinates at which `w_1` and `w_2` differ.
+
 *Proof.* `kappa(W) = min_beta KL(q||p_beta) <= KL(q||q_{w_1})` at
-`beta = e_{w_1}`, and `q = (1-s) q_{w_1} + s q_{w_2}` is `q_s`; `s >= 1/h`
-and Lemma 4.1. `[]`
+`beta = e_{w_1}`, and `q = (1-s) q_{w_1} + s q_{w_2}` is `q_s` on each of
+the `d` differing coordinates, so `KL = d KL_1(s)` (Theorem 2.2's last
+line); `s >= 1/h`. The delivered `KL_1(s) <= KL_1(1/h)` had the wrong
+direction (`s >= 1/h` and `KL_1` is increasing); what is used below is
+`KL_1(s) <= KL_1(1/Hs)` for `s <= 1/Hs`. `[]`
+
+R-O2SR-2 (audit, 2026-12-22). `kappa(W) = KL_1(s)` needs `d = 1`
+(`R-O2SC-4`); for `d >= 2` the value is `d KL_1(s)`, and the chain
+`KL_1(s) <= KL_1(1/h)` is false since `s >= 1/h`. The statement is
+narrowed to (4.1).
 
 **Theorem 4.1 (mean obstruction). [proved here; computed exact, verifier
 Block C]** At `L = 400`, `Jmax = 629155200000`, for every `h >= Hs` with
 `Hs = 144493` (`J KL_1(1/Hs) <= G_lo + A_lo < J KL_1(1/(Hs-1))`, both sides
-pinned) and every instance of Lemma 4.2 with `s <= 1/Hs`, and for every
-margin `M >= G(x)`,
+pinned) and every instance of Lemma 4.2 with `s <= 1/Hs` and `d = 1`, and
+for every margin `M >= G(x)`,
 
 ```
 Jmax kappa(W) <= G(x) + A(t),      A(t) = (2/3) B t + 3 + 2 ln(3 Jmax) + ln 7,
@@ -285,9 +344,16 @@ coefficient `(K_1/2)/h^2` in place of `KL_1(1/h)` the corresponding boundary
 is `Hcrit = 144503` (the two agree to `10`, the difference being the
 bracket widths and `KL_1(s) < (K_1/2) s^2` at finite `s`, `R-O2SC-4`).
 
-*Proof.* `kappa(W) <= KL_1(s) <= KL_1(1/Hs)` (Lemma 4.1, Lemma 4.2,
-`s <= 1/Hs`), `Jmax KL_1(1/Hs) <= G+ A` by the pinned comparison, and
-`M >= G(x)`. `[]`
+*Proof.* `kappa(W) <= KL_1(s) <= KL_1(1/Hs)` (Lemma 4.1, Lemma 4.2 with
+`d = 1`, `s <= 1/Hs`), `Jmax KL_1(1/Hs) <= G+ A` by the pinned comparison,
+and `M >= G(x)`. `[]`
+
+R-O2SR-3 (audit, 2026-12-22). At `d >= 2` the bound `kappa(W) <= KL_1(s)`
+is false (Lemma 4.2 gives `d KL_1(s)`), and the theorem is narrowed to
+`d = 1`. It is not a technicality: at `h = Hs` and `d = 2` the claimed
+conclusion fails, `Jmax 2 KL_1(1/Hs) > G + A` (exact brackets, audit
+verifier Block C). For `d = 2, 3` the obstruction would start at a smaller
+`h`; that case is not proved here.
 
 **What this means. [proved here]** With the calibrated margin the selection
 step is certified up to `H_1 = 32767` (Theorem 3.2) and the mean obstruction
@@ -331,7 +397,7 @@ instances for *every* rule. It is the exact obstruction of the packet's
 question in the sense that it shows the rule cannot be the lever; the
 lever is the read law, i.e. the instance, i.e. `s`.
 
-### 5.1 The tightest pair and its exact constants
+### 5.1 The same-deficit pair and its exact constants
 
 **Definition 5.3 (the same-deficit pair). [proved here]** Fix `h`, an even
 `m >= 2`, `s = m/h`, and `|U| = 2` with words `w_1 = (0,0)`, `w_2 = (0,1)`,
@@ -360,17 +426,27 @@ and `z = J(1-rho)` has the exact rational brackets of verifier Block E; at
 | `H_0` | `4` | `(99, 100)` | no conclusion at `Jmax` |
 | `10^7` | `2` | `(2, 3)` | no conclusion |
 | `10^5` | `4`, `J = 30L` | `< 1/100` | sum of errors `>= 9/10` |
-| `60191641` | `4`, `J = Jmax` | `<= 1/4` | sum of errors `>= 1/2` |
+| `60215014` | `4`, `J = Jmax` | `<= 1/4` | sum of errors `>= 1/2` |
 | `6915` | `4`, `J = 30L` | `<= 1/4` | sum of errors `>= 1/2` |
 
 The thresholds are exact: `z > 1/4` at `h = 6914` (`J = 30L`) and at
-`h = 60191640` (`J = Jmax`). At the audited ladder masses the bound is
+`h = 60215013` (`J = Jmax`).
+
+R-O2SR-6 (audit, 2026-12-22). The `J = Jmax`, `m = 4` row is
+`h = 60215014`, not `60191641`: the delivered verifier used an *upper*
+bracket of the affinity in `z = J(1-rho_hi)`, which only *lower*-bounds
+the true `z = J(1-rho)`; at `h = 60191641` the true value is
+`z = 0.250194... > 1/4` (audit verifier Block E). With two-sided brackets
+at scale `10^40` the exact thresholds are `6915` (`J = 30L`) and
+`60215014` (`J = Jmax`), each pinned from both sides. The heading
+"tightest" is not proved and is renamed: Definition 5.3 is one
+same-deficit pair. At the audited ladder masses the bound is
 vacuous: `KL(q_{V_2}||q_{V_3}) in (0.34, 0.35)` and `z > 81/19` at
 `J = 30L` (**computed exact**); at `s = 1/2` the same.
 
 **Remark 5.5 (what this decides). [proved here]** At `J = 30L` and mass
 deficit `s = 4/h` the selection step is obstructed, for every rule, for
-every `h >= 6915`; at `J = Jmax` the same holds for `h >= 60191641`. The
+every `h >= 6915`; at `J = Jmax` the same holds for `h >= 60215014`. The
 first range starts below the certified `H_1 = 32767` (at a different `J`,
 so there is no conflict: `H_1` is computed at `J = Jmax`), and it covers
 `H_0`; the second starts far above `H_0`. The obstruction weakens as
@@ -387,7 +463,7 @@ attained ([x10-o2-uniform-506.md](x10-o2-uniform-506.md) `R-O2U-7`,
 **What is open. [open]** The exact minimum of `s` on `R2_small`. It is the
 only remaining lever of the selection question (Theorem 5.1): an instance
 with `s <= 1/Hs = 1/144493` obstructs every margin (Theorem 4.1), an
-instance with `s <= 2/60191641` obstructs every rule at `J = Jmax`
+instance with `s <= 2/60215014` obstructs every rule at `J = Jmax`
 (Theorem 5.4), and the recorded floor `s >= 1/h` excludes none of these for
 `h >= 144493`. Whether `R2_small` admits mass vectors with `s` small is the
 same question as the realizability of the local data of Definition 5.3,
@@ -396,10 +472,12 @@ which the O2 series records as open.
 ## 7. What is proved and what remains for `O2`
 
 **Proved here.** Lemma 2.2 (calibration), Theorem 3.1 (criterion at the
-calibrated margin), Theorem 3.2 (thresholds, with the exact comparisons),
-Remark 3.3, Lemma 4.1, Lemma 4.2, Theorem 4.1 (mean obstruction), Theorem
-5.1 (two-point), Remark 5.2, Definition 5.3, Theorem 5.4 (the coefficient
-identity and the bracket comparisons), Remark 5.5.
+calibrated margin, under `R-O2SR-5`), Theorem 3.2 (the `H_1` row with the
+case split of `R-O2SR-4`; the `H_2` row at one-word submodels; `H_1*` is
+computed exact only), Remark 3.3, Lemma 4.1 (with `R-O2SR-1`), Lemma 4.2
+(narrowed by `R-O2SR-2`), Theorem 4.1 (mean obstruction at `d = 1`,
+`R-O2SR-3`), Theorem 5.1 (two-point), Remark 5.2, Definition 5.3, Theorem
+5.4 (the coefficient identity and the bracket comparisons), Remark 5.5.
 
 **Imported audited.** The setting, `R2_small`, `|U| <= 3`, the cluster
 lemma, the selection rule, `(DET)`, `J <= m <= 60 L Kguard`,
@@ -445,16 +523,21 @@ estimator; the branch `X8'` with `(P-complete)` and `(P-sound)`; `O2`,
 * **Result.** The two rules coincide, and the calibrated margin is exactly
   `M = G(x) = 146.77...` at `L = 400`, `J = Jmax` (Lemma 2.2). With the
   proved constants the criterion certifies `h <= 32767` (one word) and
-  `h <= 2286` (floor), and at most `h <= 117540` with the unproved limit
-  coefficient; all far below `H_0 = 3014267`. For every instance with mass
-  deficit `s <= 1/144493` and every margin `M >= G(x)` the mean separation
-  cannot be paid (Theorem 4.1). The selection step is obstructed for every
+  `h <= 2286` (floor, one word), and at most `h <= 117540` at `|U| = 1`
+  with the unproved limit coefficient; all far below `H_0 = 3014267`. For
+  every instance with mass deficit `s <= 1/144493`, `d = 1`, and every
+  margin `M >= G(x)` the mean separation cannot be paid (Theorem 4.1). The selection step is obstructed for every
   rule: the two-point bound gives a sum of errors at least `1/2` for
-  `h >= 6915` at `J = 30L` and for `h >= 60191641` at `J = Jmax` at mass
+  `h >= 6915` at `J = 30L` and for `h >= 60215014` at `J = Jmax` at mass
   deficit `4/h` (Theorem 5.4). The recorded floor is `s >= 1/h`
   (`R-O2U-7`), and the exact minimum is open.
-* **Epistemic class.** Proved in this note: Lemma 2.2, Theorems 3.1, 4.1,
-  5.1, 5.4 (the identity), Lemma 4.1, Lemma 4.2, Remark 5.2. Imported audited: the setting and the cited bounds.
+* **Epistemic class.** Proved in this note: Lemma 2.2, Theorem 3.1 (under
+  `R-O2SR-5`), Theorem 3.2 (the `H_1` row with the case split of `R-O2SR-4`;
+  the `H_2` row at one-word submodels), Lemma 4.1 (monotonicity; the
+  delivered identity is corrected by `R-O2SR-1`), Lemma 4.2 (narrowed by
+  `R-O2SR-2`), Theorem 4.1 (at `d = 1`, `R-O2SR-3`), Theorem 5.1, Theorem
+  5.4 (the identity), Remark 5.2. Imported audited: the setting and the
+  cited bounds.
   Computed exact: the threshold table and the `z` pins. Open: the minimum
   of `s` and everything listed in Sec. 7. No general lower bound for
   `O(nL)` algorithms is claimed.
@@ -474,4 +557,4 @@ estimator; the branch `X8'` with `(P-complete)` and `(P-sound)`; `O2`,
   and, independently, the exact interior infimum of `kappa(W)/s_W^2`
   (packet (a) of the supclose review).
 * **Branch and commit.** `research/506-s50-o2selrule-20261222`, based on
-  `origin/optimal-noisy` at `dc4e9b46`.
+  `origin/optimal-noisy` (merged tip `a873b406`).
