@@ -518,13 +518,14 @@ def main():
         in_dec(sc(L, "S", 0, 1), "-2.338960e-12", "-2.338950e-12", "[D] orthant pin mu_S(A^L)")
         in_dec(sc(L, "S", 1, 0), "-1.508590e-12", "-1.508580e-12", "[D] orthant pin mu_S(B)")
         in_dec(sc(L, "g", 1, 0), "-1.508600e-12", "-1.508590e-12", "[D] orthant pin mu_g(B)")
-        for lo, what in [("1.545907e-6", "sd_S(A^L)"), ("1.241564e-6", "sd_S(B)")]:
+        for lo, hi, what in [("1.545907e-6", "1.545908e-6", "sd_S(A^L)"),
+                             ("1.241564e-6", "1.241565e-6", "sd_S(B)")]:
             if what == "sd_S(A^L)":
                 br = sqrt_bracket(sc(L, "S", 0, 2) - sc(L, "S", 0, 1) ** 2)
             else:
                 br = sqrt_bracket(sc(L, "S", 2, 0) - sc(L, "S", 1, 0) ** 2)
-            in_dec(br[0], lo, lo[:-2] + "9", "[D] orthant pin %s lo" % what)
-            in_dec(br[1], lo, lo[:-2] + "9", "[D] orthant pin %s hi" % what)
+            in_dec(br[0], lo, hi, "[D] orthant pin %s lo" % what)
+            in_dec(br[1], lo, hi, "[D] orthant pin %s hi" % what)
         in_dec((mom[(L, "g", 0, 1)] - mom[(L, "S", 0, 1)]) / data[L]["eta"],
                "-2.723960e-18", "-2.723950e-18", "[D] orthant pin D_A")
 
@@ -615,7 +616,7 @@ def main():
         zT = Fr(6, 5)
         zU = Fr(11, 10) * Fr(isq + 1, isq)
         for w, vv in (("B", bg["vB"]), ("A^L", bg["vA"])):
-            sd_g = sqrt_bracket(vv)[1]
+            sd_g = sqrt_bracket(vv)[0]  # lower bracket: eps_g is then an upper bound
             eps_g = 2 * d["eta"] / (sd_g * Fr(isq))
             check(Phi_bracket(zT)[0] - eps_g >= Fr(7, 8), "[F] QT hypothesis at %s L=%d" % (w, L))
             check(Phi_bracket(zU)[1] + eps_g < Fr(7, 8), "[F] reverse BE at %s L=%d" % (w, L))

@@ -488,8 +488,8 @@ the two-run pair the exact two-coordinate Berry-Esseen bound for the binding pai
 `(B, A^L)` (anti5 Theorem 1 with repaired constants, exact 2-D moments) gives
 `E_2D <= 2.08e-7` at `L = 465` and `2.39e-6` at `L = 20000`, excludes every
 two-coordinate `(7/8,1/8)` witness there (`Pr_S >= 0.270` and `>= 0.977`), and
-brackets the joint orthant mass at the orthant route's `ell*` in `[0.2300,0.2745]`
-and `[0.9718,0.9932]` — it does not drop below `1/8` (see the O7 entry and
+brackets the joint orthant mass at the orthant route's `ell*` in `[0.2300,0.2746]`
+and `[0.9717,0.9932]` — it does not drop below `1/8` (see the O7 entry and
 [x10-o7-berry-506.md](x10-o7-berry-506.md) §0). `(M0)` and `(6.1)` at `L = 20000`
 stay OPEN; no uniform-in-`L` statement is proved.
 
@@ -7265,13 +7265,14 @@ evaluated with them gives `E_2D <= 2.08e-7` (`465`) and `2.39e-6` (`20000`);
 hence every pair threshold with `Pr_g >= 7/8` has `Pr_S >= 0.270` (`465`) or
 `>= 0.977` (`20000`), killing the two-coordinate sufficient route at both
 lengths. The joint orthant mass at the orthant route's `ell*` is bracketed in
-`[0.2300,0.2745]` and `[0.9718,0.9932]` — it does **not** drop below `1/8`,
+`[0.2300,0.2746]` and `[0.9717,0.9932]` — it does **not** drop below `1/8`,
 so that specific vector cannot certify `(M0)` at `20000`. This is evidence at
 one instance, not a decision: `(M0)` and `(6.1)` at `L = 20000` stay **OPEN**,
 the full `(L+2)`-coordinate orthant at band thresholds and the
 min-over-`L` comparison for the `L-2` exchangeable middle windows
 (recommendation (b)) remain open, and no uniform-in-`L` result is claimed.
 O7 remains **OPEN**; E27 keeps its label; no other leaf is upgraded.
+AUDIT-STATUS: <<Independent audit `o7berryaudit-20261221` (2026-12-22), [x10-o7-berry-506-review.md](x10-o7-berry-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_berry_audit.py](verify_506_x10_o7_berry_audit.py), `OK (265 exact checks)`, no shared code): overall **PASS with repairs** (R-O7BE2-1--R-O7BE2-4; O7 remains **OPEN**, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`): item 1 **PASS with repairs** (Theorems 1--4 reproduce: exact 2-D moments, `E_2D <= 2.08e-7` at `465` and `2.39e-6` at `20000`, exclusion `>= 0.270`/`0.977`; R-O7BE2-1: Theorem 1 displays `J = K_L - b`/`K_L + delta` instead of the exact `J = max(K_L - e_1 if b > 0, K_L - e_2 if a > 0)`, and §2's `delta = #{Y = C} - e_1` is not `e_2 - e_1`; R-O7BE2-2: Theorem 4's mass interval is rounded to nearest, not outward); item 2 **PASS** (all 12 table entries at each length reproduce to their displayed precision, the repaired anti5 constants `(5/12)` and `13/75` are the ones evaluated, the `rho_3` and `rho_1` bounds are valid); item 3 **PASS with repairs** (the packet verifier reruns `OK (233 exact checks)` in 320 s at 41.2 MB after the repairs (401 s at 42.5 MB before); the audit verifier is independent and from scratch; R-O7BE2-3/R-O7BE2-4 verifier bracket fixes); item 4 **PASS** (every import at its audited repaired scope: anti5 Theorem 1/2 at R-O7A5-1--6, mw R-O7MW-1--6, be Theorem QT in the correct direction, orthant R-O7OR-1--6, quant Theorem HC, m0pair Lemma 1 and Theorem D); item 5 **PASS** (the six failed approaches are recorded and used in no proof); item 6 **PASS** (the recommendation and the scope limit follow: the min-over-`L` middle-window comparison is exactly what remains, no uniform-in-`L` claim); item 7 **PASS** (O7 OPEN, E27 label kept, milestone 2 not claimed, exactly `epsilon = 1/20`, no new axiom/sorry/admit); item 8 **PASS with repairs** (counts pinned, every block failure fatal, exact arithmetic, no substring parsing, non-vacuous; the 6 built-in mutations are real and killed but below the 10-mutation bar; the audit verifier adds 11, 5 statement-level, all killed; R-O7BE2-3/R-O7BE2-4); item 9 **PASS with repair** (the O7 paragraph is accurate after R-O7BE2-2, upgrades no label, and this AUDIT-STATUS is added)>>
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by

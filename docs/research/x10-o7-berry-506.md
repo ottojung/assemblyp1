@@ -1,6 +1,9 @@
 # X10 O7 berry: exact two-coordinate Berry-Esseen bound at the binding pair `(B, A^L)` — the joint orthant mass does not drop below `1/8`
 
-Status: **research note; unaudited.** Session 50, 2026-12-22, branch
+Status: **research note; independently audited with repairs
+(R-O7BE2-1--R-O7BE2-4), see
+[x10-o7-berry-506-review.md](x10-o7-berry-506-review.md).** Session 50,
+2026-12-22, branch
 `research/506-s50-o7berry-20261221`, based on `origin/optimal-noisy`
 (`0db5c984`). Exactly `epsilon = 1/20`; no Lean. It answers question 1 of the
 recommended next packet of
@@ -12,7 +15,7 @@ orthant mass and deciding whether it drops below `1/8`.
 It proves the two-coordinate exclusion at both `L = 465` and `L = 20000` (every
 pair threshold with `Pr_g >= 7/8` has `Pr_S >= 0.270` respectively `0.977`),
 brackets the joint orthant mass at the `ell*` of the orthant route
-(`[0.230, 0.275]` at `465`, `[0.972, 0.993]` at `20000`) and thereby shows
+(`[0.230, 0.275]` at `465`, `[0.971, 0.994]` at `20000`) and thereby shows
 that **the specific `ell*` tested by the orthant route does not drop below
 `1/8`**. It does **not** decide `(M0)` or `(6.1)` at `L = 20000`, does not
 prove a uniform-in-`L` comparison, does not prove Lemma W and does not close
@@ -83,7 +86,7 @@ truth `x in {S,g}` and each `a,b >= 0` with `a+b <= 4`,
 `M_x(a,b) = E_x[F_B^a F_{A^L}^b]` is computed exactly as follows. Group the
 starts by `(letter at position 0, letter at position L-1, #C in the middle)`;
 at each group, sum the two endpoint letters (16 product-channel outcomes,
-grouped by `e_1` and `delta`), and for the `L-2` middle positions use the
+grouped by `e_1` and `e_2`), and for the `L-2` middle positions use the
 truncated binomial tail
 
 ```
@@ -92,8 +95,10 @@ E[ S^{t} 1[t > J] ] = (19/20 + S/20)^{n_A} (1/60 + 59 S/60)^{c}
                         (59/60)^i S^i sum_{t <= J-i} binom(n_A,t) (1/19)^t S^t ,
 ```
 
-with `S = (-1/59)^{a+b}`, `J = K_L - b` when `b > 0` and `J = K_L + delta`
-when `a > 0`. The inner sum costs `O(K_L)` terms, so each length costs
+with `S = (-1/59)^{a+b}` and
+`J = max(K_L - e_1 if b > 0, K_L - e_2 if a > 0)` (the `A^L` indicator uses
+`e_1`, the `B` indicator uses `e_2`; `K_L - min(e_1, e_2)` when both are
+active). The inner sum costs `O(K_L)` terms, so each length costs
 `O(K_L)` big-integer work rather than `O(L)` coefficient storage.* The four
 window profiles of the mw note (imported audited) recover `M_x(0,1)` and
 `M_x(1,0)` as consistency checks; full read enumeration at `L = 2,3,4`
@@ -172,8 +177,8 @@ and `t_w = phi_g(w) - (6/5) sd_g(w)/isqrt(n_L) <= ell*_w` is the certified
 lower bound (Theorem QT, be note, audited). At `n = n_L`:*
 
 ```
-L = 465   :  Pr_S[A(B) >= ell*_B, A(A^L) >= ell*_{A^L}] in [0.2300, 0.2745] ;
-L = 20000 :  Pr_S[A(B) >= ell*_B, A(A^L) >= ell*_{A^L}] in [0.9718, 0.9932] .
+L = 465   :  Pr_S[A(B) >= ell*_B, A(A^L) >= ell*_{A^L}] in [0.2300, 0.2746] ;
+L = 20000 :  Pr_S[A(B) >= ell*_B, A(A^L) >= ell*_{A^L}] in [0.9717, 0.9932] .
 ```
 
 *The lower bracket uses `1 - Phi(z_U,B) - Phi(z_U,A) +
@@ -182,7 +187,7 @@ Phi(z_U,B)Phi(z_U,A) - |rho_S|/5 - E_2D - E_1B - E_1A` with
 upper bracket uses the lower bounds `t_w`. Both exceed `1/8`.* Consequently
 **the specific `ell*` of the orthant route does not drop below `1/8` at
 either length**: at `L = 20000` the two binding coordinates carry joint
-`S`-mass `>= 0.9718`, i.e. they cannot certify `(M0)` (no box) — they point
+`S`-mass `>= 0.9717`, i.e. they cannot certify `(M0)` (no box) — they point
 the *other* way, towards `(6.1)` holding. This is evidence at the single
 instance `L = 20000`, not a uniform theorem: the middle-window comparison
 (question 2) remains open, and the full joint orthant over all `L+2`
@@ -231,7 +236,8 @@ erf/normal-CDF bounds of [x10-o7-be-506.md](x10-o7-be-506.md) §4 and
 
 The derivation of Theorem 1 is in §0. Two implementation notes recorded for
 auditability: the endpoint letters are grouped by `e_1 = #{Y_0 != A} +
-#{Y_{L-1} != A}` and `delta = #{Y_0 = C} + #{Y_{L-1} = C} - e_1`, and the
+#{Y_{L-1} != A}` and `e_2 = #{Y_0 != C} + #{Y_{L-1} != C}` (so
+`delta = e_2 - e_1`), and the
 middle-`C` binomial head is multiplied by `S^i` before the inner prefix sum
 — omitting that factor is a real mutation killed by the `L = 2,3,4` full
 read enumeration in block [C]. The `O(K_L)` recurrence for `P_d(k)`
@@ -328,12 +334,44 @@ fatal; no substring parsing; `--quick` for development). Blocks:
 - [E] every constant of repaired anti5 Theorem 1, the exact `E_2D` pins
   (`2.08e-7`, `2.39e-6`), `det Sigma > 0`;
 - [F] the QT/reverse-BE threshold bracket, the `d_i` pins, the exclusion
-  pins (`0.270`, `0.977`) and the joint mass brackets (`[0.230,0.2745]`,
-  `[0.9718,0.9932]`);
+  pins (`0.270`, `0.977`) and the joint mass brackets (`[0.230,0.2746]`,
+  `[0.9717,0.9932]`);
 - [G] six real semantic mutations (`K_L -> K_L+1`, dropping the factor `4`
   in `n_L`, a sign flip in the truncated alternating sum, `Cov -> -Cov`,
   a wrong quantile `q = 1/2`, a wrong eta exponent), each killed by a named
   exact check.
+
+## 8. Audit repairs (R-O7BE2-1--R-O7BE2-4, 2026-12-22)
+
+Applied by the independent audit
+[x10-o7-berry-506-review.md](x10-o7-berry-506-review.md) (audit verifier
+[verify_506_x10_o7_berry_audit.py](verify_506_x10_o7_berry_audit.py), no
+shared code, `OK (265 exact checks)`). The exact moments, the `L = 465` and
+`L = 20000` tables, `E_2D`, the exclusion pins, `d_i`, `z_S(U)` and the
+one-window closed forms were independently reproduced.
+
+- **R-O7BE2-1 (2026-12-22).** Theorem 1 displayed `J = K_L - b` when `b > 0`
+  and `J = K_L + delta` when `a > 0`; `J` is a threshold on the middle
+  mismatch count and must depend on the endpoint counts, not on the exponents
+  `a, b`. The rule used by the exact computation is
+  `J = max(K_L - e_1 if b > 0, K_L - e_2 if a > 0)`. Section 2's
+  `delta = #{Y_0 = C} + #{Y_{L-1} = C} - e_1` is likewise corrected to
+  `delta = e_2 - e_1` with `e_2 = #{Y_0 != C} + #{Y_{L-1} != C}`.
+- **R-O7BE2-2 (2026-12-22).** Theorem 4's certified mass interval was rounded
+  to nearest instead of outward: the computed exact brackets are
+  `[0.2300085, 0.2745291]` at `L = 465` and `[0.9717848, 0.9931571]` at
+  `L = 20000`, so the upper end at `465` is `0.2746` (not `0.2745`) and the
+  lower end at `20000` is `0.9717` (not `0.9718`); the Result's
+  `[0.972, 0.993]` and the `0.9718` of Theorem 4 are corrected likewise
+  (`[0.971, 0.994]`, `0.9717`). The interval still excludes `1/8`.
+- **R-O7BE2-3 (2026-12-22).** The packet verifier's `[D]` `sd` pins were
+  vacuous on the upper side: `lo[:-2] + "9"` turns `1.545907e-6` into
+  `1.545907e9`. Replaced by the explicit brackets `[1.545907e-6,
+  1.545908e-6]` and `[1.241564e-6, 1.241565e-6]`.
+- **R-O7BE2-4 (2026-12-22).** The packet verifier's `[F]` used the upper
+  `sd_g` bracket in `eps_g = 2 eta/(sd_g sqrt n)`, which makes the error
+  bound smaller than certified. With the lower bracket (an upper bound on
+  `eps_g`) the QT and reverse-BE checks still hold with margin `> 2.2e-4`.
 
 ## Ledger
 
@@ -348,7 +386,7 @@ for both truths), Theorem 2 (repaired anti5 Theorem 1 evaluated to
 `E_2D <= 2.08e-7` at `465` and `2.39e-6` at `20000`), Theorem 3 (the
 two-coordinate exclusion: `Pr_g >= 7/8` implies `Pr_S >= 0.270` at `465`
 and `>= 0.977` at `20000`), Theorem 4 (the joint orthant mass at `ell*`
-bracketed in `[0.2300,0.2745]` and `[0.9718,0.9932]` — it does **not** drop
+bracketed in `[0.2300,0.2746]` and `[0.9717,0.9932]` — it does **not** drop
 below `1/8`). Computed exact: every moment, threshold, correlation and
 `Phi` bracket listed. Open: `(M0)` and `(6.1)` at `20000`, the full
 `(L+2)`-coordinate orthant at band thresholds, the min-over-`L` comparison
