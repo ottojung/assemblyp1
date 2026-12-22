@@ -1503,6 +1503,75 @@ the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays
 on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
 is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 joint-weight structure packet).**
+The note [x10-o1-struct-506.md](x10-o1-struct-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_struct.py](verify_506_x10_o1_struct.py),
+`473` checks with a pinned total, fatal blocks and semantic mutations, about
+`4` s and `15` MB peak RSS) attacks the joint-weight optimum `(4.1)` of the
+product arm structurally. New **proved**: `(4.1)` is exactly the cosine
+maximization `cos_D(z,z*)^2` over pure tensors, `z* = (mu_S-mu_C)/mu_S`,
+`D = diag(mu_S)` ([x10-o1-struct-506.md](x10-o1-struct-506.md) §2.1); every
+maximizer is a common fixed point of the exact slice updates
+`U_t(z') = diag(g)^{-1} b`, each of which never decreases the ratio and is
+exact in its slice (§2.2); and the exact recursion
+`kappa_best(L) <= sum_a w_a kappa_best(a)` over the four slices,
+`w_a = F_a/sum F`, with equality iff one `z'` is simultaneously optimal for
+every positive-weight slice (§2.3). The coordinate-subset families are
+exactly solvable (`kappa_best(L) >= kappa_best(B)`; the exact one-factor
+value `f_t^T diag(mu_t)^{-1} f_t` and the exact single-pattern value
+`max_a f(a)^2/mu(a)`, §3.1), and at `L = 2` the problem reduces exactly to
+`max_v sum_i (F_i.v)^2/(MU_i.v^2)` on `P^3` with the quadratic critical
+system `u_i g_i = (Fv)_i`, `v_j h_j = (F^T u)_j` (§3.2). Exact rational
+ascent (strictly increasing at every accepted step) pins witnesses
+`A: 0.96590...`, `G: 0.52743...`, `C: 0.94897...`, `E: 0.49834...`, all
+strictly above the [x10-o1-jointw-506.md](x10-o1-jointw-506.md) pins, the
+`(0,2)`-marginal of `E` gives `0.50748...` with a certified pair upper end
+`19/20`, and at `P` and `B` the ascent reaches `kappa = 1` exactly, so `z*`
+is pure there and `kappa_best = 1` is decided (§3.3). The general optimum
+stays the best rank-one approximation with no closed form; at `E` the
+recursion weights are pinned and the weighted slice bound is `>= 0.993`, so
+the recursion cannot certify `E` usefully, and the exact branch and bound at
+an `L = 3` slice exceeds `2000` boxes at target `999/1000` (§4). No `J*`
+band is closed: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**, no branch, selector
+or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not
+claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
+**AUDIT-STATUS (2026-12-22, O1 joint-weight structure audit).** Independent
+audit [x10-o1-struct-506-review.md](x10-o1-struct-506-review.md) §0. Verdicts
+of [x10-o1-struct-506.md](x10-o1-struct-506.md) (verifier written for the
+audit, [verify_506_x10_o1_struct_audit.py](verify_506_x10_o1_struct_audit.py),
+`769` exact checks with a pinned total, about `1` min `40` s and `17` MB peak
+RSS; the packet verifier reruns green at `473` checks): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1ST-1-R-O1ST-8 (applied on this
+audit branch); every packet item passes after the repairs and O1 stays
+**OPEN**. The cosine form, the exact slice update and its equality criterion,
+the fixed-point characterization, the exact recursion with its equality
+criterion, the `L = 2` reduction and its critical system are re-derived, and
+every pinned computation reproduces on independent code (Table 3.1, the six
+witness pins with their improvement over the jointw pins, the recursion
+weights and the weighted slice lower bound `0.99309...`, the `16407`/`10743`/
+`1535` box certificates). The repairs are: R-O1ST-1 the coordinate-subset
+inequality holds for `kappa_B^amb = (Varf_B/Varf) kappa_B^marg`, not for the
+marginal `kappa_B` (`|B| = 1` gives `kappa_B = 1` while `kappa_best(A) <=
+99/100`); R-O1ST-2 the `(0,2)`-marginal of E gives `0.50748...` only as
+`kappa^marg` -- the ambient value is `0.34498...`, below the full-space
+witness `0.49834...`, and the pair upper end `19/20` is marginal (the packet
+verifier's cross-normalized comparison is repaired, same check count);
+R-O1ST-3 the second-moment ratio is a lower bound for `N^2/Var_S`, not an
+upper bound for the `J*` ratio (R-O1JW-3); R-O1ST-4 the every-`L` `r0 <= 16`
+coverage is pair Proposition 5.7, tb2 Corollary 3.4 only reaching
+`L = 5067339331` (R-O1TB2-3); R-O1ST-5 the band statement is qualified by the
+padded-arm crossovers (`8208484465` at `C'`, `147753722246` at `C_Q(3)`);
+R-O1ST-6 `f != 0` in the cosine/attainment statements; R-O1ST-7 the
+zero-vector proportionality convention and the degenerate one-factor
+attainment; R-O1ST-8 the `L = 2` caps are the jointw verifier's and `P`, `B`
+are exact (not "only brackets"). No label is upgraded: `J* = TB`,
+`TB cap C_506`, `r0 <= L-1` (R-O1P-1), the shared-one exclusion and length
+rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or
+constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed,
+exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
