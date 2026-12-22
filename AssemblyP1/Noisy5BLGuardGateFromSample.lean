@@ -106,7 +106,7 @@ theorem shift_fiftyTwo_not_enough :
 /-- **The gate from a sample-size bound.**  If `n` is at least `2 ^ c` times
 the lower-bound expression `10^-8 L (u + ln L)` and `8 * 10^7 <= 2^c 10^-8`,
 then the guard's gate holds. -/
-theorem gate_of_sample_bound' {n L u c : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
+theorem gate_of_sample_bound_shift {n L u c : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
     (hc : (8 * 10 ^ 7 : ℝ) ≤ 2 ^ c * (1 / 100000000))
     (h : 2 ^ c * ((1 / 100000000 : ℝ) * L * ((u : ℝ) + Real.log (L : ℝ))) ≤
       (n : ℝ)) :
@@ -143,7 +143,7 @@ theorem gate_of_sample_bound {n L u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
     (h : 2 ^ 200 * ((1 / 100000000 : ℝ) * L * ((u : ℝ) + Real.log (L : ℝ))) ≤
       (n : ℝ)) :
     gate L u n = true :=
-  gate_of_sample_bound' hL hu (eight_e7_le 200 (by norm_num)) h
+  gate_of_sample_bound_shift hL hu (eight_e7_le 200 (by norm_num)) h
 
 /-- The same at the least shift `53`: `n >= 2^53 * 10^-8 L (u + ln L)`
 already implies the gate. -/
@@ -151,7 +151,7 @@ theorem gate_of_sample_bound_53 {n L u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
     (h : 2 ^ 53 * ((1 / 100000000 : ℝ) * L * ((u : ℝ) + Real.log (L : ℝ))) ≤
       (n : ℝ)) :
     gate L u n = true :=
-  gate_of_sample_bound' hL hu (eight_e7_le 53 le_rfl) h
+  gate_of_sample_bound_shift hL hu (eight_e7_le 53 le_rfl) h
 
 /-- **The gate from the read family.**  For `L >= 2`, `u >= 3`, a feasible
 sample size `N` at error `delta = 2^-u` (`Feasible5 L L N (2^-u)`) and an
@@ -215,7 +215,7 @@ theorem gateFacts_of_feasible_sample {N n L u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ 
 /-- **The exact obstruction.**  The sample-complexity lower bound alone does
 not imply the gate: at `L = 2`, `u = 6`, `n = 1` the lower-bound expression is
 below `n` while the gate is false.  The factor `2^c` of the sample-size
-choice is what makes the derivation of `gate_of_sample_bound'` work. -/
+choice is what makes the derivation of `gate_of_sample_bound_shift` work. -/
 theorem gate_not_implied_by_lower_alone :
     ∃ L u n : ℕ, 2 ≤ L ∧ 3 ≤ u ∧
       (1 / 100000000 : ℝ) * L * ((u : ℝ) + Real.log L) ≤ (n : ℝ) ∧

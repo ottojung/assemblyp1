@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q56-review-506.md](lean-506-guard-q56-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q56-1..4, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q56-506.md](lean-506-guard-q56-506.md) §3. E43
-STATUS: <<E43 stays OPEN only for the remaining inputs, not for B2: Noisy5BLGuardRAM52 proves that low cell 2 is read only on the L <= 17 branch (lGuard_runs_big for 18 <= L, bigCode_runsW52, e43_runsW52) and that b2Code terminates in 6 L + 11 steps at any width (b2Code_runs_any), so no B2Fits hypothesis is needed: e43_global_runsW52 runs the whole pipeline in C = 803542, e43_global_runsW52_of_setup with the setup in C = 803843 for 18 <= L, and e43_global_runsW_all gives C = 803843 for every L (combining the q55 width branch for L <= 97 with the no-fit branch for L >= 98). B2Fits remains false in general (gate135_sharp at L = 136), so it is an eliminated hypothesis, not a discharged fact; no multi-word or modular arithmetic is needed.>>
+NOTE: [lean-506-guard-q57-506.md](lean-506-guard-q57-506.md) §3. E43
+STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50, the sample-size choice, and the B = L case of the lower bound (general B >= L is source import (I1)); the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
