@@ -7,8 +7,10 @@ criterion and an exact obstruction.** Session 50, 2026-12-22, branch
 other noise rate is considered. No Lean, no manuscript change, no milestone
 completion.
 **`O2`, `E13`, `X8'`, `(P-complete)` and `(P-sound)` on `R2_open`, `(SUP')`
-and milestone 2 remain open; no leaf is upgraded.** This note is
-**unaudited**; its labels are the note's own.
+and milestone 2 remain open; no leaf is upgraded.** Independent audit
+(2026-12-22): [x10-o2-supclose-506-review.md](x10-o2-supclose-506-review.md),
+overall PASS with repairs `R-O2SC-1..10`, applied below with dated notes;
+the `O2`/`E13` labels stay `OPEN`.
 
 This note serves the packet recommended as (a) by
 [x10-o2-uniform-506-review.md](x10-o2-uniform-506-review.md) §11: the sup
@@ -36,12 +38,23 @@ fatal on failure; `156` checks, pinned; ten semantic mutations that are
 required to fail). It checks finite instances and exact arithmetic of
 Sec. 2-Sec. 5; it checks no analytical proof.
 
+R-O2SC-8 (audit, 2026-12-22). The packet verifier's `kappa` lower bound is
+grid-only (`best_KL` over `beta = num/400`, with no off-grid certificate),
+its `E v = 1` check is approximate (`1e-6` tolerance) although the identity
+is exact at `beta = 1/2`, and its ten "semantic mutations" are
+self-contained false assertions (e.g. `F(171,190) == F(17,19)`, constants
+that appear nowhere in the checked blocks) rather than mutations of the
+verifier's own inputs. The audit verifier
+[verify_506_x10_o2_supclose_audit.py](verify_506_x10_o2_supclose_audit.py)
+certifies the minimizer exactly and runs a black-box mutation matrix on
+this verifier.
+
 ## 0. Verdicts, in packet order
 
 | # | Packet item | Verdict |
 |---|---|---|
-| 1 | Close the sup over weights for `h < H_0` | **NOT CLOSED; REDUCED TO A SCALAR CRITERION, WITH AN EXACT OBSTRUCTION.** Theorem 3.1 is the exact profile expansion: around the KL minimizer `beta_0`, `Z_{beta_0+d}` equals `Z_{beta_0}` plus the linear score term `d·Q`, minus the exact curvature term `(J/2) d^T H d`, plus an explicit remainder; `E[Q^TH^{-1}Q] = J(k - 1^TH^{-1}1)` exactly. Theorem 3.3 is the localized Bernstein bound with `h`-free constants. Theorem 4.1 states the exact criterion: the separation for a submodel `W` is proved once `J kappa(W) > M + (fluctuation)` and is **impossible** once `J kappa(W) <= M - G(x)`, where `kappa(W) = min_beta KL(q||p_beta)`; the second half is method-independent (Cantelli), not a limitation of Bernstein. The exact values at `L = 400` are in Sec. 5: the pair `V_3 = S` has `1.887 < kappa < 1.888` and is closed at every `J >= 30L`; for a one-word submodel at mass deficit `1/h` the closure holds for `h <= 123420` and the obstruction for `h >= 257039` (Theorem 5.2), so the recorded `H_0 = 3014267` of [x10-o2-uniform-506.md](x10-o2-uniform-506.md) is replaced on the obstruction side by `257039`. |
-| 2 | If obstructed: the exact best bound and the exact gap | **DELIVERED.** The exact gaps at `s = 1/h` are `123420 < h < 257039` for the one-word submodel and `9149 < h < 257039` for all submodels at the proved floor (between `H_close` and `H_fail`; the intervals come from the fluctuation terms of Theorem 3.3). For `h < H_0` the sup is closed at every `J >= 30L` at the pair but **not** at a one-word submodel with mass deficit `1/h` unless `h <= 123420`; the missing input is exactly a lower bound on `kappa` over `R2_small` (equivalently on the mass deficit and the interior geometry). The Pinsker floor is `kappa >= (98/75) s_W^2` (proved), while the exact vertex coefficients at `d = 1, 2` are `23128/435` and `1053290672/20170305` (computed exact); the infimum over interior `q_in` is **OPEN**. |
+| 1 | Close the sup over weights for `h < H_0` | **NOT CLOSED; REDUCED TO A SCALAR CRITERION, WITH THE EXACT OBSTRUCTION CRITERION.** Theorem 3.1 is the profile expansion around the KL minimizer `beta_0` (`Z_{beta_0+d}` equals `Z_{beta_0}` plus the linear score term `d·Q`, minus the curvature term `(J/2) d^T H d`, plus a remainder); the exact curvature mean `E[Q^TH^{-1}Q] = J(k - 1^TH^{-1}1)` and `Cov(Q) = J(H - 11^T)` are Theorem 3.2 and are proved; the remainder bound (3.2) is **not proved** (R-O2SC-1, an exact counterexample). Theorem 3.3 is the localized Bernstein bound with `h`-free constants. Theorem 4.1 states the exact criterion: the separation for a submodel `W` is proved once `J kappa(W) > M + (fluctuation)` and is **impossible** once `J kappa(W) <= M - G(x)`, where `kappa(W) = min_beta KL(q||p_beta)`; the second half is method-independent (Cantelli), not a limitation of Bernstein, and the first half's union bound over models is repaired by R-O2SC-2. The exact values at `L = 400` are in Sec. 5: the pair `V_3 = S` has `1.887 < kappa < 1.888`, and its mean condition `J kappa > M` holds at every `J >= 30L` while the full criterion holds at `J = Jmax`, not at `J = 30L` (R-O2SC-3; the exact `chi2_max = 171793216/263169`). The thresholds `H_close = 123420` and `H_fail = 257039` are those of the quadratic model at the non-attained `s = 1/h`, without the additive Bernstein term (R-O2SC-4..6); with the proved constants and the full criterion at `t = 50 ln 2` the closure is proved for `h <= 32203` at a one-word submodel and `h <= 2283` for every submodel at the Pinsker floor, and no obstruction is proved. |
+| 2 | If obstructed: the exact best bound and the exact gap | **PARTIAL, narrowed by R-O2SC-3..6.** The quadratic-model gaps at `s = 1/h` are `123420 < h < 257039` for the one-word submodel and `9149 < h < 257039` for all submodels at the Pinsker floor; they are not proved gaps, because `s = 1/h` is not attained (R-O2SC-5) and the additive Bernstein term is omitted (R-O2SC-6). With the proved constants (`kappa >= 20 s^2` for one word, `kappa >= (98/75) s_W^2` at the floor, `chi2 <= K_2 s^2`) and the full criterion at `J = Jmax`, `t = 50 ln 2`, the closure is proved for `h <= 32203` (one word) and `h <= 2283` (all models), and no obstruction is proved. The missing input is exactly a lower bound on `kappa` over `R2_small` (equivalently on the mass deficit and the interior geometry). The Pinsker floor is `kappa >= (98/75) s_W^2` (stronger, `kappa >= 2(413/450)^2 s_W^2`, by exact enumeration at `|U| <= 3`, R-O2SC-7), while the exact vertex coefficients at `d = 1, 2` are `23128/435` and `1053290672/20170305` (computed exact); the infimum over interior `q_in` is **OPEN**. |
 | 3 | What is proved and what remains for `O2` | **`O2` stays OPEN.** Proved here: the exact profile expansion (Theorem 3.1), the exact curvature identity (Theorem 3.2), the localized profile bound (Theorem 3.3), the exact criterion (Theorem 4.1), the exact one-word closed form and lower bound (Theorem 2.2, Lemma 2.3), and the Pinsker floor (Lemma 5.1). Imported audited: the setting, `R2_small`, `|U| <= 3`, the selection rule, `M = L`, `Var(ell) <= chi2`, the floor constants, `(DET)` and the profile e-value bound. Computed exact (evidence only): the pair `kappa`, the vertex coefficients, `H_close`, `H_fail`. Open: the sup over interior `q_in`, the exact `kappa` on `R2_small`, `(SUP')` on `R2_open`, the branch `X8'`, `O2`, `E13`, milestone 2. |
 
 Nothing open is called proved. No lower bound for general `O(nL)`
@@ -214,6 +227,18 @@ terms. The interior first-order condition is
 gives `mu = 1`. Then `E Q_i = J(1 - 1) = 0`, and
 `Cov(Q_i,Q_j) = J(sum_y q p_i p_j/p_0^2 - 1) = J(H_ij - 1)`. `[]`
 
+R-O2SC-1 (audit, 2026-12-22). The remainder bound (3.2) is not proved.
+Taylor's formula gives the exact second-order term
+`-(1/2) sum_r (d·w_xi(Y_r))^2`, not `-(J/2) d^T H d = -(1/2) J E_q (d·w_0)^2`;
+the difference contains `J E_q (d·w_0)^2`, which is not bounded by the
+empirical `sum_r (d·w(Y_r))^2`, and the displayed proof only bounds the
+third-order term. Exact counterexample (audit verifier Block C): one read
+at `y* = (0,3)` (where `p_1(y*) = p_2(y*)`), the pair `{AC,GT}`,
+`beta_0 = (1/2,1/2)`, `d = (1/12,-1/12)` (`||d||_1 = 1/6`). Then
+`p_{beta_0+d}(y*) = p_0(y*)` and `d·w(y*) = 0`, so `Z_{beta_0+d} = Z_0`,
+`d·Q = 0`, and `R = (1/2) d^T H d = 4273315186/465212109375 > 0`, while the
+claimed bound is `0`. Theorems 3.2, 3.3 and 4.1 do not use (3.2).
+
 **Theorem 3.2 (exact curvature gain). [proved here]** With the notation of
 Theorem 3.1 and `beta_0` interior,
 
@@ -290,6 +315,12 @@ at most `J V_0` (`Var(ell) <= chi2`, **imported audited**). By Cantelli,
 `mu - b = G(x) - M`, `b = -J KL_0 + M - G(x) >= a`, and the function
 `b -> b^2/(J V_0 + b^2)` is increasing. `[]`
 
+R-O2SC-2 (audit, 2026-12-22). The union bound over models is missing in
+(1): Theorem 3.3 is applied to each submodel `W`, and the conclusion
+`1 - e^{-t}` needs the sum over the at most `7` strict submodels, i.e.
+`1 - 7 e^{-t}` (or `ln 7` added to the threshold). The repair is
+bookkeeping; the criterion is otherwise as stated.
+
 Theorem 4.1 makes the sup over weights an exact statement about the scalar
 `kappa = min_{|W|<c_G} kappa(W)`: closure above `M + fluctuation`,
 impossibility below `M - G(x)`. The two constants are the exact curvature
@@ -312,17 +343,38 @@ coordinates, `G = {AC, GT, CA}`, `beta* = (1/3,1/3,1/3)`):
 | `{AC}` | `(1)` | `> 3.990` |
 | `{AC,GT}` | `(1/2,1/2)` | `1.887 < kappa < 1.888` |
 
-Hence `1.887 < kappa < 1.888` (Theorem 4.1's criterion at
-`J = 30L = 12000`: `J kappa > 22644 > M = 400`, closed; the fail threshold
-`M - G(50)` is far below).
+Hence `1.887 < kappa < 1.888`: the minimizer of the two-word KL is exactly
+`beta = 1/2` (the exact derivative vanishes there and the second derivative
+is positive; audit verifier Block C), so the bracket is exact.
+
+R-O2SC-3 (audit, 2026-12-22). The sentence "closed at `J >= 30L`" is
+retracted. The exact `chi2_max(W) = 171793216/263169 > 652` (attained at the
+vertex `beta = 0`: the chi-square is convex in `beta`; audit verifier Block
+C), so at `J = 30L` the fluctuation term is about `41710` at `t = 111`, far
+above `J kappa - M = 22244`: Theorem 4.1's criterion does **not** hold at
+`J = 30L` (it holds at `J = Jmax`, and is certified for `J >= 43117` at
+`t = 111` and `J >= 13754` at `t = 50 ln 2`). What holds at `J = 30L` is
+only the mean condition `J kappa > M`.
 
 ### 5.2 The small-deficit coefficients
 
 For a one-word submodel `W = {w1}` with mass deficit `s = 1 - beta*_{w1}`
-(so `s >= 1/h`), `kappa(W) = KL_1(s)` per differing coordinate (Theorem
-2.2). The proved facts at `s = 1/400` are `KL_1 >= 20 s^2 = 1/8000` (Lemma
-2.3) and `chi2_1 = s^2 K_1 = 1421/4275000` exactly, with `Var <= chi2`; at
-`s = 2/3`, `KL_1 = 1.98 +- 0.001`.
+(so `s >= 1/h`), the minimum over the outside hull of
+`KL((1-s) q_w1 + s q_out || q_w1)` is attained at a vertex (convexity in
+`q_out`), hence `kappa(W) >= KL_1(s)`, with equality when the closest
+outside word differs in exactly one coordinate (the two-point formula of
+Theorem 2.2). The proved facts at `s = 1/400` are `KL_1 >= 20 s^2` (Lemma
+2.3) and, at the two-point instance, `chi2_1 = s^2 K_1 = 1421/4275000`
+exactly, with `Var <= chi2`; at `s = 2/3`, `KL_1 = 1.98 +- 0.001`.
+
+R-O2SC-4 (audit, 2026-12-22). The delivered identity `kappa(W) = KL_1(s)`
+"per differing coordinate" is not true for a general mixture and
+reintroduces the claim removed by `R-O2U-1` ([x10-o2-uniform-506.md](x10-o2-uniform-506.md)
+audit): at `V_3`, `KL(q||q_AC)` is in `(3.99080, 3.99081)` while
+`2 KL_1(2/3) = 3.96159...`; and `KL_1(s)/s^2 < K_1/2` at the evaluated
+`s` (below `25.64` at `s = 1/480`), so `K_1/2` is the limit and not a
+finite-`s` lower bound (`20` is the proved one). For a general mixture the
+audited bounds are `chi2 <= K_2 s^2` and `KL <= chi2` (`R-O2U-1`).
 
 For a two-word submodel `W = {w1,w2}` with outside mass `s_W`, evaluated
 at the vertex `q_in = q_{w1}` (the exact Schur complement `C - B^2/bb` of
@@ -336,7 +388,8 @@ the local quadratic form, pure rational arithmetic), the exact coefficient
 | `2` | `1053290672/20170305 = 52.2199...` | `((0,0),(1,1),(0,1))` |
 
 The infimum over interior `q_in` of the segment is **OPEN**; it lies
-between the Pinsker floor `98/75` and these vertex values.
+between the Pinsker floor `98/75` (or `2(413/450)^2`, R-O2SC-7) and half of
+these vertex values, `> 26.1`.
 
 **Lemma 5.1 (Pinsker floor). [proved here]** For every strict submodel `W`
 with outside mass `s_W = 1 - sum_{w in W} beta*_w`,
@@ -353,13 +406,26 @@ function is `1`-Lipschitz, and `q_in` lies in the hull). Distinct `q_w` have
 altitude `(14/15) sqrt(3)/2`; `KL >= 2 TV^2` gives `2 (49/75) = 98/75`.
 `[]`
 
+R-O2SC-7 (audit, 2026-12-22). The altitude step is false for a general
+triangle with pairwise distances `>= 14/15`: the exact `l_1` example
+`p1 = (0,0)`, `p2 = (19/20,0)`, `p3 = (19/40,161/200)` has all pairwise
+distances `>= 14/15` and altitude `161/200 < (14/15) sqrt(3)/2` (audit
+verifier Block E). For the actual `q_w` the exhaustive exact check at
+`|U| <= 3` (`w1 = 0^d` without loss, by letter permutation) gives minimum
+distance `14/15` at `d = 1` and `413/450` at `d = 2, 3`, so
+`kappa >= 2(413/450)^2 s_W^2 > (98/75) s_W^2`. The displayed constant
+`98/75` is therefore true, but not proved by the altitude argument; the
+stronger constant is computed exact.
+
 ### 5.3 The thresholds at `s = 1/h`
 
 With `J = Jmax`, `M = 400` and the evaluation point `t = 111` (a free
-parameter), a closure threshold is the largest `H` with
+parameter), a quadratic-model closure threshold is the largest `H` with
 `(J c/H^2 - M)^2 >= 2 J v t/H^2` when `kappa = c h^{-2}` and
 `V <= v h^{-2}`, and `H_fail` is the smallest `H` with
-`J c/H^2 <= M - G(50)`:
+`J c/H^2 <= M - G(50)`. These are not thresholds of Theorem 4.1: the
+additive term `(2/3) B t + 3 + (k-1) ln(3J)` is omitted (`R-O2SC-6`) and
+`c`, `v` are not both valid for a general mixture (`R-O2SC-4`).
 
 | quantity | `c` | `v` | exact value |
 |---|---|---|---|
@@ -370,37 +436,64 @@ parameter), a closure threshold is the largest `H` with
 | obstruction, one-word (and vertex two-word) coefficient | `K_1/2` | -- | `257039` |
 | recorded threshold `H_0` ([x10-o2-uniform-506.md](x10-o2-uniform-506.md) Corollary 4.3) | -- | -- | `3014267` |
 
-**Theorem 5.2 (exact gap at `s = 1/h`). [proved here from computed exact constants]**
-At `L = 400`, `J = Jmax`, `h >= 480`, `s = 1/h`:
-`h <= 123420` implies the separation is proved for a one-word submodel
-with probability `>= 1 - 2^{-50}`; `h <= 9149` implies it for every
-submodel at the proved Pinsker floor and the exact one-word variance;
-`h >= 257039` implies that the selection of `G` fails against a one-word
-submodel with `P(select G) <= a^2/(J V_0 + a^2) + 2^{-50}`,
-`a = M - G(50) - J kappa` (in particular at `h = 2 H_fail` the failure
-probability is at least `0.996 - 2^{-50}`). The interval
-`9149 < h < 257039` is **OPEN** (the one-word part closes up to `123420`).
+R-O2SC-5 (audit, 2026-12-22). `s = 1/h` is not attained by any mass
+vector (`R-O2U-7`: it forces `M_G = h` and `m = (h-1,1)`, two distinct
+windows in a primitive word, which is impossible). The closure rows are
+still valid as lower bounds (the mass deficit is `>= 1/h` and `kappa` is
+increasing in it), but the obstruction row is not: for an attained
+`s > 1/h`, `kappa` is larger, so `J kappa <= M - G(50)` does not follow.
+The obstruction `h >= 257039` is therefore conditional on the non-attained
+`s = 1/h` and is not established.
 
-The obstruction half replaces `H_0 = 3014267` by `257039`, a factor
-`11.7`: the recorded threshold used the worst-case chi-square bound
-`K_2 s^2 = (1+K_1)^2 - 1` per window pair, while the exact two-point
-chi-square is `K_1 s^2` per differing coordinate (Theorem 2.2) and the
-exact KL is `(K_1/2) s^2` to second order. The exact gap between the two
-thresholds is the fluctuation term `sqrt(2 J chi2 t) + (2/3) B t` of Theorem 3.3.
+R-O2SC-6 (audit, 2026-12-22). The additive Bernstein term is not
+negligible against `M = 400`: at `t = 111` it is
+`(2/3)(25.67)(111) + 3 + ln(3 Jmax) > 1910`. With it the thresholds of the
+table become (same `c`, `v`): `68227` for the `(K_1/2, K_1)` row, `18418`
+for `(20, K_2)`, `1278` for the `(98/75, K_2)` floor, all at `t = 111`;
+and `106435`, `32203`, `2283` at `t = 50 ln 2`. In particular `h = 123420`
+is not closed. The table's values are the thresholds of the quadratic
+model only.
+
+**Theorem 5.2 (quadratic-model gap at `s = 1/h`; narrowed by R-O2SC-4..6).**
+At `L = 400`, `J = Jmax`, `h >= 480`, in the quadratic model at the
+non-attained `s = 1/h`: `h <= 123420` corresponds to the mean separation
+of a one-word submodel; `h <= 9149` to every submodel at the Pinsker
+floor and the one-word limit variance; `h >= 257039` to
+`J kappa <= M - G(50)`, where the selection bound
+`P(select G) <= a^2/(J V_0 + a^2) + 2^{-50}`, `a = M - G(50) - J kappa`,
+is trivial at `a = 0` and becomes quantitative only for `h` well above
+`257039` (at `h = 2 H_fail`, `0.996 - 2^{-50}`). These are not proved
+implications for true submodels (R-O2SC-4..6). With the proved constants,
+the additive term and `t = 50 ln 2`, what is proved is: `h <= 32203`
+implies the separation for a one-word submodel, and `h <= 2283` implies it
+for every submodel at the Pinsker floor; no obstruction is proved.
+
+In the quadratic model the obstruction row replaces `H_0 = 3014267` by
+`257039`, a factor `11.7`: the recorded threshold used the worst-case
+chi-square bound `K_2 s^2 = (1+K_1)^2 - 1` per window pair, while at the
+exact two-point instance the chi-square is `K_1 s^2` per differing
+coordinate (Theorem 2.2) and the KL is `(K_1/2) s^2` to second order. This
+is not a proved replacement of `H_0` (R-O2SC-4..6). The exact gap between
+the two quadratic thresholds is the fluctuation term
+`sqrt(2 J chi2 t) + (2/3) B t` of Theorem 3.3.
 
 **Remark 5.3 (under the guard `(DET)`). [proved here from imported
 audited `(DET)` + computed exact constants]** If `(DET)` holds then
 `J/h^2 >= 2 ln(8 L Bcap/eps) >= 97.8` at `L = 400`, `Bcap >= h >= 480`,
-`u = 50`. Then the mean separation at the exact one-word coefficient is
-`J (K_1/2)/h^2 >= 97.8 * 26.59 = 2600 > M`; at the Pinsker floor `98/75`
-it is `97.8 * 1.306 = 127.7 < M`, so `(DET)` alone does **not** prove the
-multi-word separation at the proved floor. The exact interior infimum is
-the remaining input.
+`u = 50`. Then `J (K_1/2)/h^2 >= 97.8 * 26.59 = 2600 > M` at the limit
+coefficient; with the proved coefficient `20` it is `97.8 * 20 = 1956 >
+M` (R-O2SC-10). At the Pinsker floor `98/75` it is `97.8 * 1.306 = 127.7
+< M` (or `165.1 < M` at `2(413/450)^2`), so `(DET)` alone does **not**
+prove the multi-word separation at the proved floor. The exact interior
+infimum is the remaining input.
 
 ## 6. What is proved and what remains for `O2`
 
-**Proved here.** Lemma 2.1, Theorem 2.2, Lemma 2.3, Theorem 3.1, Theorem
-3.2, Theorem 3.3, Theorem 4.1, Lemma 5.1, Theorem 5.2, Remark 5.3.
+**Proved here.** Lemma 2.1, Theorem 2.2, Lemma 2.3, Theorem 3.2, Theorem
+3.3, Theorem 4.1 (with `R-O2SC-2`), Lemma 5.1 (with `R-O2SC-7`), Remark
+5.3. Theorem 3.1's curvature identities are proved; its remainder bound is
+not (`R-O2SC-1`). Theorem 5.2 is narrowed to the quadratic model
+(`R-O2SC-4..6`).
 
 **Imported audited.** The setting, `R2_small`, `|U| <= 3`, the cluster
 lemma, the selection rule and `M = L`, `(DET)`, `Var(ell) <= chi2`, the
@@ -414,9 +507,11 @@ brackets of Sec. 2.
 **Open.** The infimum of `kappa(W)/s_W^2` over interior `q_in` (between the
 Pinsker floor `98/75 = 1.306...` and the vertex values `> 26.1`); the exact
 `kappa` on `R2_small` as a function of the mass vector; a lower bound on the
-mass deficit beyond `s >= 1/h` and `s != 1/h` (`R-O2U-7`); `(SUP')` on
-`R2_open`; the weight clause `(I)`; the branch `X8'` with `(P-complete)` and
-`(P-sound)`; `O2`, `E13` and milestone 2. `O2` stays **OPEN**.
+mass deficit beyond `s >= 1/h` and `s != 1/h` (`R-O2U-7`); the additive-term
+thresholds and an obstruction at an attained mass deficit (`R-O2SC-4..6`);
+`(SUP')` on `R2_open`; the weight clause `(I)`; the branch `X8'` with
+`(P-complete)` and `(P-sound)`; `O2`, `E13` and milestone 2. `O2` stays
+**OPEN**.
 
 ## 7. Failed approaches
 
@@ -427,7 +522,8 @@ mass deficit beyond `s >= 1/h` and `s != 1/h` (`R-O2U-7`); `(SUP')` on
 * **Using `K_2 s^2` as the fluctuation scale.** It is the triangle-inequality
   bound for a general mixture; at a differing coordinate the exact
   chi-square is `K_1 s^2` (Theorem 2.2), which is why the exact threshold
-  `H_fail = 257039` is much smaller than `H_0 = 3014267`.
+  `H_fail = 257039` is much smaller than `H_0 = 3014267` in the quadratic
+  model (not a proved threshold, `R-O2SC-4..6`).
 * **Treating the profile maximum as a `sqrt(J t)` fluctuation.** The exact
   expansion exhibits the curvature `H` at the minimizer and the gain
   `(1/(2J))Q^TH^{-1}Q` with exact mean `(k - 1^TH^{-1}1)/2` (Theorem 3.2);
@@ -443,30 +539,41 @@ mass deficit beyond `s >= 1/h` and `s != 1/h` (`R-O2U-7`); `(SUP')` on
 * **Question.** Can the sup over weights in the separation step of Lemma
   5.2 be closed for `h < H_0`, and if not, what is the exact best bound and
   the exact gap?
-* **Result.** The sup over `beta` is exactly reduced to the scalar
-  `kappa(W) = min_beta KL(q||p_beta)`: the exact profile expansion
-  (Theorem 3.1) gives the localized Bernstein bound (Theorem 3.3), the
-  separation is proved once `J kappa > M + fluctuation` and is impossible
-  once `J kappa <= M - G(x)` (Theorem 4.1, the second half method-
-  independent). At `L = 400` the pair has `1.887 < kappa < 1.888` and is closed
-  at every `J >= 30L`; for a one-word submodel at `s = 1/h` the closure
-  holds for `h <= 123420` and the obstruction for `h >= 257039` (Theorem
-  5.2), replacing `H_0 = 3014267` on the obstruction side. The exact gap
-  `123420 < h < 257039` and the sup over interior `q_in`
-  (`98/75 <= kappa/s_W^2 <= 26.1`) stay open.
-* **Epistemic class.** Proved here: Lemma 2.1, Theorems 2.2, 3.1, 3.2,
-  3.3, 4.1, Lemma 5.1, Theorem 5.2 (from computed exact constants),
-  Remark 5.3. Imported audited: the setting and the constants of Sec. 1.2.
-  Computed exact: the finite values of Sec. 5. Open: the items of Sec. 6.
-  No general lower bound for `O(nL)` algorithms is claimed.
+* **Result.** The sup over `beta` is reduced to the scalar
+  `kappa(W) = min_beta KL(q||p_beta)`: the localized Bernstein bound
+  (Theorem 3.3) and the exact criterion (Theorem 4.1) give that the
+  separation is proved once `J kappa > M + fluctuation` and is obstructed
+  once `J kappa <= M - G(x)` (the second half method-independent); the
+  curvature identities of Theorem 3.2 are exact. At `L = 400` the pair has
+  `1.887 < kappa < 1.888` with exact minimizer `beta = 1/2`, and the full
+  criterion holds at `J = Jmax` (the mean condition already at `J >= 30L`,
+  not the full criterion, `R-O2SC-3`). The thresholds `H_close = 123420`
+  and `H_fail = 257039` are those of the quadratic model at the
+  non-attained `s = 1/h` (`R-O2SC-4..6`); with the proved constants and
+  the additive term the closure is proved for `h <= 32203` (one word) and
+  `h <= 2283` (all models at the floor), and no obstruction is proved. The
+  sup over interior `q_in` (`98/75 <= kappa/s_W^2 <= 26.1`) stays open.
+* **Epistemic class.** Proved here: Lemma 2.1, Theorems 2.2, 3.2, 3.3,
+  4.1 (with `R-O2SC-2`), Lemma 5.1 (with `R-O2SC-7`), Remark 5.3;
+  Theorem 3.1's curvature identities except its remainder bound
+  (`R-O2SC-1`). Imported audited: the setting and the constants of Sec.
+  1.2. Computed exact: the finite values of Sec. 5, the Pinsker distances
+  (`R-O2SC-7`), the exact pair minimizer and chi-square maximum. Open: the
+  items of Sec. 6. No general lower bound for `O(nL)` algorithms is
+  claimed.
 * **Assumptions.** Exactly `epsilon = 1/20`; the scope lock; `L >= 400`;
   `S in C_506 cap R2`; `R2_small` (`c_G <= 3`, diameter `<= 2`); the exact
   cluster of Lemma 4.1; `Uhat = U` where the selection rule is used;
   `J <= m <= 60 L Kguard`; `M = L`.
-* **Evidence.** The proofs above and
+* **Evidence.** The proofs above,
   [`verify_506_x10_o2_supclose.py`](verify_506_x10_o2_supclose.py) (`156`
-  exact checks, ten semantic mutations, about `10` s and well under `1.5`
-  GB peak).
+  exact checks; its ten mutations are self-contained false assertions
+  rather than mutations of its own inputs, `R-O2SC-8`), and the independent
+  audit verifier
+  [`verify_506_x10_o2_supclose_audit.py`](verify_506_x10_o2_supclose_audit.py)
+  (no shared code; exact `Fraction` arithmetic with its own log brackets; a
+  black-box mutation matrix on the packet verifier; every block fatal;
+  count pinned).
 * **Failed approaches.** Recorded in Sec. 7.
 * **Recommended next packet.** (a) The exact infimum of `kappa(W)/s_W^2`
   over interior `q_in` for two-word `W` (a finite rational optimization per
@@ -478,4 +585,8 @@ mass deficit beyond `s >= 1/h` and `s != 1/h` (`R-O2U-7`); `(SUP')` on
   criterion.
 * **Branch and commit.** `research/506-s50-o2supclose-20261222`, based on
   `origin/optimal-noisy` at `39e9d441`; see the tip commit for this note and
-  the verifier. Unaudited.
+  the packet verifier. Audited on
+  `research/506-s50-o2supcloseaudit-20261222` (this branch, based on the
+  packet tip `cf362c9b` with `origin/optimal-noisy` at `ddce6217` merged);
+  the audit review is
+  [x10-o2-supclose-506-review.md](x10-o2-supclose-506-review.md).
