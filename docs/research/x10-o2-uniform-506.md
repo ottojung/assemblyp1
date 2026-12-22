@@ -41,7 +41,7 @@ analytical proof.
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | The exact scaling of the fluctuation | **DETERMINED (proved here, Theorem 2.3).** At a mass difference `s` the per-read variance is `chi2 = s^2 K_1 + o(s^2)` and the per-read KL is `(s^2/2) K_1 + O(s^3)`, `K_1 = 45472/855`; at the smallest possible `s = 1/h` both are `Theta(h^{-2})`, so the fluctuation of `J` reads is on the scale `h^{-1} sqrt(J t)` and the recorded `O(sqrt(J t))` is larger by `Theta(h)`. The profile maximum over the simplex is a separate term of size `O(ln J + x)` (Theorem 3.2), not of size `sqrt(J t)`. |
+| 1 | The exact scaling of the fluctuation | **DETERMINED (proved here, Theorem 2.3).** At a mass difference `s` the per-read chi-square (an upper bound on the variance) is `s^2 K_1 + o(s^2)` and the per-read KL is `(s^2/2) K_1 + O(s^3)`, `K_1 = 45472/855`; at the smallest possible `s = 1/h` both are `Theta(h^{-2})`, so the fluctuation of `J` reads is on the scale `h^{-1} sqrt(J t)` and the recorded `O(sqrt(J t))` is larger by `Theta(h)`. The profile maximum over the simplex is a separate term of size `O(ln J + x)` (Theorem 3.2), not of size `sqrt(J t)`. |
 | 2 | The uniform-in-`h` fluctuation bound | **PROVED here with exact constants (Theorem 3.1, Theorem 3.2).** Bernstein for the fixed model with an `h`-independent sup norm: `b = |U| ln 60 + KL <= 6 ln 60 + ln 3 < 25.67`. The profile maximum over all models and all weights is at most `G(x) = 1 + x + 2 ln(1944000 J) + 18 ln 2` with probability `>= 1 - e^{-x}`. Neither constant depends on `h` or `L`. |
 | 3 | The exact obstruction at the tightest instance | **PROVED here (Theorem 4.2, Corollary 4.3).** On `R2_small` with a component `c_G >= 2`, at the smallest possible mass deficit `s = 1/h`, the selection rule fails to select `G` with probability at least `1 - e^{-50} - e^{-50}` for every `h >= H_0 = 3014267` (`L = 400`, `J <= Jmax`); `H_0 < K(400) = 16356417`. `(MAR)` also fails for every `h >= 199144` there, so this is not a counterexample to Lemma 5.2: it is the exact obstruction to proving it by any improvement of the fluctuation bound. |
 | 4 | Lemma 5.2 as a whole | **OPEN.** The present-class half is proved from `(DET)` (imported audited, `R-O2FL` Theorem 2.1); the separation half has the scale and the uniform bound above, the sup over weights remains open, and the obstruction of item 3 closes it for `h >= H_0`. No counterexample to Lemma 5.2 is claimed. |
@@ -215,7 +215,7 @@ some `xi in (0,s)`, and `1 + xi u >= 1 - s max|u| >= 1 - 60 s`. Summing
 against `q_a` gives (2.2) with `sum q_a |u|^3 <= max|u| sum q_a u^2
 <= 60 K_1`. `[]`
 
-**The scale.** At the smallest possible mass deficit `s = 1/h` the per-read
+**The scale (proved here from Theorem 2.3).** At the smallest possible mass deficit `s = 1/h` the per-read
 mean is `KL = K_1/(2h^2) + O(h^{-3})` and the per-read variance is at most
 `chi2 = K_1/h^2`: both are `Theta(h^{-2})`. Over `J` reads the standard
 deviation of `S_beta` is `Theta(sqrt(J t)/h)` and the signal is
