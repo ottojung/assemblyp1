@@ -84,6 +84,9 @@ import AssemblyP1.Noisy5BLGuardRAM49
 import AssemblyP1.Noisy5BLGuardRAM50
 import AssemblyP1.Noisy5BLGuardRAM51
 import AssemblyP1.Noisy5BLGuardRAM52
+import AssemblyP1.Noisy5BLGuardVUM
+import AssemblyP1.Noisy5BLGuardVUMChain
+import AssemblyP1.Noisy5BLGuardVUMChain21
 import AssemblyP1.Noisy5BLGuardGateFromSample
 import AssemblyP1.Noisy5BLGuardLayout
 import AssemblyP1.Noisy5BLGuardSampleSize
@@ -2483,6 +2486,19 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM52.e43_global_runsW52
 #print axioms AssemblyP1.Noisy5BLGuardRAM52.e43_global_runsW52_of_setup
 #print axioms AssemblyP1.Noisy5BLGuardRAM52.e43_global_runsW_all
+#print axioms AssemblyP1.Noisy5BLGuardVUM.gate_facts_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.vumFits_of_gate_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.umCode_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.vumBody_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.vumBody_inv_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.vumLoop_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.vumPre_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.vumCode_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUM.umSmallStage_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain.afterQ_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain.guardMid_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain21.tail_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain21.bndGuard_runs_any
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.ceilLog2_lt_two_log
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_arg_le
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_of_sample_bound
