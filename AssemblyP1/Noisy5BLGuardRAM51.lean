@@ -15,7 +15,7 @@ that the fit is false in general, even under the gate facts.  This module:
   `2 * 56^96 < 2^560`.  The range is sharp for that argument
   (`b2Fits_98_1369568_fails`: at `L = 98` and `n = 1369568`, where `W n L` is
   exactly `35`, the fit fails);
-* proves it under the gate for every `L <= 130` (`b2_lt_width_gate130`),
+* proves it under the gate for every `L <= 135` (`b2_lt_width_gate135`),
   where `n >= 10^7 L (u + ceilLog2 L + 3)` forces `n` to grow with `L`;
 * shows the fit cannot be avoided by changing the `56 ^ (L - 1)` loop bound:
   the denominator of the exact linear-test difference is
@@ -23,7 +23,7 @@ that the fit is false in general, even under the gate facts.  This module:
   denominator also holds `B2` (`den_lt_width_implies_b2Fits`);
 * restates the exact conditional theorem that remains
   (`e43_global_runsW_cond`, total `C = 803542`) and the two wider unconditional
-  branches (`e43_global_runsW_small97`, `e43_global_runsW_gate130`), each with
+  branches (`e43_global_runsW_small97`, `e43_global_runsW_gate135`), each with
   `C = 803843`.
 
 E43 stays OPEN: the general theorem still assumes `B2Fits n L`.
@@ -119,12 +119,19 @@ set_option exponentiation.threshold 4096 in
 /-- `2 * 56^129` fits in `752 = 16 * 47` bits. -/
 theorem b2_130_lt : 2 * 56 ^ 129 < 2 ^ 752 := by decide
 
-/-- Under the gate (`u >= 3`, `L >= 2`) the fit holds for every `L <= 130`.
+set_option maxRecDepth 10000 in
+set_option exponentiation.threshold 4096 in
+/-- `2 * 56^134` fits in `784 = 16 * 49` bits. -/
+theorem b2_135_lt : 2 * 56 ^ 134 < 2 ^ 784 := by decide
+
+/-- Under the gate (`u >= 3`, `L >= 2`) the fit holds for every `L <= 135`.
 Beyond `97` the gate gives `n >= 7 * 10^7 L` (as `u + ceilLog2 L + 3 >= 7`),
 so `n * L >= 7 * 10^7 L^2 >= 7 * 10^7 * 98^2 >= 2^39`, the width is at least
-`752` bits, and `B2 <= 2 * 56^129 < 2^752`. -/
-theorem b2_lt_width_gate130 {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
-    (hu : 3 ≤ u) (h130 : L ≤ 130) : B2Fits n L := by
+`752` bits, and `B2 <= 2 * 56^129 < 2^752` for `L <= 130`; for `131 <= L <= 135`
+the same gate gives `n >= 1.4 * 10^8 L` (as `ceilLog2 L >= 8`), so
+`n * L >= 2^41`, the width is at least `784`, and `B2 <= 2 * 56^134 < 2^784`. -/
+theorem b2_lt_width_gate135 {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (h135 : L ≤ 135) : B2Fits n L := by
   have hW : 35 ≤ W n L := (gate_facts hgate hL hu).1
   by_cases h97 : L ≤ 97
   · exact b2_lt_width97 hW h97
@@ -149,10 +156,54 @@ theorem b2_lt_width_gate130 {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 �
     have hw : 752 ≤ width n L := by
       unfold width W AssemblyP1.CleanTableCost.wordBits
       omega
-    have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 129 :=
-      Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 129)
-        (by norm_num) (by omega))
-    exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_130_lt (pow_two_le_of_le hw))
+    by_cases h130 : L ≤ 130
+    · have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 129 :=
+        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 129)
+          (by norm_num) (by omega))
+      exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_130_lt (pow_two_le_of_le hw))
+    · have h131 : 131 ≤ L := by omega
+      have hclog8 : 8 ≤ ceilLog2 L := by
+        by_contra h
+        have h7 : ceilLog2 L ≤ 7 := by omega
+        have := (Nat.clog_le_iff_le_pow (b := 2) (by norm_num) (x := L) (y := 7)).1 h7
+        omega
+      have hn8 : 10 ^ 7 * L * 14 ≤ n := by
+        have h14 : 14 ≤ u + ceilLog2 L + 3 := by omega
+        have h := Nat.mul_le_mul_left (10 ^ 7 * L) h14
+        omega
+      have hnL8 : L * L * 14 * 10 ^ 7 ≤ n * L := by
+        have h := Nat.mul_le_mul_right L hn8
+        have he : L * L * 14 * 10 ^ 7 = 10 ^ 7 * L * 14 * L := by ring
+        rwa [he]
+      have hlog41 : 41 ≤ Nat.log 2 (n * L + L + 2) := by
+        refine (Nat.le_log_iff_pow_le (b := 2) (by norm_num) (x := 41)
+          (y := n * L + L + 2) (by positivity)).2 ?_
+        have h1 : (2 : ℕ) ^ 41 ≤ 131 * 131 * 14 * 10 ^ 7 := by norm_num
+        have h2 : 131 * 131 * 14 * 10 ^ 7 ≤ n * L := by
+          have hmul : 131 * 131 ≤ L * L := Nat.mul_le_mul h131 h131
+          have h3 : 131 * 131 * 14 * 10 ^ 7 ≤ L * L * 14 * 10 ^ 7 :=
+            Nat.mul_le_mul (Nat.mul_le_mul hmul (le_refl 14)) (le_refl (10 ^ 7))
+          exact h3.trans hnL8
+        omega
+      have hw8 : 784 ≤ width n L := by
+        unfold width W AssemblyP1.CleanTableCost.wordBits
+        omega
+      have hB : 2 * 56 ^ (L - 1) ≤ 2 * 56 ^ 134 :=
+        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (n := 56) (i := L - 1) (j := 134)
+          (by norm_num) (by omega))
+      exact lt_of_le_of_lt hB (lt_of_lt_of_le b2_135_lt (pow_two_le_of_le hw8))
+
+set_option maxRecDepth 200000 in
+set_option exponentiation.threshold 4096 in
+/-- The gate branch is sharp: at `L = 136`, `u = 3` and the gate-minimal
+`n = 10^7 * 136 * (3 + ceilLog2 136 + 3) = 19040000000` the gate holds, yet
+the fit fails (`width` is `784` and `2 * 56^135 > 2^784`).  So no bound of the
+form `L <= K` with `K >= 136` can be proved from the gate alone. -/
+theorem gate135_sharp : gate 136 3 19040000000 = true ∧ ¬ B2Fits 19040000000 136 := by
+  constructor
+  · decide
+  · unfold B2Fits
+    decide
 
 /-! ## 4. The fit is intrinsic to the statistic, not to the loop bound -/
 
@@ -227,15 +278,15 @@ theorem e43_global_runsW_small97 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 �
   e43_global_runsW_of_fit hF hL2 hu3 hu6 hgate
     (b2_lt_width97 hF.hW hL97) hpre
 
-/-- The whole guard in `O(nL)` under the gate on `L <= 130`. -/
-theorem e43_global_runsW_gate130 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
-    (hL130 : L ≤ 130) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
+/-- The whole guard in `O(nL)` under the gate on `L <= 135`. -/
+theorem e43_global_runsW_gate135 {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
+    (hL135 : L ≤ 135) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true)
     {g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)}
     (hpre : GuardIn20Pre50 st L n u g rr) :
     ∃ t K, Runs (.seq setupCode49 (globalCode n L)) st t K ∧
       K ≤ 803843 * (n * L + 1) ∧
       regVal t outOK = (if psiOK hF.hn0 (by omega) hL2 u g rr then 1 else 0) :=
   e43_global_runsW_of_fit hF hL2 hu3 hu6 hgate
-    (b2_lt_width_gate130 hgate hL2 hu3 hL130) hpre
+    (b2_lt_width_gate135 hgate hL2 hu3 hL135) hpre
 
 end AssemblyP1.Noisy5BLGuardRAM51
