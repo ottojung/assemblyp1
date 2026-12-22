@@ -345,8 +345,8 @@ Lemma TAIL-VANISH are no longer full periods of `Delta`.
 LOCUS-ZERO, and Corollary CLAIM-S-BAND for `k = q` (R-O3BD-1).
 
 **Computed exact, complete only for the stated ranges.** The verifier's
-scans over `q <= 7` (`q <= 8` with `--deep`), `d in {q,2q,3q}`,
-`G in {5d+1,5d+2,6d+1}`, every multiple `k` of `q`, every `p` and the listed
+scans over `q <= 7` (`q <= 8` with `--deep`), `d in {q,2q}` for the lemma
+blocks and `d in {q,2q,3q}` for the theorem block, `G in {5d+1,5d+2,6d+1}`, every multiple `k` of `q`, every `p` and the listed
 lags; exact `D` arrays are pinned for two instances.
 
 **Open.**
@@ -387,7 +387,7 @@ semantic mutations, each of which must be detected):
   every multiple `k` of `q` in `[2q,G)`. Each instance also asserts that the
   `cut_rho` values are not all zero when `rho != 0`.
 - **F** (`570` `E`-zero words). The corollary scan over `q <= 6`, `d in
-  {q,2q}`, two `G` per `d`, every multiple `k` of `q`: every `E`-zero word
+  {q,2q}`, three `G` per `d`, every multiple `k` of `q`: every `E`-zero word
   has `cut_rho = 0` and `b = 0`.
 - **G** (`842` checks). Edge cases: `rho = 0` (trivial), `k = 2q`,
   `k = G-q`, `k = G-1`, and two exactly pinned full `D` arrays
