@@ -1,8 +1,10 @@
 # The two-petal front of `TB`: short-petal shared-one exclusion, the boundary case `p = q = L`, and an exact `B(2,7)` search at `L = 8` (#506, milestone 2, leaf O1, gap-map entry E10)
 
 Status: **research note; new proofs here modulo the audited imports named
-below; exact finite computations; no Lean; no manuscript change; not
-independently audited.** Session 50, 2026-12-22, branch
+below; exact finite computations; no Lean; no manuscript change;
+independently audited 2026-12-22 (PASS with repairs R-O1PE-1-R-O1PE-5;
+[x10-o1-petals-506-review.md](x10-o1-petals-506-review.md); repairs applied
+in place below).** Session 50, 2026-12-22, branch
 `research/506-s50-o1petals-20261222`, based on `origin/optimal-noisy` at
 `ddce6217`. Exactly `epsilon = 1/20` symmetric substitution; no other noise
 rate. Milestone 2 is **not** claimed, no general lower bound is proved, and
@@ -77,7 +79,7 @@ evidence for the finite statement only), **open**, **conjecture**
 |---|---|---|
 | 1 | Short-petal exclusion: no two distinct simple cycles sharing exactly one vertex have equal normalized degree-`2,3` marginals when `min(|C|,|Y|) <= L-1` | **PROVED here** (Theorem 3.1) |
 | 2 | Boundary case: the same exclusion when `|C| = |Y| = L` | **PROVED here** (Theorem 3.2) |
-| 3 | Consequence: a two-petal `TB` truth has petals with `|C| >= L`, `|Y| >= L`, not both `L`; conditionally on the shared-one exclusion no two-petal `TB` truth exists | **PROVED reduction** (Theorem 4.1, Corollary 4.2); the exclusion itself is **OPEN** |
+| 3 | Consequence: a two-petal `TB` truth has petals with `|C| >= L`, `|Y| >= L`, not both `L`; conditionally on the shared-one exclusion no two-petal `TB` truth exists that is triple-balanced (in particular at `L = 400` or with `p = q`) | **PROVED reduction** (Theorem 4.1, Corollary 4.2 as repaired R-O1PE-1); the exclusion itself is **OPEN** |
 | 4 | `TB cap C_506` empty or nonempty | **OPEN** (unchanged). No `TB` truth is exhibited and none is excluded |
 | 5 | Exact `B(2,7)` search (`L = 8`) for cycle lengths `<= 25`: `938076` simple cycles, `257` equal groups, `287` pairs, `0` mixed-length groups, `0` shared-one pairs | **COMPUTED EXACT** (Sec. 5, single corrected implementation; cross-checked in Python at cycle lengths `<= 16`) |
 | 6 | Primitive-necklace censuses at `L = 8` (`maxlen 16`) and `L = 9` (`maxlen 14`): no unequal-length equal-`(2,3)` pair with a simple member, no shared-one pair | **COMPUTED EXACT** (Sec. 5.2, complete only for the stated bounds) |
@@ -156,28 +158,50 @@ cycles with disjoint edge sets, `m, m2 >= 1`.
 two-petal `TB` truth. Then:
 
 1. `min(m,m2) = 1` (necklace bound at `F(c_S) = 1`);
-2. the petals share exactly one vertex (if `k >= 2`, the `k >= 2` fibre bound
-   contradicts the singleton fibre);
+2. the petals share exactly one vertex (connectivity gives `k >= 1`; if
+   `k >= 2`, the `k >= 2` fibre bound contradicts the singleton fibre);
 3. `C` and `Y` have equal normalized degree-`2,3` marginals (triple balance
-   plus the two-petal reduction);
+   plus the two-petal reduction) [Audit repair R-O1PE-1 (2026-12-22): this
+   item is proved only when `S` is triple-balanced. `TB = PB1 \ A3*` is
+   exactly the triple-balanced case at `L = 400`, but at larger `L` it also
+   contains sub-threshold truths (R-TB1 of
+   [x7-o1-tb-506.md](x7-o1-tb-506.md)), so triple balance is not automatic.
+   It is automatic (i) whenever `560 V3max L <= C'`, where `V3max = 9 alpha^6
+   + 1/4 >= Var_P`: a nonzero triple numerator is a nonzero integer
+   `N_P >= 1`, hence already meets the `A3*` threshold, so `TB` forces every
+   `N_P = 0`; this holds at `L = 400` and for every `L <= 178114`, and (ii)
+   for `p = q` at every `L >= 400`: there `N_P = m2 p |d_Y(P) - d_C(P)|` is a
+   nonzero multiple of `p >= L`, and `L^2 >= 560 V3max L/C'`. For `p != q` at
+   large `L` it remains an additional hypothesis. Items (4) and (5) do not
+   use it: their proofs use only equal degree-`2` marginals (R-O1PE-2).];
 4. `|C| >= L` (the varying cycle of a `PB1` truth) and `|Y| >= L` (Theorem
    3.1 below, since `|Y| <= L-1` is excluded);
 5. not `|C| = |Y| = L` (Theorem 3.2 below).
 
-*Proof.* (1) is the necklace bound; (2) is the fibre bound; (3) is Theorem
-4.3(2) of the share note; (4) and (5) are Theorems 3.1 and 3.2. `[]`
+*Proof.* (1) is the necklace bound; (2) is connectivity (Theorem 4.3(1) of
+the share note: the spectrum graph of the single word `S` is connected, so
+`C` and `Y` meet) plus the fibre bound; (3) is Theorem
+4.3(2) of the share note under triple balance (R-O1PE-1); (4) and (5) are
+Theorems 3.1 and 3.2. `[]
 
 **Corollary 4.2 (conditional; proved here from the audited imports).**
 Assume the shared-one exclusion (Conjecture 5.1 of
 [x10-o1-share-506.md](x10-o1-share-506.md)): no pair of distinct simple
 cycles sharing exactly one vertex has equal normalized degree-`2,3`
-marginals. Then there is no two-petal `TB` truth.
+marginals. Then there is no two-petal `TB` truth that is triple-balanced; in
+particular none at `L = 400`, none at any `L` with `560 V3max L <= C'`, and
+none with equal petal lengths `p = q`. [Audit repair R-O1PE-1 (2026-12-22):
+the unconditional "no two-petal `TB` truth" needs item (3), which is not
+established for `p != q` at large `L`; the cases listed are exactly the ones
+where item (3) is proved.]
 
 *Proof.* Item (3) of Theorem 4.1 gives the equal marginals and item (2) gives
 exactly one shared vertex, contradicting the exclusion. `[]`
 
-So the two-petal front is exactly the shared-one exclusion in the remaining
-range, and by Theorem 4.1 that range is `|C|, |Y| >= L` with
+So the two-petal front is the shared-one exclusion in the remaining
+range for triple-balanced `S` (and for `p = q` at every `L`), plus the
+sub-threshold case `p != q` at large `L` that R-O1PE-1 leaves aside, and by
+Theorem 4.1 that range is `|C|, |Y| >= L` with
 `(|C|,|Y|) != (L,L)`. Length rigidity (Conjecture 2.3 of
 [x10-o1-rig-506.md](x10-o1-rig-506.md)) would force `|C| = |Y|` in every
 searched range; it does not by itself exclude the equal-length pairs with
@@ -237,6 +261,12 @@ the two-element multisets: either `(u,c) = (u,y)` (impossible), or
 `u = c = s` (or `u = y = s`) and the other side must be `2{(u,u)}`, forcing
 `c = y`. Every case contradicts `c != y`. `[]`
 
+[Audit repair R-O1PE-2 (2026-12-22): both proofs use only the equal
+normalized degree-`2` marginals -- Theorem 3.1 through short-length rigidity
+and Theorem 3.2 through the bigram counts at `A = (0,1)` -- and the
+simplicity of both cycles; the degree-`3` hypothesis of the statements is not
+used. This is what keeps Theorem 4.1(4)-(5) valid under R-O1PE-1.]
+
 Theorems 3.1 and 3.2 are sharp statements about what the audited `L = 3,4`
 method gives at general `L`: at `L >= 5` no offset triple is a vertex, and the
 `L = 5` exhibit of [x10-o1-l5-506.md](x10-o1-l5-506.md) Proposition 3.1 shows
@@ -263,9 +293,16 @@ histogram starting `len 0: 1, len 1: 21`, where the exact counts are
 [verify_506_x10_o1_petals_search.go](verify_506_x10_o1_petals_search.go) is a
 copy of the audited searcher with the mask widened to `[4]uint64` (enough for
 `K <= 8`); nothing else is changed. Its grouping hashes the exact normalized
-degree-`2,3` marginals, so equal data always give equal hashes and a hash
-collision can only create a false positive group; every mixed-length or
-shared-one candidate is re-checked exactly.
+degree-`2,3` marginals for every cycle of length `n > K`, so equal data
+always give equal hashes and a hash collision can only create a false
+positive group; every mixed-length or shared-one candidate is re-checked
+exactly. [Audit repair R-O1PE-5 (2026-12-22): for `n <= K` the hash only
+covers the offsets `t < n` (the code loops `t <= K && t < n`), so for those
+short cycles it is a projection of the exact signature, not the exact
+signature. This still gives no false negatives, and the audit's independent
+searcher, which uses every offset modulo `n`, reproduces the cap-25 summary
+exactly (`257` groups, `287` pairs, max group `4`, `0` mixed, `0`
+shared-one).]
 
 ### 4.2 Runs
 
@@ -327,18 +364,27 @@ end; every block failure is fatal):
   degree-`2,3` signature, has no shared-one pair; the simple-word and group
   counts are pinned;
 * `[C]` the short-petal proof step: for `L = 5, 6` and all primitive binary
-  words of length `p <= L-1`, two words sharing a window of length `L-1` are
-  rotations of each other (the period argument), with the pair count pinned;
+  words of length `p <= L-1`, two words **of the same length** sharing a
+  window of length `L-1` are rotations of each other (the period argument),
+  with the pair count pinned [Audit repair R-O1PE-3 (2026-12-22): without the
+  equal-length restriction the sentence is false -- at `L = 6` the primitive
+  words `0011` and `001101` share the windows `00110` and `10011` and are not
+  rotations -- and the verifier always skips unequal lengths; the period
+  argument is applied only after length rigidity gives `p = q`.];
 * `[D]` the primitive censuses of Sec. 4.3 recomputed exactly;
 * `[E]` the `B(2,7)` cross-check: own Python enumeration of the simple cycles
   of `B(2,7)` to length `16`, the per-length table, and the exact group data
   `6` groups / `6` pairs / `0` mixed / `0` shared-one, matching the searcher's
   cap-15 row; the cap-24 summary is pinned as data;
 * `[F]` the two-petal arithmetic: the necklace count `N(m,1) = 1` and the
-  Euler-fibre quotient `Q = binom(m+1,m)/(m+1) = 1` for `1 <= m <= 8`; on
-  explicit equal-`(2,3)` pairs of `B(2,5)` sharing `k >= 2` vertices, the
-  two-petal word `S = C Y` is triple-balanced against `C` at every triple
-  and its fibre is `>= 2`;
+  Euler-fibre quotient `Q = binom(m+1,m)/(m+1) = 1` for `1 <= m <= 8`; on an
+  explicit equal-`(2,3)` pair of `B(2,4)` at `L = 5` sharing `k >= 2`
+  vertices, the two-petal word `S = C Y` is triple-balanced against `C` at
+  every triple and shares `k >= 2` [Audit repair R-O1PE-4 (2026-12-22): the
+  bullet said `B(2,5)` (the block uses `db_cycles(4, ...)`, i.e. `B(2,4)`) and
+  claimed a fibre check that the packet verifier does not perform; the
+  independent audit verifier checks `F >= 2` with explicit bounded witnesses
+  and checks the necklace construction at `(m,m2) = (2,2)`.];
 * `[G]` semantic mutations: a mutated census field, a mutated per-length
   count, a mutated mask popcount, a mutated group count and a truncated mask
   are each rejected by the assertion that accepts the true datum.
@@ -364,7 +410,9 @@ vertex has `min(|C|,|Y|) <= L-1` (Theorem 3.1), and none has
 `|C| = |Y| = L` (Theorem 3.2). Consequently every two-petal `TB` truth would
 have `min(m,m2) = 1`, exactly one shared vertex, and petals with
 `|C|, |Y| >= L`, not both `L` (Theorem 4.1); conditionally on the full
-shared-one exclusion, no two-petal `TB` truth exists (Corollary 4.2). The
+shared-one exclusion and triple balance -- in particular at `L = 400`, where
+`TB` is exactly the triple-balanced case, or with equal petal lengths -- no
+two-petal `TB` truth exists (Corollary 4.2 as repaired R-O1PE-1). The
 remaining shared-one range `p, q >= L` is **OPEN**, as are length rigidity at
 `L >= 5` and the `TB` cap. New exact computation: at `L = 8` the corrected
 `B(2,7)` search over cycle lengths `<= 25` covers `938076` simple cycles with
@@ -376,7 +424,8 @@ searcher's `uint64` mask is exact only for `K <= 6`; the `L = 8` run uses a
 widened copy.
 
 **Epistemic class.** New analytical proofs (Theorems 3.1, 3.2, 4.1,
-Corollary 4.2) modulo the audited imports of Sec. 1.2; exact finite
+Corollary 4.2; Theorem 4.1(3) and Corollary 4.2 as narrowed by R-O1PE-1)
+modulo the audited imports of Sec. 1.2; exact finite
 computations (`verify_506_x10_o1_petals.py` and the corrected Go searcher,
 complete only for the stated bounds); explicitly labelled open remainders
 (shared-one exclusion at `p, q >= L`, length rigidity, `TB cap C_506`,
