@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q55-1..2, E43 stays OPEN**>>
+AUDIT: [lean-506-guard-q56-review-506.md](lean-506-guard-q56-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q56-1..4, E43 stays OPEN**>>
 NOTE: [lean-506-guard-q56-506.md](lean-506-guard-q56-506.md) §3. E43
 STATUS: <<E43 stays OPEN only for the remaining inputs, not for B2: Noisy5BLGuardRAM52 proves that low cell 2 is read only on the L <= 17 branch (lGuard_runs_big for 18 <= L, bigCode_runsW52, e43_runsW52) and that b2Code terminates in 6 L + 11 steps at any width (b2Code_runs_any), so no B2Fits hypothesis is needed: e43_global_runsW52 runs the whole pipeline in C = 803542, e43_global_runsW52_of_setup with the setup in C = 803843 for 18 <= L, and e43_global_runsW_all gives C = 803843 for every L (combining the q55 width branch for L <= 97 with the no-fit branch for L >= 98). B2Fits remains false in general (gate135_sharp at L = 136), so it is an eliminated hypothesis, not a discharged fact; no multi-word or modular arithmetic is needed.>>
 ENTRY E13

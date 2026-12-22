@@ -71,10 +71,11 @@ New registered endpoints (each reports only axioms among
 * **The big branch never reads cell `2`** (`lGuard_runs_big`,
   `bigCode_runsW52`, `e43_runsW52`).  For `18 <= L`, `lGuardCodeW` takes the
   `(BND)` path (`bndGuard_runsW`); the statement of `lGuard_runs_big` has no
-  `SupIn` hypothesis, and `bigCode_runsW52` and `e43_runsW52` have no
-  hypothesis at all on the content of cell `2`.  `e43_runsW52` takes
+  `SupIn` hypothesis, and `bigCode_runsW52` has no hypothesis at all on the
+  content of cell `2`.  `e43_runsW52` takes
   instead `(h2 : L <= 17 -> memVal st 2 = 2 * 56 ^ (L - 1))`, used only in
-  the unreachable small branch.
+  the unreachable small branch (the packet supplies it as an absurd premise at
+  `18 <= L`).
 * **The pipeline without the fit** (`e43_global_runsW52`).  From
   `GateFacts n L u`, `gate L u n = true`, `18 <= L` and the reduced bundle
   `GuardIn20W1`, the pipeline `b2Code; letterAccCode; qTabCode; preCodeW;
@@ -99,11 +100,11 @@ The constant arithmetic is the q55 one: the preprocessing bound
 
 The q55 obstruction is exact and remains true as a statement about the
 predicate: `B2 = 2 * 56 ^ (L - 1)` has `~5.8 L` bits while `width` grows only
-like `16 log2 n`, so `B2Fits n L` fails for every `L` beyond `135` at the
-gate-minimal `n` (`gate135_sharp` is the exact witness at `L = 136`) and holds
-again only for astronomically large `n`.  A multi-word representation of `B2`
-would force the low cell `2` to become several cells and change every bundle
-that carries `B2`.
+like `16 log2 n`, so `B2Fits n L` fails at `L = 136` at the gate-minimal `n`
+(`gate135_sharp` is the exact witness there); by `b2Fits_mono_n` it then fails
+for every smaller `n`, and holds again only for astronomically large `n`.  A
+multi-word representation of `B2` would force the low cell `2` to become
+several cells and change every bundle that carries `B2`.
 
 The operational point is that this is not needed.  `B2` is stored by
 `b2Code` in cell `2`, and the only field that reads cell `2` is `SupIn.hB2`
