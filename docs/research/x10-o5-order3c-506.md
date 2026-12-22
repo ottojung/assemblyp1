@@ -50,7 +50,7 @@ hit", `N` the number of hit origins, `N_A = N - 1` on `O_0`,
   0.252948587`.
 * **(c) The exact remaining gap to the `Q` target at `P = 1/3`
   (computed exact).** The best order-3 constant gives
-  `K_req - W_full = 0.246581820662077` (9 decimals `0.246581821`; safe floor
+  `K_req - W_full = 0.246581820809...` (9 decimals `0.246581821`; safe floor
   `0.246581820`), and on the `Q` scale
   `Q <= 0.349478541742891` against the gate constant
   `(7/30 - s)/2 <= 0.101949042`, an exact gap of `0.247529500357667`. At
@@ -60,13 +60,13 @@ hit", `N` the number of hit origins, `N_A = N - 1` on `O_0`,
   `0.097855853182032` (`Y105`), `0.004093188203` below the gate.
 * **(d) Goal 2: the next higher-order terms give no evaluated lower bound
   (Proposition 4.4).** Order 4 is an upper term only:
-  `A_4 = A_3 + S_4` with `S_4 >= Quad_far = 0.000119026881... > 0`, so it
+  `A_4 = A_3 + S_4` with `S_4 >= Quad_far = 0.000119026880... > 0`, so it
   raises the upper certificate `K <= A_4` and leaves `A_3 = S_2 - S_3`
   unchanged. Order 5 needs an upper bound on `S_5` (only
-  `S_5 >= Quint_far = 0.000001061094151...` is known), and every later lower
+  `S_5 >= Quint_far = 0.000001061094150...` is known), and every later lower
   certificate needs an upper bound on an odd intersection sum. With the exact
-  `S_2`, the three-term window is `S_3 in [0.006261562930..., S_2 - K_req) =
-  [0.006261562930..., 0.068582396718)`: widened from the order3b end
+  `S_2`, the three-term window is `S_3 in [0.006261562929..., S_2 - K_req) =
+  [0.006261562929..., 0.068582396570...)`: widened from the order3b end
   `0.009031877` by the completed pair sum, and still without an upper bound on
   `S_3`.
 * **(e) Status.** The far-singleton case of O5 is neither proved nor
@@ -97,7 +97,7 @@ one read has law `q_S(y) = (1/L) sum_x prod_i K(S_{x+i}, y_i)`.
 | (I-PV) | Definition P/V, `C_506`, `H_10`, `N*` | composition3 Sections 1, 1.2, 3.2 + audit | imported audited |
 | (I-DEF) | `ANCHOR`, `SING`, `H^(16)`, located reads, hit origins, `O(nL)` length-blind work, located-count gate | [x10-anchor-506.md](x10-anchor-506.md) + audit | imported audited |
 | (I-Z) | `Z`-coordinate product law; independence on disjoint position sets | [x10-o5-mass-506.md](x10-o5-mass-506.md) Section 2 + [audit](x10-o5-mass-review-506.md) | imported audited |
-| (I-RES8) | Theorem 2.1, Corollary 2.2 (`RES''' = {S in RES' : P > 1/3, Psi <= s}`), Corollary 2.3 (`Psi_0 <= s` on `RES'''`), Theorem 3.2 (far singleton: `T_exact = 0`, `Psi = Psi_0`) | [x10-o5-res8-506.md](x10-o5-res8-506.md) + [audit](x10-o5-res8-506-review.md) (R-O5R8-1--R-O5R8-7) | imported audited |
+| (I-RES8) | Theorem 2.1, Corollary 2.2 (`RES''' = {S in RES' : P > 1/3, Psi <= s}`), Corollary 2.3 (`Psi_0 <= s` on `RES'''`), Lemma 3.1 (far singleton: `T_exact = 0`, `Psi = Psi_0`) and Theorem 3.2 (the `RES'''` characterisation at its `RES'` scope; R-O5QB-4) | [x10-o5-res8-506.md](x10-o5-res8-506.md) + [audit](x10-o5-res8-506-review.md) (R-O5R8-1--R-O5R8-7) | imported audited |
 | (I-RES10) | Theorem 2.1 (`RES''' <= {1/3 < P <= c + s}`) | [x10-o5-res10-506.md](x10-o5-res10-506.md) + [review](x10-o5-res10-506-review.md) (R-O5R10-1--R-O5R10-3) | imported audited |
 | (I-RES12) | Theorem 2.3 (`P[N = 0] < z_need` on `RES'''`) | [x10-o5-res12-506.md](x10-o5-res12-506.md) + [review](x10-o5-res12-506-review.md) (R-O5R12-1--R-O5R12-2) | imported audited |
 | (I-RES14) | Theorem 2.1 (the `RES'''` box incl. `Q > (7/30 - s)/2`) and Theorem 2.2 (the box is satisfiable at the exact tuple) | [x10-o5-res14-506.md](x10-o5-res14-506.md) + [review](x10-o5-res14-506-review.md) (R-O5R14-1) | imported audited |
@@ -234,20 +234,40 @@ Theorem 2.1).** *`K <= A_2 = S_2`, i.e. `K <= 0.321530983717791`, hence
 `Q = P - P_0 <= P + Sigma0 - p_loc - W_full <= 0.349478541742891`, against the
 gate constant `(7/30 - s)/2 <= 0.101949042`: the exact gap is
 `0.247529500357667`. In `K` units the gap is
-`K_req - W_full = 0.246581820662077`.*
+`K_req - W_full = 0.246581820809...`.*
 
 **Proposition 4.4 (the next higher-order terms; proved here from (I-O3B)
 Theorem 3.1 and Proposition 3.2).** *With `A_m = sum_{k=2}^m (-1)^k S_k`:
-`A_4 = A_3 + S_4` and `S_4 >= Quad_far = 0.000119026881... > 0`, so order 4
+`A_4 = A_3 + S_4` and `S_4 >= Quad_far = 0.000119026880... > 0`, so order 4
 raises only the upper certificate (`K <= A_4`) and leaves the lower one
 `A_3 = S_2 - S_3` unchanged; `A_5 = A_3 + (S_4 - S_5)` needs an upper bound on
 `S_5`, of which the record has none (`S_5 >= Quint_far =
-0.000001061094151...`); and every later lower certificate needs an upper bound
+0.000001061094150...`); and every later lower certificate needs an upper bound
 on an odd sum. With `S_2` exact, a three-term certificate
 `alpha <= Sigma0 - S_2 + S_3` (i.e. `K >= S_2 - S_3`) would need
-`S_3 < S_2 - K_req = 0.068582396718`, while only
-`S_3 >= Triple_far = 0.006261562930...` is known: the window is
-`[0.006261562930..., 0.068582396718)`.*
+`S_3 < S_2 - K_req = 0.068582396570...`, while only
+`S_3 >= Triple_far = 0.006261562929...` is known: the window is
+`[0.006261562929..., 0.068582396570...)`.*
+
+*Repair notes (2026-12-22, independent audit R-O5O3C-1--R-O5O3C-3).*
+* **R-O5O3C-1** (Section 1, `(I-RES8)` row). `T_exact = 0` and `Psi = Psi_0` are
+  (I-RES8) Lemma 3.1's far-singleton conclusion; Theorem 3.2 is the `RES'''`
+  characterisation that uses it. The row is corrected (the same citation
+  repair as R-O5QB-4 in the qbound note).
+* **R-O5O3C-2** (Result (d), Proposition 4.4, Section 6, ledger). Several
+  decimals used one-sidedly were nearest roundings that exceed the exact
+  value: `Triple_far = 0.006261562929...` (written `...930`),
+  `Quad_far = 0.000119026880...` (written `...881`) and
+  `Quint_far = 0.000001061094150...` (written `...151`). They are replaced by
+  truncated (safe) displays; no mathematical conclusion changes (the values
+  are positive and every gap display stays below its exact value).
+* **R-O5O3C-3** (Result (c), Theorem 4.3, Proposition 4.4, Section 6). The
+  values `K_req - W_full = 0.246581820662077` and `S_2 - K_req =
+  0.068582396718` were computed from the 9-decimal display `K_req =
+  0.252948587`, not from `K_req`. With the exact `K_req` bracket they are
+  `0.246581820809...` and `0.068582396570...`. The second is the sufficient
+  upper bound on `S_3`, so the displayed `...718` was on the unsafe side; the
+  repaired end `0.068582396570...` is below the exact bound.
 
 ## 5. What is not proved
 
@@ -270,8 +290,8 @@ None is retried here; each is recorded so a later packet does not repeat it.
   maximum over the complete edge set is `W_full = 0.006366766`, `2.5%` of
   `K_req`. Completing the edge set changes it by `9.0 x 10^-8`; no tree can
   do better.
-* *The three-term Bonferroni certificate*: needs `S_3 < 0.068582397`; the
-  record has no upper bound on `S_3` (only `S_3 >= 0.006261563`).
+* *The three-term Bonferroni certificate*: needs `S_3 < 0.068582396`; the
+  record has no upper bound on `S_3` (only `S_3 >= 0.006261562929...`).
 * *The near-near three-origin input*: exactly `0.004772078` at `F1_140`,
   exhausted (x10-o5-order3-506.md Section 4).
 * *The no-hit route*: proves the target only where `P[N = 0] >= z_need`,
@@ -372,7 +392,7 @@ claimed and no milestone is completed. O5 stays **OPEN**.
   0.246581821` (`0.247529500` on the `Q` scale, against the gate
   `(7/30 - s)/2 = 0.101949041...`). Order 4 is an upper term only
   (`S_4 >= Quad_far`), order 5 needs an upper bound on `S_5`, and the
-  three-term window is `S_3 in [0.006261563, 0.068582397)` with no upper bound
+  three-term window is `S_3 in [0.006261562, 0.068582396)` with no upper bound
   on `S_3`.
 - **Epistemic class.** Analytical research note with exact finite
   verification: structural lemmas from audited imports, exact finite
@@ -390,7 +410,7 @@ claimed and no milestone is completed. O5 stays **OPEN**.
   recorded box (satisfiable), the `Q` frontier search.
 - **Recommended next packet.** A rigorous upper bound on `S_3` (or any odd
   intersection sum) - the only missing side of the three-term certificate,
-  now in the window `[0.006261563, 0.068582397)`; or a proof that
+  now in the window `[0.006261562, 0.068582396)`; or a proof that
   `P[N = 0] >= z_need` on `RES'''`; or a counterexample where `Q` at the gate
   exceeds `(7/30 - s)/2` (none is known).
 - **Branch and commit.** `research/506-s50-o5order3c-20261222`, based on
