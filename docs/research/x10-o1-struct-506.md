@@ -15,11 +15,11 @@ Nothing here changes the branch, the selector or a constant; `O1` stays
 | 2 | The exact slice update `U_t(z') = diag(g)^{-1} b`, its exact value `sum_a b_a^2/g_a`, and its monotonicity `R(U_t(z') tensor z') >= R(z)` with equality iff the slice is optimal | **PROVED here** (Theorem 2.3, Corollary 2.4); the inequality is [x10-o1-jointw-506.md](x10-o1-jointw-506.md) Theorem 3.2, restated as an update map |
 | 3 | Every maximizer over pure tensors is a common fixed point of all slice updates | **PROVED here** (Corollary 2.4) |
 | 4 | The exact recursion `kappa_best(L) <= sum_a w_a kappa_best(a)` over the `4` slices, with `w_a = F_a/sum F`, and equality iff one `z'` is simultaneously optimal for every positive-weight slice | **PROVED here** (Theorem 2.5, Corollary 2.6) |
-| 5 | Coordinate-subset families: `kappa_best(L) >= kappa_best(B)` for every `B subset [L]`; the exact one-factor value `f_t^T diag(mu_t)^{-1} f_t` and the exact single-pattern value `max_a f(a)^2/mu(a)` | **PROVED here** (Theorem 3.1) |
+| 5 | Coordinate-subset families: `kappa_best(L) >= kappa_B^amb` for every `B subset [L]` (the marginal-normalized inequality `kappa_best(L) >= kappa_B^marg` is false); the exact one-factor value `f_t^T diag(mu_t)^{-1} f_t` and the exact single-pattern value `max_a f(a)^2/mu(a)` | **PROVED here** (Theorem 3.1, with the normalization repair R-O1ST-1) |
 | 6 | At `L = 2` the problem is exactly `max_v Phi(v)` on `P^3`, `Phi(v) = sum_i (F_i.v)^2/(MU_i.v^2)`, and its critical points solve the symmetric quadratic system `u_i g_i = (Fv)_i`, `v_j h_j = (F^T u)_j` | **PROVED here** (Theorem 3.2) |
-| 7 | Exact rational witnesses (pinned 25-digit prefixes, every accepted step certified): `A >= 0.9659008567435505409724076`, `G >= 0.5274309825183425167397552`, `C >= 0.9489796959450965094405548`, `E >= 0.4983434193330018614027864`, all strictly above the [x10-o1-jointw-506.md](x10-o1-jointw-506.md) pins; the `(0,2)`-marginal of `E` gives `>= 0.5074818563273244962096736` | **COMPUTED EXACT** (Theorem 3.3, verifier `[F]`, `[H]`) |
+| 7 | Exact rational witnesses (pinned 25-digit prefixes, every accepted step certified): `A >= 0.9659008567435505409724076`, `G >= 0.5274309825183425167397552`, `C >= 0.9489796959450965094405548`, `E >= 0.4983434193330018614027864`, all strictly above the [x10-o1-jointw-506.md](x10-o1-jointw-506.md) pins; the `(0,2)`-marginal of `E` gives `kappa_{(0,2)}^marg >= 0.5074818563273244962096736` (ambient `0.34498...`, not a `kappa_best` witness) | **COMPUTED EXACT** (Theorem 3.3, verifier `[F]`, `[H]`; pair normalization R-O1ST-2) |
 | 8 | `kappa_best = 1` exactly at `P` and at `B` (the ascent reaches `R(z) = Varf`), so `z*` is a pure tensor there | **PROVED from the computation** (Cauchy-Schwarz; verifier `[E]`) |
-| 9 | The exact best product weight in general, and the exact value at `A`, `G`, `C`, `E` | **OPEN / OBSTRUCTED**: best rank-one approximation (Theorem 4.1); at `L = 2` only brackets `[witness, certified]` are known |
+| 9 | The exact best product weight in general, and the exact value at `A`, `G`, `C`, `E` | **OPEN / OBSTRUCTED**: best rank-one approximation (Theorem 4.1); at `A` and `G` brackets `[witness, certified]` are known, at `C` and `E` witnesses only, and at `P` and `B` the value is exact |
 | 10 | The slice recursion as a certificate at `L = 3`: the weights at `E` are pinned and the weighted slice lower bound is `>= 0.993`, so the recursion cannot certify `E` below `0.993` even if every slice optimum were known | **COMPUTED EXACT** (Theorem 4.2, verifier `[G]`) |
 | 11 | The branch-and-bound cap at an `L = 3` slice: at target `999/1000` it exceeds `2000` boxes | **COMPUTED EXACT** (verifier `[G]`), an obstruction for the method only |
 | 12 | `J* = TB`, `TB cap C_506`, `r0 <= L-1`, the shared-one exclusion, length rigidity, the branch statement of `O1` | **OPEN / NOT CHANGED**; no label is upgraded |
@@ -71,10 +71,18 @@ kappa_best := max { kappa(z) : z = tensor_t z_t, z^T D z > 0 },          (4.1)
 
 and `kappa_best <= 1`, with `kappa_best = 1` iff `z*` is a pure tensor
 ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) Theorems 3.4-3.5, proved
-there). `(4.1)` is the best rank-one approximation of `f` in the
+there; both assume `f != 0`, and if `f = 0` then `kappa = 0` and `z* = 0`).
+`(4.1)` is the best rank-one approximation of `f` in the
 `D`-weighted norm. For a coordinate set `B subset [L]` the marginal data are
-`f_B(y_B) = sum_{y_{[L]\B}} f(y)`, `mu_B(y_B) = sum_{y_{[L]\B}} mu(y)`;
-`kappa_B` is `(4.1)` for `(f_B, mu_B)` on `[4]^B`.
+`f_B(y_B) = sum_{y_{[L]\B}} f(y)`, `mu_B(y_B) = sum_{y_{[L]\B}} mu(y)`.
+Two normalizations occur and are kept apart:
+`kappa_B^marg := max R_B / Varf_B` is `(4.1)` for `(f_B, mu_B)` on
+`[4]^B`, and `kappa_B^amb := max R_B / Varf = (Varf_B/Varf) kappa_B^marg`
+is the ambient one used in Table 3.1; `Varf_B <= Varf` by the chi-square
+data processing
+`f_B(y_B)^2/mu_B(y_B) = (sum_y f(y))^2/(sum_y mu(y)) <= sum_y f(y)^2/mu(y)`
+in every fibre. [Repair R-O1ST-1 (2026-12-22): the two normalizations were
+conflated below; see the repairs at the end.]
 
 ### 1.3 Imports (each at its audited scope)
 
@@ -98,7 +106,8 @@ Throughout `S` is a truth, `C` a circular word, `mu = mu_S`, `f = mu - mu_C`,
 
 ### 2.1 The cosine form
 
-**Theorem 2.2 (cosine form; proved here).** For every `z` with `z^T D z > 0`,
+**Theorem 2.2 (cosine form; proved here).** Assume `f != 0`. For every `z`
+with `z^T D z > 0`,
 
 ```
 kappa(z) = cos_D(z, z*)^2,      cos_D(u,v) := <u,v>_D / (||u||_D ||v||_D),
@@ -131,7 +140,10 @@ b_a := sum_{y : y_t = a} f(y) z'(y'),      g_a := sum_{y : y_t = a} mu(y) z'(y')
 R(z_t tensor z') <= sum_a b_a^2/g_a,                                       (2.2)
 ```
 
-with equality iff `z_t` is proportional to `U_t(z') := (b_a/g_a)_{a in [4]}`.
+with equality iff `z_t` is proportional to `U_t(z') := (b_a/g_a)_{a in [4]}`
+(when `b = 0` both sides are `0` for every `z_t`, so the equivalence is read
+with the convention that every vector is proportional to the zero vector;
+equivalently, for `b != 0` it is the strict statement).
 In particular `R(U_t(z') tensor z') = sum_a b_a^2/g_a >= R(z_t tensor z')`.
 
 *Proof.* `R = (sum_a z_t(a) b_a)^2/(sum_a z_t(a)^2 g_a)`. Cauchy-Schwarz with
@@ -200,22 +212,31 @@ For `B subset [L]` let `z` be supported on `B`, i.e. `z_t` arbitrary for
 tensor and `z(y) = z_B(y_B)`.
 
 **Theorem 3.1 (coordinate-subset families; proved here).** For every
-`B subset [L]`: `R(z) = R_B(z_B)`, hence `kappa_best(L) >= kappa_best(B)`.
-In particular:
+`B subset [L]`: `R(z) = R_B(z_B)`, hence
+`kappa_best(L) >= kappa_B^amb := max R_B / Varf`. The literal inequality
+`kappa_best(L) >= kappa_B^marg` with the marginal normalization is false in
+general: at `|B| = 1` with `Varf_B > 0` one has `kappa_B^marg = 1`, while on instance `A`
+`kappa_best <= 99/100` (Theorem 4.2). In particular:
 
-1. `|B| = 1`, `B = {t}`: the exact maximum is
+1. `|B| = 1`, `B = {t}`: the exact maximum of `R` is
    `f_t^T diag(mu_t)^{-1} f_t = sum_a f_t(a)^2/mu_t(a)`, attained at
-   `z_t = f_t/mu_t`, with `f_t(a) = sum_{y : y_t = a} f(y)`,
+   `z_t = f_t/mu_t` when `f_t != 0` (and by any `z_t` with
+   `f_t . z_t = 0` when `f_t = 0`), with
+   `f_t(a) = sum_{y : y_t = a} f(y)`,
    `mu_t(a) = sum_{y : y_t = a} mu(y)`;
 2. `B = [L]` and `z_t = e_{a_t}` (one-hot): `R(z) = f(a)^2/mu(a)`, exactly
    maximized by `a in argmax f(a)^2/mu(a)`.
 
 *Proof.* `f` and `mu` restricted to `B` are their marginals, and the products
 over `t in B` of `z_t(y_t)` and of `z_t(y_t)^2` factor out of the sums over
-`y`, giving `R(z) = R_B(z_B)`. Item 1: `max_{z_t} (f_t.z_t)^2/(z_t^T diag(mu_t) z_t) = f_t^T diag(mu_t)^{-1} f_t`
+`y`, giving `R(z) = R_B(z_B)`. Hence
+`kappa_best(L) = max R / Varf >= max R_B / Varf = kappa_B^amb`, while
+`kappa_B^marg` divides by `Varf_B <= Varf`. Item 1:
+`max_{z_t} (f_t.z_t)^2/(z_t^T diag(mu_t) z_t) = f_t^T diag(mu_t)^{-1} f_t`
 by Cauchy-Schwarz (`mu_t > 0`). Item 2 is direct. `[]`
 
-For `|B| >= 2` the `B`-problem is again an instance of `(4.1)`; at `|B| = 2`
+For `|B| >= 2` the `B`-problem with the marginal normalization is again an
+instance of `(4.1)`; at `|B| = 2`
 it is solved by the machinery of Sec. 3.2 and the branch and bound of Sec.
 4.2. The exact values of Theorem 3.1 on the pinned instances are recorded in
 Table 3.1 (they are strictly below the witnesses of Sec. 3.3, so the
@@ -281,7 +302,7 @@ pinned starts and `D = 10^18`:
 | `G` | 2 | `>= 0.5274309825183425167397552` | `0.527430982399...` |
 | `C` | 2 | `>= 0.9489796959450965094405548` | `0.948979695943...` |
 | `E` | 3 | `>= 0.4983434193330018614027864` | `0.498343419109...` |
-| `E`, pair `(0,2)` | 2 | `>= 0.5074818563273244962096736` | -- |
+| `E`, pair `(0,2)` | 2 | `kappa_{(0,2)}^marg >= 0.5074818563273244962096736` (ambient `0.34498...`, not a `kappa_best` witness) | -- |
 | `P` | 2 | `= 1` exactly | `= 1` |
 | `B` | 2 | `= 1` exactly | -- |
 
@@ -290,15 +311,18 @@ Each of the first four strictly improves the pinned witness of Proposition
 ascent reaches `R(z) = Varf`, so `kappa(z) = 1` and, by Theorem 2.2, `z` is
 proportional to `z*`: `z*` is a pure tensor and `kappa_best = 1` is decided
 exactly (the verifier also checks that all `36` minors of `z*` vanish for
-`B` and `P`). For `E`, the pair `(0,2)`-marginal problem beats the full-space
-ascent, and the verifier certifies `kappa_{(0,2)} <= 19/20` by exact interval
-branch and bound (`1535` boxes), so `kappa_best(E) >= 0.50748...` with a
-certified pair-marginal upper end `19/20`.
+`B` and `P`). For `E`, the `(0,2)`-marginal problem has
+`kappa_{(0,2)}^marg >= 0.50748...`, but the corresponding ambient value is
+`(Varf_{(0,2)}/Varf) 0.50748... = 0.34498...`, below the full-space witness
+`0.49834...`: the marginal value does not improve `kappa_best(E)`. The
+verifier certifies `kappa_{(0,2)}^marg <= 19/20` by exact interval branch
+and bound (`1535` boxes), i.e. `kappa_{(0,2)}^amb <= 0.64581...`, an upper
+end for the subfamily only.
 
 Table 3.1 (computed exact, verifier `[D]`): the exact coordinate-subset values
 of Theorem 3.1.
 
-| Instance | one-factor `max_t f_t^T diag(mu_t)^{-1} f_t / Varf` | single-pattern `max_a f(a)^2/mu(a) / Varf` |
+| Instance | one-factor `kappa_B^amb = max_t f_t^T diag(mu_t)^{-1} f_t / Varf` | single-pattern `max_a f(a)^2/mu(a) / Varf` |
 |---|---|---|
 | `A` | `2565/50602` | `97527/101204` (at `(1,1)`) |
 | `B` | `0` | `1/4` (at `(0,0)`) |
@@ -338,16 +362,17 @@ and witnesses are known.
 
 1. At `L = 2` the exact interval branch and bound certifies
    `kappa_best(A) <= 99/100` (`16407` boxes) and `kappa_best(G) <= 3/5`
-   (`10743` boxes), against the witnesses of Sec. 3.3
-   ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) Proposition 3.8, verifier
-   there).
+   (`10743` boxes), against the witnesses of Sec. 3.3. These two caps are
+   the audited computation of the verifier `[E]` of
+   [x10-o1-jointw-506.md](x10-o1-jointw-506.md) Proposition 3.8; the verifier
+   of this note does not rerun them (its block `[G]` checks items 2-3).
 2. At `L = 3` the weights of the recursion `(2.4)` at `E` are
    `w = (0.4984350091948926140203662..., 0.0094693358992326437415159...,
    0.4917523591226561746701979..., 0.0003432957832185675679197...)`;
    exact rational slice witnesses give
    `sum_a w_a kappa_best(a) >= 0.993`. Hence the recursion certifies
    `kappa_best(E) <= U` only with `U >= 0.993`, far above the witness
-   `0.50748...`: even with every slice optimum known exactly, the recursion
+   `0.49834...`: even with every slice optimum known exactly, the recursion
    would not pin `kappa_best(E)` usefully. Whether one `z'` is simultaneously
    optimal for all slices (the equality case of Theorem 2.5) is not decided.
 3. At an `L = 3` slice of `E`, the exact branch and bound at target
@@ -367,20 +392,28 @@ The product arm is cheap to read: a product weight at the full window has
 family has `4^L` members. Membership in `J*` needs
 `G_v^2 >= (560 L/C_eff) V_v`, i.e. a numerator large compared with the chain
 maximum, not merely a large second-moment ratio: `V_v >= Var_S(Z_v)` gives
-`G_v^2/V_v <= G_v^2/Var_S(Z_v)`, so `(4.1)` maximizes an upper bound for the
-`J*` ratio but does not control the chain maximum.
+`G_v^2/V_v <= G_v^2/Var_S(Z_v)`. Meanwhile `(4.1)` maximizes the
+second-moment ratio `N_v^2/E[Z_v^2] = p^2 h^2 kappa`, and
+`Var_S(Z_v) <= E[Z_v^2]` makes this a **lower** bound for
+`N_v^2/Var_S(Z_v)`, not an upper bound for the `J*` ratio; it does not
+control the chain maximum. The upper-bound chain is
+`G_v^2/V_v <= N_v^2/Var_S(Z_v) <= chi^2`.
 
-What is closed on the `J*` side (imported audited, Sec. 1.3): `r0 = L`,
-`r0 = L-1` and `r0 <= 16` for every `L >= 400` at `C_eff >= C'`
-([x10-o1-tb2-506.md](x10-o1-tb2-506.md) Corollaries 3.2-3.4), and the band
+What is closed on the `J*` side (imported audited, Sec. 1.3): `r0 = L` and
+`r0 = L-1` ([x10-o1-tb2-506.md](x10-o1-tb2-506.md) Corollaries 3.2-3.3),
+`r0 <= 16` for every `L >= 400` (the fixed-degree arm of
+[x10-o1-pair-506.md](x10-o1-pair-506.md) Proposition 5.7, which
+Corollary 3.4 of [x10-o1-tb2-506.md](x10-o1-tb2-506.md) only reproduces up
+to `L = 5067339331`, R-O1TB2-3), all at `C_eff >= C'`, and the band
 `17 <= r0 <= L-2` by the padded `4`-weight full-window arm for
-`L <= 8208484465` at `C_eff = C'` ([x10-o1-band-506.md](x10-o1-band-506.md)
-Theorem 2.3). What remains open is the band `17 <= r0 <= L-2` with
-`r0 (L - span A) = omega(L)` beyond the pinned crossovers: the existence of a
-separating weight at the `J*` threshold is not in doubt there (the `mu^{r0}`
-bound covers `L <= 8212494130`, R-O1TB2-4), but no `O(nL)` read budget is
-certified for it; at `L = 400`, `r0 = 200`, `span A <= 199` the exact read cost
-is `200*201 = 40200 = 100.5 L`
+`L <= 8208484465` at `C_eff = C'` and `L <= 147753722246` at
+`C_eff = C_Q(3)` ([x10-o1-band-506.md](x10-o1-band-506.md) Theorem 2.3,
+Corollaries 3.1-3.2). What remains open is the band `17 <= r0 <= L-2`
+beyond those crossovers: for `L <= 8212494130` at `C_eff = C'` the
+`mu^{r0}` bound still meets the `J*` threshold (R-O1TB2-4), but no `O(nL)`
+read budget is certified for every separating `A` there; beyond
+`8212494130` neither the threshold nor the cost is certified. At `L = 400`,
+`r0 = 200`, `span A <= 199` the exact read cost is `200*201 = 40200 = 100.5 L`
 ([x10-o1-tb2-506.md](x10-o1-tb2-506.md) Sec. 4.2).
 
 A structure theorem that would close this leaf on the product arm would have
@@ -402,9 +435,9 @@ values (Theorem 3.1), and the `L = 2` reduction with its critical system
 (Theorem 3.2).
 
 **Computed exact / certified**: the improved witnesses and the exact
-decisions at `P`, `B` (Theorem 3.3), the pair `(0,2)` bracket at `E`, the
-recursion weights and weighted slice bound at `E`, and the box-cap
-obstruction (Theorem 4.2).
+decisions at `P`, `B` (Theorem 3.3), the `(0,2)`-marginal bracket at `E`
+(`kappa^marg`, not `kappa_best`), the recursion weights and weighted slice
+bound at `E`, and the box-cap obstruction (Theorem 4.2).
 
 **Open**: the exact best product weight in general (Theorem 4.1); the exact
 values at `A`, `G`, `C`, `E`; a certified upper end at `L >= 3` below `1`;
@@ -471,8 +504,10 @@ slices (Theorem 2.5). The coordinate-subset families are exactly solvable
 decides `kappa_best = 1` exactly at `P` and `B`. The general optimum remains
 the best rank-one approximation: no closed form, the recursion at `E` gives
 `U >= 0.993`, and the branch and bound at an `L = 3` slice exceeds `2000`
-boxes at target `999/1000`. The `J*` band `17 <= r0 <= L-2` is unchanged and
-still lacks an `O(nL)` read budget.
+boxes at target `999/1000`. The `J*` band `17 <= r0 <= L-2` is not closed
+beyond the pinned padded-arm crossovers (`L <= 8208484465` at `C'`,
+`147753722246` at `C_Q(3)`): there no `O(nL)` read budget is certified for
+every separating `A`.
 
 **Epistemic class.** New analytical proofs (Theorems 2.2-2.5, 3.1-3.2)
 modulo the audited imports of Sec. 1.3; exact finite computations and
@@ -489,8 +524,9 @@ knows `B` but not `h`; the audited imports at their stated scopes; fixed
 **Evidence.** Proofs in Secs. 2-3; exact rational computations by
 `verify_506_x10_o1_struct.py` (the witnesses are exact `Fraction`s with
 `25`-digit prefixes pinned, every ascent step exactly certified by a strict
-increase, the `L = 2` reduction checked identity by identity, the pair upper
-end certified by exact interval branch and bound with a pinned box count).
+increase, the `L = 2` reduction checked identity by identity, the
+pair-marginal upper end certified by exact interval branch and bound with a
+pinned box count).
 
 **Failed approaches.** (i) Certifying the recursion value `U` at `E` by
 branch and bound on the slices: the slices' optima are close to `1` (the
@@ -514,3 +550,53 @@ note.
 **Branch and commit.** `research/506-s50-o1struct-20261222`, based on
 `origin/optimal-noisy` at `62e0d12a`; this note, its verifier and the `O1`
 gap-map update are committed on it (signed).
+
+## Repairs (2026-12-22, independent audit)
+
+Applied by [x10-o1-struct-506-review.md](x10-o1-struct-506-review.md); every
+earlier repair stays in force.
+
+* **R-O1ST-1 (Sec. 1.2, Theorem 3.1, Table 3.1, verdict row 5).** The two
+  normalizations of the coordinate-subset problem are separated:
+  `kappa_B^marg = max R_B/Varf_B` (the `(4.1)` value of the marginal problem)
+  and `kappa_B^amb = max R_B/Varf = (Varf_B/Varf) kappa_B^marg` (Table 3.1).
+  Theorem 3.1 proves `kappa_best(L) >= kappa_B^amb`; the literal
+  `kappa_best(L) >= kappa_B^marg` is false (`|B| = 1` gives
+  `kappa_B^marg = 1`, while `kappa_best(A) <= 99/100`). `Varf_B <= Varf` is
+  the chi-square data processing.
+* **R-O1ST-2 (Sec. 3.3, Theorem 3.3 table, verdict row 7, Theorem 4.2
+  item 2, Ledger Evidence, packet verifier `[H]`).** `0.50748...` is
+  `kappa_{(0,2)}^marg`; the ambient value of the same witness is
+  `(Varf_{(0,2)}/Varf) 0.50748... = 0.34498...`, below the full-space
+  witness `0.49834...`. The certified pair upper end `19/20` is likewise
+  marginal (ambient `0.64581...`), an upper end for the subfamily only. The
+  packet verifier's cross-normalized comparison is replaced by the ambient
+  one (same check count).
+* **R-O1ST-3 (Sec. 4.3, first paragraph).** `(4.1)` maximizes
+  `N_v^2/E[Z_v^2] = p^2 h^2 kappa`, which is a **lower** bound for
+  `N_v^2/Var_S(Z_v)` (`Var <= E[Z^2]`), not an upper bound for the `J*`
+  ratio. The upper-bound chain is `G_v^2/V_v <= N_v^2/Var_S <= chi^2`. This
+  repeats the confusion removed by R-O1JW-3.
+* **R-O1ST-4 (Sec. 4.3, second paragraph).** The every-`L` coverage
+  `r0 <= 16` is the fixed-degree arm of [x10-o1-pair-506.md](x10-o1-pair-506.md)
+  Proposition 5.7; `x10-o1-tb2-506.md` Corollary 3.4 reproduces it only up to
+  `L = 5067339331` (R-O1TB2-3).
+* **R-O1ST-5 (Sec. 4.3, second paragraph, Ledger Result).** The band
+  `17 <= r0 <= L-2` is covered by the padded arm up to `L = 8208484465` at
+  `C'` and `147753722246` at `C_Q(3)`; only beyond those crossovers is the
+  `O(nL)` read budget uncertified for every separating `A` (and beyond
+  `L = 8212494130` at `C'` the threshold too).
+* **R-O1ST-6 (Theorem 2.2, Sec. 1.2, Theorem 3.4 import).** The cosine form
+  and the attainment criterion assume `f != 0`
+  ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) Theorems 3.4-3.5); if `f = 0`
+  then `kappa = 0`, `z* = 0` and the "`kappa_best = 1` iff `z*` pure"
+  equivalence fails.
+* **R-O1ST-7 (Theorem 2.3, Corollary 2.4, Theorem 3.1 item 1).** The
+  "equality iff proportional" statements are read with the convention that
+  every vector is proportional to the zero vector (when `b = 0` both sides
+  vanish); the one-factor maximum is attained at `z_t = f_t/mu_t` only when
+  `f_t != 0`.
+* **R-O1ST-8 (Theorem 4.2 item 1, verdict row 9).** The two `L = 2` caps are
+  the audited computation of the jointw verifier, not of this note's `[G]`;
+  and `L = 2` is not "only brackets": `P` and `B` are exact and `C` has a
+  witness only.

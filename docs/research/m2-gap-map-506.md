@@ -1537,6 +1537,41 @@ shared-one exclusion and length rigidity stay **OPEN**, no branch, selector
 or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not
 claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**AUDIT-STATUS (2026-12-22, O1 joint-weight structure audit).** Independent
+audit [x10-o1-struct-506-review.md](x10-o1-struct-506-review.md) §0. Verdicts
+of [x10-o1-struct-506.md](x10-o1-struct-506.md) (verifier written for the
+audit, [verify_506_x10_o1_struct_audit.py](verify_506_x10_o1_struct_audit.py),
+`769` exact checks with a pinned total, about `1` min `40` s and `17` MB peak
+RSS; the packet verifier reruns green at `473` checks): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1ST-1-R-O1ST-8 (applied on this
+audit branch); every packet item passes after the repairs and O1 stays
+**OPEN**. The cosine form, the exact slice update and its equality criterion,
+the fixed-point characterization, the exact recursion with its equality
+criterion, the `L = 2` reduction and its critical system are re-derived, and
+every pinned computation reproduces on independent code (Table 3.1, the six
+witness pins with their improvement over the jointw pins, the recursion
+weights and the weighted slice lower bound `0.99309...`, the `16407`/`10743`/
+`1535` box certificates). The repairs are: R-O1ST-1 the coordinate-subset
+inequality holds for `kappa_B^amb = (Varf_B/Varf) kappa_B^marg`, not for the
+marginal `kappa_B` (`|B| = 1` gives `kappa_B = 1` while `kappa_best(A) <=
+99/100`); R-O1ST-2 the `(0,2)`-marginal of E gives `0.50748...` only as
+`kappa^marg` -- the ambient value is `0.34498...`, below the full-space
+witness `0.49834...`, and the pair upper end `19/20` is marginal (the packet
+verifier's cross-normalized comparison is repaired, same check count);
+R-O1ST-3 the second-moment ratio is a lower bound for `N^2/Var_S`, not an
+upper bound for the `J*` ratio (R-O1JW-3); R-O1ST-4 the every-`L` `r0 <= 16`
+coverage is pair Proposition 5.7, tb2 Corollary 3.4 only reaching
+`L = 5067339331` (R-O1TB2-3); R-O1ST-5 the band statement is qualified by the
+padded-arm crossovers (`8208484465` at `C'`, `147753722246` at `C_Q(3)`);
+R-O1ST-6 `f != 0` in the cosine/attainment statements; R-O1ST-7 the
+zero-vector proportionality convention and the degenerate one-factor
+attainment; R-O1ST-8 the `L = 2` caps are the jointw verifier's and `P`, `B`
+are exact (not "only brackets"). No label is upgraded: `J* = TB`,
+`TB cap C_506`, `r0 <= L-1` (R-O1P-1), the shared-one exclusion and length
+rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or
+constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed,
+exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need

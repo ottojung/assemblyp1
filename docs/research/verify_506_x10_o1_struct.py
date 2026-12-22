@@ -612,8 +612,8 @@ def block_H():
     v0 = [{x: Fr(1) for x in letters}] * 2
     val = ascent_problem(F, MU, 2, v0)
     check_pin(val / S2, 5074818563273244962096736, 25, 'pair (0,2) witness kappa')
-    check(val / S2 > Fr(4983434193330018614027864, 10 ** 25),
-          'pair witness beats full ascent witness')
+    check(val / dat['sumf2mu'] < Fr(4983434193330018614027864, 10 ** 25),
+          'pair witness does not beat the full ascent in ambient kappa')
     seen = bnb(Fm, MUm, S2 * Fr(19, 20), 20000)
     check_eq(seen, 1535, 'pair (0,2) bnb boxes')
     check(S2 * Fr(19, 20) < S2, 'pair target below the trivial bound')
