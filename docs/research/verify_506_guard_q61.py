@@ -18,7 +18,7 @@ and compares each declaration exactly:
     ``unsafe``/``partial``/``extern``/``implemented_by``/``opaque``;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
     ``NOTE`` and ``STATUS`` line; the ``AUDIT``/``AUDIT-STATUS`` pair is the
-    q60 review's, the ``NOTE`` cites this packet's note Section 3, the
+    q61 review's, the ``NOTE`` cites this packet's note Section 3, the
     ``STATUS`` is the one in the note, and the label is still ``OPEN``;
   * the note says E43 stays OPEN, records the every-exponent stage, the
     re-threaded links, the exact costs and the remaining ``6 <= u`` sites,
@@ -96,9 +96,16 @@ NAME_END = r"(?![A-Za-z0-9_'])"  # a name may end in an apostrophe: no \b
 
 
 def declarations(code: str):
-    """(name, normalised statement) for every `theorem`/`lemma` at line start."""
+    """(name, normalised statement) for every `theorem`/`lemma` at line start.
+
+    Any attribute or `private`/`protected`/`noncomputable` modifier is kept in
+    the statement, and declarations indented inside a namespace or section are
+    found too, so none can be added without changing the pinned set.
+    """
     result = []
-    for m in re.finditer(r"^(theorem|lemma)\s+([A-Za-z0-9_']+)" + NAME_END, code, re.M):
+    for m in re.finditer(
+            r"^[ \t]*(?:@\[[^\n]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*"
+            r"(theorem|lemma)\s+([A-Za-z0-9_']+)" + NAME_END, code, re.M):
         keyword, name = m.group(1), m.group(2)
         i = m.end()
         depth = 0
@@ -111,14 +118,15 @@ def declarations(code: str):
             elif depth == 0 and code.startswith(":=", i):
                 break
             i += 1
-        result.append((name, norm(keyword + " " + name + code[m.end():i])))
+        result.append((name, norm(code[m.start():i])))
     return result
 
 
 def definitions(code: str):
     result = []
-    for m in re.finditer(r"^(?:noncomputable )?def\s+([A-Za-z0-9_']+)" + NAME_END,
-                         code, re.M):
+    for m in re.finditer(
+            r"^[ \t]*(?:(?:private|protected|noncomputable|local|scoped)\s+)*"
+            r"def\s+([A-Za-z0-9_']+)" + NAME_END, code, re.M):
         j = code.find("\n\n", m.end())
         end = len(code) if j < 0 else j
         result.append((m.group(1), norm(code[m.start():end])))
@@ -187,11 +195,11 @@ REG = [
     "AssemblyP1.Noisy5BLGuardVUMChain21.bndGuard_runs_any",
 ]
 
-# The review cited by the E43 AUDIT line (q60 review, unchanged).
-REVIEW = "[lean-506-guard-q60-review-506.md](lean-506-guard-q60-review-506.md) §Overall"
+# The review cited by the E43 AUDIT line and its Overall verdict (q61).
+REVIEW = "[lean-506-guard-q61-review-506.md](lean-506-guard-q61-review-506.md) §Overall"
 
 REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
-                  "**PASS with repairs R-Q60-1..3, E43 stays OPEN**")
+                  "**PASS with repairs R-Q61-1..3, E43 stays OPEN**")
 
 # The q61 note citation of the E43 NOTE line.
 NOTE_CITATION = "[lean-506-guard-q61-506.md](lean-506-guard-q61-506.md) §3. E43"
@@ -222,7 +230,8 @@ def verify_module(path: str, text: str) -> None:
         check(stmt == expected[name], path + ": statement changed: " + name)
     check(definitions(code) == [], path + ": unexpected definition")
     extra = re.findall(
-        r"^(?:@\[[^\n]*\]\s*)?(?:private |protected |noncomputable )*"
+        r"^[ \t]*(?:@\[[^\n]*\]\s*)?"
+        r"(?:private |protected |noncomputable |local |scoped )*"
         r"(instance|structure|class|inductive|abbrev|example)\b", code, re.M)
     check(extra == [], path + ": unexpected declaration: " + repr(extra))
     imp = MODULES[path][0]
@@ -316,6 +325,7 @@ def verify_note(text: str) -> None:
                 "| `vumPre_runs_any` | 53 |", "| `vumCode_runs_any` | 525 |"):
         check(row in text, "note cost table row missing: " + row)
     check("3 ≤ u" in text or "3 <= u" in text, "note misses the 3 <= u admissibility")
+    check("Cost `519`" in text, "note misses the exact small-stage cost 519")
     check("6" in text and "u" in text, "note misses the remaining exponent")
     check(re.search(r"^## Ledger$", text, re.M) is not None, "note has no Ledger")
     ledger = re.split(r"^## Ledger$", text, maxsplit=1, flags=re.M)[1]
@@ -405,6 +415,19 @@ def mutations() -> None:
     reject(verify_module, "AssemblyP1/Noisy5BLGuardVUM.lean",
            mutated(v, "import AssemblyP1.Noisy5BLGuardRAM11",
                    "import AssemblyP1.Noisy5BLGuardRAM2"))
+    # review R-Q61-2: declarations hiding behind modifiers, attributes or indentation
+    reject(verify_module, "AssemblyP1/Noisy5BLGuardVUM.lean",
+           v + "\nprivate theorem q61_private : True := trivial\n")
+    reject(verify_module, "AssemblyP1/Noisy5BLGuardVUM.lean",
+           v + "\nprivate def q61_private_def : ℕ := 0\n")
+    reject(verify_module, "AssemblyP1/Noisy5BLGuardVUM.lean",
+           v + "\nlocal instance q61_local : Inhabited True := ⟨trivial⟩\n")
+    reject(verify_module, "AssemblyP1/Noisy5BLGuardVUM.lean",
+           v + "\n@[simp] theorem q61_attr : True := trivial\n")
+    reject(verify_module, "AssemblyP1/Noisy5BLGuardVUM.lean",
+           v.replace("end AssemblyP1.Noisy5BLGuardVUM",
+                     "namespace Q61Hidden\n  theorem q61_indented : True := trivial\n"
+                     "end Q61Hidden\n\nend AssemblyP1.Noisy5BLGuardVUM"))
 
     # statement-level mutations of the chain modules
     reject(verify_module, "AssemblyP1/Noisy5BLGuardVUMChain.lean",
@@ -442,8 +465,8 @@ def mutations() -> None:
     reject(verify_map, mutated(gap, "2^205 sampleSize L delta",
                                "2^204 sampleSize L delta"))
     reject(verify_map,
-           mutated(gap, "AUDIT: [lean-506-guard-q60-review-506.md]",
-                   "AUDIT: [lean-506-guard-q59-review-506.md]"))
+           mutated(gap, "AUDIT: [lean-506-guard-q61-review-506.md]",
+                   "AUDIT: [lean-506-guard-q60-review-506.md]"))
     reject(verify_map, mutated(gap, "ENTRY E43\nNODE: Psi_U worst-case O(nL) runtime in a cost model\nLABEL: OPEN",
                                "ENTRY E43\nNODE: Psi_U worst-case O(nL) runtime in a cost model\nLABEL: PROVED"))
     reject(verify_map, mutated(gap, "STATUS: <<E43 stays OPEN. q61",
@@ -453,6 +476,7 @@ def mutations() -> None:
     reject(verify_note, note.replace("E43 stays OPEN", "E43 is CLOSED"))
     reject(verify_note, note.replace("vumCode_runs_any", "vumCode_runs"))
     reject(verify_note, mutated(note, "| `vumLoop_runs_any` | 465 |", "| `vumLoop_runs_any` | 466 |"))
+    reject(verify_note, mutated(note, "Cost `519`", "Cost `520`"))
     reject(verify_note, mutated(note, "Recommended next packet.", "Next."))
     reject(verify_note, mutated(note, "## Ledger", "## Ledger notes"))
     reject(verify_note, mutated(note, "STATUS: <<E43 stays OPEN.", "STATUS: <<E43 is CLOSED."))

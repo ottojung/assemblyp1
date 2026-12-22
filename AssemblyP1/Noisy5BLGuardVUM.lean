@@ -15,8 +15,10 @@ program itself is exponent-parametric.  This module removes it:
   theorems with the `3 <= u` binder dropped (same statements, same proofs,
   same costs: 41, 115, 115, 465, 53, 525 steps);
 * `vumFits_of_gate_any` builds the `VumFits` bundle from the gate at every
-  exponent: for `u <= 3` by monotonicity from exponent 3
-  (`VumFits_mono`), for `3 <= u` by `vumFits_of_gate`.
+  exponent: `vumFits_of_gate`'s proof with `gate_facts_any` in place of
+  `gate_facts` (there is no monotonicity route from exponent 3 down to
+  `u < 3`: `VumFits_mono` only lowers the exponent, and the gate is
+  antitone in it).
 
 This proves the `(V)`/`(UM)` stage at exponents `0, 1, 2` (the case
 `u = u_outer - 3` of the `(S)` chain).  It does not by itself extend the
