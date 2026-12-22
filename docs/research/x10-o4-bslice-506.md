@@ -61,8 +61,8 @@ Definition P and Definition V are as in
   `h = L` instance at `B > L` is *weaker* (it allows more reads) than the
   same instance at `B = L`.
 * **Theorem 2.1 (exact reduction; proved here from Definition P, (I-SHIFT),
-  (I-GUARD-S)).** Let `q` be a branch whose verified output implies
-  `Psi_long_{u+3}` acceptance of the same `g`. Then for every
+  (I-GUARD-S)).** Let `q` be a branch whose verified output has
+  `|g| = L` and implies `Psi_long_{u+3}` acceptance of the same `g`. Then for every
   `C_0 >= 25 * 2^200`:
   `(P-sound) for every B >= L at C_0` **iff** `(P-sound) at B = L at C_0`.
   In the general-`delta` form the same holds with `C_0 >= 2^205`. Hence
@@ -153,7 +153,7 @@ is exactly `25`.
 
 **Theorem 2.1 (exact reduction; proved here from Definition P, (I-SHIFT),
 (I-GUARD-S)).** *Let `q` be a branch at exponent `u` whose verifier accepts a
-certificate only if `Psi_long_{u+3}` accepts the same candidate `g`.
+certificate only if `|g| = L` and `Psi_long_{u+3}` accepts `g`.
 Let `C_0 >= 25 * 2^200` (integer-`u` form) or `C_0 >= 2^205`
 (general-`delta` form). Then the following are equivalent:*
 
@@ -178,7 +178,9 @@ the general `(GUARD)` clause, so `Pr[E_guard] <= delta`. []
 **Remark 2.2 (uniformity in `B`, and what the equivalence does not say).**
 The constant in Theorem 2.1 is `C_0` itself: the reduction never changes it
 with `B`. It is an equivalence of clauses, not a proof of either: clause 2 is
-O5, which is **OPEN in general** (Section 4). It does not apply to a branch
+O5, which is **OPEN in general** (Section 4). The length cap `|g| = L` is the
+standard tag cap of the slice branches (it is what makes a guarded output at
+`h > L` automatically wrong). It does not apply to a branch
 whose verifier does not enforce the strong guard; for such a branch clause 1
 is genuinely stronger than clause 2 (Theorem 3.1). It says nothing about
 `(P-complete)`, which is the other half of Definition P.
