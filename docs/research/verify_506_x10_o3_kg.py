@@ -250,6 +250,41 @@ def block_C_sharp():
 
 
 # --------------------------------------------------------------------------
+# C2: the same band identity for D0 = 2, 3 (COMPUTED exact only)
+# --------------------------------------------------------------------------
+
+C2_QMAX = 5
+C2_D0 = (2, 3)
+
+
+def block_C2():
+    n = 0
+    instances = 0
+    for q in range(2, C2_QMAX + 1):
+        for D0 in C2_D0:
+            d = q * D0
+            for rho in range(q):
+                for T in (5 * D0 + 2, 6 * D0):
+                    G = q * T + rho
+                    if G <= 5 * d:
+                        continue
+                    for k in range(q, G, q):
+                        K = G - k
+                        a = K - q + 1
+                        if a < max(d, k):
+                            continue
+                        instances += 1
+                        for pat in product((0, 1), repeat=q):
+                            m, p, V, b = build(q, rho, d, G, k, pat)
+                            W1 = sum(D_at(m, p, b, y) for y in range(G - q, G))
+                            W2 = sum(D_at(m, p, b, y) for y in range(a, a + q))
+                            check(2 * (W1 - W2) == cut_rho(pat, q, rho),
+                                  f"C2: {q},{rho},{D0},{T},{k},{pat}")
+                            n += 1
+    return n, instances
+
+
+# --------------------------------------------------------------------------
 # D: exact Claim S scan (fast engine, early exit)
 # --------------------------------------------------------------------------
 
@@ -454,6 +489,9 @@ def run(mutate=False, deep=False):
     expect((n, inst), C_PIN, "C checks/instances")
     block_C_sharp()
 
+    n, inst = block_C2()
+    expect((n, inst), C2_PIN, "C2 checks/instances")
+
     qmax = 10 if deep else 8
     rows = scan_family(qmax)
     if deep:
@@ -475,6 +513,7 @@ def run(mutate=False, deep=False):
 A_PIN = 1840
 B_PIN = 188
 C_PIN = (8184, 147)
+C2_PIN = (6836, 376)
 # (q, instances, stratum words, E-zero words) for the family
 # q <= 8, D0 in {1,2}, T in {5D0+2, 7D0}, every rho, every k;
 # every E-zero word has b = 0 (D_m = 0).
