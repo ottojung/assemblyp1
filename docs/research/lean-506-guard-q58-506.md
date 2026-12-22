@@ -19,7 +19,8 @@ choice, the existence of a feasible `N`, and the arithmetic admissibility
 `3 <= u`, `6 <= u`.**
 
 Session 58, 2026-12-22, branch `research/506-s50-leanq58-20261222`, based on
-`origin/optimal-noisy` (`306f2de0`).  Exactly `epsilon = 1/20`; no other
+`origin/optimal-noisy` (`306f2de0` at the packet start, merged with
+`6dd93537` before the final push).  Exactly `epsilon = 1/20`; no other
 noise rate is considered.  No milestone completion, `(GUARD)`, Theorem SG/SP
 or general lower bound is claimed.
 
@@ -122,11 +123,12 @@ New registered endpoints (each reports only axioms among
 
 ## 2. Why the construction is the last layout input
 
-The assembled runtime theorems all start from `GuardIn20Pre50`: `q55`'s
-`e43_global_runsW_cond` and the two wider branches consume it after
-`setup_runs50`, and `q56`'s `e43_global_runsW_all` (in
-`Noisy5BLGuardRAM52`) is the all-`L` version.  Before this packet the layout
-was a hypothesis in every one of them.  With `guardIn20Pre50_at` the state is
+The assembled runtime theorems either start from `GuardIn20Pre50` or reach it
+through the setup: the two wider branches of q55 and q56's
+`e43_global_runsW_all` (in `Noisy5BLGuardRAM52`) take it directly, while
+q55's `e43_global_runsW_cond` starts from the full layout `GuardIn20W1` that
+`setup_runs50` produces from `GuardIn20Pre50`.  Before this packet the layout
+was a hypothesis in all of them.  With `guardIn20Pre50_at` the state is
 an explicit function of the input (`n`, `L`, `u`, `g`, `rr`), so those
 theorems now apply to a concrete initial state.  Nothing about the read model
 or the estimator changes; the internal addresses `rbW`, `gbW`, the low cells
@@ -145,9 +147,10 @@ clean word-RAM model, including preprocessing and output.  This packet
 removes the input layout from the operational chain: `GuardIn20Pre50` is
 inhabited at `guardState` and the all-`L` theorem `e43_global_runsW_all` is
 applied there, so no runtime theorem of this chain has a layout hypothesis
-any more.  E43 stays OPEN because the sample-size choice `n >= 2^200 N`, the
-existence of a feasible `N`, and the arithmetic admissibility `6 <= u`
-remain inputs of the assembled statements.
+any more.  E43 stays OPEN because the sample-size choice `n >= 2^200 N`
+(or `n >= 2^205 N` at general `delta`), the existence of a feasible `N`,
+and the arithmetic admissibility `3 <= u`, `6 <= u` remain inputs of the
+assembled statements.
 
 STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The general-delta form is gate_of_feasible_sample_general: for 0 < delta <= 1/8, B >= L and n >= 2^205 N, the gate holds at u = ceil(log2(1/delta)) + 2 (with gateFacts_of_feasible_sample_general), using the assembled NstarLB <= N. The remaining E43 inputs of this chain are the sample-size choice, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
 
@@ -159,8 +162,9 @@ The `.lake` was copied from `/home/lubko/ap1-506/check` (config and build;
 worktree, one Lake invocation at a time, single-threaded
 (`LEAN_NUM_THREADS=1 LAKE_JOBS=1`), free memory checked before each build; the
 peak resident set was about 7.5 GB, and the disk stayed above the 6 GB floor
-(about 9.4 GB free at the end of the packet).  After that all `1180` module
-oleans of the library exist.
+(about 9.4 GB free at the end of the packet).  During the checks all `1180`
+module oleans of the library were present (including this module); the
+copied `.lake` files are removed when the packet is finished.
 
 * `lake env lean -DwarningAsError=true AssemblyP1/Noisy5BLGuardLayout.lean`
   succeeds with no warning.
@@ -190,10 +194,11 @@ oleans of the library exist.
   `L <= B`, `0 < delta <= 1/8` and `n >= 2^205 N`, the gate at
   `u = ceil(log2(1/delta)) + 2`.  E43 stays OPEN for the sample-size
   choice, the feasible-`N` existence and `6 <= u`.
-- **Epistemic class.** Kernel-checked Lean theorems for the construction and
-  the two runtime endpoints (axioms `[propext, Classical.choice,
-  Quot.sound]`); the finite verifier is evidence for the statement pins, not
-  a proof; the E43 status is a research assessment.
+- **Epistemic class.** Kernel-checked Lean theorems for the construction, the
+  two runtime endpoints and the two general-`delta` gate endpoints (axioms
+  `[propext, Classical.choice, Quot.sound]`); the finite verifier is
+  evidence for the statement pins, not a proof; the E43 status is a research
+  assessment.
 - **Assumptions.** Exactly `epsilon = 1/20`; the scope lock; `GateFacts n L u`
   and `2 <= L` for the layout; additionally `3 <= u`, `6 <= u` and
   `gate L u n = true` for the runtime; in the sample form
@@ -221,6 +226,7 @@ oleans of the library exist.
   general-`delta` gate with the runtime chain at `6 <= u` (automatic for
   `delta < 1/8`) as a single capstone theorem.
 - **Branch and commit.** `research/506-s50-leanq58-20261222`, based on
-  `origin/optimal-noisy` (`306f2de0`).  The Lean module and its registration
-  are commit `ebc5f292`; this note, the verifier and the E43 update are the
-  next commit on the same branch.
+  `origin/optimal-noisy` (`306f2de0`, merged with `6dd93537`).  The layout
+  endpoints and their registration are commit `ebc5f292`; the note, verifier
+  and E43 update `ea85f7a2`; the general-`delta` endpoints and their note
+  update `865bc1a0`.  The branch tip carries the final revision of this note.
