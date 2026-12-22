@@ -1574,10 +1574,10 @@ exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
 **Progress, not a closure (2026-12-22, O1 upper end of the band).**
 The note [x10-o1-upper2-506.md](x10-o1-upper2-506.md) (not independently
-audited; exact verifier [verify_506_x10_o1_upper2.py](verify_506_x10_o1_upper2.py),
-`508` checks with a pinned total, fatal blocks and semantic mutations, about
-`4` s and `14` MB peak RSS) attacks the band `17 <= r0 <= L-2` beyond the
-pinned crossovers. New **proved**: the per-shift chain bound
+audited when this paragraph was written; exact verifier
+[verify_506_x10_o1_upper2.py](verify_506_x10_o1_upper2.py), `511` checks with
+a pinned total, fatal blocks and semantic mutations, about `4` s and `14` MB
+peak RSS) attacks the band `17 <= r0 <= L-2` beyond the pinned crossovers. New **proved**: the per-shift chain bound
 `E[Z_v^2] <= mu^r Phi(A,q)`, `Phi = (1/q^2) sum_{|d|<=q-1} (q-|d|) rho^{r-s(d)}`,
 `rho = 196/215`, `s(d) = |A cap (A+d)|` (a strict refinement of
 [x10-o1-tb2-506.md](x10-o1-tb2-506.md) Lemma 2.3 for `q >= 2`, exactly empty
@@ -1600,6 +1600,36 @@ proved, `TB cap C_506` is neither shown empty nor nonempty, the band beyond
 shared-one exclusion and length rigidity stay **OPEN**, no branch, selector
 or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not
 claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
+**AUDIT-STATUS (2026-12-22, O1 upper-end-of-band audit).** Independent audit
+[x10-o1-upper2-506-review.md](x10-o1-upper2-506-review.md) §0. Verdicts of
+[x10-o1-upper2-506.md](x10-o1-upper2-506.md) (verifier written for the audit,
+[verify_506_x10_o1_upper2_audit.py](verify_506_x10_o1_upper2_audit.py), `601`
+exact checks with a pinned total, about `1.5` min and `17` MB peak RSS; the
+packet verifier reruns green at `511` checks): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1UP-1-R-O1UP-7 (applied on this
+audit branch); every packet item passes after the repairs and O1 stays
+**OPEN**. The per-shift chain bound, the family identity, the padded chain
+bound, the upper half of the band for every `L`, the exact crossover
+`L* = 9008603253` and the ceiling `9008603255.54...` are re-derived and every
+pin is reproduced on independent code. The repairs are: R-O1UP-1 the sum of
+the four numerators in (3.2) is `>=`, not `=` (mixed-sign counterexample
+`9/4, 21/4, 3, 3` at `S = 000`, `C = 01`, `L = 2`, `beta = 1`, sum `27/2` vs
+`9`); R-O1UP-2 `(3.3)` needs `beta >= 411/784` (the maximum at `29/56` is
+`1305/3136 > 1275/3136`); R-O1UP-3 the `c(d) <= 1` step of Lemma 3.3 is false
+at an interior `t` (`A' = (0,2)`, `t = 1`, `d = 1`), repaired by
+`c = 2 => s' <= r0-2`; R-O1UP-4 the `q`-jump at `L = 100000` is
+`+1.1097...*10^{-10}`, not below `10^{-12}` (an upward jump; monotonicity
+unaffected); R-O1UP-5 the binding row of Theorem 4.3 uses
+`mu M < rho L^2 (1+x)`, not the bracket increase alone; R-O1UP-6 the word-size
+count is `O(L + log n)` bits because only the last coordinate is
+`O(log L)`-bit; R-O1UP-7 the packet verifier total is `511`, not `508`.
+Nothing is upgraded: `J* = TB` is not proved, `TB cap C_506` is neither
+shown empty nor nonempty, `r0 <= L-1` (R-O1P-1), the shared-one exclusion
+and length rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch,
+selector or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is
+not claimed, exactly `epsilon = 1/20`, and there is no
+`axiom`/`sorry`/`admit`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
