@@ -1631,6 +1631,71 @@ selector or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is
 not claimed, exactly `epsilon = 1/20`, and there is no
 `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 two-petal / short-petal packet).**
+The note [x10-o1-petals-506.md](x10-o1-petals-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_petals.py](verify_506_x10_o1_petals.py),
+`111` checks with a pinned total, fatal blocks and semantic mutations, about
+`55` s, and the corrected searcher
+[verify_506_x10_o1_petals_search.go](verify_506_x10_o1_petals_search.go))
+attacks the two-petal front of `TB`. New **proved**: no equal-`(2,3)` pair of
+simple cycles sharing exactly one vertex has `min(|C|,|Y|) <= L-1`
+(Theorem 3.1, from the audited short-length rigidity and the period argument),
+and none has `|C| = |Y| = L` (Theorem 3.2, boundary bigrams). Hence a
+two-petal `TB` truth would have `min(m,m2) = 1`, exactly one shared vertex,
+and petals with `|C|, |Y| >= L`, not both `L` (Theorem 4.1); conditionally on the
+shared-one exclusion and triple balance -- in particular at `L = 400`, where
+`TB` is exactly the triple-balanced case, or with equal petal lengths --
+there is no two-petal `TB` truth (Corollary 4.2 as repaired R-O1PE-1).
+The remaining shared-one range `|C|, |Y| >= L` is **OPEN**, and length
+rigidity does not by itself exclude the equal-length pairs there (at
+`p = q` the vertex marginal separates, so `r0 <= L-1`, which `TB` permits).
+New exact computation at `L = 8`: the corrected `B(2,7)` search over cycle
+lengths `<= 25` covers `938076` simple cycles with `257` equal groups and
+`287` pairs, `0` mixed-length groups and `0` shared-one pairs (cross-checked
+in Python at lengths `<= 16`, where `6130` cycles give `6` groups / `6`
+pairs); the primitive censuses at `L = 8` (`maxlen 16`) and `L = 9`
+(`maxlen 14`) have no unequal-length pair with a simple member and no
+shared-one pair. The audited searcher's `uint64` vertex mask is exact only
+for `K <= 6`; at `K = 7` it truncates and admits repeated vertices, so the
+`L = 8` run uses a widened `[4]uint64` copy (the `K <= 6` results, including
+the audited cap-37 table, are unaffected). `TB cap C_506` is neither shown
+empty nor nonempty; `r0 <= L-1` (R-O1P-1), `J* = TB`, shared-one exclusion at
+`p, q >= L` and length rigidity stay **OPEN**; no branch, selector or
+constant changes; `O1` stays **OPEN** on `Res400`, milestone 2 is not
+claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
+**AUDIT-STATUS (2026-12-22, O1 two-petal / short-petal audit).** Independent
+audit [x10-o1-petals-506-review.md](x10-o1-petals-506-review.md) §0. Verdicts
+of [x10-o1-petals-506.md](x10-o1-petals-506.md) (verifier written for the
+audit, [verify_506_x10_o1_petals_audit.py](verify_506_x10_o1_petals_audit.py),
+`274` exact checks with a pinned total, about `68` s and `23` MB peak RSS; the
+packet verifier reruns green at `111` checks, about `92` s; the audit searcher
+[verify_506_x10_o1_petals_audit_search.go](verify_506_x10_o1_petals_audit_search.go)
+reproduces the cap-25 table and summary): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1PE-1-R-O1PE-5 (applied on this
+audit branch); every packet item passes after the repairs and O1 stays
+**OPEN**. The short-petal exclusion (Theorem 3.1) and the boundary case
+`p = q = L` (Theorem 3.2) are re-derived, and both proofs use only equal
+normalized degree-`2` marginals (R-O1PE-2), so Theorem 4.1(4)-(5) stand. The
+repair is: R-O1PE-1 Theorem 4.1(3) ("triple balance") is not available for
+every `TB` truth at large `L`: `TB = PB1 \ A3*` is exactly the
+triple-balanced case only at `L = 400` (R-TB1), so item (3) and Corollary 4.2
+are narrowed to triple-balanced `S` -- automatic at `L = 400`, for
+`560 V3max L <= C'` (`L <= 178114`), and for `p = q` at every `L >= 400`,
+where a nonzero triple numerator is a multiple of `p >= L`. Items
+(1), (2), (4), (5) are unaffected. R-O1PE-3/R-O1PE-4 narrow the Sec. 5
+descriptions of blocks `[C]` (equal lengths are required) and `[F]`
+(`B(2,4)`, and the fibre is checked only by the audit verifier); R-O1PE-5
+narrows the searcher hash scope for `n <= K`. Sixteen further mutations of the
+packet verifier (12 data-level, 4 statement-level) are all rejected
+([verify_506_x10_o1_petals_audit_mutations.py](verify_506_x10_o1_petals_audit_mutations.py)).
+Nothing is upgraded: `TB cap C_506` is neither shown empty nor nonempty,
+shared-one exclusion at `p, q >= L`, length rigidity, `r0 <= L-1`
+(R-O1P-1) and `J* = TB` stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no
+branch, selector or constant changes, `O1` stays **OPEN** on `Res400`,
+milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no
+`axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
