@@ -1696,6 +1696,36 @@ branch, selector or constant changes, `O1` stays **OPEN** on `Res400`,
 milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no
 `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 `S_401` witness + two-petal
+vertex-count packet).** The note [x10-o1-s401-506.md](x10-o1-s401-506.md)
+(not independently audited; exact verifier
+[verify_506_x10_o1_s401.py](verify_506_x10_o1_s401.py), `100` checks with a
+pinned total, fatal blocks and semantic mutations, about `11` s) states the
+witness `S_401` exactly (`L = 400`, `p = 401`, `C = A^397 C A C C`,
+`W = A^397 C C A C`, `S_401 = C^m W`, `h = (m+1)p =
+7186445405187335853564679569010754240872901254382500541188440`) and
+re-derives its certification by the triple-arm product weight
+([x10-o1-s401-506.md](x10-o1-s401-506.md) §3.2): the `CCC` triple at
+`(0,1,3)` has `e = 0`, `d_h = 1`, `N_P = 401`,
+`Var_P = 9 alpha^6/397 + 1/4 = 3440592013777/12243868844032`, and
+`560 Var_P L/C' = 430074001722125/8559084687109820416 < 1`, so
+`S_401 in A3_ann`. The arm is `(P-sound)` at `52500 C_eff` and
+`(P-complete)` on `A3*` at `N_7`, in worst-case `O(nL)`, with
+`C' = 1252698796`, `C_eff = max(C_Q(Q), C')`, `Q <= 1021`,
+`C = 2^4149`; at `C_eff = C'`, `B = h`, `u = 3` one has
+`N_7 = ceil(C' h^4 * 3/400) =
+25059040955337648785385853038284890842266552964228354252530121931938311452112013309441937322243607913552692087261780210958725481345781714958756008700320184690425775057100049499479407030879788897714106086209787088297271118293589023710974720035731891200`
+(`251` digits, `>= 4D`). The vertex arm does not cover the witness (vertex
+numerators `0/401` against the exact `4164745301` boundary at `L = 400`),
+and `S_401` lies in `A3*`, not in `TB`. On the next front the merged petals
+work did not close it: Theorem 5.1 of the note proves that a two-petal word
+with `V(Y)` not contained in `V(C)` is not `(L-1)`-balanced, so
+`r0 <= L-1`; hence every two-petal truth has `r0 <= L-1`, every two-petal
+`TB` truth has `4 <= r0 <= L-1`, and the two-petal part of the `r0 = L`
+band is empty. The shared-one exclusion at `p, q >= L`, length rigidity and
+`TB cap C_506` stay **OPEN**; no branch, selector or constant changes;
+`O1` stays **OPEN** on `Res400`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
