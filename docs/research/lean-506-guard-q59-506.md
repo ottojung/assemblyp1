@@ -17,9 +17,11 @@ design is sample-competitive against `Nstar5`
 for the gate (`gate_of_feasible_sample_53`, the least shift of q57). The
 general-`delta` capstone `e43_global_runsW_all_general` composes the
 general gate with the runtime chain at `u = ceil(log2(1/delta)) + 2`, where
-`6 <= u` is automatic for `delta < 1/8`. E43 stays OPEN for the
-admissibility `6 <= u` (`u` in `{3,4,5}`), for the existence of a feasible
-`N` at `B > L`, and for the general-`delta` sample-size choice `2^205 N`.**
+`6 <= u` is automatic for `delta < 1/8`. E43 stays OPEN for the runtime
+below `6 <= u` (for the design `delta = 2^-u` this is `u` in `{3,4,5}`;
+for the general capstone only `delta = 1/8` is left), for the existence of
+a feasible `N` at `B > L`, and for the general-`delta` sample-size choice
+`2^205 N`.**
 
 Session 59, 2026-12-22, branch `research/506-s50-leanq59-20261222`, based on
 `origin/optimal-noisy` (`39e9d441` at the packet start).  Exactly
@@ -60,7 +62,7 @@ registrations, the E43 entry (`AUDIT`/`AUDIT-STATUS` of q58, this packet's
 |---|---|
 | (1) Derive the sample-size choice from an algorithm-design constraint, or prove the existence of a feasible `N`, with exact constants | **Done at `B = L`.** `feasible5_sampleSize` / `exists_feasible5` prove existence with the explicit `N = sampleSize L delta`; the design `n = guardSample L u = 2^200 * sampleSize L (2^-u)` meets the gate and runs the guard (`gate_guardSample`, `gateFacts_guardSample`, `e43_guardSample`); the design is within `2^200 * 15000 * 10^8` of `Nstar5`; and the gate already follows from `n >= 2^53 N` (`gate_of_feasible_sample_53`). At `B > L` existence is still the milestone-2 upper bound and stays open. |
 | (2) Compose the general-`delta` gate with the runtime chain into one capstone at `6 <= u` | **Done.** `e43_global_runsW_all_general`: for `0 < delta < 1/8`, `L <= B`, `Feasible5 B L N delta` and `n >= 2^205 N`, the guard runs from the constructed layout in `K <= 803843 (n L + 1)` steps with the correct output at `u = ceil(log2(1/delta)) + 2`. The hypothesis `6 <= u` is derived from `delta < 1/8`, not assumed. |
-| (3) What must remain a prepared input | The arithmetic admissibility `6 <= u` (`u` in `{3,4,5}`, i.e. `delta` in `{1/8,1/16,1/32}`); the existence of a feasible `N` at `B > L`; and the general-`delta` sample-size choice `2^205 N` (at `B = L` it is discharged by the explicit `N`). `E43` stays OPEN. |
+| (3) What must remain a prepared input | The arithmetic admissibility `6 <= u` (`u` in `{3,4,5}` for the design `delta = 2^-u`, i.e. `delta` in `{1/8,1/16,1/32}`; for the general capstone only `delta = 1/8` gives `u = 5`); the existence of a feasible `N` at `B > L`; and the general-`delta` sample-size choice `2^205 N` (at `B = L` it is discharged by the explicit `N`). `E43` stays OPEN. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
@@ -110,7 +112,8 @@ gate or `GateFacts` input.  What is *chosen* is `n`; what is *proved* is
 that the choice meets the gate and the runtime bound.
 
 The choice is also competitive.  `Nstar5` is the least feasible sample
-size (`exists_feasible5` supplies its existence hypothesis) and
+size; the theorem below takes its existence `hex` as a hypothesis, which
+`exists_feasible5` discharges for `3 <= u`.  Also
 `NstarLB <= Nstar5` (`Nstar5_NstarLB_le`), whose second component
 is `10^-8 L (log2(1/delta) + ln L)`; with `sampleSize <= 15000 X` this gives
 
@@ -121,7 +124,7 @@ is `10^-8 L (log2(1/delta) + ln L)`; with `sampleSize <= 15000 X` this gives
 with an unbounded number of reads: its sample size is a constant factor
 (`2^200 * 15000 * 10^8`) above the minimax threshold.
 
-## 2b. The least shift
+## 2b. The least shift of this derivation
 
 The choice at `2^200` is far from optimal.  `log2_inv_pow_two` is
 `log2(1/(1/2)^u) = u`, so a feasible `N` at `delta = 2^-u` satisfies
@@ -129,8 +132,10 @@ The choice at `2^200` is far from optimal.  `log2_inv_pow_two` is
 `2^53 * 10^-8 >= 8 * 10^7` and `2^52 * 10^-8` is smaller
 (`eight_e7_le`, `shift_fiftyTwo_not_enough`), `gate_of_sample_bound_53`
 gives the gate from `n >= 2^53 N`: this is `gate_of_feasible_sample_53`.
-The shift `53` is least, so the `2^200`/`2^205` of the E43 chain are
-sufficient with a large margin, not necessary.
+The shift `53` is least for this derivation (the margin
+`8 * 10^7 <= 2^c * 10^-8` of `gate_of_sample_bound_shift`), not proved least
+for the gate itself, so the `2^200`/`2^205` of the E43 chain are sufficient
+with a large margin, not necessary.
 
 ## 3. E43
 
@@ -143,13 +148,14 @@ concrete design, so the runtime endpoint `e43_guardSample` has only
 `e43_global_runsW_all_general` composes the q58 general gate with the same
 runtime theorem and derives `6 <= u` from `delta < 1/8`.
 
-What remains open is exactly: the admissibility `6 <= u` (the scope's
-`delta <= 1/8` allows `u = 3,4,5`, where `delta = 1/8, 1/16, 1/32`; the
-runtime chain is stated only at `6 <= u`), the existence of a feasible `N`
-at `B > L` (milestone 2), and the general-`delta` sample-size choice
-`2^205 N` when `N` is not explicit.
+What remains open is exactly: the runtime chain below `6 <= u` (for the
+design `delta = 2^-u` this is `u = 3,4,5`, where `delta = 1/8, 1/16, 1/32`;
+for the general capstone, where `u = ceil(log2(1/delta)) + 2`, only
+`delta = 1/8` gives `u = 5`, and every `delta < 1/8` gives `u >= 6`), the
+existence of a feasible `N` at `B > L` (milestone 2), and the
+general-`delta` sample-size choice `2^205 N` when `N` is not explicit.
 
-STATUS: <<E43 stays OPEN. At B = L the sample-size choice and the existence of a feasible N are no longer inputs: Noisy5BLGuardSampleSize proves Feasible5 L L (sampleSize L delta) delta for the explicit sampleSize = ceil(14000 L (log2(1/delta) + ln L)) (feasible5_sampleSize, exists_feasible5), and at the design n = 2^200 sampleSize (delta = 2^-u) the gate, GateFacts and the whole-guard runtime K <= 803843 (n L + 1) with correct output hold for 6 <= u with no Feasible5 or sample-size hypothesis (gate_guardSample, gateFacts_guardSample, e43_guardSample); the design is within 2^200 * 15000 * 10^8 of Nstar5 (guardSample_le_const_mul_Nstar5), and n >= 2^53 N already suffices for the gate (gate_of_feasible_sample_53). The general-delta capstone e43_global_runsW_all_general composes the general gate with the runtime at u = ceil(log2(1/delta)) + 2 for delta < 1/8, where 6 <= u is automatic. What remains open is 6 <= u (u in {3,4,5}, i.e. delta in {1/8, 1/16, 1/32}), the existence of a feasible N for B > L, and the general-delta sample-size choice 2^205 N.>>
+STATUS: <<E43 stays OPEN. At B = L the sample-size choice and the existence of a feasible N are no longer inputs: Noisy5BLGuardSampleSize proves Feasible5 L L (sampleSize L delta) delta for the explicit sampleSize = ceil(14000 L (log2(1/delta) + ln L)) (feasible5_sampleSize, exists_feasible5), and at the design n = 2^200 sampleSize (delta = 2^-u) the gate, GateFacts and the whole-guard runtime K <= 803843 (n L + 1) with correct output hold for 6 <= u with no Feasible5 or sample-size hypothesis (gate_guardSample, gateFacts_guardSample, e43_guardSample); the design is within 2^200 * 15000 * 10^8 of Nstar5 (guardSample_le_const_mul_Nstar5), and n >= 2^53 N already suffices for the gate (gate_of_feasible_sample_53). The general-delta capstone e43_global_runsW_all_general composes the general gate with the runtime at u = ceil(log2(1/delta)) + 2 for delta < 1/8, where 6 <= u is automatic. What remains open is the runtime below 6 <= u (for the design delta = 2^-u, u in {3,4,5}, i.e. delta in {1/8, 1/16, 1/32}; for the general capstone, exactly delta = 1/8, where u = 5), the existence of a feasible N for B > L, and the general-delta sample-size choice 2^205 N.>>
 
 ## 4. Environment and checks
 
@@ -192,7 +198,8 @@ finished.
   follows from `n >= 2^53 N` (`gate_of_feasible_sample_53`). The
   general-`delta` capstone `e43_global_runsW_all_general` covers
   `0 < delta < 1/8` at `u = ceil(log2(1/delta)) + 2`. E43 stays OPEN for
-  `6 <= u` (`u` in `{3,4,5}`), `B > L` feasible-`N` existence and the
+  the runtime below `6 <= u` (`u` in `{3,4,5}` for the design; `delta = 1/8`
+  for the capstone), `B > L` feasible-`N` existence and the
   `2^205 N` choice.
 - **Epistemic class.** Kernel-checked Lean theorems for the ten registered
   endpoints (axioms `[propext, Classical.choice, Quot.sound]`); the finite
@@ -210,9 +217,11 @@ finished.
   [Noisy5BLGuardLayout.lean](../../AssemblyP1/Noisy5BLGuardLayout.lean), and
   the builds above.
 - **Failed approaches.** The dependency build was killed twice with
-  `SIGKILL` and no olean written, with about 12.5 GB of memory available:
-  this was the backend failure of the session, not an out-of-memory
-  conclusion.  The single-module retry (`Noisy5BLGuardRAM22`) then
+  `SIGKILL` in the packet session (no olean written in those runs), with
+  about 12.5 GB of memory apparently available: no out-of-memory conclusion
+  follows, but the cause is not established either, and the cgroup records a
+  15 GB memory limit that includes page cache and past OOM kills (see the
+  q59 review, item 7).  The single-module retry (`Noisy5BLGuardRAM22`) then
   succeeded, and the full `Noisy5BLGuardLayout` build completed on the next
   invocation.  Nothing in the module was abandoned for a mathematical
   reason.

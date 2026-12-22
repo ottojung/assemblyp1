@@ -23,7 +23,7 @@ and compares each declaration exactly:
     ``unsafe``/``partial``/``extern``/``implemented_by``/``opaque``;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
     ``NOTE`` and ``STATUS`` line; the ``AUDIT``/``AUDIT-STATUS`` pair is the
-    q58 review's, the ``NOTE`` cites this packet's note Section 3, the
+    q59 review's, the ``NOTE`` cites this packet's note Section 3, the
     ``STATUS`` is the one in the note, and the label is still ``OPEN``;
   * the note says E43 stays OPEN, records the runtime chain, the constants
     ``2^200``, ``2^53`` and ``2^205``, the ten endpoint names and a complete
@@ -193,11 +193,11 @@ REG = [
     "e43_global_runsW_all_general",
 ]
 
-# The review cited by the E43 AUDIT line and its Overall verdict (q58).
-REVIEW = "[lean-506-guard-q58-review-506.md](lean-506-guard-q58-review-506.md) §Overall"
+# The review cited by the E43 AUDIT line and its Overall verdict (q59).
+REVIEW = "[lean-506-guard-q59-review-506.md](lean-506-guard-q59-review-506.md) §Overall"
 
 REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
-                  "**PASS with repairs R-Q58-1..4, E43 stays OPEN**")
+                  "**PASS with repairs R-Q59-1..4, E43 stays OPEN**")
 
 # The q59 note citation of the E43 NOTE line.
 NOTE_CITATION = "[lean-506-guard-q59-506.md](lean-506-guard-q59-506.md) §3. E43"
