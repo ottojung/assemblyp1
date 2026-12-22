@@ -663,8 +663,9 @@ bound `(mu0)` is **OPEN**, because the delivered proof uses the false Lemma
 (Corollary 3.6 narrowed by R-O2W2-4). For the circular uniform ensemble the transfer is blocked at
 the near-window cluster: the separated far set has exact mean
 `0.118... < 1` (Theorem 4.2), so it cannot even prove a constant one-hit
-bound by a moment argument, while the `2(L-2)` near indices have an
-`Omega(1)` expected cluster count (Theorem 4.3) but likelihood ratios that
+bound by a moment argument, while the `2L-5` near indices (R-O2W2-7) have an
+`Omega(1)` expected cluster count of the averaging formula (Theorem 4.3,
+R-O2W2-6) but likelihood ratios that
 are not products over queries (Obstruction 4.4). The missing statement
 `(NEAR)` is stated exactly. The full-model window remains
 `[phi*/mu0, phi*/ln 2] = [0.508..., 1.231...]` and `O2` stays **OPEN**.
