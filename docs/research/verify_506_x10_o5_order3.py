@@ -24,7 +24,8 @@ Every computed claim of the note is checked here in exact arithmetic:
       B_139 and X6080, and the comparison with the jointlaw requirement
       0.019253682;
   [E] the Hunter tree: the exact weights of the near edges of the star at
-      origin 16 plus the exact far product part, the tree total, and the cap
+      origin 16, the far edges (323 exact disjoint products and the 16 exact
+      joint DPs at b = 31..46), the tree total, and the cap
       w(T) <= K;
   [G] the obstruction arithmetic: K_req, K - K_req, K_req/K, and the exact
       margin the three-term certificate is short by when the triple sum is at
@@ -51,7 +52,7 @@ from verify_506_x10_o5_fs import Word, AID, ALPH
 
 CHECKS = 0
 FAILS = []
-EXPECTED_CHECKS = 189
+EXPECTED_CHECKS = 191
 
 
 def check(cond, msg):
@@ -242,7 +243,7 @@ def block_constants():
     check(P_LOC == 16 * q ** 16 - 15 * q ** 17, "[0] p_loc = 16 q^16 - 15 q^17")
     check(Fr(693147, 1000000) < LN2_LO and LN2_HI < Fr(693148, 1000000),
           "[0] ln 2 in (0.693147, 0.693148)")
-    check(S400_LO ** 2 <= LN2_HI / 800 and LN2_LO / 800 <= S400_HI ** 2,
+    check(S400_LO ** 2 <= LN2_LO / 800 and LN2_HI / 800 <= S400_HI ** 2,
           "[0] s(400) brackets")
     check(Fr(29435, 1000000) < S400_LO and S400_HI < Fr(29436, 1000000),
           "[0] s(400) in (0.029435, 0.029436)")
@@ -462,7 +463,6 @@ def block_tree():
     L = wd.L
     cache = {}
     f = {sig: hit_prob(wd, sig, cache) for sig in range(1, L)}
-    S_far = sum(f[d] for d in range(1, L) if min(d, L - d) > 30)
     J0_16 = pair_prob(wd, 0, 16)
     near_edges = Fr(0)
     for d in range(-30, 31):
@@ -470,8 +470,19 @@ def block_tree():
             continue
         near_edges += j3(wd, 16, d)
     STAR_NEAR = near_edges
-    STAR_TOTAL = near_edges + J0_16 * S_far
-    check(FS.dec_ok("0.005072015", STAR_TOTAL), "[E] star tree total 9-decimal cell")
+    far_edges = Fr(0)
+    n_prod = 0
+    for d in range(31, L - 30):
+        if min(abs(d - 16), L - abs(d - 16)) > 30:
+            far_edges += J0_16 * f[d]
+            n_prod += 1
+        else:
+            far_edges += j3(wd, 16, d)
+    check(n_prod == 323, "[E] 323 far edges are disjoint products")
+    check(j3(wd, 16, 31) != J0_16 * f[31],
+          "[E] the far edge at 31 is not a disjoint product")
+    STAR_TOTAL = near_edges + far_edges
+    check(FS.dec_ok("0.005069709", STAR_TOTAL), "[E] star tree total 9-decimal cell")
     check(FS.dec_ok("0.000023", near_edges), "[E] near edges 6-decimal cell")
     check(FS.dec_ok("0.006250", J0_16), "[E] J(0,16) 6-decimal cell")
     check(STAR_TOTAL <= K_140 + ROUND9, "[E] cap: the tree weight is at most K")
@@ -568,7 +579,7 @@ def block_pins():
         (mutate(note, "| `F1_140` | 400 | 0.004772078 | 0.770221670 | yes", "| `F1_140` | 401 | 0.004772078 | 0.770221670 | yes"), "length cell"),
         (mutate(note, "| `F1_140` | 400 | 0.004772078 | 0.770221670 | yes", "| `F1_140` | 400 | 0.004772078 | 0.770221670 | no"), "decision cell"),
         (mutate(note, "| `X6080` | 400 | 0.036409243", "| `X6080` | 400 | 0.036409244"), "control cell"),
-        (mutate(note, "| `T_star` | 398 | 0.005072015", "| `T_star` | 398 | 0.005072016"), "tree cell"),
+        (mutate(note, "| `T_star` | 398 | 0.005069709", "| `T_star` | 398 | 0.005069710"), "tree cell"),
         (mutate(note, "| `K_req` | 0.252948587", "| `K_req` | 0.252948588"), "K_req cell"),
         (mutate(gap_para(gap, "O5 order-3"), "O5 stays **OPEN**", "O5 is CLOSED"), "gap-map label"),
         (mutate(gap_para(gap, "O5 order-3"), "0.004772078", "0.004772079"), "gap-map decimal"),
