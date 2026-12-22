@@ -117,7 +117,9 @@ def dec_ok(disp, exact, direction="nearest"):
         return v <= exact and exact - v < Fr(1, scale)
     if direction == "up":
         return v >= exact and v - exact < Fr(1, scale)
-    return lo <= v <= hi
+    # nearest: the displayed grid point must be the nearest one, not merely
+    # one of the two neighbours of exact (audit R-O5O3C-4)
+    return lo <= v <= hi and abs(exact - v) <= Fr(1, 2 * scale)
 
 
 def floor_disp(x, k):

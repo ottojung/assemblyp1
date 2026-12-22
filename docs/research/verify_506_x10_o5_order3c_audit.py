@@ -50,7 +50,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 CHECKS = 0
 FAILS = []
-EXPECTED_CHECKS = 623  # pinned after the final block count is known
+EXPECTED_CHECKS = 628  # pinned after the final block count is known
 
 # ------------------------------------------------------------------ constants
 Q = Fr(19, 20)
@@ -127,7 +127,9 @@ def dec_ok(disp, exact, direction="nearest"):
         return v <= exact and exact - v < Fr(1, scale)
     if direction == "up":
         return v >= exact and v - exact < Fr(1, scale)
-    return lo <= v <= hi
+    # nearest: the displayed grid point must be the nearest one, not merely
+    # one of the two neighbours of exact
+    return lo <= v <= hi and abs(exact - v) <= Fr(1, 2 * scale)
 
 
 # ------------------------------------------------------------------ the word
@@ -782,6 +784,21 @@ def pin_statements(note):
             and not any(p in note for p in FORBIDDEN_PHRASES))
 
 
+PROP_PINS = [
+    "S_4 >= Quad_far = 0.000119026880... > 0",
+    "S_5 >= Quint_far = 0.000001061094150...",
+    "S_3 < S_2 - K_req = 0.068582396570...",
+    "S_3 >= Triple_far = 0.006261562929...",
+]
+
+
+def pin_prop(note):
+    start = note.index("**Proposition 4.4")
+    end = note.index("## 5.", start)
+    para = " ".join(note[start:end].split())
+    return all(p in para for p in PROP_PINS)
+
+
 def pin_gap(gap):
     para = gap_para(gap)
     return (para != "" and "unaudited" in para
@@ -802,8 +819,21 @@ def block_pins():
     check(pin_tables(note), "[P] note tables pinned by exact cells")
     check(pin_result(note), "[P] Result decimals and statements pinned")
     check(pin_statements(note), "[P] statement-level claims pinned")
+    check(pin_prop(note), "[P] Proposition 4.4 repaired displays pinned")
     check(pin_gap(gap), "[P] O5 gap-map paragraph pinned")
     cases = [
+        (mutate(note, "| `Triple_far` | 0.006261563 |",
+                "| `Triple_far` | 0.006261562 |"),
+         pin_tables, "one-ulp Triple_far cell"),
+        (mutate(note, "| `NearFarSpread` | 19410 | 0.113648232 |",
+                "| `NearFarSpread` | 19410 | 0.113648233 |"),
+         pin_tables, "one-ulp NearFarSpread cell"),
+        (mutate(note, "| `FarFarSpread` | 47586 | 0.126308236 |",
+                "| `FarFarSpread` | 47586 | 0.126308237 |"),
+         pin_tables, "one-ulp FarFarSpread cell"),
+        (mutate(note, "S_3 < S_2 - K_req = 0.068582396570...",
+                "S_3 < S_2 - K_req = 0.068582396718"),
+         pin_prop, "Proposition 4.4 window end"),
         (mutate(note, "| `W_full` | 0.006366766338 |",
                 "| `W_full` | 0.006366766339 |"),
          pin_tables, "W_full cell"),
