@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q54-1..2, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q54-506.md](lean-506-guard-q54-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM50 restates the reduced bundle as GuardIn20W1, dropping hGMem and hCnt (GuardInW1 has 15 fields and GuardIn20W1 40, instead of 17 and 42), and reproves zeroAll_reduced_runs1 (73 steps), letterAcc_reduced_runs1 (16(nL)+136n+105), guardIn20W_frame_of1 and the global e43_global_runsW1 (C = 803542) against it; it also restates the low input layout as GuardIn20Pre50 (no genome region, no count table), reproves setup_runs50 with the same exact setup cost, and proves e43_global_runsW_small1, which on the L <= 17 branch discharges the B2 fit by b2_lt_width and bounds the setup plus global guard by 803843 * (n L + 1). The B2 word fit remains a hypothesis of e43_global_runsW1 in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
+NOTE: [lean-506-guard-q55-506.md](lean-506-guard-q55-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM51 names the B2 word fit as B2Fits n L. b2_lt_width97 proves it for L <= 97 from 35 <= W n L alone (width >= 560 bits), sharp at L = 98, n = 1369568; b2_lt_width_gate135 proves it under the gate for L <= 135, exact by gate135_sharp (at L = 136, u = 3, n = 19040000000 the gate holds and the fit fails). diffSmall_den_eq shows the exact difference's denominator is L * n * (2 * 56^(L-1)), so den_lt_width_implies_b2Fits shows no 56^(L-1) loop bound can avoid the fit. The exact conditional theorem remains e43_global_runsW_cond (hfit : B2Fits n L, C = 803542); e43_global_runsW_small97 and e43_global_runsW_gate135 give C = 803843. The fit is still not discharged in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
