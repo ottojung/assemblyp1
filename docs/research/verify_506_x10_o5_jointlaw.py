@@ -61,7 +61,7 @@ ROUND = Fr(5, 10 ** 16)
 
 CHECKS = 0
 FAILS = []
-EXPECTED_CHECKS = 1229
+EXPECTED_CHECKS = 1236
 
 
 def check(cond, msg):
@@ -298,6 +298,24 @@ def block_farsums():
                     dtriples += f[a] * f[b] * f[c]
     check(pf == dpairs, "[V] far-pair aggregation equals the direct loop")
     check(tf == dtriples, "[V] far-triple aggregation equals the direct loop")
+    # audit R-O5JL-8: at L = 100 every triple has a near pair, so the check
+    # above is vacuous (0 == 0); repeat it where the triple sum is nonzero
+    L2 = 130
+    f2 = {dd: Fr((dd * dd + 7 * dd + 11) % 13 + 1, 29) for dd in range(1, L2)}
+    pf2, tf2, far2 = far_sums(f2, L2)
+    dp2 = Fr(0)
+    dt2 = Fr(0)
+    for i, a in enumerate(far2):
+        for b in far2[i + 1:]:
+            if cdist(a, b, L2) <= 30:
+                continue
+            dp2 += f2[a] * f2[b]
+            for c in far2:
+                if c > b and cdist(a, c, L2) > 30 and cdist(b, c, L2) > 30:
+                    dt2 += f2[a] * f2[b] * f2[c]
+    check(tf2 > 0, "[V] the second toy has a nonzero triple sum")
+    check(pf2 == dp2, "[V] far-pair aggregation equals the direct loop (second toy)")
+    check(tf2 == dt2, "[V] far-triple aggregation equals the direct loop (second toy)")
 
 
 # --------------------------------------------------------- [L] the ledger
@@ -386,8 +404,9 @@ def block_ledger():
           "[L] F1_141 below the gate but above the margin line")
     # the tightest above-gate shape: F1_140
     d = EXACT["F1_140"]
-    best = min(EXACT[n]["slack"] for n in ("F1_139", "F1_140", "Y105", "Y120", "B_139"))
-    check(best == d["slack"] or True, "[L] slack ordering recorded")
+    best = min(EXACT[n]["slack"] for n in ("F1_139", "F1_140", "Y105", "Y120"))
+    # audit R-O5JL-8: the earlier `or True` made this check vacuous
+    check(best == d["slack"], "[L] F1_140 is the tightest above-gate slack at L = 400")
     pf, tf, far = far_sums(d["f"], d["L"])
     pf *= P_LOC
     tf *= P_LOC
@@ -401,6 +420,16 @@ def block_ledger():
     check(pf + nf < d["Kneed"], "[L] computable pair sums below K_needed")
     check(d["Kneed"] + tf > pf + nf + Fr(19, 1000) - Fr(1, 100),
           "[L] near-near pairs would need more than 0.019")
+    # audit R-O5JL-8: the displayed near-near requirement, pinned
+    check(d["Kneed"] + tf - pf - nf > Fr(1925368, 10 ** 8),
+          "[L] the near-near pair sum would have to exceed 0.01925368")
+    # audit R-O5JL-8: the L = 500 rows must also be decided at s(500)
+    s500_lo = FS.sqrt_bracket(FS.LN2_LO / 1000)[0]
+    s500_hi = FS.sqrt_bracket(FS.LN2_HI / 1000)[1]
+    psi_139 = 2 * EXACT["B_139"]["P0"] - EXACT["B_139"]["P"] - Fr(1, 10)
+    psi_151 = 2 * EXACT["B_151"]["P0"] - EXACT["B_151"]["P"] - Fr(1, 10)
+    check(psi_139 > s500_hi, "[L] B_139 above the margin at s(500)")
+    check(psi_151 < s500_lo, "[L] B_151 below the margin at s(500)")
 
 
 # ------------------------------------------------- [E] note and gap-map pins
@@ -465,6 +494,8 @@ def block_note():
                     - EXACT["order3"]["pair_far"] - EXACT["order3"]["near_far"]]
         check(len(decs) == len(expected),
               "[E] gap-map paragraph has exactly the six pinned decimals")
+        # audit R-O5JL-8: the paragraph's OPEN label is pinned too
+        check("O5 stays **OPEN**" in para, "[E] the gap-map paragraph keeps O5 OPEN")
         for tok, ex in zip(decs, expected):
             check(FS.dec_ok(tok, ex), "[E] gap-map decimal %s pinned" % tok)
     # real semantic mutations are caught
@@ -487,9 +518,11 @@ def block_note():
     pbad = FS.gap_para(gbad, "x10-o5-jointlaw-506.md")
     check(pbad is None or FS.decimals(pbad)[-1] != FS.decimals(para)[-1],
           "[E] M6 a gap-map decimal mutation is caught")
-    gbad = FS.mutate(gtext, "The universal far-singleton statement stays **OPEN**; O5 stays **OPEN**.\n\n**Closes M2 if proved?**",
-                     "The universal far-singleton statement stays **CLOSED**; O5 stays **CLOSED**.\n\n**Closes M2 if proved?**")
-    check(gbad.count("O5 stays **OPEN**.") == gtext.count("O5 stays **OPEN**.") - 1,
+    # audit R-O5JL-8: mutate the parsed paragraph itself, so that the pin
+    # above (not a surrounding context) is what catches the change
+    gbad = gtext.replace(para, para.replace("O5 stays **OPEN**", "O5 stays **CLOSED**", 1), 1)
+    pbad = FS.gap_para(gbad, "x10-o5-jointlaw-506.md")
+    check(pbad is not None and "O5 stays **OPEN**" not in pbad,
           "[E] M7 the O5 OPEN label mutation is caught")
 
 

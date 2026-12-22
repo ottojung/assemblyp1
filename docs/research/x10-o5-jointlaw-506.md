@@ -6,7 +6,8 @@ no general lower bound is claimed, no milestone completion is claimed, and the
 universal O5 statement stays OPEN. O5 stays OPEN.**
 
 Session 50, 2026-12-21, branch `research/506-s50-o5jointlaw-20261221`, based on
-`origin/optimal-noisy` (`0db5c984`). This packet takes up the joint-law input for
+`origin/optimal-noisy` (`0db5c984` when the packet started; merged with
+`012ebd1f` before this audit). This packet takes up the joint-law input for
 `Q` recommended by [x10-o5-qbound-506.md](x10-o5-qbound-506.md) (with its audit
 [x10-o5-qbound-506-review.md](x10-o5-qbound-506-review.md), repairs
 R-O5QB-1--R-O5QB-5 in force), [x10-o5-qsearch-506.md](x10-o5-qsearch-506.md)
@@ -64,12 +65,16 @@ at sigma]`, `Sigma0 = sum_{sigma != 0} J(0,sigma)`, `alpha = P[N >= 2, O_0]`,
   `F1_140` (`P = 0.335228692`): `Sigma0 = 0.790838286`,
   `alpha = 0.528658710`, `K = 0.262179576`, `K_req = 0.252948587`. Hence a
   proof must certify at least `96.5%` of the exact clustering excess; the union
-  bound is `0.252949` above the threshold, and the maximum-spanning-tree
+  bound certifies only `K >= 0`, which is `0.252949` below the threshold
+  `K_req`, and the maximum-spanning-tree
   correction of [x10-o5-res13-506.md](x10-o5-res13-506.md) is at most
   `0.006241` on its family, which is `2.4%` of `K` at `F1_140`. On `B_139` (`L = 500`)
-  the required fraction is `96.7%`. The below-gate words `W_lo` and `B_151`
-  have `Psi_0 < s` (negative slack), reproducing the audited margin-line
-  crossings; `F1_141` is below the gate but above the margin line.
+  the required fraction is `96.7%` at the `L = 400` bracket `S_HI` (`96.1%` at
+  `s(500)`), since every row uses `S_HI`, which bounds `s(L)` for all
+  `L >= 400`. The below-gate words `W_lo` and `B_151`
+  have `Psi_0 < s` (negative slack), bracketing the audited margin line (the
+  crossing itself is only screened, not located: R-O5F-5, R-O5R11-2);
+  `F1_141` is below the gate but above the margin line.
 
 * **(c) Computed exact: the order-3 accounting at `F1_140`.** The pair and
   triple sums of the inclusion-exclusion correction that are exactly
@@ -82,8 +87,9 @@ at sigma]`, `Sigma0 = sum_{sigma != 0} J(0,sigma)`, `alpha = P[N >= 2, O_0]`,
   `Sum_pairs > 0.259210` (using `Sum_triples >= Triple_far`), hence the
   **uncomputed** near-near pair sum would have to exceed `0.019253`. No
   rigorous upper bound on `Sum_triples` is available in the record, so this
-  route is not certified; the alternating tail is a near-cancellation of terms
-  at least an order of magnitude larger than `K` itself.
+  route is not certified; the alternating tail is a near-cancellation:
+  `Sigma0 = 0.79` is three times `K`, and `Sum_pairs` must reach `0.259`
+  against the computable `0.240`.
 
 * **(d) Status.** The far-singleton case of O5 is neither proved nor refuted;
   `RES''' = empty` is neither proved nor refuted; `(DICH)` is open; O5 stays
@@ -195,8 +201,15 @@ sum_d m_d)`.*
 
 *Proof.* If `sum_d m_d <= 1`, take a probability space with pairwise disjoint
 events of probabilities `m_d`: then `alpha = sum_d m_d` and the assumed bound
-gives `g >= sum_d m_d`. If `sum_d m_d > 1` the trivial bound is `alpha <= 1`.
-`[]`
+gives `g >= sum_d m_d`. If `sum_d m_d > 1`, the events can be chosen to cover
+the space: greedily, `A_d` contains all of the uncovered mass and fills its
+remaining mass `m_d` inside the already covered set, which is possible since
+`m_d <= 1`; then `alpha = 1` and `g >= 1 = min(1, sum_d m_d)`. `[]`
+
+*Repair note (2026-12-22, independent audit R-O5JL-1).* The earlier proof
+stopped at the trivial bound `alpha <= 1` for `sum_d m_d > 1`, which does not
+by itself give `g >= 1`; the covering construction above does, and the audit
+verifier checks it exactly on rational atom spaces.
 
 **Corollary 3.2 (what a new input must be; proved here).** *Apply Theorem 3.1
 with `A_d = O_0 cap O_d`, `d != 0`, so `m_d = J(0,d)` and `alpha` is the
@@ -241,7 +254,8 @@ The sources of the imported exact `P`, `P_0` are
 [x10-o5-qsearch-506.md](x10-o5-qsearch-506.md) (`Y105`, `Y120`; `Y120` is the
 `W_hi` of [x10-o5-fs-506.md](x10-o5-fs-506.md)) and
 [x10-o5-fs-506.md](x10-o5-fs-506.md) (`W_lo`), each with its audit PASS and
-repairs. The displays are 15-decimal roundings; the verifier carries them with
+repairs. The imported `P`, `P_0` displays are 15-decimal roundings (Table 1
+shows them at 9 decimals); the verifier carries them with
 the rounding radius `5 x 10^-16`, and every decision below (the gate `P`
 against `1/3`, the sign of the slack) has a margin above `5 x 10^-4`, twelve
 orders of magnitude above the rounding.
@@ -305,6 +319,25 @@ probabilities `P[O_0 cap O_a cap O_b]` with `a`, `b` within `30` of `0`; up
 to `1770` unordered pairs of them, each a joint DP over a span of up to
 ninety-one positions, are not computed here. The upper bound on `Sum_triples` is the harder blocker:
 no rigorous upper bound is available in the record beyond the trivial ones.
+
+*Repair notes (2026-12-22, independent audit R-O5JL-2--R-O5JL-7; the
+R-O5JL-1 note is in Section 3).*
+* **R-O5JL-2** (Section 0(b)): the union bound certifies `K >= 0`, which is
+  `0.252949` *below* `K_req`, not above it; the direction is corrected.
+* **R-O5JL-3** (Section 0(b), Table 1): every row uses the `L = 400` upper
+  bracket `S_HI >= s(L)`. The `B_139` fraction is `96.7%` at `S_HI` and
+  `96.1%` at `s(500)` (`K_req = 0.255043`, slack `0.010365`; `B_151` slack
+  `-0.000785`), both now stated.
+* **R-O5JL-4** (Section 0(b)): "margin-line crossings" is narrowed to
+  "bracketing the margin line", since the crossing itself is only screened
+  (R-O5F-5, R-O5R11-2).
+* **R-O5JL-5** (Section 0(c)): `Sigma0 = 0.79` is three times `K`, not an
+  order of magnitude larger; the sentence now states the exact comparison.
+* **R-O5JL-6** (Section 4): the 15-decimal statement refers to the imported
+  `P`, `P_0` displays; Table 1 shows them at 9 decimals.
+* **R-O5JL-7** (header, ledger): the branch was merged with
+  `origin/optimal-noisy` at `012ebd1f`, so the stale `0db5c984` tip is
+  qualified.
 
 ## 5. What remains
 
@@ -445,5 +478,6 @@ claimed and no milestone is completed. O5 stays **OPEN**.
   union bound. The alternative remains an exact counterexample search where
   `Q` at the gate exceeds `(7/30 - s)/2` (no such word is known).
 - **Branch and commit.** `research/506-s50-o5jointlaw-20261221`, based on
-  `origin/optimal-noisy` (`0db5c984`); signed commits per `AGENTS.md`, pushed
+  `origin/optimal-noisy` (`0db5c984` at packet start, merged with `012ebd1f`
+  before the audit); signed commits per `AGENTS.md`, pushed
   to `origin` by the ssh URL.
