@@ -1572,6 +1572,35 @@ rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or
 constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed,
 exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 upper end of the band).**
+The note [x10-o1-upper2-506.md](x10-o1-upper2-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_upper2.py](verify_506_x10_o1_upper2.py),
+`508` checks with a pinned total, fatal blocks and semantic mutations, about
+`4` s and `14` MB peak RSS) attacks the band `17 <= r0 <= L-2` beyond the
+pinned crossovers. New **proved**: the per-shift chain bound
+`E[Z_v^2] <= mu^r Phi(A,q)`, `Phi = (1/q^2) sum_{|d|<=q-1} (q-|d|) rho^{r-s(d)}`,
+`rho = 196/215`, `s(d) = |A cap (A+d)|` (a strict refinement of
+[x10-o1-tb2-506.md](x10-o1-tb2-506.md) Lemma 2.3 for `q >= 2`, exactly empty
+at `q = 1`); the family identity
+`sum_c <E, tensor v ⊗ u_c> = (1-4 beta) <E, tensor v ⊗ 1>` at any free offset;
+the exact last-coordinate kernel `max |G_2^{u_c,v_a}| = 3 beta/4 + 57/3136`;
+and the padded chain bound
+`V_v <= mu^{r0}[M(beta)/q_B + (1-1/q_B) rho beta^2 (1+19/(784 beta))]`.
+Consequences: the upper half of the band, `L < 2(r0+1)`, is in `J*` for
+**every** `L >= 400`; and for `q = floor(L/(r0+1)) >= 2` with `q < L - span A`
+the certificate
+`(4L-1)^2/64 >= (560L/C_eff) mu^{r0} Phi_pad` holds for every
+`L <= 9008603253` (proved to `9008603215` by a monotone bound, exact to
+`L* = 9008603253`, fails at `L*+1`). The exact obstruction is `rho`: the
+off-diagonal placements always contribute `(1-1/q_B) rho beta^2`, so no
+`beta` or `q_B` certifies beyond `C_eff/(560 mu^{r0} rho (1-1/q_B))`, i.e.
+`9008603255.54...` at `r0 = 17`, `C'`. Nothing is upgraded: `J* = TB` is not
+proved, `TB cap C_506` is neither shown empty nor nonempty, the band beyond
+`L*` for `17 <= r0 < floor(L/2)` stays **OPEN**, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**, no branch, selector
+or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not
+claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
