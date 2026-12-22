@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q60-review-506.md](lean-506-guard-q60-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q60-1..3, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q60-506.md](lean-506-guard-q60-506.md) §3. E43
-STATUS: <<E43 stays OPEN. The general-delta capstone is now instantiated at the explicit B = L sample size: Noisy5BLGuardCapstone.e43_guardSampleSize_general proves, for 2 <= L, 0 < delta < 1/8 and n >= 2^205 sampleSize L delta, that the whole guard runs from the constructed layout in K <= 803843 (n L + 1) steps with the correct output at u = ceil(log2(1/delta)) + 2, with no Feasible5, L <= B or 6 <= u hypothesis (sampleSize = ceil(14000 L (log2(1/delta) + ln L)), feasible5_sampleSize). What remains open is the runtime below 6 <= u: the chain's 6 <= u is threaded from Noisy5BLGuardRAM11.umSmallStage_runs, which runs the (V)/(UM) program at exponent u - 3, and vumPre_runs/vumLoop_runs (Noisy5BLGuardRAM2) are proved for exponent at least 3, so u = 3,4,5 would need that stage re-proved at exponents 0,1,2 (for the general capstone the boundary delta = 1/8, u = 5); also open are the existence of a feasible N for B > L (milestone 2) and the general-delta sample-size choice n >= 2^205 sampleSize L delta.>>
+AUDIT: [lean-506-guard-q61-review-506.md](lean-506-guard-q61-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q61-1..3, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q61-506.md](lean-506-guard-q61-506.md) §3. E43
+STATUS: <<E43 stays OPEN. q61 removes the (V)/(UM) 3 <= u obstruction: Noisy5BLGuardVUM proves umCode_runs_any, vumBody_runs_any, vumBody_inv_any, vumLoop_runs_any, vumPre_runs_any and vumCode_runs_any with no 3 <= u (same costs 41/115/115/465/53/525) and umSmallStage_runs_any at 3 <= u (cost 519); Noisy5BLGuardVUMChain re-threads RAM19 (afterQ_runs_any, guardMid_runs_any) and Noisy5BLGuardVUMChain21 re-threads RAM21 (tail_runs_any, bndGuard_runs_any) at 3 <= u. The thirteen theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the chain above RAM21 declares 6 <= u at 59 binder sites in 19 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
