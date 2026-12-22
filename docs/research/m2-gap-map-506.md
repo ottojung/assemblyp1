@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q52-1..6, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q52-506.md](lean-506-guard-q52-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (n * L + L + 2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters; Noisy5BLGuardRAM47 adds the store engine cells_runs, the source preparation prep_runs, value codes for fourteen high cells (all but the bndBase cell 8 and the bT cell 11), scratch_runs and setup_runs, which reassembles GuardIn20W0 from the low input layout GuardIn20Pre (registers n,L, low cells u,n,rb,gb, the two prepared high cells 8 and 11, the read family, the genome copy, the genome region and the count table); the B2 fit remains a hypothesis and E43 is not refined.>>
+AUDIT: [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q54-1..2, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q54-506.md](lean-506-guard-q54-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM50 restates the reduced bundle as GuardIn20W1, dropping hGMem and hCnt (GuardInW1 has 15 fields and GuardIn20W1 40, instead of 17 and 42), and reproves zeroAll_reduced_runs1 (73 steps), letterAcc_reduced_runs1 (16(nL)+136n+105), guardIn20W_frame_of1 and the global e43_global_runsW1 (C = 803542) against it; it also restates the low input layout as GuardIn20Pre50 (no genome region, no count table), reproves setup_runs50 with the same exact setup cost, and proves e43_global_runsW_small1, which on the L <= 17 branch discharges the B2 fit by b2_lt_width and bounds the setup plus global guard by 803843 * (n L + 1). The B2 word fit remains a hypothesis of e43_global_runsW1 in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -1446,6 +1446,63 @@ constant changes, `TB cap C_506` and `r0 <= L-1` (R-O1P-1) stay **OPEN**, and
 
 **AUDIT-STATUS (2026-12-21, O1 `r0 = 4` four-marker audit).** Independent audit [x10-o1-r04-506-review.md](x10-o1-r04-506-review.md) §0. Verdicts of [x10-o1-r04-506.md](x10-o1-r04-506.md) (verifier written for the audit, [verify_506_x10_o1_r04_audit.py](verify_506_x10_o1_r04_audit.py), `5982` exact checks with a pinned total, about `8`-`21` s and `19` MB peak RSS; the packet verifier reruns green at `3183` checks, about `1` s): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1R4-1-R-O1R4-4 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. The `r0 = 4` statement (`FS(4)`) and the rotation theorem are re-derived: the prime-`p` group-algebra proof is correct (the zero case needs the empty word separated, R-O1R4-4), the windowed form is exact with the gap criterion (exhaustively checked for `p <= 9`), and the `L = 6` certificate is rebuilt from scratch, including an explicit Euler circuit `S` of length `465`: `E` is a circulation with all order-`1,2,3` marginals zero, every full-span `4`-marginal zero, the short `(0,1,2,3)`/`0000` marginal `2`, negative support exactly the simple `31`-cycle `C`, and `c_S = E + 15C` connected with `465` windows, so `S` is `3`-balanced against `C`, `r0 = 4` and every separating `4`-set has span at most `L-2`. The full-window weight is exact at `L = 2` on two truths by direct read-law enumeration (`M^{otimes L} diag(mu) (M^{otimes L})^T`, inverse `K^{otimes L} diag(mu)^{-1} K^{otimes L}`, quadratic form), and the Cauchy-Schwarz ratio is re-derived. The repairs are: R-O1R4-1 the `r0 = 4` motivation is narrowed to `L = 400` (`TB` is triple-balanced at `L = 400`, R-TB1); R-O1R4-2 verdict row 4 no longer says "no `r0 <= L`" (a non-triple-balanced truth has `r0 = 3`) and qualifies "not in `TB`" to `L = 400`; R-O1R4-3 (4.2) is the exact full-family variance optimum, not an upper bound (the maximizer has mean zero); R-O1R4-4 the empty-`Y` case in the rotation proof. Nothing is upgraded: `FS(4)`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or constant changes, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-21, O1 full-window product-weight packet).**
+The note [x10-o1-jointw-506.md](x10-o1-jointw-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_jointw.py](verify_506_x10_o1_jointw.py), `1005`
+checks with a pinned total, fatal blocks and semantic mutations, about `18` s and
+`15` MB peak RSS) re-derives the exact full-window joint weight
+`w* = K^{tensor L} z*`, `z* = (mu_S - mu_C)/mu_S`, with exact value
+`chi^2 = p^2 h^2 sum_y (mu_S - mu_C)^2/mu_S` ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §2;
+the audited original is [x10-o1-r04-506.md](x10-o1-r04-506.md) Theorems 4.1-4.2,
+R-O1R4-3), and attacks the product-weight arm: in the `z` coordinates the product
+weights are exactly the pure tensors, the exact slice decomposition
+`kappa = sum_a w_a cos_a^2` holds ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §3.2), and it
+gives the exact bound `G_v^2/V_v <= chi^2` for the product arm
+([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §3.4), attained iff `z*` is a pure tensor,
+which is decidable by a flattening rank (§3.3). The exact best product weight in
+general is a best rank-one approximation and is obstructed for a closed form
+([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §4); exact rational branch and bound
+certifies `kappa in [0.96590..., 0.99]` on one pinned instance and
+`[0.52743..., 0.60]` on another (§3.5). The `r0 = 4` fallback is already covered by
+the merged audited [x10-o1-r04-506.md](x10-o1-r04-506.md) (`FS(4)` stays OPEN).
+Nothing is upgraded: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**, no branch, selector or
+constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed,
+exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
+**AUDIT-STATUS (2026-12-21, O1 full-window product-weight audit).**
+Independent audit [x10-o1-jointw-506-review.md](x10-o1-jointw-506-review.md)
+§0. Verdicts of [x10-o1-jointw-506.md](x10-o1-jointw-506.md) (verifier
+written for the audit,
+[verify_506_x10_o1_jointw_audit.py](verify_506_x10_o1_jointw_audit.py),
+`1856` exact checks with a pinned total, about `17` s and `17` MB peak RSS;
+the packet verifier reruns green at `1005` checks, about `16` s and `12` MB
+peak RSS): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O1JW-1-R-O1JW-7 (applied on this audit branch); every packet item passes
+after the repairs and O1 stays **OPEN**. The exact full-window weight
+`w* = K^{tensor L} z*`, `z* = (mu_S - mu_C)/mu_S`, and the exact value
+`chi^2 = p^2 h^2 sum_y (mu_S-mu_C)^2/mu_S` are re-derived and checked exactly,
+the second-moment matrix `M^{tensor L} diag(mu_H) (M^{tensor L})^T` and its
+inverse `K^{tensor L} diag(mu_H)^{-1} K^{tensor L}` are checked entrywise at
+`L = 2` against a direct read-law enumeration, every pinned value of the note
+is reproduced, and the product-arm claims are checked: product weights are
+exactly the pure tensors, the slice decomposition is an inequality with
+equality at the optimal slice, `kappa <= 1`, and `G_v^2/V_v <= chi^2` on the
+product arm. The repairs are: R-O1JW-1 the upper-bound proof of Theorem 2.2
+used `Var <= z^T D z` in the wrong direction (the shift to mean zero replaces
+it); R-O1JW-2 the `F_a` display omitted the factor `mu_t(a)` and Theorem 3.2
+(3.2) were stated as equalities for every `z_t` (they are inequalities with
+equality at the optimum); R-O1JW-3 the middle equality
+`N^2/Var = p^2 h^2 kappa` of Theorem 3.6 is false when the mean is nonzero
+(the final `J*` bound is unaffected); R-O1JW-4 the covariance coordinates;
+R-O1JW-5 the rank-`1` purity criterion is rank at most `1`; R-O1JW-6 the
+packet verifier's vacuous `1/4` check; R-O1JW-7 the ratio name in Proposition
+3.8. Nothing is upgraded: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1),
+the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays
+`LABEL: OPEN`, no branch, selector or constant changes, `O1` stays **OPEN**
+on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
+is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -1734,6 +1791,10 @@ checks, no shared code): Overall for merge into `optimal-noisy`: **PASS with rep
 **Progress (session 50, 2026-12-21, `research/506-s50-o2constant-20261221`, UNAUDITED).** [x10-o2-constant-506.md](x10-o2-constant-506.md) narrows the exact constant of `h*(L)` and constructs no branch; `O2` stays **OPEN**. It proves the exact asymptotic constant of the sharp maximum, `max_p f_h(p) = (phi* + o(1)) h^{-alpha} (log_4 h)^{alpha-1}` with `phi* = (1-alpha)^{1-alpha} alpha^alpha = 0.8536...` (Theorem 2.2; this replaces the audited constants `1/8` and `2` of `R-O2T-1` by their exact common value). The block-intersection algorithm at the exact maximizing scale succeeds with probability `1/2` at expected cost `(mu0 + o(1)) h^alpha s^{1-alpha}/phi*`, where `mu0 = 1.6783...` is the root of `1 - e^{-mu}(1+mu) = 1/2` (Theorem 3.1), improving the recorded `57`; `mu0` is optimal up to `o(1)` in the single-scale vote family (Theorem 4.3, `R-O2C-5`). An FKG argument on the source-hit events improves the lower-bound constant from `1/2` to `ln 2 = 0.6931...` (Theorem 3.2), and `ln 2` is the exact limit of the hit-based route (Theorem 4.4). Hence `0.508 < liminf h*(L)^alpha (log_4 h*(L))^{1-alpha}/L <= limsup ... < 1.233` (Theorem 3.3). The exact constant remains **OPEN**: closing it needs an identification-based lower bound or an algorithm below `mu0`. Companion exact verifier: `verify_506_x10_o2_constant.py` (`123` checks). This is a progress note, not an audit, and it upgrades no label.
 
 **AUDIT-STATUS (2026-12-21, O2 exact-constant audit).** Independent audit [x10-o2-constant-506-review.md](x10-o2-constant-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_constant_audit.py](verify_506_x10_o2_constant_audit.py), `181` exact checks, about `4` s and `14` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2C-1..8 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
+**Progress (session 50, 2026-12-21, `research/506-s50-o2support-20261221`, UNAUDITED).** [x10-o2-support-506.md](x10-o2-support-506.md) §0 evaluates the four conditions `(DET)`, `(MAR)`, the guard and `(I)` of [r2-sup3-506.md](r2-sup3-506.md) for `VOTE`'s block data at the ladder `V_2`, `V_3 = S`, `V_4` (`L = 400`) and constructs no branch; `O2` stays **OPEN**. At `u = 3`, `B = h` and `n = 225 h^4` (the reference promise scale): the guard is proved for all of `R2` (`U >= Bcap_eff`, `m >= 60 L Bcap_eff`); `(MAR)` is proved at the three instances on the clustering event (`26 J_min/h^2 = 444.53, 666.79, 889.06` against `412.48`); `(DET)` is refuted at `V_2` (mean `J = 21884498.48` below the threshold `27728989.56`, failure probability at least `1 - e^{-688483}`) and holds on an event at `V_3` (failure at most `400 e^{-718490}`) and `V_4`; `(I)` is refuted at all three for every `m <= 60 L Kguard`, `M_G <= h`, `Bcap_eff >= h`, the mass term alone exceeding the threshold with exact ratios at least `19.5`, `101.4`, `326.4` (uniform in `n`, `B` and `u`). Hence the four conditions cannot all be established for VOTE's block data. `V_2` is in `R2_pair`, already covered by the audited [r2-sup2-506.md](r2-sup2-506.md) `(SUP')`; at the pair the guard/`(DET)`/`(MAR)` conditions hold on an event, so the support half is conditional only on [r2-sup3-506.md](r2-sup3-506.md) Theorem 7.1 and its recorded Lemma 5.2 sketch, while `(I)` obstructs the weight clause everywhere. Companion exact verifier: `verify_506_x10_o2_support.py` (`30440` checks). This is a progress note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-21, O2 support audit).** Independent audit [x10-o2-support-506-review.md](x10-o2-support-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_support_audit.py](verify_506_x10_o2_support_audit.py), `5512` exact checks (`5460` main plus `16` mutations), about `20` s and `43` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2SU-1..7 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
 **Closes M2 if proved?** One of the four; see O1.
 
@@ -5011,6 +5072,12 @@ item 9 (this entry) **PASS with repair R-O4RS-7** ("the surviving routes are
 whole-read" narrowed: order `k >= 4` is open). No leaf is upgraded;
 `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4RS-1-R-O4RS-9 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-21, O4 order-4 deck packet; unaudited).** The note [x10-o4-k4-506.md](x10-o4-k4-506.md) (exact verifier [verify_506_x10_o4_k4.py](verify_506_x10_o4_k4.py), `3422` exact checks default and `3433` with `--long`, about `1` min default, well under `1.5` GB) works on the first piece `RES \ H_R1` of E22 at `B = L` and asks for an order-`k` collision with `k >= 4`. It proves the exact reduction: an order-`k` collision in the piece is a non-congruent `k`-homometric word pair (Theorem 2.1); if two words are `k`-homometric then each pair of letter classes is a `k`-homometric set pair (Lemma 2.2), while a `k`-homometric set pair lifts to a `k`-homometric word pair by markers (Lemma 2.3). It proves a new separation theorem: if a word has a letter `c` with `1 <= m_c <= 4` and the position set `A_c` is a unit of `Q[x]/(x^L - 1)` (strictly stronger than aperiodic: `{0,1}` in `Z_8` is aperiodic and not a unit, Lemma 3.1), then every `4`-homometric word is a rotation (Theorem 3.1); conditionally on the open conjecture that the `4`-deck determines a set (D4), every `4`-homometric word pair whose letter classes are all units is congruent (Proposition 3.4). Exhaustive exact deck searches find no non-congruent `4`-homometric pair: sets in `Z_R` for `8 <= R <= 24`, `5 <= m <= 7`; `9 <= R <= 19`, `m = 8`; `(R,m) = (20,10)` (`92378` classes); words at `L = 8` over `4` letters (`65536`), `L = 10, 11` over `3` letters (`59049`, `177147`); and the complete split-shift search for marker words with `|C| = |G| = 4` at `L = 10, 12, 14` (no non-congruent candidate shift). The same code recovers the known order-`2` pair in `Z_8` and the order-`3` pair in `Z_12`. No `k >= 4` collision is constructed and none is refuted; whether a non-congruent `4`-homometric pair exists is **OPEN**. `RES \ H_R1`, the other two E22 pieces, `L in [400, 2000)` decoding and the full `(P-sound)` for `B > L` (O5) remain open, and O4 stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-21, O4 order-4 deck audit).** Independent audit [x10-o4-k4-506-review.md](x10-o4-k4-506-review.md) §0. Verdicts of [x10-o4-k4-506.md](x10-o4-k4-506.md) (audit verifier written from scratch, [verify_506_x10_o4_k4_audit.py](verify_506_x10_o4_k4_audit.py), `49082` exact checks with a pinned total, about `2` min (`128`-`153` s) and `32` MB peak RSS, and `49148` with `--long` in `903` s; the packet verifier reruns green at `3422` checks default and `3433` with `--long`): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4K-1-R-O4K-11 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**. The reduction (Theorem 2.1, Lemmas 2.2, 2.3) and the separation theorem (Lemma 3.1, Theorem 3.1, Proposition 3.4) are re-derived with the unit hypothesis; the full set table of Section 4.1 is recomputed independently (`691134` translation classes over `63` rows, no non-congruent pair) and the `m = 5` extension to `R = 40` is confirmed (`615504` more classes), and the word censuses (`65532`, `59046`, `177144` words in non-singleton order-2 classes) and the split-shift search are reproduced. The repairs are: R-O4K-1 the unit hypothesis, not aperiodicity, in the title, Result bullet, Section 3 heading, Section 5 summary, the split-shift failed-approach bullet and the ledger (the `Lemma 3.2: aperiodic is equivalent to invertible` sentence was a leftover of the pre-repair text); R-O4K-2 Lemma 2.3 needs `P cap (P + sigma) = P' cap (P' + sigma) = empty`; R-O4K-3 Lemma 3.1(ii) proof wording; R-O4K-4 the `m_c = 1` case in Theorem 3.1's proof; R-O4K-5 Remark 3.5's wrong parenthetical explanation, replaced by the primitive witness `C A^6 G` whose `A`-class is aperiodic and not a unit; R-O4K-6 Section 7[C] (`--long` adds only `(13,6)`, `(14,7)`, `(16,8)`, not the full table); R-O4K-7 Section 7[F] (`Z_11`: every nonempty class with `|A| < 10`, not every class); R-O4K-8 Section 7[H] (normalized substring pins, not exact sentence pins); R-O4K-9 Definitions 1.1 (`M_k` determines the lower decks only for `|A| = |B| >= k`); R-O4K-10 verifier deficiencies recorded (the two vacuous `[C]` checks, the substring `[H]` pins, `6/18` further mutations caught); R-O4K-11 Remark 3.2's "no `4`-homometric word pair at all" (the census finds no non-congruent pair). O4 stays **OPEN**, E22 stays **OPEN**, no leaf is upgraded, milestone 2 is not complete, exactly `epsilon = 1/20`, and `(Info-Upper)` stays a **conjecture**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4K-1-R-O4K-11 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),

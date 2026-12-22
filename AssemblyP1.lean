@@ -79,6 +79,9 @@ import AssemblyP1.Noisy5BLGuardRAM44
 import AssemblyP1.Noisy5BLGuardRAM45
 import AssemblyP1.Noisy5BLGuardRAM46
 import AssemblyP1.Noisy5BLGuardRAM47
+import AssemblyP1.Noisy5BLGuardRAM48
+import AssemblyP1.Noisy5BLGuardRAM49
+import AssemblyP1.Noisy5BLGuardRAM50
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2438,3 +2441,21 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM47.prep_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM47.scratch_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM47.setup_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM48.val_bndBase
+#print axioms AssemblyP1.Noisy5BLGuardRAM48.scratch_runs48
+#print axioms AssemblyP1.Noisy5BLGuardRAM48.setup_runs48
+#print axioms AssemblyP1.Noisy5BLGuardRAM49.btLoop_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM49.btCode_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM49.setup_runs49
+#print axioms AssemblyP1.Noisy5BLGuardRAM49.flat_specs48_length
+#print axioms AssemblyP1.Noisy5BLGuardRAM49.e43_global_runsW_small
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.GuardIn20W0.toGuardIn20W1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.GuardIn20W1.toGuardIn20W0
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.of_mem_eq_at_two1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.zeroAll_reduced_runs1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.letterAcc_reduced_runs1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.guardIn20W_frame_of1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.e43_global_runsW1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.setup_runs50
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.e43_global_runsW_small1
+#print axioms AssemblyP1.Noisy5BLGuardRAM50.GuardIn20Pre49.toGuardIn20Pre50
