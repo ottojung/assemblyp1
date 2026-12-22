@@ -1493,6 +1493,40 @@ the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays
 on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
 is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-22, O1 joint-weight structure packet).**
+The note [x10-o1-struct-506.md](x10-o1-struct-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_struct.py](verify_506_x10_o1_struct.py),
+`473` checks with a pinned total, fatal blocks and semantic mutations, about
+`4` s and `15` MB peak RSS) attacks the joint-weight optimum `(4.1)` of the
+product arm structurally. New **proved**: `(4.1)` is exactly the cosine
+maximization `cos_D(z,z*)^2` over pure tensors, `z* = (mu_S-mu_C)/mu_S`,
+`D = diag(mu_S)` ([x10-o1-struct-506.md](x10-o1-struct-506.md) §2.1); every
+maximizer is a common fixed point of the exact slice updates
+`U_t(z') = diag(g)^{-1} b`, each of which never decreases the ratio and is
+exact in its slice (§2.2); and the exact recursion
+`kappa_best(L) <= sum_a w_a kappa_best(a)` over the four slices,
+`w_a = F_a/sum F`, with equality iff one `z'` is simultaneously optimal for
+every positive-weight slice (§2.3). The coordinate-subset families are
+exactly solvable (`kappa_best(L) >= kappa_best(B)`; the exact one-factor
+value `f_t^T diag(mu_t)^{-1} f_t` and the exact single-pattern value
+`max_a f(a)^2/mu(a)`, §3.1), and at `L = 2` the problem reduces exactly to
+`max_v sum_i (F_i.v)^2/(MU_i.v^2)` on `P^3` with the quadratic critical
+system `u_i g_i = (Fv)_i`, `v_j h_j = (F^T u)_j` (§3.2). Exact rational
+ascent (strictly increasing at every accepted step) pins witnesses
+`A: 0.96590...`, `G: 0.52743...`, `C: 0.94897...`, `E: 0.49834...`, all
+strictly above the [x10-o1-jointw-506.md](x10-o1-jointw-506.md) pins, the
+`(0,2)`-marginal of `E` gives `0.50748...` with a certified pair upper end
+`19/20`, and at `P` and `B` the ascent reaches `kappa = 1` exactly, so `z*`
+is pure there and `kappa_best = 1` is decided (§3.3). The general optimum
+stays the best rank-one approximation with no closed form; at `E` the
+recursion weights are pinned and the weighted slice bound is `>= 0.993`, so
+the recursion cannot certify `E` usefully, and the exact branch and bound at
+an `L = 3` slice exceeds `2000` boxes at target `999/1000` (§4). No `J*`
+band is closed: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**, no branch, selector
+or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not
+claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
