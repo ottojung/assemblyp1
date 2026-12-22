@@ -51,7 +51,7 @@ and the note, and runs a statement-level mutation suite).
 |---|---|
 | (1) Re-prove the `(V)`/`(UM)` stage at exponents `0,1,2` (or a version of `vumPre_runs`/`vumLoop_runs` for every exponent) | **Done.** `Noisy5BLGuardVUM` proves `umCode_runs_any`, `vumBody_runs_any`, `vumBody_inv_any`, `vumLoop_runs_any`, `vumPre_runs_any`, `vumCode_runs_any` with no `3 <= u` (Section 1), and `umSmallStage_runs_any` at `3 <= u`. |
 | (2) Re-thread `3 <= u` through the operational chain | **Partial.** `Noisy5BLGuardVUMChain` proves `afterQ_runs_any` and `guardMid_runs_any` at `3 <= u`; `Noisy5BLGuardVUMChain21` proves `tail_runs_any` and `bndGuard_runs_any` at `3 <= u` (Section 2). The chain above `RAM21` is not re-threaded (Section 3). |
-| (3) Exact obstruction | The `(V)`/`(UM)` obstruction is **removed**. What remains is the number of chain modules still declaring `6 <= u`: 20 modules above `RAM21` with about 60 binder sites, plus `RAM18`'s four `(S)`-chain sites (Section 3). It is a mechanical-but-large refactor, not a missing lemma. |
+| (3) Exact obstruction | The `(V)`/`(UM)` obstruction is **removed**. What remains is the number of chain modules still declaring `6 <= u`: 19 modules with 59 binder sites (`RAM18`'s four `(S)`-chain sites included) (Section 3). It is a mechanical-but-large refactor, not a missing lemma. |
 | (4) Prepared inputs | The chain's `6 <= u` above `RAM21`; the existence of a feasible `N` for `B > L` (milestone 2); the sample-size choice `n >= 2^205 sampleSize L delta`. E43 stays OPEN. |
 
 No new registered endpoint: the theorems are kernel-checked module theorems
@@ -137,7 +137,7 @@ source at this tip):
 lower bounds), and `n >= 2^205 sampleSize L delta` is still an
 algorithm-design hypothesis.
 
-STATUS: <<E43 stays OPEN. q61 removes the (V)/(UM) 3 <= u obstruction: Noisy5BLGuardVUM proves umCode_runs_any, vumBody_runs_any, vumBody_inv_any, vumLoop_runs_any, vumPre_runs_any and vumCode_runs_any with no 3 <= u (same costs 41/115/115/465/53/525) and umSmallStage_runs_any at 3 <= u (cost 519); Noisy5BLGuardVUMChain re-threads RAM19 (afterQ_runs_any, guardMid_runs_any) and Noisy5BLGuardVUMChain21 re-threads RAM21 (tail_runs_any, bndGuard_runs_any) at 3 <= u. No registered endpoint is added. Still open: the chain above RAM21 declares 6 <= u at about 60 binder sites in 20 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
+STATUS: <<E43 stays OPEN. q61 removes the (V)/(UM) 3 <= u obstruction: Noisy5BLGuardVUM proves umCode_runs_any, vumBody_runs_any, vumBody_inv_any, vumLoop_runs_any, vumPre_runs_any and vumCode_runs_any with no 3 <= u (same costs 41/115/115/465/53/525) and umSmallStage_runs_any at 3 <= u (cost 519); Noisy5BLGuardVUMChain re-threads RAM19 (afterQ_runs_any, guardMid_runs_any) and Noisy5BLGuardVUMChain21 re-threads RAM21 (tail_runs_any, bndGuard_runs_any) at 3 <= u. No registered endpoint is added. Still open: the chain above RAM21 declares 6 <= u at 59 binder sites in 19 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 
 ## 4. Environment and checks
 
