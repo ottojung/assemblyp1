@@ -22,12 +22,13 @@ Every computed claim of the note is checked here in exact arithmetic:
   [B] the structural facts of F1_140 (length, SING, c* = C, p = 1, primitive,
       far singleton G, 339 far origins);
   [G] the obstruction arithmetic: K > K_req at F1_140, Q_box - Q_lb4 >=
-      K - K_req, the exact ceiling of the order-4 Q lower bound and its
-      distance to the gate, the order-3 Q upper bound and its exact gap;
+      K - K_req, the order-3 tree bound Q_O3C and its exact gap, and the
+      proved ceiling of the order-4 Q lower bound (Q_lb4 <= Q);
   [P] the note's tables and displayed statements pinned by exact parsing of
       the cells (a cell is compared with the exact value at its printed
-      precision, never by substring), with real semantic mutations shown to
-      be caught.
+      precision, never by substring), the statement-level pins including
+      negative ones, with sixteen real semantic mutations shown to be
+      caught.
 
 Standard library only; exact Fraction/integer arithmetic in every exact
 decision; rigorous atanh-series brackets for every logarithm and isqrt
@@ -51,7 +52,7 @@ from verify_506_x10_o5_order3 import hit_prob
 
 CHECKS = 0
 FAILS = []
-EXPECTED_CHECKS = 2581
+EXPECTED_CHECKS = 2585
 
 P_LOC = FS.P_LOC
 S_LO, S_HI = FS.S400_LO, FS.S400_HI
@@ -71,12 +72,12 @@ SIG0_140 = Fr("0.790838286")           # 9 decimals
 K_140 = Fr("0.262179576")              # 9 decimals
 SUM_FAR_DISPLAY = Fr("1.055170553")    # 9 decimals, sum_{d != 0} f(d)
 ROUND16 = Fr(5, 10 ** 16)
-ROUND10 = Fr(5, 10 ** 10)
+ROUND10 = Fr(5, 10 ** 9)     # 9-decimal displays: half ulp is 5e-10 (R-O5O4-2)
 
 # audited exact / repaired displays of the order-3 packets
 WFULL_LO = Fr("0.006366766337922")     # safe floor of W_full
 WFULL_HI = Fr("0.006366766337923")     # rounded display of W_full
-QUB3_AUD = Fr("0.349478541742891")     # repaired safe upper display
+QO3C_AUD = Fr("0.349478541742891")     # repaired safe upper display (tree bound)
 GAP_AUD = Fr("0.247529500357667")      # exact Q-scale gap display
 KREQ_AUD_LO = Fr("0.2529485871470254")
 KREQ_AUD_HI = Fr("0.2529485871470259")
@@ -113,20 +114,35 @@ def floor_disp(x, k):
     return Fr((x.numerator * scale) // x.denominator, scale)
 
 
+def dec_digits(x):
+    """Number of decimal digits of a finite decimal Fraction (else None)."""
+    d = x.denominator
+    a = b = 0
+    while d % 2 == 0:
+        d //= 2
+        a += 1
+    while d % 5 == 0:
+        d //= 5
+        b += 1
+    if d != 1:
+        return None
+    return max(a, b)
+
+
 def dec_ok(disp, exact, direction="nearest"):
     """Compare a printed decimal with an exact Fraction at its own precision."""
-    disp = Fr(disp)
-    digits = 0
     text = str(disp)
-    if "." in text:
-        digits = len(text.split(".")[1])
+    disp = Fr(disp)
+    digits = dec_digits(disp)
+    if digits is None:
+        digits = len(text.split(".")[1]) if "." in text else 0
     tol = Fr(1, 2 * 10 ** digits)
     if direction == "nearest":
         return abs(disp - exact) <= tol
     if direction == "floor":
-        return disp <= exact and exact - disp < 10 * tol
+        return disp <= exact and exact - disp < 2 * tol
     if direction == "ceil":
-        return disp >= exact and disp - exact < 10 * tol
+        return disp >= exact and disp - exact < 2 * tol
     raise ValueError(direction)
 
 
@@ -365,21 +381,26 @@ def block_obstruction():
     check(KR_lo <= KREQ_AUD_LO and KREQ_AUD_HI <= KR_hi,
           "[G] audited K_req bracket inside the display bracket")
     check(K_lo > KR_hi, "[G] K > K_req at F1_140")
-    check(K_lo - KR_hi > Fr(9230987, 10 ** 9), "[G] K - K_req > 0.009230987")
-    # Q_ub3 = P - p_loc + Sigma0 - A3 <= P - p_loc + Sigma0 - W_full
+    # the 9-decimal imports certify K - K_req only above 0.009230978
+    check(K_lo - KR_hi > Fr(9230978, 10 ** 9), "[G] K - K_req > 0.009230978")
+    # Q_ub3 = P - p_loc + Sigma0 - A_3 is not evaluable; the display is the
+    # order-3 tree bound Q_O3C = P - p_loc + Sigma0 - W_full (R-O5O4-1/-3)
     QU_lo = P_lo - P_LOC + S0_lo - WFULL_HI
     QU_hi = P_hi - P_LOC + S0_hi - WFULL_LO
-    check(QU_lo <= QUB3_AUD <= QU_hi, "[G] Q_ub3 display inside its bracket")
+    check(QU_lo <= QO3C_AUD <= QU_hi, "[G] order-3 tree bound Q_O3C inside its bracket")
     check(GAP_AUD <= QU_hi - GATE_LO, "[G] gap display is a safe floor")
-    check(QU_lo - GATE_HI > Fr(2475295, 10 ** 7), "[G] gap > 0.2475295")
-    # the order-4 Q lower bound: Q_lb4 <= Q_ub3 - Quad_far
-    CEIL_hi = QU_hi - QUADF
-    check(CEIL_hi < Fr(349359515572, 10 ** 12),
-          "[G] order-4 Q lower ceiling < 0.349359515572")
-    check(CEIL_hi - GATE_HI > Fr(247410473, 10 ** 9),
-          "[G] ceiling is > 0.247410473 above the gate")
+    # the 9-decimal imports certify the gap only down to 0.247529495
+    check(QU_lo - GATE_HI > Fr(2475294, 10 ** 7), "[G] gap > 0.2475294")
+    # the order-4 Q lower bound: Q_lb4 <= Q, so its proved ceiling is Q's
+    check(QO3C_AUD - GATE_HI < Fr(2475296, 10 ** 7),
+          "[G] order-4 ceiling is the Q ceiling (gap < 0.2475296)")
+    # the stronger claimed ceiling 0.349359515572 would need A_3 >= W_full;
+    # the exact displays only give 0.349359515071, the 9-decimal ones
+    # 0.349359514859, so the claim is not a rounding of any recorded value
+    check(Fr("0.349359515572") - (QO3C_AUD - QUADF) > Fr(1, 10 ** 10),
+          "[G] claimed order-4 ceiling is not reproduced from the displays")
     # Q_box - Q_lb4 = A4 - K_req >= K - K_req
-    check(K_lo - KR_hi > Fr(9230987, 10 ** 9),
+    check(K_lo - KR_hi > Fr(9230978, 10 ** 9),
           "[G] box strictly above the order-4 lower bound at F1_140")
     # at F1_140 the true Q (an upper limit of Q_lb4) is below the gate
     Q_hi = P_hi - (P0_140 - ROUND16)
@@ -399,6 +420,12 @@ def norm(text):
 def require(text, token, label):
     if token not in text:
         raise AssertionError("%s: missing %r" % (label, token))
+    return 1
+
+
+def forbid(text, token, label):
+    if token in text:
+        raise AssertionError("%s: forbidden %r" % (label, token))
     return 1
 
 
@@ -440,7 +467,7 @@ def pin_note(text):
         pins += 1
     rows2 = parse_table(text, "Table 2: the `Q` ledger")
     by2 = {r["quantity"].strip("`"): r["value"] for r in rows2}
-    for name in ("Quad_far", "W_full", "Q_ub3", "gate", "gap"):
+    for name in ("Quad_far", "W_full", "Q_O3C", "gate", "gap"):
         if name not in by2:
             raise AssertionError("P: table 2 row " + name)
     if not dec_ok(by2["Quad_far"], QUADF, "floor"):
@@ -449,8 +476,8 @@ def pin_note(text):
         raise AssertionError("P: W_full cell")
     QU_lo = P_140 - ROUND16 - P_LOC + SIG0_140 - ROUND10 - WFULL_HI
     QU_hi = P_140 + ROUND16 - P_LOC + SIG0_140 + ROUND10 - WFULL_LO
-    if not QU_lo <= Fr(by2["Q_ub3"]) <= QU_hi:
-        raise AssertionError("P: Q_ub3 cell outside its bracket")
+    if not QU_lo <= Fr(by2["Q_O3C"]) <= QU_hi:
+        raise AssertionError("P: Q_O3C cell outside its bracket")
     gate_cell = Fr(by2["gate"])
     if not (GATE_HI <= gate_cell <= GATE_LO + Fr(1, 10 ** 8)):
         raise AssertionError("P: gate cell is not a tight upper display")
@@ -465,13 +492,25 @@ def pin_note(text):
         ("Q_lb4 = Q_ub3 - S_4", "lower certificate"),
         ("Q_lb4 - Q_box = K_req - A_4", "box comparison"),
         ("Psi_0 - s = 2(K - K_req)", "margin identity"),
+        ("Q_lb4 <= Q <= Q_ub3", "Q bracket"),
+        ("Q_lb4 <= Q <= 0.349478541742891", "repaired ceiling"),
         ("order 4 is an upper term only", "sign obstruction"),
-        ("0.349359515572", "ceiling"),
-        ("0.247410473", "ceiling gap"),
+        ("no order-4 argument can improve a `Q` upper bound", "no Q upper from order 4"),
+        ("K <= A_m", "even-order sign"),
+        ("0.349478541742891", "Q tree bound"),
         ("0.247529500357667", "Q-scale gap"),
+        ("0.093666", "Q at F1_140"),
+        ("Exactly `eps = 1/20`", "noise rate"),
         ("stays **OPEN**", "scope"),
     ]:
         pins += require(flat, norm(token), label)
+    for token, label in [
+        ("**CLOSED**", "no closed leaf"),
+        ("milestone 2 is complete", "no milestone completion"),
+        ("RES''' = {P > 1/3", "RES''' carries RES'"),
+    ]:
+        pins += forbid(flat, norm(token), label)
+    pins += require(flat, norm("no `Tau = T_run`"), "no removed Tau claim")
     return pins
 
 
@@ -495,18 +534,23 @@ def block_pins():
     check(pins >= 20, "[P] at least 20 pins")
     # real semantic mutations: every one must be caught by pin_note
     mutations = [
-        ("Table 1", "0.000119026880715", "0.000119026881715"),
-        ("Table 1", "0.006261562929628", "0.006261563929628"),
-        ("Table 2", "0.349478541742891", "0.349478641742891"),
-        ("Table 2", "0.247529500357667", "0.247529500357668"),
+        ("Table 1", "| `Pair_far` | 0.126308236114382 |", "| `Pair_far` | 0.126308236114381 |"),
+        ("Table 1", "| `Quad_far` | 0.000119026880715 |", "| `Quad_far` | 0.000119026880716 |"),
+        ("Table 2", "| `W_full` | 0.006366766337923 |", "| `W_full` | 0.006366766337922 |"),
+        ("statement", "Q_lb4 <= Q <= Q_ub3", "Q_ub3 <= Q <= Q_lb4"),
+        ("statement", "Q_lb4 <= Q <= 0.349478541742891", "Q_lb4 <= Q <= 0.349478641742891"),
         ("statement", "A_4 - A_3 = S_4", "A_4 - A_3 = -S_4"),
         ("statement", "Q_lb4 = Q_ub3 - S_4", "Q_lb4 = Q_ub3 + S_4"),
         ("statement", "Q_lb4 - Q_box = K_req - A_4", "Q_lb4 - Q_box = A_4 - K_req"),
         ("statement", "Psi_0 - s = 2(K - K_req)", "Psi_0 - s = 2(K_req - K)"),
         ("statement", "order 4 is an upper term only", "order 4 is a lower term only"),
-        ("statement", "0.349359515572", "0.349359515672"),
-        ("statement", "0.247410473", "0.247410483"),
+        ("statement", "no order-4 argument can improve a `Q` upper bound",
+         "no order-4 argument can improve a `Q` lower bound"),
+        ("statement", "K <= A_m", "K >= A_m"),
+        ("statement", "0.093666", "0.103666"),
+        ("scope", "Exactly `eps = 1/20`", "Exactly `eps = 1/10`"),
         ("scope", "stays **OPEN**", "is **CLOSED**"),
+        ("scope", "no milestone is completed", "milestone 2 is complete"),
     ]
     for kind, old, new in mutations:
         mutated = (mutate_ws(text, old, new) if kind in ("statement", "scope")
