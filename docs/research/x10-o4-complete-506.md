@@ -64,8 +64,9 @@ lag bound is the merged convention `D(L) = 1000` for `2000 <= L < 4000` and
   force: `H_adm(D) subset H_chain(D)` is **false**). New: at `D = L/2`
   (which is exactly `L = 2000` and `L = 4000` under the merged convention)
   both classes are exactly `{S in H_10(L) : A(S) != empty}` (Proposition
-  2.2, proved here), so the connectivity condition only bites at
-  `L > 4000`.
+  2.2, proved here), so connectivity is automatic at those two lengths; at
+  every other length it is a genuine condition, and it already bites at
+  `L = 2002` (R-O4PC-4).
 * **The local-statistic obstruction (Section 3; proved here).** For an
   integer `1 <= R <= L` call a statistic `R`-local if it is a function of
   the multiset of length-`R` cyclic windows of `S` (so pair counts at lags
@@ -156,9 +157,22 @@ connected, so `S in H_chain(D)`. The converse inclusions are the definitions.
 `[]`
 
 Under the merged convention `D(L) = L/2` holds exactly at `L = 2000` and
-`L = 4000` (Section 1). At `L = 2000` the identity says that the connected-anchor
-extension adds nothing over `H_adm`; the strictness `H_chain \ H_adm != empty`
-is a property of `L > 4000` (`L = 5000` in pcomp Proposition 9.2).
+`L = 4000` (Section 1). At `L = 2000` and `L = 4000` the identity says that
+the connected-anchor extension adds nothing over `H_adm`; at every other
+length connectivity is a genuine condition, and it already bites at
+`L = 2002` (the R-O4PC-4 witness has coverage from `A(S)` and a disconnected
+`G_D`). Both strict directions are realized: `H_adm \ H_chain` at `L = 2002`
+(R-O4PC-4) and `H_chain \ H_adm` at `L = 5000` (pcomp Proposition 9.2).
+
+> **Repair R-O4CP-1 (2026-12-22, audit).** The target said that the
+> connectivity condition only bites at `L > 4000` and that `H_chain \ H_adm
+> != empty` is a property of `L > 4000`. Neither is proved, and the first is
+> false at `L = 2002`: there the lag is `1000 < L/2`, the word `C` at `0`, `G`
+> at `1001`, `A` elsewhere has coverage from `A(S)` but a disconnected `G_D`,
+> so it is in `H_adm` and not in `H_chain` (R-O4PC-4). The equality at the
+> antipodal lengths shows nothing about the other lengths. The Result bullet,
+> this paragraph and the gap-map paragraph are narrowed; the two strict
+> directions are witnessed by the two cited notes.
 
 **Remark 2.3 (the residual strata; no new decoder).** Outside
 `H_adm(D) u H_chain(D)` the anchor method stops for one of three exact
@@ -233,9 +247,20 @@ the `C` positions `q != q'` differ. Lemma 3.2 applies because
 `R <= L-R-1 = L-q`, `R < R+2 = q'`. Theorem 3.4 with `K = H_10(L)`. `[]`
 
 **Remark 3.6 (the range `R >= L/2` and the no-singleton part).** Corollary
-3.5 stops at `R = (L-3)/2`: for larger `R` the two markers are within `R`
-along the circle and the shift is visible. That range is not decided by this
-lemma. What is imported there: the all-lag pair pattern (a full-range
+3.5 stops at `R = (L-3)/2`. For its pair the exact condition of Lemma 3.2 is
+the min-gap condition, and at even `L` the next value `R = (L-2)/2` still
+satisfies it with equality, so the corollary is not sharp there. Beyond the
+min gap a window can contain both markers; that range is not decided in
+general by this lemma.
+
+> **Repair R-O4CP-2 (2026-12-22, audit).** The target said that for larger
+> `R` the shift is visible. At even `L` and `R = (L-2)/2` the min-gap
+> condition still holds with equality (`q = R+1`, `q' = R+2`, shorter arc
+> `L-q' = R`), so the two window multisets are still equal and the corollary
+> is not sharp there; the exact threshold is pinned in verifier block `[C]`.
+> The sentence is narrowed.
+
+What is imported there: the all-lag pair pattern (a full-range
 statistic) fails on the no-singleton part, exact instances `AAAACACC` /
 `AAAACCAC` at `L = 8` and the classical homometric pair at `L = 20` (pcomp
 Lemmas 8.1-8.2 and Theorem 8.3, repairs R-O4PC-6 and R-O4PC-9 in force);
@@ -283,16 +308,19 @@ only; exact integers and `Fraction`s; no randomness; no floating point in
 any decision; `--mutations`, `--long`, `--quick`):
 
 * `[A]` constants: the merged `D(L)` values, `24 D nL <= 48000 nL` at
-  `D = 2000`, the gate inequality `10^5 L (v+2) <= 10^13 N*` from
-  `ln L > 2` at `L >= 2000` (exact rational bounds for `e`), the range
-  arithmetic `R <= (L-3)/2`, and the exact `2^205` conversion used by the
-  imported branches;
+  `D = 2000`, the reduced gate step for `10^5 L (v+2) <= 10^13 N*` from
+  `ln L > 2` at `L >= 2000`, the range arithmetic `R <= (L-3)/2`, and the
+  exact `2^205` conversion used by the imported branches. The verifier checks
+  `(27183/10000)^2 < 2000` but neither proves `e < 27183/10000` nor tests the
+  gate comparison itself (its two sides are the same expression); the
+  independent audit verifier does both;
 * `[B]` the antipodal identity: exhaustive check of
   `H_adm(D) = H_chain(D) = {A(S) != empty}` over all primitive words at
   `L = 2D` (binary `L = 8`, DNA `L = 6`);
-* `[C]` the component shift at small scale: for every `L = 6..12`, every
-  small `D`, every `q != q'` in `[D+1, L-D-1]`, the multiplicity vectors and
-  all `D`-bounded pair counts agree, every `R`-window multiset with
+* `[C]` the component shift at small scale: for every `L = 6..12` and every
+  `1 <= D <= L//4`, every `q != q'` in `[D+1, L-D-1]`, the multiplicity
+  vectors and all `D`-bounded pair counts agree, every `R`-window multiset
+  with
   `R <= min(q, L-q, q', L-q')` agrees, the classes differ, and the words are
   primitive; the semantic mutation `R = Rmax+1` makes the window multisets
   differ at the pinned instance `L = 50`, `q = 10`, `q' = 12`;
@@ -310,9 +338,16 @@ any decision; `--mutations`, `--long`, `--quick`):
   classes, the `L = 2002` word `C 0, G 1001, A` elsewhere in `H_adm` and not
   `H_chain` (R-O4PC-4), the `L = 5000` witness of pcomp Proposition 9.2 in
   `H_chain` and not `H_adm`;
-* `[G]` statement pins of this note with a semantic parser, each constant
-  with its occurrence count, and the statement-level mutations, all
-  rejected.
+* `[G]` occurrence-count pins of exact tokens and phrases of this note, and
+  `19` single-token mutations, all rejected; it does not pin whole statements
+  (the independent audit verifier supplies exact whole-statement pins).
+
+> **Repair R-O4CP-3 (2026-12-22, audit).** The verifier description is
+> narrowed to what the companion verifier does: `[A]`'s gate comparison is
+> vacuous (both sides are the same expression) and the `e` bound is not
+> checked, `[C]` runs `1 <= D <= L//4`, and `[G]` pins occurrence counts of
+> tokens and phrases rather than whole statements. The companion verifier is
+> not edited.
 
 The finite checks are evidence for the displayed instances only; the
 general statements are the proofs of Sections 2-3.
