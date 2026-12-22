@@ -3,8 +3,9 @@
 Status: **research note; partial and unaudited.** It states exactly what
 `(P-sound)` requires at `B > L` for a branch of `X10'` (Definition P: every
 truth `|S| <= B`, one `B`-free constant, `n >= C_0 N*(B,L,2^-u)`), proves that
-for every branch whose verified output passes the strong whole-read guard
-`Psi_long` the `B > L` clause is **equivalent** to the `B = L` slice clause,
+for every branch whose verified output has `|g| = L` and passes the strong
+whole-read guard `Psi_long` the `B > L` clause is **equivalent** to the
+`B = L` slice clause,
 imports the audited guard (E20: `SG-ALL`, all `h > L`) and the audited `B > L`
 refutation of the unguarded anchor branch, and records that the slice clause
 is exactly the open O5 statement with its exact obstruction. It proves no
@@ -57,7 +58,7 @@ Definition P and Definition V are as in
   The constant is independent of `B`, `L`, `h`, `delta`; the branch receives
   neither `h` nor `B`. Uniformity in `B` is therefore a property of the
   constant and of the quantifier, not an extra parameter: the same `C_0` must
-  serve every `B >= L`, and since `N*` is nondecreasing in `B` ((I-PV)) the
+  serve every `B >= L`, and since `N*` is nondecreasing in `B` (X5(1)) the
   `h = L` instance at `B > L` is *weaker* (it allows more reads) than the
   same instance at `B = L`.
 * **Theorem 2.1 (exact reduction; proved here from Definition P, (I-SHIFT),
@@ -164,7 +165,7 @@ Let `C_0 >= 25 * 2^200` (integer-`u` form) or `C_0 >= 2^205`
 (2) `=>` (1): fix `B >= L`, `S in C_506(B)`, `u >= 3` and
 `n >= C_0 N*(B,L,2^-u)`, and write `W` for the event of a verified wrong
 output. If `h = |S| = L`, then `N*(B,L,2^-u) >= N*(L,L,2^-u)` by monotonicity
-of `N*` in `B` ((I-PV)), so `n >= C_0 N*(L,L,2^-u)` and (2) gives
+of `N*` in `B` (X5(1)), so `n >= C_0 N*(L,L,2^-u)` and (2) gives
 `Pr[W] <= 2^-u`. If `h > L`, a verified output `(g,C)` has `|g| = L < h`, so
 `g` is automatically not a rotation of `S`; moreover `Psi_long_{u+3}` accepted
 `g`, so `W` is contained in
@@ -347,15 +348,22 @@ mutations; every block failure is fatal and every total is asserted):
   `125 * 2^208 < 2^4148`, `2^4148 + 1 <= 2^4149`, `2^29 >= 3 * 10^7`,
   `2^28 > 10^8`, `3 * 2^29 * 10^8 <= 10^18`, and `e^2 < 400`;
 * `[B]` the exact witness mechanism at small scale (`L = 10..20`):
-  `S = A^9 C^{L-8}`, `S' = A^9 C^{L-9}`; both primitive (for `S` all
-  `(L-1)`-mers distinct and the order-`(L-1)` de Bruijn graph connected, so
-  its `L`-spectrum fibre is a singleton; for `S'` its `L` windows are
-  distinct); the average of the cyclic `9`-spectra of the `h` circularized
-  clean reads equals `((L-8) D(S') + 9 D(A^8 C^{L-8}))/(L+1)` exactly; `S'`
-  is not a rotation of `S`; and `A^9` occurs once in `S'` with
-  `W(A^9) = sum_{j=1}^{9} 60^{-j} + (L-10) 60^{-9} < 1/20` (anchor
-  admission, the exact window multiset `A^{9-j} C^j`, `j = 0..9`, plus
-  `L-10` copies of `C^9`);
+  `S = A^9 C^{L-8}`, `S' = A^9 C^{L-9}`; both primitive and both with a
+  singleton `L`-spectrum fibre (all `(L-1)`-mers distinct, so the successor
+  map is a single cycle through all `h` vertices); the average of the cyclic
+  `9`-spectra of the `h` circularized clean reads equals
+  `((L-8) D(S') + 9 D(A^8 C^{L-8}))/(L+1)` exactly; `S'` is not a rotation
+  of `S`; and `A^9` occurs once in `S'`, with the exact `W(A^9)` in `D(S')`
+  below `1/20` for `L >= 11` (for `L >= 17` the window multiset is `A^9`,
+  `A^{9-j} C^j` and `C^j A^{9-j}` for `j = 1..8`, and `L-17` copies of
+  `C^9`, so `W(A^9) = 2 sum_{j=1}^{8} 60^{-j} + (L-17) 60^{-9}`; at
+  `L = 10` it is `3/20`).
+  *Repair note (2026-12-22, independent audit R-O4BS-1).* The earlier text
+  gave `W(A^9) = sum_{j=1}^{9} 60^{-j} + (L-10) 60^{-9}` and the window
+  multiset `A^{9-j} C^j`, `j = 0..9`, plus `L-10` copies of `C^9`. Both are
+  wrong for `D(S')` at every displayed `L`; the exact value at `L = 10` is
+  `3/20 > 1/20`. The verifier now computes `W(A^9)` exactly from the
+  spectrum.
 * `[C]` the O5 box: the res14 tuple against every recorded inequality used
   in Section 4, with `Psi_0 = -1/20 < s`, `P = 7/20 > 1/3`,
   `Q = 3/20 > (7/30 - s)/2`, `P_0 = P - S1`, `S1 = S_sum - Sigma0`,
@@ -403,9 +411,9 @@ general lower bound and no milestone completion is claimed.**
 - **Result.** `(P-sound)` at `B > L` is Definition P with one `B`-free
   constant: for every truth `|S| <= B` and `n >= C_0 N*(B,L,2^-u)`, a
   verified output is wrong with probability at most `2^-u`. For any branch
-  whose verified output passes `Psi_long_{u+3}`, Theorem 2.1 proves that
-  this clause is **equivalent** to the `B = L` slice clause at the same
-  `C_0` whenever `C_0 >= 25 * 2^200` (`2^205` for general `delta`): the
+  whose verified output has `|g| = L` and passes `Psi_long_{u+3}`, Theorem 2.1
+  proves that this clause is **equivalent** to the `B = L` slice clause at the
+  same `C_0` whenever `C_0 >= 25 * 2^200` (`2^205` for general `delta`): the
   `h = L` case uses `N*` monotonicity in `B`, the `h > L` case uses the
   audited strong guard SG-ALL (E20). Hence `B > L` adds no obligation
   beyond O5 once the guard is present. The guard is necessary: the audited

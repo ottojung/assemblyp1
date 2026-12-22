@@ -160,8 +160,7 @@ def block_b():
         ok(primitive(S), f"primitive S at {L}")
         ok(primitive(Sp), f"primitive S' at {L}")
         ok(fibre_singleton(S, L), f"singleton fibre S at {L}")
-        ok(len({tuple(Sp[(i + j) % L] for j in range(L)) for i in range(L)}) == L,
-           f"singleton fibre S' at {L}")
+        ok(fibre_singleton(Sp, L), f"singleton fibre S' at {L}")
         avg = avg_read_spectrum(S, L, 9)
         d1 = circ_spectrum(Sp, 9)
         d2 = circ_spectrum(["A"] * 8 + ["C"] * (L - 8), 9)
@@ -173,8 +172,10 @@ def block_b():
         eq(dict(avg), dict(pred), f"spectrum average identity at {L}")
         rots = {tuple(S[(i + j) % len(S)] for j in range(len(S))) for i in range(len(S))}
         ok(tuple(Sp) not in rots, f"S' not a rotation of S at {L}")
-        w_anchor = sum(F(1, 60 ** j) for j in range(1, 10)) + (L - 10) * F(1, 60 ** 9)
-        ok(w_anchor < F(1, 20), f"anchor accepted at {L}")
+        w_anchor = sum(F(c, 60 ** sum(x != y for x, y in zip(k, ("A",) * 9)))
+                       for k, c in d1.items() if k != ("A",) * 9)
+        ok(w_anchor < F(1, 20) if L >= 11 else w_anchor == F(3, 20),
+           f"anchor admission at {L}")
         eq(circ_spectrum(Sp, 9)[tuple("A" * 9)], 1, f"A^9 once at {L}")
         eq(sum(avg.values()), L, f"average spectrum total mass at {L}")
 
@@ -237,7 +238,7 @@ PINS = [
     '`Pr[exists length-L g : Psi_long accepts g] <= 2^-u` for every `S in C_506`\nwith `|S| <= B` and `h > L`, at `n >= 2^200 N*(B,L,2^-u)` (Corollary SG-ALL).',
     "**The shift.** (I-SHIFT) (`X2'(c)`, imported audited):\n`N*(B,L,2^{-(u+s')}) <= 5^{ceil(s'/2)} N*(B,L,2^-u)`; at `s' = 3` the factor\nis exactly `25`.",
     "**Theorem 2.1 (exact reduction; proved here from Definition P, (I-SHIFT),\n(I-GUARD-S)).** *Let `q` be a branch at exponent `u` whose verifier accepts a\ncertificate only if `|g| = L` and `Psi_long_{u+3}` accepts `g`.\nLet `C_0 >= 25 * 2^200` (integer-`u` form) or `C_0 >= 2^205`\n(general-`delta` form). Then the following are equivalent:*\n\n1. *(P-sound) for every `B >= L` at `C_0` (Definition P);*\n2. *(P-sound) at `B = L` at `C_0` (the slice clause, O5's statement).*",
-    "output. If `h = |S| = L`, then `N*(B,L,2^-u) >= N*(L,L,2^-u)` by monotonicity\nof `N*` in `B` ((I-PV)), so `n >= C_0 N*(L,L,2^-u)` and (2) gives\n`Pr[W] <= 2^-u`. If `h > L`, a verified output `(g,C)` has `|g| = L < h`, so\n`g` is automatically not a rotation of `S`; moreover `Psi_long_{u+3}` accepted\n`g`, so `W` is contained in\n`E_guard = {exists length-L g : Psi_long_{u+3} accepts g}`. By (I-SHIFT) at\n`s' = 3`, `N*(B,L,2^{-(u+3)}) <= 25 N*(B,L,2^-u)`, hence\n`n >= 2^200 N*(B,L,2^{-(u+3)})` because `C_0 >= 25 * 2^200`; (I-GUARD-S) at\n`v = u+3` gives `Pr[E_guard] <= 2^{-(u+3)} <= 2^-u`. []",
+    "output. If `h = |S| = L`, then `N*(B,L,2^-u) >= N*(L,L,2^-u)` by monotonicity\nof `N*` in `B` (X5(1)), so `n >= C_0 N*(L,L,2^-u)` and (2) gives\n`Pr[W] <= 2^-u`. If `h > L`, a verified output `(g,C)` has `|g| = L < h`, so\n`g` is automatically not a rotation of `S`; moreover `Psi_long_{u+3}` accepted\n`g`, so `W` is contained in\n`E_guard = {exists length-L g : Psi_long_{u+3} accepts g}`. By (I-SHIFT) at\n`s' = 3`, `N*(B,L,2^{-(u+3)}) <= 25 N*(B,L,2^-u)`, hence\n`n >= 2^200 N*(B,L,2^{-(u+3)})` because `C_0 >= 25 * 2^200`; (I-GUARD-S) at\n`v = u+3` gives `Pr[E_guard] <= 2^{-(u+3)} <= 2^-u`. []",
     '**Remark 2.2 (uniformity in `B`, and what the equivalence does not say).**\nThe constant in Theorem 2.1 is `C_0` itself: the reduction never changes it\nwith `B`. It is an equivalence of clauses, not a proof of either: clause 2 is\nO5, which is **OPEN in general** (Section 4). The length cap `|g| = L` is the\nstandard tag cap of the slice branches (it is what makes a guarded output at\n`h > L` automatically wrong). It does not apply to a branch\nwhose verifier does not enforce the strong guard; for such a branch clause 1\nis genuinely stronger than clause 2 (Theorem 3.1). It says nothing about\n`(P-complete)`, which is the other half of Definition P.',
     '**Remark 2.3 (which branches are in which case, imported audited).** The\nregistered full-`(P-sound)` branches of the current composition `G*`,\n`B_R1*`, `B*`, `B_gamma3`, `out_7^{(2)}` satisfy clause 1 directly\n([shared-verify-composition-506.md](shared-verify-composition-506.md)\nSection 3.1 table, "full"; (I-CUR) of\n[x10-o4-reg-506.md](x10-o4-reg-506.md)). The guarded branches\n`PAIRWG2` (tag `15`) and `ADMG` (tag `21`) satisfy clause 1 at\n`C_0 = 2^205`/`2^210` (imported audited: [x10-o4-next-506.md](x10-o4-next-506.md)\nTheorems GCW2/GSW2 with R2-R3, and [x10-o4-adm-506.md](x10-o4-adm-506.md)\nTheorem GS with R-O4A-1-R-O4A-6; the guard half is E20). The anchor tag `11`\nand Euler tag `8` do not (Theorem 3.1).',
     "**Theorem 3.1 (imported audited refutation; restated here with its exact\nvalues).** *Let `L = 400`, `S = A^9 C^392` (`h = 401`) and\n`S' = A^9 C^391` (`h' = 400`). Both are in `C_506(L)`. For every finite\n`C_0`, with `u = 3` and `n = max(ceil(C_0 N*(401,400,1/8)), 10^14)`,*\n\n```\nPr[ out_10 returns a tag-11-verified (g,C) with g not a rotation of S ] > 7/8 > 2^-3 ,\n```\n\n*the returned word being `g = S'`. Hence the tag-11 anchor branch satisfies\n`(P-sound)` for no finite `C_0`; the same witness refutes the tag-8 Euler\nbranch, and tag 9 is exposed but unproved either way.*",
