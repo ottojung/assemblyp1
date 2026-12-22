@@ -104,9 +104,10 @@ s in (253, 254)  and  Pr_S[ M >= ell*_mid ] >= 1 - (L-1)/(1+s^2) > 99/100 > 1/8 
 `Pr_S[A(w_1) >= t] >= 1 - Var_S/(Var_S + (phi_S - t)^2) = 1 - 1/(1+s^2)` and
 `Pr_S[A(w_2) < t] <= 1/(1+s^2)`. Insert into Theorem 1 and use exchangeability,
 `Pr_S[M >= ell*_mid] >= Pr_S[M >= t]`. The exact verifier checks
-`1/(1+s^2) < 1/60000` and `(1+s^2)/(1+s^2) - (L-1) > 7/8 (1+s^2)`, i.e.
-`1 - (L-1)/(1+s^2) > 7/8 > 1/8`; the displayed `99/100` is the conservative
-form (`464/60001 < 1/100`). []
+`1/(1+s^2) < 1/60000` and `(1+s^2) - (L-1) > (7/8)(1+s^2)` (R-O7UO-1: the
+displayed form was garbled), i.e. `1 - (L-1)/(1+s^2) > 7/8 > 1/8`; the sharp
+union bound is `1 - (L-2)/(1+s^2)` (the `L-1` is a one-term overcount) and the
+displayed `99/100` is the conservative form (`464/60001 < 1/100`). []
 
 **The exact values at `L = 465`** (computed exact, certified rational
 brackets, verifier block [C]; `eta_L` the reference scale):
@@ -126,9 +127,9 @@ audited orthant bound gives `z_S = sqrt(n)(t - phi_S(w_1))/sd_S(F_{w_1})` in
 `[-2223/1000, -2222/1000]` at the same `t`*
 ([x10-o7-orthant-506.md](x10-o7-orthant-506.md) Theorem 3 in the repaired
 form R-O7OR-2). *Hence `s <= 2223/1000`, and the union-bound criterion
-`1 - (L-1)/(1+s^2) >= 1/8` needs `s^2 >= 8(L-1)/7 - 1`, i.e.
-`s >= 151.2` at `L = 20000`: the criterion fails, and the union bound is
-vacuous there (`(L-3)/(1+s^2) > 1/8`).*
+`1 - (L-1)/(1+s^2) >= 1/8` needs `s^2 >= 8(L-1)/7 - 1 = 22855`, for which
+`s >= 151.2` is sufficient (R-O7UO-3: `151.2^2 > 22855`): the criterion
+fails, and the union bound is vacuous there (`(L-3)/(1+s^2) > 1/8`).*
 
 **Uniform in `L`: open.** The exact criterion of Theorem 1 combined with
 Cantelli is
@@ -190,9 +191,10 @@ gives `phi_x(w_j)/eta_L`, `Var_x(F_{w_j})/eta_L^2` and
 
 ## 3. The exact obstruction at `L = 20000`
 
-At `L = 20000` the `S` mean at the middle window is only about one standard
-deviation above the threshold `t` (the imported `z_S` bracket), so Cantelli
-gives nothing: `s_L ~ 2.22` against the required `151.2`. This is exactly the
+At `L = 20000` the `S` mean at the middle window is only about `2.22`
+standard deviations above the threshold `t` (the imported `z_S` bracket;
+R-O7UO-2: the note said one), so Cantelli gives nothing: `s_L ~ 2.22`
+against the required `151.2`. This is exactly the
 regime the orthant note recorded: the middle windows are the term that makes
 the union bound fail. The obstruction is a property of this route, not a
 proof that `(MinL)` is false at `20000`; an exact computation of the joint
@@ -233,11 +235,49 @@ integers and `Fraction`s only; 40-digit `isqrt` brackets for every square
 root). Blocks: [A] setting pins (`K_L`, `B_L`, `n_L`, lengths, the inert upper
 side `eta_L (2L+12) < 1`); [B] the `P_d` recurrence against direct expansion
 and normalisation; [C] the exact middle-window moments at `465` with 6-digit
-pins and the `s` bracket `(253, 254)`; [D] `t <= ell*` side conditions, the
-Cantelli product `(L-1)/(1+s^2) < 1/100`, the `(MinL)` inequality, and the
-`L = 20000` obstruction from the imported `z_S` bracket; [E] full read
+pins; [D] the `t < phi_S` side condition, the `s` bracket `(253, 254)`, the
+Cantelli product `(L-2)/(1+s^2) < 1/100`, the `(MinL)` inequality, and the
+`L = 20000` obstruction from the imported `z_S` bracket (the Theorem QT
+hypothesis itself is checked in the audit verifier, R-O7UO-6); [E] full read
 enumeration at `L = 3, 4` against the engine; [F] three semantic mutations
-(`K_L -> K_L+1`, dropping `sqrt(n)`, equating the two means), each killed.
+(`K_L -> K_L+1`, dropping `sqrt(n)`, equating the two means), each killed
+(R-O7UO-7: the block attributions are corrected; the count stays `105`).
+
+## 7. Audit repairs (R-O7UO-1--R-O7UO-7, 2026-12-22)
+
+Applied by the independent audit
+[x10-o7-uniformorth-506-review.md](x10-o7-uniformorth-506-review.md) (audit
+verifier
+[verify_506_x10_o7_uniformorth_audit.py](verify_506_x10_o7_uniformorth_audit.py),
+`OK (2240 exact checks)`, no shared code). Theorems 1--3 and every displayed
+constant were independently reproduced; the repairs are display and
+verifier-coverage items.
+
+- **R-O7UO-1 (note, Theorem 2 proof).** The displayed equivalent of
+  `1 - (L-1)/(1+s^2) > 7/8` was written
+  `(1+s^2)/(1+s^2) - (L-1) > 7/8 (1+s^2)`; corrected to
+  `(1+s^2) - (L-1) > (7/8)(1+s^2)`. The sharp union bound is
+  `1 - (L-2)/(1+s^2)`; the note's `L-1` is a valid one-term overcount.
+- **R-O7UO-2 (note, §3).** "only about one standard deviation above the
+  threshold" corrected to about `2.22` (`s = -z_S in [2.222, 2.223]`).
+- **R-O7UO-3 (note, Theorem 3).** `s >= 151.2` is a sufficient rounded
+  threshold, not the exact one; the exact requirement is `s^2 >= 22855`
+  (`sqrt(22855) = 151.178...`).
+- **R-O7UO-4 (packet verifier, `[D]`).** `need20 = isqrt(8(L-1)1000/7)` was
+  `4.78`, not `151.2` (mis-scaled by `10^3`); it is now
+  `isqrt(8(L-1)10^6/7) > 100`, so the check tests the stated threshold.
+- **R-O7UO-5 (packet verifier, `[D]`).** The second `s` check tested
+  `s_lo < 254`, which does not certify the claimed upper end; it is replaced
+  by the genuine upper bracket `s_hi < 254` from `sqrt(n) < isqrt(n)+1`,
+  `t >= mG - (6/5) sdG_hi/isq` and `sdS >= sdS_lo`. The count stays `105`.
+- **R-O7UO-6 (coverage).** The Theorem QT hypothesis at `z = 6/5`,
+  `Phi(6/5) - rho_g/(sigma_g^3 sqrt n) >= 7/8`, is not checked by the packet
+  verifier (it is cited as imported); the audit verifier checks it in the
+  conservative form `Phi_lower(6/5) - 2/(sd_g_lo isqrt(n)) >= 7/8`.
+- **R-O7UO-7 (note, §6).** The block attributions are corrected: the `s`
+  bracket is in `[D]`, not `[C]`; the Cantelli product checked is
+  `(L-2)/(1+s^2) < 1/100`; and `[D]` checks only `t < phi_S`, not the QT
+  hypothesis (R-O7UO-6).
 
 ## Ledger
 

@@ -202,7 +202,9 @@ def main():
     # s = (mean_S - t)/sd_S  > 253
     s_lo = isq * (mS - t_hi) / sdS[1]
     check(s_lo > 253, "[D] s_lo > 253 (exact bracket)")
-    check(s_lo < 254, "[D] s_lo < 254 (exact bracket)")
+    # R-O7UO-5: the upper end needs an upper bracket, not s_lo again
+    check((isq + 1) * (mS - (mG - Fr(6, 5) * sdG[1] / isq)) / sdS[0] < 254,
+          "[D] s_hi < 254 (exact bracket)")
     q_hi = 1 / (1 + s_lo * s_lo)  # Cantelli: Pr[A < t] <= q_hi under S
     check(q_hi < Fr(1, 60000), "[D] Cantelli q < 1/60000")
     total = (L - 2) * q_hi
@@ -212,8 +214,10 @@ def main():
     # z_S in [-2223/1000, -2222/1000] (orthant Theorem 3, R-O7OR-2), so s ~ 2.22
     # and the threshold sqrt(8(L-1)/7 - 1) ~ 151 is not reached.
     s20 = (Fr(-2222, 1000), Fr(-2223, 1000))
-    need20 = math.isqrt(8 * (20000 - 1) * 1000 // 7)
-    check(s20[0] < Fr(need20, 1000) and s20[1] < Fr(need20, 1000), "[D] 20000 obstructed")
+    # R-O7UO-4: milli-units of sqrt(8(L-1)/7 - 1) = sqrt(22855) ~ 151.18
+    need20 = math.isqrt(8 * (20000 - 1) * 1000000 // 7)
+    check(need20 > 100000 and s20[0] < Fr(need20, 1000) and s20[1] < Fr(need20, 1000),
+          "[D] 20000 obstructed")
     check(463 * (1 / (1 + Fr(2223, 1000) ** 2)) > Fr(1, 8), "[D] 20000 union bound vacuous")
 
     # ================================================================== [E]
