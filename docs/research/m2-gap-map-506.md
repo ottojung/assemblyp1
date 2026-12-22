@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q59-review-506.md](lean-506-guard-q59-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q59-1..4, E43 stays OPEN**>>
+AUDIT: [lean-506-guard-q60-review-506.md](lean-506-guard-q60-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q60-1..3, E43 stays OPEN**>>
 NOTE: [lean-506-guard-q60-506.md](lean-506-guard-q60-506.md) §3. E43
 STATUS: <<E43 stays OPEN. The general-delta capstone is now instantiated at the explicit B = L sample size: Noisy5BLGuardCapstone.e43_guardSampleSize_general proves, for 2 <= L, 0 < delta < 1/8 and n >= 2^205 sampleSize L delta, that the whole guard runs from the constructed layout in K <= 803843 (n L + 1) steps with the correct output at u = ceil(log2(1/delta)) + 2, with no Feasible5, L <= B or 6 <= u hypothesis (sampleSize = ceil(14000 L (log2(1/delta) + ln L)), feasible5_sampleSize). What remains open is the runtime below 6 <= u: the chain's 6 <= u is threaded from Noisy5BLGuardRAM11.umSmallStage_runs, which runs the (V)/(UM) program at exponent u - 3, and vumPre_runs/vumLoop_runs (Noisy5BLGuardRAM2) are proved for exponent at least 3, so u = 3,4,5 would need that stage re-proved at exponents 0,1,2 (for the general capstone the boundary delta = 1/8, u = 5); also open are the existence of a feasible N for B > L (milestone 2) and the general-delta sample-size choice n >= 2^205 sampleSize L delta.>>
 ENTRY E13

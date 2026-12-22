@@ -48,8 +48,9 @@ operational chain
 Companion finite verifier: [verify_506_guard_q60.py](verify_506_guard_q60.py)
 (standard library only; no randomness; it parses the declarations and
 statements of the new module and compares them exactly, pins the
-registration, the E43 entry (`AUDIT`/`AUDIT-STATUS` of q59, this packet's
-`NOTE`/`STATUS`) and the note, and runs a statement-level mutation suite).
+registration, the E43 entry (`AUDIT`/`AUDIT-STATUS` of the q60 review,
+this packet's `NOTE`/`STATUS`) and the note, and runs a statement-level
+mutation suite).
 
 ## 0. Result
 
@@ -115,7 +116,7 @@ cover different parameterizations.
 The chain's admissibility `6 <= u` is not a cost-model artifact: it is
 threaded from one place where a sub-program is run at exponent `u - 3`.
 
-* `AssemblyP1/Noisy5BLGuardRAM11.lean` `umSmallStage_runs` (line 473) runs
+* `AssemblyP1/Noisy5BLGuardRAM11.lean` `umSmallStage_runs` (line 472) runs
   `block vumPre; vumLoop` to compute the small `(UM)` test at exponent `u`.
   By `umOK_sub_three`/`umConjOK_sub_three` this is the strong `(UM)` test at
   exponent `u - 3`, so the program is run at exponent `u - 3`; the theorem
@@ -129,16 +130,19 @@ threaded from one place where a sub-program is run at exponent `u - 3`.
   `VumFits n L u`.  What is missing is the operational `Runs` derivation at
   exponent below `3`.
 
-Several downstream `6 <= u` binders are inert, which shows the chain is
-wider than the mathematics, but does not remove them:
+Several downstream `6 <= u` binders are weaker than they look, which shows
+the chain is wider than the mathematics, but does not remove them:
 
 * `AssemblyP1/Noisy5BLGuardRAM23.lean` `vumFits_at_u34_of_gateSmall` takes
   `6 <= u`; its proof only needs the exponent `u + 34 >= 34` of
   `vumFits_of_gateSmall`.  The new module proves the strengthened
   `vumFits_at_u34_of_gateSmall_any` for every `u` (a kernel-checked
   diagnostic, not an extension of the chain).
-* `AssemblyP1/Noisy5BLGuardRAM19.lean` `afterQ_runs` takes `hu : 6 <= u` and
-  never uses it in its proof.
+* `AssemblyP1/Noisy5BLGuardRAM19.lean` `afterQ_runs` takes `hu : 6 <= u` but
+  uses it only to derive `3 <= u` (for `qCode_runs`/`afterVum_runs`): the
+  proof term passes it to the `omega` auxiliaries `afterQ_runs._proof_1_1`
+  and `._proof_1_5`, whose goal is `3 <= u` from `not 3 <= u`.  So `3 <= u`
+  would be enough there; the binder is wider than needed, not unused.
 
 Extending the chain is therefore a real proof task, not a re-wiring: one
 would have to re-prove the `(V)`/`(UM)` stage at exponents `0,1,2` (the

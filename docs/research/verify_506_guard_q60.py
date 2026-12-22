@@ -162,11 +162,11 @@ EXPECTED_DEFS = {
 
 REG = ["e43_guardSampleSize_general"]
 
-# The review cited by the E43 AUDIT line and its Overall verdict (q59).
-REVIEW = "[lean-506-guard-q59-review-506.md](lean-506-guard-q59-review-506.md) §Overall"
+# The review cited by the E43 AUDIT line and its Overall verdict (q60).
+REVIEW = "[lean-506-guard-q60-review-506.md](lean-506-guard-q60-review-506.md) §Overall"
 
 REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
-                  "**PASS with repairs R-Q59-1..4, E43 stays OPEN**")
+                  "**PASS with repairs R-Q60-1..3, E43 stays OPEN**")
 
 # The q60 note citation of the E43 NOTE line.
 NOTE_CITATION = "[lean-506-guard-q60-506.md](lean-506-guard-q60-506.md) §3. E43"
@@ -191,6 +191,10 @@ def verify_module(text: str) -> None:
         check(stmt == EXPECTED[name], "statement changed: " + name)
     defs = definitions(code)
     check(defs == [], "unexpected definition in the module")
+    extra = re.findall(
+        r"^(?:@\[[^\n]*\]\s*)?(?:private |protected |noncomputable )*"
+        r"(instance|structure|class|inductive|abbrev|example)\b", code, re.M)
+    check(extra == [], "unexpected declaration: " + repr(extra))
     check(code.count("import AssemblyP1.Noisy5BLGuardSampleSize") == 1,
           "import missing or duplicated")
     check(not BANNED.search(code), "banned keyword in the module")
@@ -300,8 +304,9 @@ def verify_note(text: str) -> None:
     check("u - 3" in text, "note misses the obstruction exponent")
     check("vumPre_runs" in text and "vumLoop_runs" in text,
           "note misses the stage theorems")
-    check("## Ledger" in text, "note has no Ledger")
-    ledger = text.split("## Ledger", 1)[1]
+    check(re.search(r"^## Ledger$", text, re.M) is not None,
+          "note has no Ledger")
+    ledger = re.split(r"^## Ledger$", text, maxsplit=1, flags=re.M)[1]
     for field in ("Question.", "Result.", "Epistemic class.", "Assumptions.",
                   "Evidence.", "Failed approaches.", "Recommended next packet.",
                   "Branch and commit."):
@@ -372,6 +377,11 @@ def mutations() -> None:
     reject(verify_module,
            module + "\naxiom q60_extra : True\n",
            "appended axiom")
+    reject(verify_module,
+           module.replace("end AssemblyP1.Noisy5BLGuardCapstone",
+                          "instance q60Extra : Inhabited True := ⟨trivial⟩\n\n"
+                          "end AssemblyP1.Noisy5BLGuardCapstone"),
+           "appended instance")
 
     # source statements
     reject(verify_source,
@@ -404,9 +414,9 @@ def mutations() -> None:
                                "2^204 sampleSize L delta"),
            "STATUS number")
     reject(verify_map,
-           mutated(gap, "AUDIT: [lean-506-guard-q59-review-506.md]",
-                   "AUDIT: [lean-506-guard-q58-review-506.md]"),
-           "AUDIT points at the q58 review")
+           mutated(gap, "AUDIT: [lean-506-guard-q60-review-506.md]",
+                   "AUDIT: [lean-506-guard-q59-review-506.md]"),
+           "AUDIT points at the q59 review")
 
     # note
     reject(verify_note, mutated(note, "E43 stays OPEN", "E43 is CLOSED"),
@@ -417,6 +427,8 @@ def mutations() -> None:
            "note cost constant")
     reject(verify_note, mutated(note, "Recommended next packet.", "Next."),
            "ledger field renamed")
+    reject(verify_note, mutated(note, "## Ledger", "## Ledger notes"),
+           "ledger heading renamed")
 
 
 def main() -> int:
