@@ -1,7 +1,9 @@
 # O3 `c = 2` at `L = G`: Conjecture K-EDGE proved -- the defect vanishes up to `K` and `E_K = -cut_rho` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note with two new proved lemmas, one new proved theorem
-and one new proved corollary; UNAUDITED.** No Lean formalization, no milestone
+Status: **research note with three new proved lemmas, one new proved theorem
+and one new proved corollary; UNAUDITED.** (Audit repair R-O3KE-3,
+2026-12-22: the status line said two lemmas; START-VANISH, TAIL-VANISH and
+CROSS are three.) No Lean formalization, no milestone
 completion, no leaf upgraded. Issue #506, milestone 2, exactly `eps = 1/20`,
 under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
@@ -171,9 +173,9 @@ for `r <= k`.
 
 ## 3. Lemma START-VANISH (PROVED)
 
-**Lemma START-VANISH.** Let `q >= 2`, `d >= 1`, `G >= 1`, `k >= q` with
-`k < G`, `s >= 1` with `s <= K+q`, and `p` any binary `q`-periodic word
-(no stratum hypothesis). Then
+**Lemma START-VANISH.** Let `q >= 2`, `d` a positive multiple of `q`,
+`G >= 1`, `k >= q` with `k < G`, `s >= 1` with `s <= K+q`, and `p` any
+binary `q`-periodic word (no stratum hypothesis). Then
 
 ```
 Lin_SS + Q_SS = 0.
@@ -206,6 +208,14 @@ R_D(s) = sum_j Delta_j (p_{j+s+rho} - p_{j+s}) = F(-s-rho) - F(-s),
 
 so the total is `F(s) + F(-s-rho) = [R(s+rho)-R(s)] + [R(-s)-R(-s-rho)] = 0`,
 since `R` is even. `[]`
+
+*(Audit repair R-O3KE-1, 2026-12-22: the statement had `d >= 1`; the proof
+uses `m ≡ rho (mod q)` and `p` `d`-periodic (`Delta_{a+d} = Delta_a` and the
+reindexing of `R_D`), both of which need `q | d`. Without it the lemma is false:
+`q = 2`, `d = 1`, `G = 3`, `k = 2`, `p = (0,1)`, `s = 1` gives
+`Lin_SS + Q_SS = 2`. In the setting `q | d` is automatic (`q` is the
+minimal period of `u` of length `d`), so the hypotheses are now stated with
+`d` a positive multiple of `q` and nothing is lost.)*
 
 The lemma is checked for every `p` in verifier Block C.
 
@@ -272,10 +282,17 @@ The lemma is checked for every stratum word in verifier Block D.
 `j+s < d` is impossible (`m-k = d+K > d`). `Q_ST` needs `j < d` and
 `j+s >= m-k`, i.e. `j >= m-k-s`. For `s <= K`, `m-k-s >= m-k-K = d`, so
 there is no `j < d`. For `s = K+q`, `m-k-s = d-q`, so
-`j in [d-q, d)`, and `b_{j+s} = e_{j+K} = -Delta_{j+K-rho} = -Delta_j`
-(`p` is `q`-periodic, so `K-rho ≡ 0` modulo its period). Hence
+`j in [d-q, d)`, and `b_{j+s} = e_{j+s-d} = -Delta_{j+s-d-rho} = -Delta_j`
+(using `q | d` and `K ≡ rho (mod q)`; note the index is `j+s-d`, not
+`j+K`, which need not lie in `[0,G)`). Hence
 `Q_ST = -sum_{j=d-q}^{d-1} Delta_j^2 = -cut_rho`, because `q` consecutive
 values `j` run through one full period of `Delta^2`. `[]`
+
+*(Audit repair R-O3KE-2, 2026-12-22: the proof wrote `b_{j+s} = e_{j+K}`;
+the actual position is `e_{j+s-d}`, and `j+K` can exceed `G-1` (e.g.
+`q = 2`, `d = 4`, `G = 21`, `k = 2`, `j = 2` has `j+K = 21 = G`). The two
+values agree because both indices differ by a multiple of `q`, so the
+conclusion `b_{j+s} = -Delta_j` is unchanged.)*
 
 **Theorem K-EDGE.** Let `q >= 2`, `D0 >= 1`, `d = q D0`, `G >= 1`, and `k` a
 positive multiple of `q` with `k < G`. Put `m = G+d`, `rho = G mod q`,
@@ -390,8 +407,11 @@ semantic mutations, each of which must be detected):
   {q,2q}`, three `G` per `d`, every multiple `k` of `q`: every `E`-zero word
   has `cut_rho = 0` and `b = 0`.
 - **G** (`842` checks). Edge cases: `rho = 0` (trivial), `k = 2q`,
-  `k = G-q`, `k = G-1`, and two exactly pinned full `D` arrays
+  `k = G-1`, and two exactly pinned full `D` arrays
   (`(4,4,21,8,(1,0,1,1))` and `(3,6,22,9,(1,1,0))`).
+  *(Audit repair R-O3KE-4, 2026-12-22: this bullet also claimed `k = G-q`
+  (`K = q`), but no listed instance has `K = q`; the independent audit
+  verifier covers `k = q` and `K = q` instead.)*
 - **M** (`--mutate`, `9/9` caught). Semantic mutations: the tail quadratic
   range shifted; the start wrap correction dropped; the slip sign flipped;
   the wrong cut `cut_{rho+1}`; `D_{K+q}` checked against `0`; the edge lag
