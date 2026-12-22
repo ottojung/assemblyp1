@@ -504,6 +504,14 @@ def main():
         in_dec(sc(465, "g", 1, 1) - sc(465, "g", 0, 1) * sc(465, "g", 1, 0),
                "-0.00003287638044", "-0.00003287638043", "[D] anti5 pin Cov_g")
         in_dec(sc(465, "S", 0, 1), "-0.048534174683", "-0.048534174682", "[D] anti5 pin mu_S(A^L)")
+        cS = sc(465, "S", 1, 1) - sc(465, "S", 0, 1) * sc(465, "S", 1, 0)
+        cg = sc(465, "g", 1, 1) - sc(465, "g", 0, 1) * sc(465, "g", 1, 0)
+        rS = cS / (sqrt_bracket(sc(465, "S", 0, 2) - sc(465, "S", 0, 1) ** 2)[1]
+                  * sqrt_bracket(sc(465, "S", 2, 0) - sc(465, "S", 1, 0) ** 2)[1])
+        rg = cg / (sqrt_bracket(sc(465, "g", 0, 2) - sc(465, "g", 0, 1) ** 2)[1]
+                  * sqrt_bracket(sc(465, "g", 2, 0) - sc(465, "g", 1, 0) ** 2)[1])
+        in_dec(rS, "0.0016286", "0.0016287", "[D] anti5 pin rho_S")
+        in_dec(rg, "-0.000905", "-0.000904", "[D] anti5 pin rho_g")
         in_dec(sc(465, "g", 0, 1), "-0.048534170744", "-0.048534170743", "[D] anti5 pin mu_g(A^L)")
     if not quick:
         L = 20000
@@ -582,6 +590,10 @@ def main():
                               rho3_ub=rho3_ub, rho4=rho4,
                               sB=sB[0], sA=sA[0], rB=2 * d["eta"] / sB[0], rA=2 * d["eta"] / sA[0])
             check(E < Fr(1, 100), "[E] E_2D < 1/100 L=%d %s" % (L, nm))
+            if L == 465:
+                check(dec("2.0e-7") < E < dec("2.08e-7"), "[E] E_2D pin at 465 %s" % nm)
+            else:
+                check(dec("2.38e-6") < E < dec("2.389e-6"), "[E] E_2D pin at 20000 %s" % nm)
     if show:
         for (L, nm), v in be.items():
             out.append((L, nm, "E_2D <= %.6e  (terms %.3e %.3e %.3e %.3e %.3e)"
@@ -676,6 +688,16 @@ def main():
         mass_hi = (1 - PtBl[0] - PtAl[0] + PtBh[1] * PtAh[1]
                    + corr + bS["E"] + E1B + E1A)
         check(mass_lo > Fr(1, 8), "[F] joint orthant mass lower bracket > 1/8 L=%d" % L)
+        if L == 465:
+            check(excl_lo > dec("0.270"), "[F] exclusion pin at 465")
+            check(mass_lo > dec("0.2300") and mass_hi < dec("0.2746"), "[F] mass pin at 465")
+            check(dB_hi > dec("1.2841") and dB_hi < dec("1.2842"), "[F] d_B pin at 465")
+            check(dA_hi > dec("0.9891") and dA_hi < dec("0.9892"), "[F] d_A pin at 465")
+        else:
+            check(excl_lo > dec("0.977"), "[F] exclusion pin at 20000")
+            check(mass_lo > dec("0.971") and mass_hi < dec("0.9932"), "[F] mass pin at 20000")
+            check(dB_hi > dec("-1.405245") and dB_hi < dec("-1.405243"), "[F] d_B pin at 20000")
+            check(dA_hi > dec("-1.128595") and dA_hi < dec("-1.128593"), "[F] d_A pin at 20000")
         check(mass_hi <= 1 + Fr(1, 100), "[F] joint orthant mass upper bracket <= 1 L=%d" % L)
         decisions[L].update(mass_lo=mass_lo, mass_hi=mass_hi, zUB=zUB[0], zUA=zUA[0],
                             tB=tB, tA=tA, UB=UB, UA=UA)
@@ -734,6 +756,10 @@ def main():
     mark("done")
     for line in out:
         print(line)
+    if quick:
+        assert BLOCK_COUNTS == {"A": 27, "B": 36, "C": 90, "D": 10, "E": 10, "F": 16, "G": 10}, BLOCK_COUNTS
+    else:
+        assert BLOCK_COUNTS == {"A": 27, "B": 36, "C": 90, "D": 18, "E": 20, "F": 32, "G": 10}, BLOCK_COUNTS
     print("OK (%d exact checks)" % CHECKS)
     print("block counts: " + " ".join("%s=%d" % (k, BLOCK_COUNTS[k]) for k in sorted(BLOCK_COUNTS)))
 
