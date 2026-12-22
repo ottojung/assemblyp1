@@ -45,7 +45,7 @@ series; `sqrt(A) + c sqrt(B)` against `D` decided exactly by squaring; no
 floating point in any decision; no randomness; every block fatal; `814`
 checks pinned; a `17`-mutation black-box matrix on the audited verifier, `15`
 killed and `2` documented survivors, and exact full-line parsing of `(I)`).
-It runs in about `27` s at under `40` MB peak.
+It runs in about `25` s at `17` MB peak.
 
 ## 0. Verdicts
 
