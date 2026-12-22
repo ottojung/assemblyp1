@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q54-1..2, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q54-506.md](lean-506-guard-q54-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM50 restates the reduced bundle as GuardIn20W1, dropping hGMem and hCnt (GuardInW1 has 15 fields and GuardIn20W1 40, instead of 17 and 42), and reproves zeroAll_reduced_runs1 (73 steps), letterAcc_reduced_runs1 (16(nL)+136n+105), guardIn20W_frame_of1 and the global e43_global_runsW1 (C = 803542) against it; it also restates the low input layout as GuardIn20Pre50 (no genome region, no count table), reproves setup_runs50 with the same exact setup cost, and proves e43_global_runsW_small1, which on the L <= 17 branch discharges the B2 fit by b2_lt_width and bounds the setup plus global guard by 803843 * (n L + 1). The B2 word fit remains a hypothesis of e43_global_runsW1 in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
+AUDIT: [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q55-1..2, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q55-506.md](lean-506-guard-q55-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM51 names the B2 word fit as B2Fits n L. b2_lt_width97 proves it for L <= 97 from 35 <= W n L alone (width >= 560 bits), sharp at L = 98, n = 1369568; b2_lt_width_gate135 proves it under the gate for L <= 135, exact by gate135_sharp (at L = 136, u = 3, n = 19040000000 the gate holds and the fit fails). diffSmall_den_eq shows the exact difference's denominator is L * n * (2 * 56^(L-1)), so den_lt_width_implies_b2Fits shows no 56^(L-1) loop bound can avoid the fit. The exact conditional theorem remains e43_global_runsW_cond (hfit : B2Fits n L, C = 803542); e43_global_runsW_small97 and e43_global_runsW_gate135 give C = 803843. The fit is still not discharged in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -482,6 +482,16 @@ multi-coordinate far-average criterion `(6.1)`, on which the shared `(P-sound)`
 self-check depends, is not decided for large `L`; the width-`L` window-coordinate
 form is excluded at the two-run pair for `L >= 594` (see the O7 entry and
 [x10-o7-sparse-506.md](x10-o7-sparse-506.md) §0).
+
+Further delimitation of E27 (2026-12-22, `o7berry` packet; the label stays OPEN): at
+the two-run pair the exact two-coordinate Berry-Esseen bound for the binding pair
+`(B, A^L)` (anti5 Theorem 1 with repaired constants, exact 2-D moments) gives
+`E_2D <= 2.08e-7` at `L = 465` and `2.39e-6` at `L = 20000`, excludes every
+two-coordinate `(7/8,1/8)` witness there (`Pr_S >= 0.270` and `>= 0.977`), and
+brackets the joint orthant mass at the orthant route's `ell*` in `[0.2300,0.2746]`
+and `[0.9717,0.9932]` — it does not drop below `1/8` (see the O7 entry and
+[x10-o7-berry-506.md](x10-o7-berry-506.md) §0). `(M0)` and `(6.1)` at `L = 20000`
+stay OPEN; no uniform-in-`L` statement is proved.
 
 ## 3. Open leaves
 
@@ -7245,6 +7255,28 @@ AUDIT-STATUS: <<Independent audit `o7m0pairaudit-20261221` (2026-12-21), [x10-o7
 
 **Multi-coordinate orthant routes obstructed at `L = 20000` (2026-12-21, `o7orthant` packet; unaudited).** [x10-o7-orthant-506.md](x10-o7-orthant-506.md) §0 (exact verifier [verify_506_x10_o7_orthant.py](verify_506_x10_o7_orthant.py), `OK (4432 exact checks)` in about 2.3 minutes after the audit repairs R-O7OR-4/R-O7OR-6, own code, no shared code). It attacks the multi-coordinate lower-orthant route for `(M0)` at `L = 20000`, where the single-coordinate certificate is obstructed (m0pair Theorem D; R-O7MP-1--7 in force). Proved there: the pointwise-domination reduction - every per-read `psi` with `|psi| <= eta_L` and `psi <= min_w F_w` dominates all window coordinates at once, so `Pr_S[A >= ell] >= Pr_S[A_psi >= max_w ell_w]` - and the exact obstruction of the Berry-Esseen lower bound for every such statistic: `E[psi] <= mu_S(A^L)` and `z = sqrt(n)(c-E[psi])/sqrt(Var psi) > 10^4` at `n = n_L`, `c` the certified upper quantile bound (so `Phi(-z)` is useless; an upper bound on the tail for every `psi` is not proved, R-O7OR-1). Computed exact: `eta_L in [6.71786e-966, 6.71787e-966]`, `E[phi]/eta_L in [-1.258910e-11, -1.258900e-11]`, `sd(phi)/eta_L in [3.547670e-6, 3.547680e-6]`, `c/eta_L in [-1.508600e-12, -1.508590e-12]`, `z^2 in [4.00198e12, 4.00199e12]`; the union bound is obstructed as well (`z_S(w_1) in [-2223/1000, -2222/1000]` at a threshold `t <= ell*_{w_1}`, so the `L-2` exchangeable middle windows alone carry certified `S`-failure mass `> 7/8`; the entry's earlier `[-2173/1000, -2172/1000]` was a stale value and `[-2123/1000, -2122/1000]` belongs to the note's superseded upper-bound threshold), and the second-moment route is closed by Theorem HC (`(H-cov)` false for `L >= 20000`). The remaining exact statement is the joint orthant bound `Pr_S[A >= ell*] >= 1/8` (or an explicit box for the other direction); `(M0)` and `(6.1)` at `L = 20000` stay **OPEN**. Not a lower bound; O7 remains **OPEN**; E27 keeps its label.
 AUDIT-STATUS: <<Independent audit `o7orthantaudit-20261221` (2026-12-21), [x10-o7-orthant-506-review.md](x10-o7-orthant-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_orthant_audit.py](verify_506_x10_o7_orthant_audit.py), `OK (5223 exact checks)`, no shared code): overall **PASS with repairs** (R-O7OR-1--R-O7OR-6; O7 remains **OPEN**, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`): item 1 **PASS with repairs** (Theorem 1 is exact and needs no independence; the lower-orthant bound is not bracketed and no uniform-in-`L` result is claimed; Theorem 2's exact inequality is correct but "no pointwise statistic can certify" is narrowed, R-O7OR-1); item 2 **PASS** (every exact value at `L = 20000` reproduces independently: `eta_L`, the eight window moments, `E[phi]`, `Var[phi]`, `c`, `z^2 ~ 4.001982e12`); item 3 **PASS with repairs** (the packet verifier reruns and is non-vacuous; R-O7OR-4/R-O7OR-5); item 4 **PASS with repairs** (every import at its audited repaired scope; Theorem QT was used in the wrong direction, R-O7OR-2); item 5 **PASS** (the five failed approaches are recorded and used in no proof); item 6 **PASS** (the recommendation follows: the 2-D Berry-Esseen pair bound of anti5 is audited and the 2-D moments are exactly computable; the min-over-`L` middle-window comparison is exactly the term that makes the union bound fail); item 7 **PASS** (O7 OPEN, E27 label kept, milestone 2 not claimed, exactly `epsilon = 1/20`, no new axiom/sorry/admit); item 8 **PASS with repairs** (counts pinned, every block failure fatal, exact arithmetic, no substring parsing, non-vacuous; 17 further mutations tried, 10 killed, 7 survivors all explained, R-O7OR-1/R-O7OR-3/R-O7OR-6); item 9 **PASS with repair** (the entry is labelled unaudited and upgrades no label; its `z_S` value is corrected, R-O7OR-2, and this AUDIT-STATUS is added)>>
+
+**Two-coordinate Berry-Esseen bound at the binding pair (2026-12-22,
+`o7berry` packet; unaudited; O7 stays OPEN).** The note
+[x10-o7-berry-506.md](x10-o7-berry-506.md) §0 (verifier
+[verify_506_x10_o7_berry.py](verify_506_x10_o7_berry.py), `OK (233 exact
+checks)`, no shared code) delivers recommendation (a) of the orthant note at
+`L = 465` and `L = 20000`, not uniformly in `L`. Proved there: exact 2-D
+monomial moments `M(a,b) = E[F_B^a F_{A^L}^b]`, `a+b <= 4`, for the binding
+pair `(B, A^L)` under both truths (full read enumeration at `L = 2,3,4` and
+the anti4/anti5 and orthant moment pins); the repaired anti5 Theorem 1
+evaluated with them gives `E_2D <= 2.08e-7` (`465`) and `2.39e-6` (`20000`);
+hence every pair threshold with `Pr_g >= 7/8` has `Pr_S >= 0.270` (`465`) or
+`>= 0.977` (`20000`), killing the two-coordinate sufficient route at both
+lengths. The joint orthant mass at the orthant route's `ell*` is bracketed in
+`[0.2300,0.2746]` and `[0.9717,0.9932]` — it does **not** drop below `1/8`,
+so that specific vector cannot certify `(M0)` at `20000`. This is evidence at
+one instance, not a decision: `(M0)` and `(6.1)` at `L = 20000` stay **OPEN**,
+the full `(L+2)`-coordinate orthant at band thresholds and the
+min-over-`L` comparison for the `L-2` exchangeable middle windows
+(recommendation (b)) remain open, and no uniform-in-`L` result is claimed.
+O7 remains **OPEN**; E27 keeps its label; no other leaf is upgraded.
+AUDIT-STATUS: <<Independent audit `o7berryaudit-20261221` (2026-12-22), [x10-o7-berry-506-review.md](x10-o7-berry-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_berry_audit.py](verify_506_x10_o7_berry_audit.py), `OK (265 exact checks)`, no shared code): overall **PASS with repairs** (R-O7BE2-1--R-O7BE2-4; O7 remains **OPEN**, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`): item 1 **PASS with repairs** (Theorems 1--4 reproduce: exact 2-D moments, `E_2D <= 2.08e-7` at `465` and `2.39e-6` at `20000`, exclusion `>= 0.270`/`0.977`; R-O7BE2-1: Theorem 1 displays `J = K_L - b`/`K_L + delta` instead of the exact `J = max(K_L - e_1 if b > 0, K_L - e_2 if a > 0)`, and §2's `delta = #{Y = C} - e_1` is not `e_2 - e_1`; R-O7BE2-2: Theorem 4's mass interval is rounded to nearest, not outward); item 2 **PASS** (all 12 table entries at each length reproduce to their displayed precision, the repaired anti5 constants `(5/12)` and `13/75` are the ones evaluated, the `rho_3` and `rho_1` bounds are valid); item 3 **PASS with repairs** (the packet verifier reruns `OK (233 exact checks)` in 320 s at 41.2 MB after the repairs (401 s at 42.5 MB before); the audit verifier is independent and from scratch; R-O7BE2-3/R-O7BE2-4 verifier bracket fixes); item 4 **PASS** (every import at its audited repaired scope: anti5 Theorem 1/2 at R-O7A5-1--6, mw R-O7MW-1--6, be Theorem QT in the correct direction, orthant R-O7OR-1--6, quant Theorem HC, m0pair Lemma 1 and Theorem D); item 5 **PASS** (the six failed approaches are recorded and used in no proof); item 6 **PASS** (the recommendation and the scope limit follow: the min-over-`L` middle-window comparison is exactly what remains, no uniform-in-`L` claim); item 7 **PASS** (O7 OPEN, E27 label kept, milestone 2 not claimed, exactly `epsilon = 1/20`, no new axiom/sorry/admit); item 8 **PASS with repairs** (counts pinned, every block failure fatal, exact arithmetic, no substring parsing, non-vacuous; the 6 built-in mutations are real and killed but below the 10-mutation bar; the audit verifier adds 11, 5 statement-level, all killed; R-O7BE2-3/R-O7BE2-4); item 9 **PASS with repair** (the O7 paragraph is accurate after R-O7BE2-2, upgrades no label, and this AUDIT-STATUS is added)>>
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
