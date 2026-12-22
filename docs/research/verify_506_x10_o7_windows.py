@@ -35,7 +35,8 @@ from math import comb, isqrt
 # --------------------------------------------------------------------------
 BLOCK = ["?"]
 COUNT = Counter()
-BLOCK_COUNTS = {}          # pinned at the end of the file
+BLOCK_COUNTS = {"A": 23, "B": 14, "C": 12, "D": 11, "E": 17, "F": 14, "G": 10}
+BLOCK_COUNTS_QUICK = {"A": 13, "B": 14, "C": 12, "D": 4, "E": 8, "F": 7, "G": 10}
 MUT = [False]
 
 
@@ -255,13 +256,12 @@ def exact_mean_k(x, L):
     """Exact E[k(Y,A^L)] over a uniform start and the read channel."""
     h = len(x)
     letters = [cls(c) for c in x]
-    tot = Fr(0)
-    for st in range(h):
-        s = Fr(0)
-        for j in range(L):
-            t = letters[(st + j) % h]
-            s += Fr(1, 20) if t == "A" else Fr(59, 60)
-        tot += s
+    per = [Fr(1, 20) if t == "A" else Fr(59, 60) for t in letters]
+    cur = sum(per[j % h] for j in range(L))
+    tot = cur
+    for st in range(1, h):
+        cur += per[(st + L - 1) % h] - per[(st - 1) % h]
+        tot += cur
     return tot / h
 
 
@@ -297,27 +297,34 @@ def min_moments(x, L, K, eta, Kcut):
     S2 = {D: 0 for D in COMBOS}
     b1 = {D: Fr(0) for D in COMBOS}
     b2 = {D: Fr(0) for D in COMBOS}
+    mcoef = {D: {mask: mask_coeffs(*D).get(mask, 0) for mask in MASKS} for D in COMBOS}
     for mask in MASKS:
         coeffs = coefficient_sum(x, L, mask, Kcut)
         for D in COMBOS:
-            mc = mask_coeffs(*D).get(mask, 0)
+            mc = mcoef[D][mask]
             if mc == 0:
                 continue
             for k in (K, K + 1, K + 2):
                 if coeffs[k]:
                     b1[D] += mc * bnd[D][k] * Fr(coeffs[k], 60 ** L)
                     b2[D] += mc * bnd[D][k] ** 2 * Fr(coeffs[k], 60 ** L)
-            base1 = 1              # 59^{Kcut-k}
-            base2 = 1              # 59^{2(Kcut-k)}
-            for k in range(Kcut, K + 2, -1):
-                if coeffs[k]:
-                    U = coeffs[k] * base1
-                    U2 = coeffs[k] * base2
+        base1 = 1                  # 59^{Kcut-k}
+        base2 = 1                  # 59^{2(Kcut-k)}
+        for k in range(Kcut, K + 2, -1):
+            ck = coeffs[k]
+            if ck:
+                U = ck * base1
+                U2 = ck * base2
+                for D in COMBOS:
+                    mc = mcoef[D][mask]
+                    if mc == 0:
+                        continue
                     s, d = tail_sign_shift(k, dset[D], K)
                     S1[D] += mc * s * 59 ** (1 - d) * U
                     S2[D] += mc * 59 ** (2 * (1 - d)) * U2
-                base1 *= 59
-                base2 *= 59 * 59
+            base1 *= 59
+            base2 *= 59 * 59
+        del coeffs
     E1 = sum(b1.values()) + eta / 60 ** L * sum(Fr(S1[D], 59 ** Emax) for D in COMBOS)
     E2 = sum(b2.values()) + eta * eta / 60 ** L * sum(Fr(S2[D], 59 ** (2 * Emax)) for D in COMBOS)
     h = len(x)
@@ -328,7 +335,8 @@ def min_moments(x, L, K, eta, Kcut):
     return E1 - eta * tail, E1 + eta * tail, E2 - eta * eta * tail, E2 + eta * eta * tail, tail
 
 
-def min_moments_small(x, L, K, eta, drop_O=False, flip=False):
+def min_moments_small(x, L, K, eta, drop_O=False, flip=False, fmut=None,
+                      single_pos=False):
     """Full-k exact E[m], E[m^2] for the exhaustive small-L checks."""
     h = len(x)
     dset = {}
@@ -338,7 +346,10 @@ def min_moments_small(x, L, K, eta, drop_O=False, flip=False):
             s = s - {0}
         if not s:
             s = {1}
+        if single_pos:
+            s = {min(s)}
         dset[D] = s
+    ffun = fmut if fmut is not None else fval
     seqs = {mask: coefficient_sum(x, L, mask, L) for mask in MASKS}
     E1 = Fr(0)
     E2 = Fr(0)
@@ -348,7 +359,7 @@ def min_moments_small(x, L, K, eta, drop_O=False, flip=False):
             pk = sum(coef * seqs[mask][k] for mask, coef in mc.items() if coef)
             if pk == 0:
                 continue
-            mv = mval(k, dset[D], K, eta)
+            mv = min(ffun(k + d, K, eta) for d in dset[D])
             if flip:
                 mv = -mv
             E1 += mv * Fr(pk, 60 ** L)
@@ -359,7 +370,7 @@ def min_moments_small(x, L, K, eta, drop_O=False, flip=False):
 # --------------------------------------------------------------------------
 # single-window moments (the middle window w_1 = A C A^{L-2})
 # --------------------------------------------------------------------------
-def window_moments(x, L, Kcut):
+def window_moments(x, L, Kcut, special_as_A=False):
     """Exact (E[F_w], E[F_w^2]) at w = A C A^{L-2}."""
     h = len(x)
     letters = [cls(c) for c in x]
@@ -390,7 +401,7 @@ def window_moments(x, L, Kcut):
             if nn:
                 b = Fr(19, 20) if t == "A" else Fr(1, 60)
                 facs.append((int((1 - b) * 60), int(b * 60), nn))
-        bb = Fr(19, 20) if tsep == "C" else Fr(1, 60)
+        bb = Fr(19, 20) if (tsep == "C" and not special_as_A) else Fr(1, 60)
         facs.append((int((1 - bb) * 60), int(bb * 60), 1))
         q = CoeffStream(facs, Kcut).coefficients()
         # accumulate integers: f(k)/eta = s 59^{-e}, e = k-K-1, cleared by 59^{Kcut-K+1}
@@ -411,6 +422,43 @@ def window_moments(x, L, Kcut):
 # --------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------
+def erf_term_bracket(a, kmax):
+    """(lo,hi) for int_0^a e^{-t^2/2} dt (a >= 0) by the alternating series."""
+    def term(k):
+        return Fr(a) ** (2 * k + 1) / (Fr(2) ** k * fact(k) * (2 * k + 1))
+    s = Fr(0)
+    lo = hi = None
+    for k in range(kmax):
+        t = term(k)
+        s = s + (-t if k % 2 else t)
+        if k % 2:
+            lo = s
+        else:
+            hi = s
+    return lo, hi
+
+
+def fact(k):
+    r = 1
+    for i in range(2, k + 1):
+        r *= i
+    return r
+
+
+def inv_sqrt_2pi_bracket():
+    """(lo,hi) for 1/sqrt(2 pi) from pi in (333/106, 355/113)."""
+    lo = sqrt_bracket(Fr(106, 666))[0]
+    hi = sqrt_bracket(Fr(113, 710))[1]
+    return lo, hi
+
+
+def phi_bracket(a):
+    """(lo,hi) for Phi(a) = P(N(0,1) <= a), a >= 0, via the alternating erf series."""
+    ilo, ihi = inv_sqrt_2pi_bracket()
+    elo, ehi = erf_term_bracket(a, 24)
+    return Fr(1, 2) + ilo * elo, Fr(1, 2) + ihi * ehi
+
+
 def sqrt_bracket(V):
     """Rational (lo,hi) with lo <= sqrt(V) <= hi, V >= 0."""
     p, q = V.numerator, V.denominator
@@ -492,8 +540,31 @@ def main():
             mv = min(fval(k + d, K, eta) for d in D) if D else Fr(0)
             b1 += p * mv
             b2 += p * mv * mv
-        checkeq(E1, b1, "L=%d exhaustive E[m]" % L)
-        checkeq(E2, b2, "L=%d exhaustive E[m^2]" % L)
+        checkeq(E1, b1, "L=%d exhaustive E[m] (S)" % L)
+        checkeq(E2, b2, "L=%d exhaustive E[m^2] (S)" % L)
+        if L <= 6:
+            gg = "A" * (L + 12) + "C" + "A" * (L - 2) + "C"
+            E1g, E2g = min_moments_small(gg, L, K, eta)
+            hg = len(gg)
+            b1g = Fr(0)
+            b2g = Fr(0)
+            for Y in product("ACGT", repeat=L):
+                p = Fr(0)
+                for st in range(hg):
+                    pr = Fr(1)
+                    for i in range(L):
+                        pr *= Fr(19, 20) if Y[i] == gg[(st + i) % hg] else Fr(1, 60)
+                    p += pr
+                p /= hg
+                k = sum(1 for i in range(L) if Y[i] != "A")
+                Ds = delta_set(any(cls(Y[i]) == "A" for i in range(1, L - 1)),
+                               any(cls(Y[i]) == "C" for i in range(1, L - 1)),
+                               any(cls(Y[i]) == "O" for i in range(1, L - 1)))
+                mv = min(fval(k + d, K, eta) for d in Ds) if Ds else Fr(0)
+                b1g += p * mv
+                b2g += p * mv * mv
+            checkeq(E1g, b1g, "L=%d exhaustive E[m] (g)" % L)
+            checkeq(E2g, b2g, "L=%d exhaustive E[m^2] (g)" % L)
 
     # ================================================================== [C]
     BLOCK[0] = "C"
@@ -560,6 +631,22 @@ def main():
             check(E1hi < 0, "mean upper bracket negative L=%d %s" % (L, nm))
             check(E2lo > 0, "second moment positive L=%d %s" % (L, nm))
             DATA[(L, nm)] = dict(E1lo=E1lo, E1hi=E1hi, E2lo=E2lo, E2hi=E2hi)
+            if L == 465:
+                if nm == "S":
+                    check(Fr(-1486836, 10 ** 7) <= E1hi / eta <= Fr(-1486834, 10 ** 7),
+                          "E[m]/eta pin 465 S")
+                else:
+                    check(Fr(-1486834, 10 ** 7) <= E1hi / eta <= Fr(-1486832, 10 ** 7),
+                          "E[m]/eta pin 465 g")
+            elif nm == "S":
+                check(Fr(-7296379, 10 ** 6) * Fr(10) ** (-12) <= E1hi / eta <=
+                      Fr(-7296377, 10 ** 6) * Fr(10) ** (-12), "E[m]/eta pin 20000 S")
+            else:
+                check(Fr(-7296388, 10 ** 6) * Fr(10) ** (-12) <= E1hi / eta <=
+                      Fr(-7296386, 10 ** 6) * Fr(10) ** (-12), "E[m]/eta pin 20000 g")
+            if L == 20000 and nm == "S":
+                check(Fr(7293914, 10 ** 6) * Fr(10) ** (-12) <= E2lo / eta ** 2 <=
+                      Fr(7293916, 10 ** 6) * Fr(10) ** (-12), "E[m^2]/eta^2 pin 20000 S")
             if show:
                 print("E: L=%d %s E[m]/eta [%.6e, %.6e] E[m^2]/eta^2 [%.6e, %.6e]"
                       % (L, nm, float(E1lo / eta), float(E1hi / eta),
@@ -579,11 +666,22 @@ def main():
         var_hi = DATA[(L, "S")]["E2hi"]
         gap_lo = t_lo - mu_hi
         check(gap_lo > 0, "Bernstein gap positive L=%d" % L)
+        # Theorem QT at z = 6/5: Phi_lower(6/5) - eps_g >= 7/8  =>  t <= ell*
+        eps_g = 2 * eta / (sd_lo * isq)
+        check(phi_bracket(Fr(6, 5))[0] - eps_g >= Fr(7, 8), "QT hypothesis at z=6/5 L=%d" % L)
+        # reverse BE: Phi_upper(z_U) + eps_g < 7/8  =>  U >= ell*
+        zU = Fr(11, 10) * Fr(isq + 1, isq)
+        check(phi_bracket(zU)[1] + eps_g < Fr(7, 8), "reverse BE at z_U L=%d" % L)
+        check(phi_bracket(Fr(0))[0] <= Fr(1, 2) <= phi_bracket(Fr(0))[1], "Phi(0) = 1/2 L=%d" % L)
         num = n * gap_lo * gap_lo
         den = 2 * var_hi + 2 * (2 * eta) * gap_lo / 3
         check(num > 10 ** 6 * den, "Bernstein exponent > 10^6 L=%d" % L)
         check(num > 3 * den, "exp(-exponent) < 1/8 L=%d" % L)
         EXP[L] = num / den
+        if L == 465:
+            check(EXP[L] > Fr(8) * 10 ** 13, "exponent >= 8e13 at 465")
+        else:
+            check(EXP[L] > Fr(5) * 10 ** 11, "exponent >= 5e11 at 20000")
         if show:
             print("F: L=%d gap/eta %.6e exponent lower %.6e" %
                   (L, float(gap_lo / eta), float(num / den)))
@@ -610,15 +708,29 @@ def main():
     mu_single = WIN[L][0]
     gap_alt = Eg - Fr(6, 5) * sd_hi / isqrt(n) - mu_single
     check(not (gap_alt > 0), "m5 a single middle window (not the min) kills the gap")
+    def fval_noparity(k, K, eta):
+        return Fr(0) if k <= K else eta * Fr(59) ** (K + 1 - k)
+    E1np, _ = min_moments_small(x4, 4, K4, eta4, fmut=fval_noparity)
+    check(E1np != E1a, "m7 f without the parity sign changes E[m]")
+    E1sp, _ = min_moments_small(x4, 4, K4, eta4, single_pos=True)
+    check(E1sp != E1a, "m8 delta set from one position only changes E[m]")
+    Ew, _ = window_moments(x4, 4, 4)
+    Ewbad, _ = window_moments(x4, 4, 4, special_as_A=True)
+    check(Ew != Ewbad, "m9 middle window with the C position read as A changes E[F]")
     mu = exact_mean_k(S[L], L)
     check(chernoff_tail(mu, 2000 - 200, L) < Fr(1, 10 ** 20), "m6 tail at 1800 still tiny")
     check(chernoff_tail(mu, 60, L) > Fr(1, 10 ** 20), "m6 tail at 60 not certified (cutoff needed)")
 
     # ================================================================== report
     BLOCK[0] = "?"
-    for b in sorted(BLOCK_COUNTS):
-        if COUNT[b] != BLOCK_COUNTS[b]:
-            raise SystemExit("FAIL block %s count %d != pinned %d" % (b, COUNT[b], BLOCK_COUNTS[b]))
+    if "--counts" in sys.argv:
+        print(dict(COUNT))
+    pinned = BLOCK_COUNTS_QUICK if quick else BLOCK_COUNTS
+    for b in sorted(pinned):
+        if COUNT[b] != pinned[b]:
+            raise SystemExit("FAIL block %s count %d != pinned %d" % (b, COUNT[b], pinned[b]))
+    if set(COUNT) - set(pinned):
+        raise SystemExit("FAIL unexpected blocks %r" % (set(COUNT) - set(pinned),))
     print("OK (%d exact checks)" % sum(COUNT.values()))
 
 
