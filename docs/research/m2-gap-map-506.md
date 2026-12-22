@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q58-review-506.md](lean-506-guard-q58-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q58-1..4, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q58-506.md](lean-506-guard-q58-506.md) §3. E43
-STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The general-delta form is gate_of_feasible_sample_general: for 0 < delta <= 1/8, B >= L and n >= 2^205 N, the gate holds at u = ceil(log2(1/delta)) + 2 (with gateFacts_of_feasible_sample_general), using the assembled NstarLB <= N. The remaining E43 inputs of this chain are the sample-size choice, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
+AUDIT: [lean-506-guard-q59-review-506.md](lean-506-guard-q59-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q59-1..4, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q59-506.md](lean-506-guard-q59-506.md) §3. E43
+STATUS: <<E43 stays OPEN. At B = L the sample-size choice and the existence of a feasible N are no longer inputs: Noisy5BLGuardSampleSize proves Feasible5 L L (sampleSize L delta) delta for the explicit sampleSize = ceil(14000 L (log2(1/delta) + ln L)) (feasible5_sampleSize, exists_feasible5), and at the design n = 2^200 sampleSize (delta = 2^-u) the gate, GateFacts and the whole-guard runtime K <= 803843 (n L + 1) with correct output hold for 6 <= u with no Feasible5 or sample-size hypothesis (gate_guardSample, gateFacts_guardSample, e43_guardSample); the design is within 2^200 * 15000 * 10^8 of Nstar5 (guardSample_le_const_mul_Nstar5), and n >= 2^53 N already suffices for the gate (gate_of_feasible_sample_53). The general-delta capstone e43_global_runsW_all_general composes the general gate with the runtime at u = ceil(log2(1/delta)) + 2 for delta < 1/8, where 6 <= u is automatic. What remains open is the runtime below 6 <= u (for the design delta = 2^-u, u in {3,4,5}, i.e. delta in {1/8, 1/16, 1/32}; for the general capstone, exactly delta = 1/8, where u = 5), the existence of a feasible N for B > L, and the general-delta sample-size choice 2^205 N.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
