@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q57-review-506.md](lean-506-guard-q57-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q57-1..4, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q57-506.md](lean-506-guard-q57-506.md) §3. E43
-STATUS: <<E43 stays OPEN, but the gate is no longer assumed: Noisy5BLGuardGateFromSample derives gate L u n = true and GateFacts n L u from a feasible sample size N at delta = 2^-u (Feasible5 L L N (2^-u)), the kernel-checked two-defect lower bound 10^-8 L (u + ln L) <= N and the sample-size choice n >= 2^200 N (gate_of_feasible_sample, gateFacts_of_feasible_sample). The conversion u + ceil(log2 L) + 3 <= 8 (u + ln L) is kernel-checked; 2^53 10^-8 >= 8 10^7 > 2^52 10^-8, so 53 is the least shift and the margin at 2^200 is between 2^147 and 2^148. The remaining E43 inputs are the input layout GuardIn20Pre50 and the sample-size choice; the B >= L lower bound is proved (Noisy5LowerBoundAssembly.feasible5_NstarLB_le) and feasible5_mono reduces any B >= L to the B = L case used here; the lower-bound expression alone does not imply the gate (gate_not_implied_by_lower_alone).>>
+AUDIT: [lean-506-guard-q58-review-506.md](lean-506-guard-q58-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q58-1..4, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q58-506.md](lean-506-guard-q58-506.md) §3. E43
+STATUS: <<E43 stays OPEN, but the input layout GuardIn20Pre50 is no longer an input: Noisy5BLGuardLayout constructs it at guardState with the canonical addresses (guardIn20Pre50_at, exists_guardIn20Pre50), applies the all-L runtime theorem e43_global_runsW_all at the constructed state (e43_global_runsW_all_layout, K <= 803843 * (n L + 1), correct output), and also derives the gate and GateFacts from a feasible sample size N at delta = 2^-u and the sample-size choice n >= 2^200 N (e43_global_runsW_all_from_sample). The general-delta form is gate_of_feasible_sample_general: for 0 < delta <= 1/8, B >= L and n >= 2^205 N, the gate holds at u = ceil(log2(1/delta)) + 2 (with gateFacts_of_feasible_sample_general), using the assembled NstarLB <= N. The remaining E43 inputs of this chain are the sample-size choice, the existence of a feasible N (Feasible5, not proved), and the arithmetic admissibility 3 <= u, 6 <= u.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -7431,6 +7431,39 @@ min-over-`L` comparison for the `L-2` exchangeable middle windows
 (recommendation (b)) remain open, and no uniform-in-`L` result is claimed.
 O7 remains **OPEN**; E27 keeps its label; no other leaf is upgraded.
 AUDIT-STATUS: <<Independent audit `o7berryaudit-20261221` (2026-12-22), [x10-o7-berry-506-review.md](x10-o7-berry-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_berry_audit.py](verify_506_x10_o7_berry_audit.py), `OK (265 exact checks)`, no shared code): overall **PASS with repairs** (R-O7BE2-1--R-O7BE2-4; O7 remains **OPEN**, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`): item 1 **PASS with repairs** (Theorems 1--4 reproduce: exact 2-D moments, `E_2D <= 2.08e-7` at `465` and `2.39e-6` at `20000`, exclusion `>= 0.270`/`0.977`; R-O7BE2-1: Theorem 1 displays `J = K_L - b`/`K_L + delta` instead of the exact `J = max(K_L - e_1 if b > 0, K_L - e_2 if a > 0)`, and §2's `delta = #{Y = C} - e_1` is not `e_2 - e_1`; R-O7BE2-2: Theorem 4's mass interval is rounded to nearest, not outward); item 2 **PASS** (all 12 table entries at each length reproduce to their displayed precision, the repaired anti5 constants `(5/12)` and `13/75` are the ones evaluated, the `rho_3` and `rho_1` bounds are valid); item 3 **PASS with repairs** (the packet verifier reruns `OK (233 exact checks)` in 320 s at 41.2 MB after the repairs (401 s at 42.5 MB before); the audit verifier is independent and from scratch; R-O7BE2-3/R-O7BE2-4 verifier bracket fixes); item 4 **PASS** (every import at its audited repaired scope: anti5 Theorem 1/2 at R-O7A5-1--6, mw R-O7MW-1--6, be Theorem QT in the correct direction, orthant R-O7OR-1--6, quant Theorem HC, m0pair Lemma 1 and Theorem D); item 5 **PASS** (the six failed approaches are recorded and used in no proof); item 6 **PASS** (the recommendation and the scope limit follow: the min-over-`L` middle-window comparison is exactly what remains, no uniform-in-`L` claim); item 7 **PASS** (O7 OPEN, E27 label kept, milestone 2 not claimed, exactly `epsilon = 1/20`, no new axiom/sorry/admit); item 8 **PASS with repairs** (counts pinned, every block failure fatal, exact arithmetic, no substring parsing, non-vacuous; the 6 built-in mutations are real and killed but below the 10-mutation bar; the audit verifier adds 11, 5 statement-level, all killed; R-O7BE2-3/R-O7BE2-4); item 9 **PASS with repair** (the O7 paragraph is accurate after R-O7BE2-2, upgrades no label, and this AUDIT-STATUS is added)>>
+
+**The min-over-`L` middle-window comparison is refuted at `L = 465` and
+`L = 20000` (2026-12-22, `o7windows` packet; unaudited).** The note
+[x10-o7-windows-506.md](x10-o7-windows-506.md) §0 (exact verifier
+[verify_506_x10_o7_windows.py](verify_506_x10_o7_windows.py), `OK (101 exact
+checks)` in about 72 s at under 200 MB peak RSS, own code, no shared code)
+delivers the exact obstruction for recommendation (b) of the orthant note.
+Proved there: the exact per-read reduction
+`m(Y) = min_j F_{w_j}(Y) = min_{d in D(Y)} f(k(Y,A^L)+d)` with
+`D(Y) = {+1 if some interior Y_j = A, -1 if some interior Y_j = C,
+0 if some interior Y_j in {G,T}}`, hence `M = min_j A(w_j) >= (1/n) sum m(Y_i)`;
+the `L-2` middle windows are exchangeable, so `u_g(w_j,7/8) = ell*_mid` is
+common. Computed exact (certified rational intervals, rigorous Chernoff
+truncation, engine validated by exhaustive read enumeration at `L = 4..7` for
+both truths and pinned against the audited single-window orthant table):
+`E_S[m]/eta_L in [-1.486836e-1, -1.486834e-1]`, `E_S[m^2]/eta_L^2` around
+`1.4864e-1` at `465`; `E_S[m]/eta_L in [-7.296379e-12, -7.296377e-12]`,
+`E_S[m^2]/eta_L^2` around `7.2939e-12` at `20000` (the `g` rows differ in the
+second-to-last pinned digit; R-O7WD-1). With `t = phi_g(w_1) - (6/5) sd_g(w_1)/isqrt(n_L)` (so
+`t <= ell*_mid` by Theorem QT, R-O7BE-1--4, its hypothesis checked with
+rational `Phi` bounds) Bernstein gives
+`Pr_S[M >= ell*_mid] <= exp(-E_L)` with `E_465 >= 8.2e13` and
+`E_20000 >= 5.5e11`; since `{A >= ell*} subset {M >= ell*_mid}`,
+`Pr_S[A >= ell*] <= exp(-E_L) < 1/8`. So the min-over-`L` comparison and the
+full `(L+2)`-coordinate orthant lower bound `Pr_S[A >= ell*] >= 1/8` are
+**refuted** at both lengths (the middle-window joint failure is essentially
+certain, not merely beyond the union bound). This is not a decision of
+`(M0)`/`(6.1)` at `L = 20000` (a joint upper bound below `1/8` is compatible
+with both), not uniform in `L` (two computed lengths), and no general lower
+bound. `(M0)` and `(6.1)` at `L = 20000` stay **OPEN**; O7 remains **OPEN**;
+E27 keeps its label.
+
+AUDIT-STATUS: <<Independent audit `o7windowsaudit-20261222` (2026-12-22), [x10-o7-windows-506-review.md](x10-o7-windows-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_windows_audit.py](verify_506_x10_o7_windows_audit.py), `OK (301 exact checks)` (`OK (264 exact checks)` with `--quick`), no shared code): overall **FAIL as written** (R-O7WD-1--R-O7WD-7; O7 remains **OPEN**, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`): item 1 **FAIL** (R-O7WD-1: Theorem W3's middle containment is reversed - `(1/n) sum_i m(Y_i) <= M = min_j A(w_j)` pointwise, so Bernstein bounds the average of the minima from above and yields `Pr_S[M >= t] >= Pr_S[(1/n) sum_i m(Y_i) >= t]`, not an upper bound; exact instance at `L = 4` with reads `AACA`, `AAGC`: average of minima `-1/6962`, minimum of averages `29/3481`; the refutation is withdrawn and `(MinL)` stays OPEN); item 2 **FAIL** (R-O7WD-1: Corollary W4 and the refutation of `(Orth)` rest on W3; withdrawn, `(Orth)` stays OPEN); item 3 **PASS** (no uniform-in-`L` version is claimed and the note says so); item 4 **PASS with repairs** (every displayed exact value independently recomputed by a different method: the four min-moment rows, the four single-window rows, the exponent lower bounds `8.206253...e13` and `5.519212...e11`, the gaps `1.107607...e-1` / `5.416858...e-12` and the ratios `1.69875...e7` / `1.28466...e6` all reproduce; R-O7WD-4: `[D]` truncates without a certified tail, so the `sd_g(w_1)` entering `t` is not a rigorous bracket in the packet, though the audit's exact value confirms the QT margin); item 5 **PASS with repairs** (R-O7WD-2: Lemma E1's proof is invalid - rotating the truth does not act on the read coordinates, exact `q_g(AAAC) != q_g(AACA)` at `L = 4` - but the conclusion is reproved here from the invariance of the truth's window multiset under middle permutations, and verified finite for `L = 3..15`; every other import is at its audited repaired scope and no withdrawn claim is reintroduced); item 6 **PASS with repair** (R-O7WD-6: the two-coordinate bullet's final clause is narrowed); item 7 **PASS** (O7 OPEN, E27 label kept, milestone 2 not claimed, exactly `epsilon = 1/20`, no new axiom/sorry/admit); item 8 **PASS with repairs** (counts pinned, every block failure fatal, no text parsing, non-vacuous; 18 further mutations, 11 killed and 7 survivors, every survivor explained, two of them killed at the full scope; R-O7WD-5: the `1/sqrt(2 pi)` bracket took its lower bound from the wrong side of the `pi` bracket and is repaired; R-O7WD-3: `[B]` does not test the per-read min identity it advertises); item 9 **FAIL with repair** (the O7 pointer's central "refuted" claim is wrong, R-O7WD-1; it is labelled unaudited and upgrades no label, and this AUDIT-STATUS is added)>>
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
