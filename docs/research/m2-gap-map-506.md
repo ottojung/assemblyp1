@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q55-1..2, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q55-506.md](lean-506-guard-q55-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM51 names the B2 word fit as B2Fits n L. b2_lt_width97 proves it for L <= 97 from 35 <= W n L alone (width >= 560 bits), sharp at L = 98, n = 1369568; b2_lt_width_gate135 proves it under the gate for L <= 135, exact by gate135_sharp (at L = 136, u = 3, n = 19040000000 the gate holds and the fit fails). diffSmall_den_eq shows the exact difference's denominator is L * n * (2 * 56^(L-1)), so den_lt_width_implies_b2Fits shows no 56^(L-1) loop bound can avoid the fit. The exact conditional theorem remains e43_global_runsW_cond (hfit : B2Fits n L, C = 803542); e43_global_runsW_small97 and e43_global_runsW_gate135 give C = 803843. The fit is still not discharged in general (Noisy5BLGuardRAM46 proved it false in general), so E43 is not refined.>>
+NOTE: [lean-506-guard-q56-506.md](lean-506-guard-q56-506.md) §3. E43
+STATUS: <<E43 stays OPEN only for the remaining inputs, not for B2: Noisy5BLGuardRAM52 proves that low cell 2 is read only on the L <= 17 branch (lGuard_runs_big for 18 <= L, bigCode_runsW52, e43_runsW52) and that b2Code terminates in 6 L + 11 steps at any width (b2Code_runs_any), so no B2Fits hypothesis is needed: e43_global_runsW52 runs the whole pipeline in C = 803542, e43_global_runsW52_of_setup with the setup in C = 803843 for 18 <= L, and e43_global_runsW_all gives C = 803843 for every L (combining the q55 width branch for L <= 97 with the no-fit branch for L >= 98). B2Fits remains false in general (gate135_sharp at L = 136), so it is an eliminated hypothesis, not a discharged fact; no multi-word or modular arithmetic is needed.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
