@@ -1634,8 +1634,8 @@ not claimed, exactly `epsilon = 1/20`, and there is no
 **Progress, not a closure (2026-12-22, O1 two-petal / short-petal packet).**
 The note [x10-o1-petals-506.md](x10-o1-petals-506.md) (not independently
 audited; exact verifier [verify_506_x10_o1_petals.py](verify_506_x10_o1_petals.py),
-`108` checks with a pinned total, fatal blocks and semantic mutations, about
-`51` s, and the corrected searcher
+`111` checks with a pinned total, fatal blocks and semantic mutations, about
+`55` s, and the corrected searcher
 [verify_506_x10_o1_petals_search.go](verify_506_x10_o1_petals_search.go))
 attacks the two-petal front of `TB`. New **proved**: no equal-`(2,3)` pair of
 simple cycles sharing exactly one vertex has `min(|C|,|Y|) <= L-1`

@@ -315,7 +315,7 @@ recorded in R-O1R2); they are finite evidence only.
 
 ## 5. Verifier
 
-`python3 docs/research/verify_506_x10_o1_petals.py` (`108` exact checks;
+`python3 docs/research/verify_506_x10_o1_petals.py` (`111` exact checks;
 exact integers and tuples; the check total is pinned and asserted at the
 end; every block failure is fatal):
 

@@ -269,6 +269,14 @@ def block_E():
     check((data["groups"], data["maxgroup"], data["pairs"], data["mixed"], data["shared"]) ==
           (CAP15["groups"], CAP15["maxgroup"], CAP15["pairs"], CAP15["mixed"], CAP15["shared"]),
           "cap-15 group data reproduced in Python")
+    cycles14 = db_cycles(7, 14)
+    perlen14 = [0] + [len(cycles14[n]) for n in range(1, 15)]
+    check(perlen14 == LEN_K7[:15], "B(2,7) per-length counts to 14")
+    words14 = [w for n in range(1, 15) for w in cycles14[n]]
+    data14 = group_data(words14, 8)
+    check(len(words14) == 1990, "1990 cycles to length 14")
+    check((data14["groups"], data14["maxgroup"], data14["pairs"], data14["mixed"], data14["shared"]) ==
+          (2, 2, 2, 0, 0), "cap-13 group data reproduced in Python")
     check(sum(LEN_K7[1:]) == CAP24["cycles"], "per-length table sums to the cap-24 total")
     check(len([n for n in range(1, 26) if LEN_K7[n] > 0]) == 25, "25 positive lengths")
     check(CAP24 == dict(cycles=938076, groups=257, maxgroup=4, pairs=287, mixed=0, shared=0),
@@ -379,7 +387,7 @@ def main():
     print(f"OK: {COUNT[0]} checks passed")
 
 
-PINNED_TOTAL = 108
+PINNED_TOTAL = 111
 
 if __name__ == "__main__":
     main()
