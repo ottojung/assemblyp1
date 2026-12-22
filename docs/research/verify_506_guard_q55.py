@@ -30,8 +30,8 @@ The script does not restate the Lean declarations by substring search.  It
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
     ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note, the
-    ``AUDIT``/``AUDIT-STATUS`` pair still quotes the q54 review (no q55
-    review exists yet) and the label is still ``OPEN``;
+    ``AUDIT``/``AUDIT-STATUS`` pair quotes the q55 review's verdict and the
+    label is still ``OPEN``;
   * the note still says E43 stays OPEN and still marks the general ``B2``
     fit as not done;
   * a finite computation (exact integers, not a proof) of the gate threshold
@@ -239,9 +239,11 @@ REG_51 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM51.e43_global_runsW_gate135",
 ]
 
-# The verdict of the q54 review, quoted by the E43 gap-map entry.
+# The verdict of the q55 review, quoted by the E43 gap-map entry.
 REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
-                  "**PASS with repairs R-Q54-1..2, E43 stays OPEN**")
+                  "**PASS with repairs R-Q55-1..2, E43 stays OPEN**")
+
+REVIEW = "[lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md) §Overall"
 
 NOTE_CITATION = "[lean-506-guard-q55-506.md](lean-506-guard-q55-506.md) §3. E43"
 
@@ -336,12 +338,11 @@ def verify(ram51: str, main: str, gap: str, note: str) -> None:
     check(re.search(r"^LABEL: OPEN$", block43, re.M) is not None,
           "the E43 label is not OPEN")
     maudit = re.search(r"^AUDIT: (.*)$", block43, re.M)
-    check(maudit is not None and norm(maudit.group(1)) ==
-          "[lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall",
-          "the E43 AUDIT does not cite the q54 review")
+    check(maudit is not None and norm(maudit.group(1)) == REVIEW,
+          "the E43 AUDIT does not cite the q55 review")
     mast = re.search(r"^AUDIT-STATUS: <<(.*)>>$", block43, re.M)
     check(mast is not None and norm(mast.group(1)) == norm(REVIEW_VERDICT),
-          "the E43 AUDIT-STATUS is not the q54 review verdict")
+          "the E43 AUDIT-STATUS is not the q55 review verdict")
     check(re.search(r"^## 3\. E43$", note, re.M) is not None,
           "the note has no section 3 'E43' for the E43 NOTE citation")
     mstat = re.search(r"^STATUS: <<(.*)>>$", block43, re.M)
@@ -372,6 +373,11 @@ def verify(ram51: str, main: str, gap: str, note: str) -> None:
     # finite computation of the gate threshold (evidence, not a proof)
     check(gate_threshold() == 135,
           "the finite gate computation does not give the threshold 135")
+    # the note's sharpness points must match the proved witnesses (review R-Q55-1)
+    check("sharp at `L = 98` (`b2Fits_98_1369568_fails`)" in noted,
+          "the note no longer records the width sharpness point and its witness")
+    check("fails at `L = 136` with the gate-minimal `n = 19040000000`" in noted,
+          "the note no longer records the gate sharpness point and its witness")
     check(gate_min_n(136, 3) == 19040000000,
           "the gate-minimal n at L = 136 is not 19040000000")
     check(clog(136) == 8, "ceilLog2 136 is not 8")
@@ -471,12 +477,12 @@ def run_mutations(ram51: str, main: str, gap: str, note: str) -> None:
                 note, "E43 NOTE re-pointed")
     expect_fail(ram51, main,
                 in_e43(lambda b: b.replace(
-                    "AUDIT: [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall",
-                    "AUDIT: [lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md) §Overall", 1), gap),
+                    "AUDIT: [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md) §Overall",
+                    "AUDIT: [lean-506-guard-q54-review-506.md](lean-506-guard-q54-review-506.md) §Overall", 1), gap),
                 note, "E43 AUDIT re-pointed")
     expect_fail(ram51, main,
                 in_e43(lambda b: b.replace(
-                    "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q54-1..2, E43 stays OPEN**>>",
+                    "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q55-1..2, E43 stays OPEN**>>",
                     "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**>>", 1), gap),
                 note, "E43 AUDIT-STATUS weakened")
     note_status = re.search(r"^STATUS: <<(.*)>>$", note, re.M).group(1)

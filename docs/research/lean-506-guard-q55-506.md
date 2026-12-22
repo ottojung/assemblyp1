@@ -162,8 +162,9 @@ the normalised text hashes:
   `AssemblyP1.lean` and the module import;
 * the E43 gap-map entry has exactly one `AUDIT`, `AUDIT-STATUS`, `NOTE` and
   `STATUS` line, the `NOTE` cites this note's Section 3, the `STATUS` quote
-  is the one in Section 3, the `AUDIT`/`AUDIT-STATUS` pair still quotes the
-  q54 review (no q55 review exists yet) and the label is still `OPEN`;
+  is the one in Section 3, the `AUDIT`/`AUDIT-STATUS` pair quotes
+  [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md)
+  §Overall and the label is still `OPEN`;
 * the note still says E43 stays OPEN and still marks the general `B2` fit as
   not done;
 * a finite computation (exact integers) of the gate threshold
@@ -239,7 +240,9 @@ warning.
   only hold for astronomically large `n`; the remaining honest options are
   to keep `B2Fits` as the conditional hypothesis of E43, or to change the
   arithmetic (multi-word or modular) so the statistic no longer needs
-  `56 ^ (L - 1)` in one word.  Independently, an audit of this packet.
+  `56 ^ (L - 1)` in one word.  Independently, an audit of this packet
+  (done: [lean-506-guard-q55-review-506.md](lean-506-guard-q55-review-506.md),
+  PASS with repairs R-Q55-1..2).
 - **Branch and commit.** `research/506-s50-leanq55-20261222`, based on
   `origin/optimal-noisy` (`53422dbf`); commits `c0473a55`, `b45b0994`,
   `391948fa` (the Lean module and registrations), `4e002d9a` (the
