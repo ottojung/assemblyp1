@@ -265,7 +265,10 @@ raise is itself asserted); every decision is an exact `==` on integers,
 equality of canonical `str(Fraction)` renderings - there is no substring test
 and no floating point. The checks are non-vacuous: my independent verifier
 reproduces every value they assert (the trivial `S2 * 19/20 < S2` is a
-sanity check, not a certificate).
+sanity check, not a certificate). Two `[B]` checks are definitional
+(`z* mu = f` and `chi2 = p^2 h^2 Varf` restate the construction of `setup`);
+my verifier replaces them by independent statements (`<z,z*>_D = <f,z>` on
+explicit tensors and `N(z*)^2/Var(z*) = chi^2`).
 
 **Further mutations.** My block `[M]` mutates copies of the packet verifier in
 `15` ways and requires each to be caught; all `15` are, each by the intended
