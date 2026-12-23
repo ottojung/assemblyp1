@@ -25,7 +25,7 @@ exact operation count `tL`), the exact channel-injectivity boundary
 answers a question left open in the coverage note), the exact shift-ratio
 count (Lemma 4.1), the exact profile/trie cost on the audited pair
 (Theorem 4.2: `319746` of `481200` nodes), and the exact two-point separation
-constants at `C N*` (Theorem 5.3: `C = 9.44` at the pinned instance; the
+constants at `C N*` (Theorem 5.3: `C = 4538.85...` at the pinned instance; the
 uniform chain gives `C <= 1.23 x 10^8`; an absolute `C` independent of `u`
 would follow from the open uniform upper bound `X5(5)`).
 
@@ -61,9 +61,9 @@ script).
 
 | Deliverable | Status |
 |---|---|
-| `O(L)`-amortized exact evaluator for `q_g(Y)` on a named `R2_open` subclass | **YES for the audited homopolymer family** `H_A = {A^{h-1}C}` (Theorem 3.2): exact, `O(L)` per read, `O(1)` preprocessing, `O(nL)` for `n` reads. Extended to constant-period words with a constant number of defects (Theorem 3.4; `C_506` membership for `t >= 2` is not claimed). |
+| `O(L)`-amortized exact evaluator for `q_g(Y)` on a named `R2_open` subclass | **YES for the audited homopolymer family** `H_A = {A^{h-1}C}` (Theorem 3.2): exact, `O(L)` per read, `O(1)` preprocessing, `O(nL)` for `n` reads (the `O(1)`-word output is the normal form `(n_A,n_C,n_G,n_T; h)`; materializing the exact rational is `Theta(L)` words and `O(M(L) log L)` bit operations, not `O(L)`). Extended to constant-period words with a constant number of defects and `p | h` (Theorem 3.4; `C_506` membership for `t >= 2` is not claimed). |
 | Same evaluator for the full `lse`/LLR on the audited pair | **NO.** The exact per-read task is the `h`-window correlation; the profile/trie route costs exactly `sum_d D_d = 319746` at the pair (Theorem 4.2); exact NTT gives `O(h log h)` (Lemma 2.4); no `O(L)` algorithm is constructed (Theorem 4.3, OPEN). |
-| Separation/coverage lemma at `C N*` (Definition P/V) | **PARTIAL.** Full separation of the true LLR on `C_506` is **PROVED** (Theorem 2.2/5.1: `q_g = q_S` iff the `L`-spectra agree, iff `[g] = [S]` on `C_506`; this answers the coverage note's open injectivity question). Two-point separation at `C N*`: explicit `C = 9.44` at the pinned instance and `C <= 1.23 x 10^8` uniformly (Theorem 5.3); an absolute `C` independent of `u` would follow from the open `X5(5)`. Coverage ((P-sound) against every truth) is **NOT** proved; no branch. |
+| Separation/coverage lemma at `C N*` (Definition P/V) | **PARTIAL.** Full separation of the true LLR on `C_506` is **PROVED** (Theorem 2.2/5.1: `q_g = q_S` iff the `L`-spectra are proportional, iff `[g] = [S]` on `C_506`; this answers the coverage note's open injectivity question). Two-point separation at `C N*`: explicit `C = 4538.85...` at the pinned instance and `C <= 1.23 x 10^8` uniformly (Theorem 5.3); an absolute `C` independent of `u` would follow from the open `X5(5)`. Coverage ((P-sound) against every truth) is **NOT** proved; no branch. |
 | `O2` closed | **NO.** No `(P-complete)`, no `(P-sound)`, no certificate, no `O(nL)` package. |
 
 Epistemic reading: the evaluator theorem is a genuine algorithmic result on an
@@ -146,18 +146,30 @@ vector on `Sigma^L`.
 1. `K = (14/15) I + (1/60) J`, with eigenvalues `1` (on constants) and `14/15`
    (multiplicity `3`); it is symmetric positive definite.
 2. `q_g = K^{tensor L} theta_g`, and `K^{tensor L}` is invertible.
-3. Hence `q_g = q_S` if and only if `N_L(g) = N_L(S)`. In particular
-   `q_g = q_S` forces `|g| = |S|` (the total multiplicity of the spectrum is
-   the length).
+3. Hence `q_g = q_S` if and only if `N_L(g)/|g| = N_L(S)/|S|`. The spectra are
+   forced to be proportional, not equal, and `|g| = |S|` is **not** forced:
+   at `L = 2`, `S = ACA` and `g = ACAACA` have `N_2(g) = 2 N_2(S)` and
+   `q_g = q_S`, although `|g| != |S|` (both lengths are `>= L`).
 4. If `g, S in C_506`, then `q_g = q_S` if and only if `[g] = [S]`.
 
 *Proof.* (1) `K(a,b) = 1/60 + (19/20 - 1/60)[a=b] = 1/60 + (14/15)[a=b]`, so
 `K = (1/60) J + (14/15) I`. Since `J 1 = 4·1`, `K 1 = (4/60 + 14/15) 1 = 1·1`;
 on a sum-zero vector `v`, `J v = 0`, so `K v = (14/15) v`. (2) is Lemma 2.1
-written as a tensor. (3) Invertibility gives `theta_g = theta_S`; the total
-multiplicity `sum_w N_L(g)(w) = h` is read off the multiset, so `h = |S|`. (4) A
-singleton fibre means that the only words with spectrum `N_L(g)` are the
-rotations of `g`. `[]`
+written as a tensor. (3) Invertibility gives `theta_g = theta_S`, i.e.
+`N_L(g)/h = N_L(S)/h'` with `h = |g|`, `h' = |S|`; this is proportionality
+and it does not force `h = h'` (the counterexample above). (4) Suppose
+`q_g = q_S`, and let `d = gcd(h,h')`, `h = d m`, `h' = d m'`,
+`gcd(m,m') = 1`. By (3), `X = d N_L(g)/h = d N_L(S)/h'` is an integer vector
+(Bezout from the two integer multiples `m X`, `m' X`) of total `d`; it is
+balanced, and its support is the support of the windows of `g`, which is
+connected (consecutive windows overlap). Hence the directed multigraph
+with edge multiplicities `X` has an Eulerian circuit `W` of length `d`,
+with `N_L(W) = X`. The word `W^m` has length `h` and spectrum
+`m X = N_L(g)`; since the fibre of `g` at its own length is a singleton,
+`[g] = [W^m]`. If `m >= 2`, `W^m` is a proper power, contradicting
+primitivity of `g`; hence `m = 1` and `h = d`. Symmetrically `m' = 1` and
+`h' = d`, so `h = h'` and `N_L(g) = N_L(S)`; the singleton fibres then give
+`[g] = [S]`. The converse is immediate from Lemma 2.1. `[]`
 
 **Lemma 2.3 (power-sum form; proved here).** For every `g`, `Y`:
 
@@ -261,17 +273,22 @@ where `n_G' + n_T'` counts the letters different from both `X` and `Z`.
 apply Theorem 3.2 after relabelling `A -> X`, `C -> Z`. `[]`
 
 **Theorem 3.4 (constant period with `t` defects; proved here).** Let `u` be a
-word of length `p`, let `g` be a cyclic word of length `h > L` obtained from the
-periodic word `u_{t mod p}` on `Z_h` by changing exactly `t` positions
-`D = {d_1,...,d_t}`, and let `Y in Sigma^L`. Then `q_g(Y)` is exactly evaluable
-in `O(pL + tL + tp)` word operations with `O(1)` preprocessing (the same
-output-size caveat as Theorem 3.2 applies: the exact rational occupies
-`Theta(L)` words for `t >= 1`, while the normal form is `O(p + tL)` words
-of exponents).
+word of length `p` with `p | h`, let `g` be a cyclic word of length `h > L`
+obtained from the periodic word `r -> u_{r mod p}` on `Z_h` by changing exactly
+`t` positions `D = {d_1,...,d_t}`, and let `Y in Sigma^L`. Then `q_g(Y)` is
+exactly evaluable in `O(pL + tL + tp)` word operations with `O(1)`
+preprocessing (the same output-size caveat as Theorem 3.2 applies: the exact
+rational occupies `Theta(L)` words for `t >= 1`, while the normal form is
+`O(p + tL)` words of exponents).
 
-*Proof.* Put `b(r) = u_{r mod p}` and
+*Proof.* The hypothesis `p | h` is used in the identity
+`g_{(x+i) mod h} = b(x+i)`: reducing `x+i` modulo `h` preserves its residue
+modulo `p` only when `p | h` (for `p = 2`, `h = 9`, `L = 4` the formula below
+fails on a wrapping window). Put `b(r) = u_{r mod p}` and
 `Phi_r(Y) = prod_{i<L} K(b(r+i), Y_i)` for `r in Z_p` (`p` products, `O(pL)`).
-For a window at `x` with defect set `D(x) = D cap [x, x+L)` (cyclic),
+For a window at `x` with defect set `D(x) = D cap [x, x+L)` (cyclic) - since
+`p | h`, `g[(x+i) mod h] = u[((x+i) mod h) mod p] = u[(x+i) mod p]`, so the
+base letter at relative position `i` is `b((x mod p)+i)` -
 
 ```
 P(w_x,Y) = Phi_{x mod p}(Y) prod_{d in D(x)} rho_d(Y_{(d-x) mod h}),
@@ -312,9 +329,11 @@ c(Y) = #{j in [1,L-1] : Y_{j-1} != Y_j}.
 ```
 
 `c(Y) <= L-1` with equality iff no two adjacent letters of `Y` agree (e.g. an
-alternating read), and `c(A^L) = 0`. Over the `h` shifts a multiplicative
-rolling scheme therefore performs exactly `h c(Y)` non-trivial multiplications,
-worst case `h(L-1)`.
+alternating read), and `c(A^L) = 0`. The middle factors therefore cost exactly
+`h c(Y)` non-trivial multiplications over the `h` shifts, worst case
+`h(L-1)`; the endpoint factor `K(g_{x+L},Y_{L-1})/K(g_x,Y_0)` is one further
+factor per shift and can be non-unit even when `c(Y) = 0` (e.g. `Y = A^L`), so
+the full rolling ratio costs `h(c(Y)+O(1))`.
 
 *Proof.* Reindex the numerator of `p_{x+1}/p_x`. A middle factor is
 `K(a,Y_{j-1})/K(a,Y_j)` with `a = g_{x+j}`; it equals `1` iff
@@ -384,7 +403,7 @@ and gives no sample-complexity bound (coverage note Theorem 5.1(3)).
 1. `q_h(Y) = P(Y)(h+delta)/h` and `q_h - q_{h'} = P(Y) (T-L)(h'-h)/(hh')`.
 2. `TV(q_h,q_{h'}) = |h'-h|/(2hh') E_P|T-L| = |h'-h|/(2hh') (56/57) E|57n_C-n_A|`.
 3. `chi^2(q_h || q_{h'}) = (h'-h)^2/(h h'^2) E_P[delta^2/(h+delta)]`.
-4. `E_P[delta^2] = v L` with `v = 863968/16245 = 53.1837...`.
+4. `E_P[delta^2] = v L` with `v = 863968/16245 = 53.1836...`.
 5. `E_P[delta^2/(h+delta)] >= vL/(h+56L)` and the ratio
    `M := max |(h'-h) delta/(h'(h+delta))| <= 56L/(h-L)`.
 
@@ -402,7 +421,8 @@ The verifier checks (2) and (3) against brute-force enumeration at
 `L = 4,5,6`, and computes (2)-(5) exactly at `L = 400` with the exact
 multinomial law of `(n_A,n_C)` under `P` (weights over the denominator
 `60^L`): `E|U| = 118.9618...`, `TV = 2.53107 x 10^{-4}`,
-`chi^2 = 2.31626 x 10^{-4}`, `M = 0.00938904` for `(h,h') = (480,481)`.
+`chi^2 = 4.81550 x 10^{-7}` (the earlier `2.31626 x 10^{-4}` divided by
+`h h'` instead of `h h'^2`), `M = 0.00938904` for `(h,h') = (480,481)`.
 
 ### 5.3 Two-point separation at `C N*`, with explicit constants
 
@@ -426,10 +446,11 @@ C <= (u/t) (ln2) 4 (2+M) h(h+56L) / (v c_B h'^2)
 
 since `M <= 56L/(h-L) <= 280` and `h(h+56L)/h'^2 <= 1 + 56L/h <= 1 + 56·5/6`.
 At the pinned instance `(L,h,h',u,t) = (400,480,481,3,3)` the exact value is
-`C = 9.44` (`< 10`).
+`C = 4538.85...` (`< 4539`).
 
 **Boundary.** `u = ti+s <= t+6` (composition3-promise `X2'(b)` with `k <= 16`
-branches), so `u/t = O(1)`; an absolute constant `C` independent of `u` would
+branches), so `u/t <= 3` for `t >= 3` (in particular `u/t = O(1)`); an
+absolute constant `C` independent of `u` would
 follow from the uniform upper bound `X5(5)` (`N* <= C' B^4 t/L`, OPEN): then
 `C = O(1)` since `u = O(t)`. Without an upper bound on `N*` the available
 constants are `O(u)`. This is exactly the part of the separation that is not
@@ -490,7 +511,7 @@ agreement of the closed forms with the definition at small `L` and `h`; the
 count collapse; relabelling; the defect sweep and its `tL` operation count;
 injectivity on a small word set; the shift-ratio identity and `c(Y)`;
 `sum_d D_d = 319746` at the pair; `TV`/`chi^2` formulas against enumeration at
-`L = 4,5,6`; the exact `L = 400` quantities and the constant `C = 9.44 < 10`;
+`L = 4,5,6`; the exact `L = 400` quantities and the constant `C = 4538.85... < 4539`;
 semantic mutations.
 
 **Open.** An `O(L)`-per-read exact evaluator for a general truth (the
@@ -525,7 +546,7 @@ content fails the pin):
   pinned `h(L+1) = 481200`, `max LCP = 398`, distinct `L`-windows, and the
   recomputed `M_{L-1}` equality.
 - **Block H.** `TV` and `chi^2` formulas against enumeration at `L = 4,5,6`;
-  the exact `L = 400` quantities (`E|U|`, `TV`, `chi^2`, `M`, `C = 9.44 < 10`,
+  the exact `L = 400` quantities (`E|U|`, `TV`, `chi^2`, `M`, `C = 4538.85... < 4539`,
   the uniform constant in `(1.2,1.3) x 10^8`).
 - **Block I.** Semantic mutations over all reads.
 - **Block J.** The cost-model identity of the closed form.
@@ -561,7 +582,7 @@ label change.
   `[g] = [S]`; the true LLR is separating on all of `C_506` (answers the
   coverage note's open injectivity question). Theorem 5.2: exact A-family
   law, `TV` and `chi^2`. Theorem 5.3: two-point separation at `C N*` with
-  `C = 9.44` at the pinned instance and `C <= 1.23 x 10^8` uniformly; an
+  `C = 4538.85...` at the pinned instance and `C <= 1.23 x 10^8` uniformly; an
   absolute `C` would follow from the open `X5(5)`. Coverage `(P-sound)` at
   `C N*`: OPEN, no branch.
 

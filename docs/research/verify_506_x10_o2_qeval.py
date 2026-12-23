@@ -277,8 +277,11 @@ def main() -> None:
     TV = Fraction(1, 2 * hh * hh2) * Fraction(56, 57) * EabsU
     check(Fraction(25310, 10 ** 8) < TV < Fraction(25311, 10 ** 8), f"TV bracket {float(TV):.3e}")
     Echi = sum((Fraction(w, DEN) * (Fraction(56 * u, 57) ** 2 / (hh + Fraction(56 * u, 57))) for u, w in V.items()), Fraction(0))
-    chi2 = Echi / (hh * hh2)
-    check(Fraction(23162, 10 ** 8) < chi2 < Fraction(23163, 10 ** 8), f"chi2 bracket {float(chi2):.3e}")
+    # (h2-h1)^2 = 1, so the chi-square of Theorem 5.2(3) is Echi/(hh*hh2^2)
+    # (the small-L formula check above uses h1*h2*h2);
+    # Echi/(hh*hh2) is hh2 times too large.
+    chi2 = Echi / (hh * hh2 * hh2)
+    check(Fraction(481, 10 ** 9) < chi2 < Fraction(482, 10 ** 9), f"chi2 bracket {float(chi2):.3e}")
     check(Echi >= vvar * L / (hh + 56 * L), "E delta^2/(h+delta) >= vL/(h+56L)")
     M = max(abs(Fraction(56 * u, 57)) / (hh2 * (hh + Fraction(56 * u, 57))) for u in V)
     check(Fraction(9389, 10 ** 6) < M < Fraction(9390, 10 ** 6), f"M bracket {float(M):.6f}")
@@ -287,8 +290,10 @@ def main() -> None:
     nsuff = 3 * LN2 / Clow
     Nlb = Fraction(1, 52500) * hh2 ** 4 * 3 / L
     Cratio = nsuff / Nlb
-    check(Cratio < 10, f"separation constant {float(Cratio):.3f} exceeds 10")
-    check(Cratio > 9, f"separation constant {float(Cratio):.3f} is below 9 (pin drift)")
+    check(Cratio < 4539, f"separation constant {float(Cratio):.3f} exceeds 4539")
+    check(Cratio > 4538, f"separation constant {float(Cratio):.3f} is below 4538 (pin drift)")
+    # u/t <= 3 for t >= 3 and k <= 16 branches (composition3-promise X2'(b));
+    # the 10/3 below is only a weaker (hence safe) factor.
     Chuniform = Fraction(10, 3) * LN2 * 4 * (2 + 280) * (1 + 56 * Fraction(5, 6)) / (vvar * Fraction(1, 52500))
     check(Chuniform < Fraction(13, 10) * 10 ** 8, "uniform constant exceeds 1.3e8")
     check(Chuniform > Fraction(12, 10) * 10 ** 8, "uniform constant below 1.2e8 (pin drift)")
