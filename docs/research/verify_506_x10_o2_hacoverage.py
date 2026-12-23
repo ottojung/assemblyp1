@@ -260,11 +260,12 @@ check("D a_I >= 3.7 at u=3", A_I >= F(37, 10))
 check("D a_I exact bracket", F(371, 100) <= A_I <= F(372, 100))
 check("D c_A pinned", F(1238, 1000) <= A_I / U <= F(1239, 1000))
 
-# geometric tail: sum_{d>=1} e^{-a d^2} <= e^{-a} sum_{j>=0} e^{-3 a j}
+# geometric tail: sum_{d>=1} e^{-a d^2} <= e^{-a} sum_{j>=0} e^{-3 a j};
+# there are two candidates h = h0 +- d, so the union tail is twice this
 EA = exp_upper_neg(A_I)
 TAIL = EA / (1 - exp_upper_neg(3 * A_I))
-check("D union tail <= 2^-u at u=3", TAIL <= F(1, 8))
-check("D union tail pinned", F(24, 1000) <= TAIL <= F(25, 1000))
+check("D two-sided union tail <= 2^-u at u=3", 2 * TAIL <= F(1, 8))
+check("D two-sided union tail pinned", F(48, 1000) <= 2 * TAIL <= F(50, 1000))
 
 # the same chain for a general u >= 3: c_A u with c_A = A_I/u
 C_A = A_I / U
@@ -272,29 +273,30 @@ for u in (3, 4, 5, 10, 100):
     a = C_A * u
     e = exp_upper_neg(a)
     tail = e / (1 - exp_upper_neg(3 * a))
-    check(f"D union tail u={u}", tail <= F(1, 2 ** u))
+    check(f"D two-sided union tail u={u}", 2 * tail <= F(1, 2 ** u))
 
 # Far region |h-h0| > h0/2:  chi^2 >= vL/(229 h0^2) and 2+M <= 338, so the
 # exponent is >= n vL/(229*4*338 h0^2) = n vL/(309608 h0^2).
 check("D far denominator", 229 * 4 * 338 == 309608)
-# The promise forces n >= C_A c_B u (6L/5)^4 / L; at that least n one has
-# Hcap = 6L/5 exactly, and Hcap e^{-exponent} is decreasing in n from there.
+# The promise forces n >= C_A c_B u (6L/5)^4 / L; h0 <= B <= Hcap and
+# Hcap^4 = nL/u, so the exponent is >= v u Z^2/309608 with Z = Hcap, which is
+# evaluated exactly at the least promise (no square roots: Z is an integer).
 N_MIN = CA * CB * U * F(6 * L0, 5) ** 4 / L0
 check("D minimal promise n bracket",
       F(5301) * U * L0 ** 3 <= N_MIN <= F(5302) * U * L0 ** 3)
-# Hcap^4 = nL/u at n = N_MIN, i.e. CA c_B (6L/5)^4; it is below 4096^4
-check("D cap below 4096 at minimal n", CA * CB * (F(6, 5) * L0) ** 4 < 4096 ** 4)
-C0_SQRT = V * (CA * CB * U) ** F(1, 2) / (F(309608) * L0 ** F(1, 2))
-FAR_EXP = C0_SQRT * N_MIN ** F(1, 2)
-check("D far exponent at minimal n large", FAR_EXP >= 700)
-check("D far exponent pinned", F(758) <= FAR_EXP <= F(759))
-# Hcap at the minimal n is below 2^12, and the exponent covers the count
+XCAP = N_MIN * L0 / U
+Z = 0
+while F(Z + 1) ** 4 <= XCAP:
+    Z += 1
+check("D cap at minimal n", Z == 3413 and Z < 4096)
+FAR_EXP = V * U * Z * Z / F(309608)
+check("D far exponent at minimal n large", FAR_EXP >= 6000)
+check("D far exponent pinned", F(6002) <= FAR_EXP <= F(6003))
 check("D far exponent covers the count", FAR_EXP >= 12 + U * F(7, 10))
-# the exponent is linear in u (slope FAR_EXP/3 > ln 2), the count is below 2^12
-check("D far exponent grows faster than the count",
-      FAR_EXP / 3 - F(7, 10) >= F(4))
-# the product (nL/u)^{1/4} e^{-c0 sqrt n} decreases for n > 1/(4 c0^2)
-check("D far product decreasing on the promise range", N_MIN > 1 / (4 * C0_SQRT ** 2))
+check("D near plus far total", 2 * TAIL + Z * exp_upper_neg(FAR_EXP) <= F(1, 8))
+# z e^{-v u z^2/309608} decreases once z^2 > 309608/(2 v u)
+check("D far product decreasing on the promise range",
+      F(Z * Z) > F(309608) / (2 * V * U))
 
 
 # --------------------------------------------------------------------------
@@ -370,10 +372,13 @@ check("F m=2 different second moment", m21 != m22)
 # --------------------------------------------------------------------------
 
 # Two-point LR test: both errors <= H^n, H <= exp(-chi^2/(4(2+M))).
-# At n = N* and chi^2 >= 2(1-2^{1-u})^2/N* (Lemma 5.3 + Cauchy-Schwarz),
-# n chi^2 >= 2(1-2^{1-u})^2; hence at n = C N* the exponent is
-# C * 2(1-2^{1-u})^2/(4(2+M)), and C = C_pair = 4(2+M) u ln2/(2(1-2^{1-u})^2)
-# makes it exactly u ln2 (both errors <= 2^-u).
+# At n = N* and chi^2 >= ln(1+4(1-2^{1-u})^2)/N* (Lemma 5.3 + Cauchy-Schwarz,
+# from (1+c)^{N*} - 1 >= 4 tv^2); the simplification
+# chi^2 >= 2(1-2^{1-u})^2/N* needs ln(1+4tv^2) >= 2tv^2, which holds at u = 3
+# and fails from u = 4 on.  With it, n chi^2 >= 2(1-2^{1-u})^2; hence at
+# n = C N* the exponent is C * 2(1-2^{1-u})^2/(4(2+M)), and
+# C = C_pair = 4(2+M) u ln2/(2(1-2^{1-u})^2) makes it u ln2 at u = 3 (both
+# errors <= 2^-u).
 LN2_HI = F(6931472, 10000000)
 for u in (3, 4, 5, 10, 100):
     tv = 1 - F(2, 2 ** u)

@@ -177,7 +177,8 @@ direction may be used), with `Z = q_b/q_a - 1` under `q_a`:
 `1 - H = E[(sqrt(1+Z)-1)^2/2]` and
 `(sqrt(1+Z)+1)^2 <= 2(2+Z) <= 2(2+M)` with `M = max |Z|`, so
 `H <= exp(-chi^2(q_a||q_b)/(4(2+M)))`. The A-line chi-square of
-[x10-o2-qeval-506.md](x10-o2-qeval-506.md) Theorem 5.2(3) gives
+[x10-o2-qeval-506.md](x10-o2-qeval-506.md) Theorem 5.2(3) gives (it is stated
+there for `h, h' > L` and holds at `b = L` by the same algebra)
 
 ```
 chi^2(q_a||q_b) = (b-a)^2/(a b^2) E_P[delta^2/(a+delta)]
@@ -198,22 +199,28 @@ exponent >= n v L d^2 / (109792 h0^4),   109792 = 292*4*282/3.
 
 Since `n >= C_A c_B h0^4 u/L`, the exponent is at least `a_I d^2` with
 `a_I >= c_A u`, `c_A = 2^27 v/(52500*109792) = 1.23839...`; at `u = 3`,
-`a_I = 3.71517...`. The verifier certifies `sum_{d>=1} exp(-c_A u d^2) <= 2^-u`
-for every `u >= 3` (at `u = 3` the sum is below `0.025`).
+`a_I = 3.71517...`. The verifier certifies
+`2 sum_{d>=1} exp(-c_A u d^2) <= 2^-u` for every `u >= 3` (at `u = 3` the
+two-sided sum is below `0.05`); the factor `2` is the two candidates
+`h = h0 +- d` at each distance `d`.
 
 *Region 2: `a > 2b`.* If `h > 2h0` then `chi^2 >= (h^2/4) vL/(h h0^2 (h+56L))
 >= 3vL/(292 h0^2)`; if `h < h0/2` then `chi^2 >= (h0^2/4) vL/(h0 h^2 (h0+56L))
 >= vL/(229 h0^2)`. In both cases `2+M <= 338`. Hence the exponent is at least
 `n v L/(309608 h0^2)`, `309608 = 229*4*338`. The number of such `h` is at most
-`Hcap`. At the least promise `n`, `h0 = 6L/5`, `Hcap < 4096` and the exponent is
-`758.857...`; both `Hcap` and the exponent scale so that `Hcap` is always
-covered: the exponent is linear in `u` with slope `> ln 2` and the count term
-`log2 Hcap` grows only like `(1/4)log2(nL/u)`, while `Hcap exp(-exponent)` is
-decreasing for `n > 1/(4 c0^2)` on the promise range (exact checks in the
-verifier). So this region contributes at most `2^-u` as well.
+`Hcap`. At the least promise `n`, `Hcap < 4096` and, since `h0 <= B <= Hcap`,
+the exponent is at least `v u Hcap^2/309608 = 6002.87...` at `L = 400`,
+`u = 3` (the value `758.857...` recorded for `h0 = 6L/5` is the exponent there
+divided by `L`, a valid but weaker lower bound). In terms of
+`z = Hcap = (nL/u)^{1/4}` the exponent is at least `v u z^2/309608`, and
+`z exp(-v u z^2/309608)` is decreasing for `z^2 > 309608/(2uv)`, which the
+promise range satisfies; at fixed `z` the exponent is linear in `u` with slope
+`v z^2/309608 > ln 2`. So this region contributes at most `2^-u` as well (in
+fact far less; exact checks in the verifier).
 
-Both regions together give `Pr[exists h != h0 : f_n(h) >= f_n(h0)] <= 2^-u`,
-and `argmax != h0` is contained in that event. `[]`
+Both regions together give `Pr[exists h != h0 : f_n(h) >= f_n(h0)] <= 2^-u`
+(each region is below `2^-u` at `u = 3` with margin, and the ratio to `2^-u`
+decreases in `u`), and `argmax != h0` is contained in that event. `[]`
 
 **Lemma 3.2 (the profile maximizer is `O(nL)`-computable up to exact
 comparison; proved here).** The histogram of `delta` over `n` reads is formed
@@ -279,7 +286,8 @@ and the entire A-line likelihood process has the same law under two truths
 with `|S| = m h` and exactly `m` occurrences of `C`, for some integer `m >= 1`.
 For `m = 1`, `S = A^{h-1}C` up to rotation.
 
-*Proof.* The cell law determines `E[n_c]` for every letter `c`, and
+*Proof.* The cell law determines `E[n_A]`, `E[n_C]` and `E[n_G]+E[n_T]`, and
+`K(a,G) = K(a,T)` for every `a` recovers the two separately from the sum;
 `E[n_c] = sum_i Pr[Y_i = c] = L (1/h) sum_x sum_i K(S_{x+i},c)
 = L (K f_S)_c` with `f_S = N_1(S)/|S|` (one line, no import); equality with
 `q_h` gives `K f_S = K f_h`, and `K` is invertible (qeval Theorem 2.2(1)),
@@ -348,8 +356,9 @@ separation (middle-band-certified-branch Lemma 5.3).
 **Computed exact (finite).** The companion verifier, `4048` checks: the closed
 form and the delta identity exhaustively at small `(L,h)`; the moments; the
 unimodality with rational logarithm intervals; the constant arithmetic
-(`c_A = 1.23839...`, `a_I = 3.71517...` at `u = 3`, the union tail `0.0247 <
-1/8`, the far-region exponent `758.857...`); the cap inequality; the cell
+(`c_A = 1.23839...`, `a_I = 3.71517...` at `u = 3`, the two-sided union tail
+`0.0494 < 1/8`, the far-region exponent `6002.87...` at the worst truth); the
+cap inequality; the cell
 statistics and the `m = 2` ambiguity; the pairwise/TV constants; semantic
 mutations.
 
@@ -382,10 +391,10 @@ point in any assertion; the total is pinned in the script):
   intervals (proved atanh remainder); the sign change agrees with the root of
   `g_n`.
 - **Block D.** The constant arithmetic of Theorem 3.1: the chi-square and
-  `M` denominators, `a_I` bracketed in `(3.71,3.72)` at `u = 3`, the union tail
-  in `[0.024,0.025]` and `<= 2^-u` for `u = 3,4,5,10,100`, the minimal promise
-  `n`, the cap below `4096`, the far-region exponent `758.857...` and its
-  monotonicity.
+  `M` denominators, `a_I` bracketed in `(3.71,3.72)` at `u = 3`, the two-sided
+  union tail in `[0.048,0.050]` and `<= 2^-u` for `u = 3,4,5,10,100`, the
+  minimal promise `n`, the cap `3413 < 4096`, the far-region exponent
+  `6002.87...` at the worst truth and its monotonicity.
 - **Block E.** `C_A c_B >= 1` (the cap inequality), pinned in `(2555,2557)`.
 - **Block F.** A-line sufficiency on `(n_A,n_C)`; the `1`-mer forcing lemma at
   `m = 1` and the `m = 2` conclusion (`{A,C}`-words with two `C`s); the `m = 2`
@@ -418,7 +427,7 @@ unaudited and proposes no label change.
   (Theorem 3.1; in particular on `H_A`). The proof splits the union over `h'`
   into `|h'-h0| <= h0/2`, where the exact A-line chi-square gives the exponent
   `a_I d^2` with `a_I >= 1.23839... u`, and the far region, whose count is
-  covered by an exponent of `758.857...` at the least promise `n`. Coverage is
+  covered by an exponent of `6002.87...` at the least promise `n`. Coverage is
   a boundary: a promise-certified branch is exactly one event `E` that is
   `2^-u`-likely on all of `H_A` and `2^-u`-unlikely on all of `C_506 \ H_A`
   (Proposition 4.2); the A-line sufficient statistic `(n_A,n_C)` is exactly
