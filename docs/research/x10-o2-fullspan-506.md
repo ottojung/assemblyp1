@@ -8,6 +8,15 @@ no milestone completion. **No full-read certificate is constructed;
 `(P-sound)` for a branch on `R2_open`, `(SUP')`, `X8'`, `O2` and milestone 2
 remain open.**
 
+Audit repairs R-O2FS-1/R-O2FS-2 (2026-12-23, audit branch
+`research/506-s50-o2fullspanaudit-20261223`): narrowed a dangling
+`O2/E13 gap-map entry` citation (no such entry exists in
+`m2-gap-map-506.md` at audit time) and narrowed Theorem 3.1(4) so the
+case split is explicitly a boundary for the named cases, not a claimed
+partition of all Def 2.2 scores; the exact-window obstruction is stated
+only for the named exact-window member `F_L`. No mathematical claim was
+strengthened; O2/E13 remains OPEN.
+
 This note answers the post-o2-eval packet for O2/E13 by delivering **option
 (2) in a precise boundary form** (and the option-(1) boundary lemma): it names
 an explicit `R2_open` subclass/family, defines a precise full-span-L soft
@@ -23,8 +32,9 @@ It builds only on repaired/audited forms of
 [x10-o2-eval-506-review.md](x10-o2-eval-506-review.md) (R-O2EV-1),
 [r2-open-506.md](r2-open-506.md) / [r2-open-audit-506.md](r2-open-audit-506.md),
 [r2-full-506.md](r2-full-506.md) / [r2-full-audit-506.md](r2-full-audit-506.md),
-[r2-mass-506.md](r2-mass-506.md), and the O2/E13 entry of
-[m2-gap-map-506.md](m2-gap-map-506.md).
+and [r2-mass-506.md](r2-mass-506.md). (The packet frames this as O2/E13 in
+the #506 X8'/R2_open context; `m2-gap-map-506.md` contains no O2/E13 entry
+at audit time, so no gap-map entry is cited as evidence.)
 
 Controlling scope: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
 (owner directive 2026-12-08; issue #506; milestone 2; exactly `epsilon = 1/20`;
@@ -161,28 +171,28 @@ O(L)-amortized (x10-o2-eval Lemma 2.3).
    `u=3`) and requires `>=1.1 x 10^11` reads at `L=400, u=3` against `880000`
    sufficient unrestrictedly (imported audited r2-full Thm 4.1).
 
-4. **(Realizability boundary).** Consequently, within the union
-   `C_pf^{<=L-1} union C_hardhit union C_fullspan` (profile-factorizing
-   span-`<=L-1`, exact-window hard-hit, full-span non-factorizing soft
-   surrogates), no member is simultaneously (i) proved O(L)-amortized in the
-   sense of Definition 2.3 and (ii) proved to separate `R2_open^{pair}(L)` at
-   budget `C N*` under the scope lock: class (i) fails candidate separation by
-   (2), class (ii) fails the information/Upoly threshold by (3), and class
-   (iii) contains the information-sufficient true LLR but has no proved
-   O(L)-amortized evaluator here (only the naive `O(h_g L)` evaluator is
-   established).
+4. **(Realizability boundary, named cases).** Consider the following named
+   cases inside the Def 2.2 class: (a) profile-factorizing span-`<=L-1`
+   scores; (b) the exact-window hard-hit member `F_L(g,Y)=1[Y in A_g]`
+   (the exact-window kind of r2-full Def 4.1); (c) full-span non-factorizing
+   soft surrogates, including the true LLR `ell`. No member of these named
+   cases is simultaneously (i) proved O(L)-amortized in the sense of
+   Definition 2.3 and (ii) proved to separate `R2_open^{pair}(L)` at budget
+   `C N*` under the scope lock: case (a) fails candidate separation by (2);
+   case (b) is O(L)-amortized but fails the information/Upoly threshold by
+   (3); case (c) contains the information-sufficient true LLR but has no
+   proved O(L)-amortized evaluator here (only the naive `O(h_g L)` evaluator
+   is established).
 
 *Proof.* (1) The formula is the definition of `q_g`; separability is by the
 product-kernel coordinates. Information-bearing is r2-full Thm 2.1/2.2.
 Naive cost is `h_g` windows times `L` coordinates. (2) By imported r2-mass
 Theorem 4.2, `M_k(S)=M_k(T)` for `k<=L-1`; profile-factorization means the
 score is a function of `M_k(g)` and `Y`, hence equal on `S,T` for the same
-`Y`. (3) is imported r2-full Theorem 4.1 / Corollary 3.3. (4) is the
-case split: any separable window-sum/LLR-surrogate evaluator considered here
-is either profile-factorizing through some `M_k`, `k<=L-1`, or it uses span-`L`
-exact-hit information, or it uses full-span soft non-factorizing information.
-The three cases are covered by (2),(3),(1) respectively. This is a class
-boundary, not a claim that no other O(nL) algorithm exists. `[]`
+`Y`. (3) is imported r2-full Theorem 4.1 / Corollary 3.3 for the exact-window
+kind `F_L`. (4) combines (2),(3),(1) for the named cases (a)-(c). This is a
+class boundary for these named cases, not a partition of all Def 2.2 scores
+and not a claim that no other O(nL) algorithm exists. `[]`
 
 **Remark 3.2 (what would close this boundary).** A decisive positive step is an
 explicit full-span non-factorizing soft score `S(g,Y)` together with a proved
