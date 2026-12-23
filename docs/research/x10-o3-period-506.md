@@ -8,7 +8,8 @@ completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3period-20261221`, based on `origin/optimal-noisy`
-(`a8d51802`). The exact verifier is
+(`a8d51802`); reconciled on
+`origin/research/506-s50-o3period-20261223` (`4fb15dd2`). The exact verifier is
 [verify_506_x10_o3_period.py](verify_506_x10_o3_period.py); the independent
 audit verifier is
 [verify_506_x10_o3_period_audit.py](verify_506_x10_o3_period_audit.py).
@@ -321,9 +322,12 @@ instance form, audited). In Lemma E-ID-BAND:
   `phi_{x+...} = -Delta_{G-k+u+k-rho} = -Delta(u)` in both (again
   `G = rho (mod q)`; audit repair R-O3PR-2);
 - the `Delta` boundary is `sum_j Delta_j (e_{s+j} - e_{G-s-q+j})
-  = sum_j Delta_j (F(s+j) - F(rho-s+j))`: `s+j < G-k` and
-  `G-s-q+j < G-k` because `j < q <= s+q-k` (this is where `s >= k` enters),
-  and `G-s-q+j = rho-s+j (mod q)`. `[]`
+  = sum_j Delta_j (F(s+j) - F(rho-s+j))`: `s+j < G-k` because `j < q` and
+  `G >= s+q+k` (the stated limit side condition), and `G-s-q+j < G-k`
+  because `j < q <= s+q-k` (equivalently `s >= k`, which is where that index
+  uses the threshold), and `G-s-q+j = rho-s+j (mod q)`. (Audit R-O3PD-2:
+  side-condition wording only; the inequalities and conclusion are
+  unchanged.) `[]`
 
 The identity is a form identity of degree `<= 2`; Block B checks it at every
 basis point for `q <= 9`, every `rho`, every `k < q`, every `s in [k,3q]`
@@ -668,7 +672,9 @@ non-vanishing argument at `k` itself, since LIMIT-REDUCTION cannot reach it;
 Theorem TAIL-LOCUS reduces `LIMIT-Z` to the reverse inclusion on the prefix `s < k`,
 which would prove the full limit zero set. (iii) Only then `c = 3`.
 
-**Branch and commit.** `research/506-s50-o3period-20261221`, based on
-`origin/optimal-noisy` (`a8d51802`); this note, its verifier and the O3
-gap-map update are committed there (signed commit, `Co-authored-by` per
-AGENTS.md).
+**Branch and commit.** Original packet on
+`research/506-s50-o3period-20261221`, based on `origin/optimal-noisy`
+(`a8d51802`); reconciled on `origin/research/506-s50-o3period-20261223`
+(`4fb15dd2`). This independent audit (R-O3PD-1..2) is committed on
+`research/506-s50-o3periodaudit-20261223` (signed commit, `Co-authored-by`
+per AGENTS.md).
