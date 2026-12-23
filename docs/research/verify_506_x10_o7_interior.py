@@ -189,9 +189,11 @@ def pin_data(h):
 
 
 def chernoff_exponent(h, n, L):
+    # Z_i in [0, L-1] has mean (L-1) p; scaling to [0,1] gives the exponent
+    # n p (z-1)^2/(2z), with no extra (L-1) factor (R-O7IN-1).
     Pg, Px, a = pin_data(h)
     z = a / Px
-    return (n * (L - 1)) * Px * (z - 1) ** 2 / (2 * z)
+    return n * Px * (z - 1) ** 2 / (2 * z)
 
 
 def block_D():
@@ -201,7 +203,7 @@ def block_D():
     Pg, Px, a = pin_data(h)
     check(a > Px, "a > p at the pin")
     E = chernoff_exponent(h, n, L)
-    check(E >= 10 ** 20, "Chernoff exponent >= 10^20")
+    check(E >= 10 ** 16, "Chernoff exponent >= 10^16")
     check(F(n, 2928000) >= 105, "completeness exponent >= 105")
     # X5(2): N* >= c_B B^4 t/L, c_B = 1/52500, B = h, t = 3 at delta = 1/8
     check(F(n) * 52500 * L / (3 * h ** 4) == 70000 * L * (h + 3), "exact budget ratio")
@@ -276,15 +278,17 @@ def block_F():
         Pg = pair_marginal(g, 0, 1)
         check(Px[G, C] - Pg[G, C] == -F(196, 225 * h), "h=L gap %d" % h)
     L = 19362
-    n = 128 * L ** 5
+    # the Corollary 6 budget n = 2^20 L (t+2), t = 3, at the pin and at
+    # every L in [59, 1200] (R-O7IN-4: the pin used to be at n = 128 L^5,
+    # which is not the corollary's sample size)
+    n = 2 ** 20 * L * 5
     Pg, Px, a = pin_data(L)
     check(a > Px, "h=L a > p at the pin")
     E = chernoff_exponent(L, n, L)
-    check(E >= 10 ** 20, "h=L Chernoff exponent >= 10^20")
+    check(E >= 10 ** 5, "h=L Chernoff exponent >= 10^5")
     check(F(n, 2928000) >= 105, "h=L completeness exponent >= 105")
     # X5(4): N* >= c_= L(t + ln L), c_= = 10^-8, t = 3, ln L <= L - 1
-    check(128 * 10 ** 8 * L ** 4 >= 3 + (L - 1), "n >= N* via X5(4)")
-    # the Corollary 6 budget n = 2^20 L (t+2), t = 3, at every L in [59, 1200]
+    check(2 ** 20 * 5 * 10 ** 8 >= 3 + (L - 1), "n >= N* via X5(4)")
     for L0 in range(59, 1201):
         n0 = 2 ** 20 * L0 * 5
         check(chernoff_exponent(L0, n0, L0) >= F(95 * 3, 4),

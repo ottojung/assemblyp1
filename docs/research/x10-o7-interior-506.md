@@ -18,8 +18,9 @@ orientation-odd statistic can separate the reversal family at `C N*` at the
 adjacent-pair aggregate `V_ord` - the concrete interior-coordinate candidate
 with both an orientation-odd part `N - N^T` and an orientation-even part
 `N + N^T` - separates the antipodal pair at the benchmark budget `C_0 N*`
-(both errors at most `2^-95`), for every even `h <= 59471`, although every
-endpoint-based statistic is blind on the same pair (Theorem 2); (3) at ZC
+for every even `h <= 59471` (both errors at most `2^-95` at the pinned
+`h = 38722`), although every endpoint-based statistic is blind on the same
+pair (Theorem 2); (3) at ZC
 every ordered `r`-mer feature with `r <= L-1` has zero mean difference, so the
 whole interior aggregate is mean-blind there and ZC still forces an endpoint
 component (Theorem 4); (4) the conjunction `V_ord and V_end` is
@@ -104,10 +105,10 @@ is `h` even, `L = h/2+1`, `B = h`.
    and `L = h/2+1`, at `n = C_0 4h^4(h+3)`, `C_0 >= 1` (so `n >= C_0 N*(h,L,1/8)`
    by `X5(2)`),
    `Pr_{g_h}[V_ord accepts] >= 1 - 32 exp(-n/2928000)` and
-   `Pr_{x_h}[V_ord accepts] <= exp(-E)`, `E = n(L-1) p (z-1)^2/(2z)`,
+   `Pr_{x_h}[V_ord accepts] <= exp(-E)`, `E = n p (z-1)^2/(2z)`,
    `p = P^{(2)}_{x}(G,C) = P^{(2)}_g(G,C) - 196/(225h)`,
    `z = (19/20) P^{(2)}_g(G,C)/p`. At the pinned `h = 38722` (`L = 19362`),
-   `E >= 10^20` and `32 exp(-n/2928000) <= 2^-95`, so both errors are at most
+   `E >= 10^16` and `32 exp(-n/2928000) <= 2^-95`, so both errors are at most
    `2^-95`. The condition `(19/20)P_g > p` is exactly `h < 59472`: it holds at
    `h = 59471`, is an equality at `h = 59472`, and fails at `h = 59473`.
    Meanwhile the endpoint marginal is symmetric at the same instance
@@ -122,8 +123,11 @@ is `h` even, `L = h/2+1`, `B = h`.
    2). The threshold is exactly `r = 2`. Moreover for every sample
    `N_{ab}(rev Y) = N_{ba}(Y)`, so the orientation-even part `N + N^T` has the
    same law under `x` and under any rotation of `rev(x)`, and the
-   orientation-odd part `N - N^T` changes sign in law and mean; all
-   separating power of `V_ord` on the reversal family is in `N - N^T`.
+   orientation-odd part `N - N^T` changes sign in law and mean; hence no
+   function of the even part alone separates the family, and any separation
+   by a function of `N` uses the odd part (R-O7IN-5: this is the precise
+   statement, not "all separating power is in `N - N^T`" for a joint
+   function of both parts).
 
 4. **Theorem 4 (ZC interior mean-blindness; proved here).** For the ZC pair
    `S = A^{L+5}C`, `g = A^{L+12} C A^{L-2} C` and
@@ -218,19 +222,21 @@ letter occurrences over windows (each position lies in exactly `L` windows)
 gives `L #C(y) = L #C(x) = L`, so `#C(y) = 1`; likewise `#G(y) = 1`. The
 number of windows containing both letters is determined by the multiset:
 for two positions at cyclic distance `d`, it is
-`max(0,L-d) + max(0,L-(h-d))`. For `h = 2L-2` this equals `L-1` exactly at
-`d = 1` (it is `L-d` for `2 <= d <= L-2`, `2` for `L-1 <= d <= L+1`, and
-smaller further away), and `x` has its two letters adjacent, so `y` has them
-adjacent too: `y` is a rotation of `A^{h-2}CG` or of `A^{h-2}GC`. The
-orientation is read off the multiset: the `L-1` windows of `x` containing
-both letters are `A^s C G A^{L-2-s}`, `0 <= s <= L-2`, each containing the
-substring `CG`, while those of `A^{h-2}GC` are `A^s G C A^{L-2-s}`, each
-containing `GC` and none containing `CG`; the two multisets are disjoint,
-and the remaining windows (`A^L` with multiplicity `h/2-2`, the `C`-only
-window `A^{L-1}C` and the `G`-only window `G A^{L-1}`) coincide. So
-`D_L(y) = D_L(x)` forces the `CG` orientation, i.e. `y` is a rotation of
-`x`. The same argument with `g` (whose windows are the reverses) gives its
-fibre.
+`max(0,L-d) + max(0,L-(h-d))`. For `h = 2L-2` and `L >= 4` this equals
+`L-1` only at cyclic distance `1`, i.e. `d in {1, h-1}` (for `2 <= d <= L-2`
+it is `L-d`, at `d = L-1` and `d = L` it is `2`, and for the remaining `d`
+the value is smaller or is the symmetric distance), and `x` has its two
+letters adjacent, so `y` has them adjacent too: `y` is a rotation of
+`A^{h-2}CG` or of `A^{h-2}GC`. The orientation is read off the multiset: the
+`L-1` windows of `x` containing both letters are `A^s C G A^{L-2-s}`,
+`0 <= s <= L-2`, each containing the substring `CG`, while those of
+`A^{h-2}GC` are `A^s G C A^{L-2-s}`, each containing `GC` and none
+containing `CG`; the two multisets are disjoint and `x` has `L-1` windows
+of the first kind, so `D_L(y) = D_L(x)` forces the `CG` orientation, i.e.
+`y` is a rotation of `x`. (The remaining windows need not coincide - for
+`A^{h-2}GC` the `C`-only window is `C A^{L-1}`, not `A^{L-1}C` - but they
+are not needed; R-O7IN-3.) The same argument with `g` (whose windows are the
+reverses) gives its fibre.
 
 Non-rotation: rotations of `x` have `C` immediately followed by `G`; `g` has
 `G` immediately followed by `C` and no `CG`, so `g` is not a rotation of `x`.
@@ -311,14 +317,14 @@ Under `x` the mean is `p < a` for `h <= 59471`: by Lemma 2,
 `h < 59472` (the verifier pins the sign at `59471`, the exact equality at
 `59472` and the failure at `59473`). The multiplicative Chernoff bound for
 the per-read sums `Z_i in [0,L-1]` with mean `(L-1)p` at threshold
-`(L-1)a = (1+eta)(L-1)p`, `eta = z-1`, gives
-`exp(-n(L-1)p (z ln z - z + 1)) <= exp(-n(L-1) p (z-1)^2/(2z))` since
-`ln z >= 2(z-1)/(z+1)`.
+`(L-1)a = (1+eta)(L-1)p`, `eta = z-1`, applied to `Z_i/(L-1) in [0,1]`,
+gives `exp(-n p (z ln z - z + 1)) <= exp(-n p (z-1)^2/(2z))` since
+`ln z >= 2(z-1)/(z+1)`. (The factor `(L-1)` cancels: the exponent of a
+`[0,L-1]`-valued sum is the `[0,1]` exponent, not `(L-1)` times it -
+R-O7IN-1.)
 
 Pins: exact rational comparisons in the verifier; `2^-95` via
 `E >= 95 ln 2` and `ln 2 <= 3/4` (`e^{3/4} >= 1+3/4+9/32 > 2`). `[]`
-
-Hmm, the exact boundary statement: `a > p` iff `h < 59472` (computed exact; equality at 59472). Let me not display a wrong fraction; I'll write "iff `h < 59472`" and give the exact identity in the verifier.
 
 **Remark 2.1 (contrast with the endpoint obstruction at the same pair).** At
 the same instances the endpoint marginal is symmetric and equal for `x` and
@@ -453,7 +459,7 @@ other than `1/20` is considered.
   `196/(225h)` in both signs, the closed forms, the mass range, the
   normalisation, and the contrast (equal endpoint marginals, different
   adjacent-pair marginals).
-- `[D]` the pinned instance `h = 38722`: `a > p`, `E >= 10^20`, the
+- `[D]` the pinned instance `h = 38722`: `a > p`, `E >= 10^16`, the
   completeness exponent `>= 105`, the exact budget ratio `70000 L (h+3)`, and
   the exact boundary (`a > p` at `59471`, equality at `59472`, failure at
   `59473`).
@@ -488,9 +494,10 @@ class, or a sharp quantitative boundary at the `B = L` scale - at exactly
 distinct classes for every even `h` (Theorem 1), extending the verified
 instances `h = 6, 8`. (ii) The ordered adjacent-pair aggregate `V_ord` -
 interior coordinates, odd part `N-N^T`, even part `N+N^T` - separates the
-antipodal pair at `C_0 N*` with both errors at most `2^-95`, for every even
-`h <= 59471` with the exact boundary `h = 59472`, while endpoint statistics
-are blind there (Theorem 2, Remark 2.1). (iii) The `r`-threshold is exactly
+antipodal pair at `C_0 N*` for every even `h <= 59471` with the exact
+boundary `h = 59472` (both errors at most `2^-95` at the pinned
+`h = 38722`), while endpoint statistics are blind there (Theorem 2,
+Remark 2.1). (iii) The `r`-threshold is exactly
 `r = 2`, and the even part is reversal-blind (Theorem 3). (iv) At ZC every
 ordered `r`-mer feature with `r <= L-1` is mean-blind (Theorem 4), so ZC
 forces an endpoint component; the conjunction `V_ord and V_end` is
