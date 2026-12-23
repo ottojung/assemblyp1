@@ -224,7 +224,12 @@ def block_A():
     ck_eq(G2("A", "A") + 2 * G3("A", "A", "A"), 2 * A_MEAN, "2a = G2(AA) + 2G3(AAA)")
     ck_eq(Vp_formula(9), (Sf_formula(9) + V_exact(9)) / 2, "V' = (S_f+V)/2 at L=9")
     ck_eq(Vp_formula(10), (Sf_formula(10) + V_exact(10)) / 2, "V' = (S_f+V)/2 at L=10")
-    ck_eq(C0, F(195452779741184, 12825 ** 2), "c0 has denominator 12825^2")
+    ck_eq(C0, -3 * G2("A", "A")
+          + G2("A", "C") + G2("C", "G") + G2("G", "A")
+          - 8 * G3("A", "A", "A")
+          + 2 * (G3("A", "A", "C") + G3("A", "C", "G")
+                 + G3("C", "G", "A") + G3("G", "A", "A")),
+          "c0 from the local coefficients")
     ck(KAPPA > 2 * A_MEAN, "kappa > 2a")
 
 
@@ -312,7 +317,7 @@ def partition_variance(L):
         for j in b:
             tot += G2(x[j], x[(j + 1) % L])
             for k in b:
-                if k < j and j - k <= 2:
+                if k < j and j - k == 1:
                     tot += 2 * G3(x[k], x[(k + 1) % L], x[(k + 2) % L])
     return tot
 
@@ -363,7 +368,9 @@ def block_D():
     # sum_k v_k (2t)^2/(2(1-2t m_k R0/3)) <= V t^2/(1-bt) when sum v_k = V
     # and m_k R0 <= M.  Checked on the actual partition at sample t.
     for L in (8, 9, 30, 31, 6498):
-        t = F(1, 100 * L)
+        # t inside the mgf range |t| < 1/beta (Lemma 3.3); at t = 1/40000 the
+        # block of size 5 makes 4 t m R0/3 = beta t saturate.
+        t = F(1, 40000)
         b = B_PARAM
         blocks = partition(L)
         V = partition_variance(L)
@@ -399,7 +406,7 @@ def partition_block_variance(L, blk):
     for j in blk:
         tot += G2(x[j], x[(j + 1) % L])
         for k in blk:
-            if k < j and j - k <= 2:
+            if k < j and j - k == 1:
                 tot += 2 * G3(x[k], x[(k + 1) % L], x[(k + 2) % L])
     return tot
 
@@ -421,9 +428,9 @@ def block_E():
         ck(g_lb(L) * L < A_MEAN, f"L g_L < a at L={L}")
     ck(A_MEAN * A_MEAN / KAPPA > A_MEAN / 3, "limit a^2/kappa > a/3")
     for L in (10000, 100000, 1000000):
-        u = 2 * A_MEAN * 4 * R0 / C_formula(L)
+        u = 2 * A_MEAN * B_PARAM / C_formula(L)
         bound = 16 * A_MEAN * A_MEAN * L / (C_formula(L) * (4 + u) ** 2)
-        ck(bound >= 700, f"liminf lower bound >= 700 at L={L}")
+        ck(bound >= 587, f"liminf lower bound >= 587 at L={L}")
 
 
 # ---------------------------------------------------------------- [F] antipodal
@@ -473,11 +480,11 @@ def block_F():
         for k in range(0, 16):
             ck(F(1, factorial(2 * k)) <= F(1, 2 ** k * factorial(k)),
                f"cosh coefficient k={k}")
-    c_crude = 9 * A_MEAN * A_MEAN / (16 * R0 * R0)
-    ck(c_crude > F(1, 4), "crude antipodal constant > 1/4")
-    c_cond = 9 * A_MEAN * A_MEAN / (16 * KAPPA)
-    ck(c_cond > A_MEAN / 4, "conditional antipodal constant > a/4")
-    ck(c_cond < A_MEAN / 2, "conditional antipodal constant < a/2")
+    c_crude = A_MEAN * A_MEAN / (4 * R0 * R0)
+    ck(c_crude < F(1, 4), "range-bound antipodal constant below 1/4")
+    c_cond = A_MEAN * A_MEAN / (4 * KAPPA)
+    ck(c_cond > F(1, 4), "conditional antipodal constant > 1/4")
+    ck(c_cond < A_MEAN / 4, "conditional antipodal constant < a/4")
 
 
 # ---------------------------------------------------------------- mutation mode

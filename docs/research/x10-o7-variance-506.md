@@ -128,10 +128,11 @@ Lemma 2.1). With `t(u,v) = 57^{-[u=A]-[v=A]+[u=C]+[v=G]}`,
    audited, o7interior Theorem 1): for `h = 6..30`, `E_i[z]` is `a` for exactly
    `h/2` rotations and `0` for the other `h/2`, and
    `min_i Var_i[z] = 2aL`, `max_i Var_i[z] = 2aL + c_0`. With the explicit
-   hypothesis `max_i Var_i[z] <= V(L)` (verified finite, not proved for all
-   `h`), the same argument gives `KL(q_x||q_g) >= c_anti/L` with
-   `c_anti` approaching `a^2/(4 kappa) = 347.04...`. The all-`h` variance bound
-   is **not** proved here.
+   hypothesis `max_i sum_k Var_i(B_k) <= kappa L + lambda` (H-bvar; verified
+   finite for `h = 6..30`, tight at `h = 30`, not proved for all `h`), the
+   same argument gives `KL(q_x||q_g) >= c_anti/L` with
+   `c_anti` approaching `a^2/(4 kappa) = 347.04...`. The all-`h` block-variance
+   bound is **not** proved here.
 
 8. **Not done.** No shared `(P-sound)` certificate, no `B`-scaled separation
    lemma uniform over truths and candidates, no general lower bound on `N*`,
@@ -254,10 +255,11 @@ with `|X_k| <= b` and `v_k = E X_k^2`, `v = sum v_k`, and `|s| b < 3`:*
 log E exp(s sum X_k) <= (v/b^2)(e^{sb} - 1 - sb) <= v s^2/(2(1 - |s|b/3)) .
 ```
 (Imported standard: Bennett's inequality. The second step is
-`e^u - 1 - u <= u^2/(2(1-|u|/3))`, proved coefficientwise from
+`e^u - 1 - u <= u^2/(2(1-|u|/3))` for `u >= 0`; for `u < 0` use
+`e^u - 1 - u <= e^{|u|} - 1 - |u|`. It follows coefficientwise from
 `e^u - 1 - u = sum_{k>=2} u^k/k!` and
-`1/(m+2)! <= (1/2)3^{-m}`, which holds for every `m` because
-`(2k)! = 2^k k! (2k-1)!!`.)
+`1/(m+2)! <= (1/2)3^{-m}`, which holds for every `m >= 0` by induction from
+the equality at `m = 0` and the ratio `(m+3)/3 >= 1`.)
 
 **Lemma 3.3 (mgf bound; proved here).** *For every `L >= 8` and every real
 `t` with `|t| < 1/beta`,*
@@ -341,9 +343,10 @@ exact cancellation giving only the two values is not analysed here beyond
 the finite check.)
 
 **Proposition 5.2 (conditional; proved here).** *Assume, for every even `h`,
-that `Var_i[z] <= C` for every rotation `i` (H-var) and that `E_i[z]` is `a`
-for exactly `h/2` rotations and `0` for the other `h/2` (H-mean). Then for the
-antipodal pair*
+that `sum_k Var_i(B_k) <= C` for every rotation `i` (H-bvar) - the block
+variance sum of the partition of Lemma 3.1, not the total variance - and
+that `E_i[z]` is `a` for exactly `h/2` rotations and `0` for the other `h/2`
+(H-mean). Then for the antipodal pair*
 ```
 KL(q_x||q_g) >= sup_{0<=t<1/beta} [a t - log cosh(a t/2) - C t^2/(1-beta t)] ,
 ```
@@ -351,17 +354,26 @@ KL(q_x||q_g) >= sup_{0<=t<1/beta} [a t - log cosh(a t/2) - C t^2/(1-beta t)] ,
 gives `c_anti` approaching `a^2/(4 kappa) = 347.04...`.*
 
 *Proof.* `E_x[z] = a/2` and `E_g[z] = -a/2`, and `E_i[z]` is `a` or `0`, so
-`E_i[z] - a/2 = +-a/2`. Averaging `E_i e^{-t(z-E_iz)} <= e^{C t^2/(1-beta t)}`
-over `i` and using `(1/h)sum_i e^{t(E_iz-a/2)} = cosh(at/2)`:
+`E_i[z] - a/2 = +-a/2`. The block argument of Lemma 3.3 under `P_i` (the
+blocks are consecutive read positions, so the same-class independence is the
+one of Lemma 3.1 and the range bound is unchanged) gives
+`E_i e^{-t(z-E_iz)} <= e^{C_i t^2/(1-beta t)}` with `C_i = sum_k Var_i(B_k)`,
+which is at most `e^{C t^2/(1-beta t)}` by (H-bvar). Averaging over `i` and
+using `(1/h)sum_i e^{t(E_iz-a/2)} = cosh(at/2)`:
 `log E_x e^{-t(z-a/2)} <= log cosh(at/2) + C t^2/(1-beta t)`. With
 `f = t(z+a)`: `E_x f = 3at/2` and `log E_g e^f = log E_x e^{-t(z-a)} <=
-at/2 + log cosh(at/2) + C t^2/(1-beta t)`. Subtract. The quadratic bound
+at/2 + log cosh(at/2) + C t^2/(1-beta t)` (the `+at` from `e^{tz+at}` and
+the `-at/2` from `e^{-t(z-a/2)}e^{-at/2}` leave `+at/2`). Subtract. The quadratic bound
 uses `log cosh(w) <= w^2/2` and optimizes `a t - (C + a^2/8)t^2`. `.`
 
-(H-var) and (H-mean) are verified finite for `h = 6..30` but not proved for
-all even `h`; without them the range bound `Var_i[z] <= L R_0^2` only gives a
-constant below `1/4`. This is the sharpest honest antipodal statement of this
-packet.
+(H-bvar) and (H-mean) are verified finite for `h = 6..30` but not proved for
+all even `h`; (H-bvar) is tight at `h = 30` (some rotation reaches exactly
+`kappa L + lambda`). It is strictly stronger than the total-variance bound
+`Var_i[z] <= C`: the covariances between blocks of different classes can be
+negative, and the verifier records rotations with
+`sum_k Var_i(B_k) > Var_i[z]`. Without them the range bound
+`Var_i[z] <= L R_0^2` only gives a constant below `1/4`. This is the sharpest
+honest antipodal statement of this packet.
 
 ## 6. ZC, Definition P/V, benchmark budget
 
@@ -438,12 +450,12 @@ Explicitly `c >= a/8 = 353.457...` for all `L >= 8000`, `c >= a/4 =
 against the audited `1/4` (factor `5552.7...` at the limit). For the
 antipodal family, `E_i[z]` is `a` or `0` (half each) and `Var_i[z]` lies in
 `[2aL, 2aL+c_0]` for `h = 6..30` (verified finite); conditionally on the
-all-`h` variance bound the same argument gives `c_anti -> a^2/(4kappa) =
-347.04...`. The exact limit and the all-`h` variance bound stay open.
+all-`h` block-variance bound the same argument gives `c_anti -> a^2/(4kappa) =
+347.04...`. The exact limit and the all-`h` block-variance bound stay open.
 
 **Epistemic class.** Proved here: Lemma 2.1, Lemma 2.2, Lemma 3.1, Lemma 3.2
 (second step), Lemma 3.3, Theorem 4.1, Corollary 4.2, Proposition 5.2
-(conditional on (H-var)). Imported audited: `B = L` membership and
+(conditional on (H-bvar)). Imported audited: `B = L` membership and
 pair-class ratio (o7combined), `a` and the upper bound
 `KL <= 1.06 x 10^16/L` (o7combined), the old `KL >= 1/(4L)`
 (o7klbound), antipodal membership (o7interior), `C_BL`/`(X5)(4)`
@@ -451,11 +463,11 @@ pair-class ratio (o7combined), `a` and the upper bound
 Donsker-Varadhan. Verified finite: the antipodal facts at `h = 6..30`, the
 partition and multisets at pinned `L`, brute-force variances at `L = 4..6`.
 Computed exact: `c_0`, `kappa`, `lambda`, `beta`, the pins. Open:
-(H-var) for all `h`, the exact limit, O7/E27.
+(H-bvar) for all `h`, the exact limit, O7/E27.
 
 **Assumptions.** The scope lock of issue #506 milestone 2 at exactly
 `epsilon = 1/20`; Definition P/V; the repaired forms of the cited notes; no
-new axiom/sorry/admit. (H-var) is an explicit hypothesis of Proposition 5.2,
+new axiom/sorry/admit. (H-bvar) is an explicit hypothesis of Proposition 5.2,
 not assumed silently.
 
 **Evidence.** This note; [verify_506_x10_o7_variance.py](
