@@ -493,6 +493,8 @@ and `[0.9717,0.9932]` — it does not drop below `1/8` (see the O7 entry and
 [x10-o7-berry-506.md](x10-o7-berry-506.md) §0). `(M0)` and `(6.1)` at `L = 20000`
 stay OPEN; no uniform-in-`L` statement is proved.
 
+Further delimitation of E27 (2026-12-23, `o7widthl` packet; the label stays OPEN): the fixed-finite-order FO-R/Span-R blindness mechanism does not extend to width-`L`/full-profile checks, because `K` is invertible (`q_x` determines `D_L(x)`, imported audited) and `C_506` is singleton-fibre, so distinct same-length in-class candidates have different read laws; order-growing union-bounded checks with `R(L) <= floor(L/8)` remain FO-R-blind for large `L`. A width-`L`/order-growing shared `(P-sound)` self-check therefore still needs a proved `B`-scaled statistical separation lemma uniform in `B,L,delta` at budget `C N*` (not profile-collision avoidance). (x10-o7-widthl-506.md §0.)
+
 ## 3. Open leaves
 
 Each leaf is a node labelled OPEN (or CONDITIONAL) in §2, except O6,
