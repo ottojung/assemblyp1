@@ -201,20 +201,23 @@ check(trunc(MU, 18) == "0.007721520502662556",
       "[U] mu* display 0.0077215205026625565")
 
 # the 16-offset union bound sum_j prod_j is only an upper bound: the windows
-# overlap and agree on their overlaps, so the sum over-counts.
+# overlap and agree on their overlaps, so the sum over-counts.  The term for
+# offset j is the probability of M_j = {read[c+u] = Z[u] : u in [-j, 15-j]}.
 def prods(d):
     out = []
     for j in range(16):
         pr = Fraction(1)
-        for s in range(16):
-            pr *= K(Z(d - j + s), Z(s))
+        for u in range(-j, 16 - j):
+            pr *= K(Z(d + u), Z(u))
         out.append(pr)
     return out
 
 
-check(sum(prods(100)) == 16 * MU,
-      "[U] union bound sum_j prod_j = 16 mu* at c = 100")
 check(max(prods(100)) == MU, "[U] max_j prod_j at c = 100 is mu*")
+check(prods(100)[0] == MU and prods(100)[1] == MU,
+      "[U] the offsets j = 0, 1 attain mu*")
+check(sum(prods(100)) < 16 * MU,
+      "[U] union bound sum_j prod_j < 16 mu* at c = 100")
 check(P100 < sum(prods(100)), "[U] the union bound is strict at c = 100")
 
 vals = [(run_prob(qvec(d)), d) for d in range(1, L)]

@@ -45,7 +45,7 @@ No unaudited statement is used as a premise. The audited displays are used at th
 
 ## 2. The union over the anchor offsets (repair of R-O5MB-1)
 
-Let `D` be a set of origins whose hit windows are fixed to a realised value `W(D) = union_{d in D} W(d)` (with each `W(d)` carrying the letters of a hit at `d`). For `c` and `u in [-15,15]` put
+Let `D` be a set of origins whose hit windows are fixed to a realised value `W(D) = union_{d in D} W(d)`. Here `W(D)` is the union of the **fixed alignment windows**: a hit at `d` fixes one of its 16 alignment windows `[d-j, d-j+15]`, 16 positions, not the whole 31-position span `[d-15, d+15]` of Section 0, and each fixed position carries its forced letter. (The notation `W(d)` is overloaded with the span of Section 0; only the fixed positions enter below.) For `c` and `u in [-15,15]` put
 ```
     q_c(u) = 1                 if c+u in W(D) and the fixed letter equals Z[u],
              0                 if c+u in W(D) and the fixed letter differs,
@@ -84,7 +84,7 @@ and `P(r_- + r_+ >= 16) = sum_{i+j >= 15} P(r_- = i) P(r_+ - 1 = j)`.
     P[O_100] = 0.008114490742530204,
     P[O_100]/mu* = 1.050892857142857 > 1.
 ```
-*Proof.* `Z[100+u] = A` for `u in [-15,15]`, so every factor is `19/20` except at `u = 0` where it is `kappa(A,C) = 1/60`; hence every `j` gives `mu*`. The exact union is the staircase of Theorem 2.2, computed in the verifier. `[]`
+*Proof.* `Z[100+u] = A` for `u in [-15,15]`, so every factor is `19/20` except at `u = 0` where it is `kappa(A,C) = 1/60`; hence `j = 0` and `j = 1` give `mu*` (for `j >= 2` the window reaches `Z(-2) = T`, another factor `1/60`, so the term is smaller), and the maximum is `mu*`. The exact union is the staircase of Theorem 2.2, computed in the verifier. `[]`
 
 The failed note's Lemma 2.1 (window rigidity) is consistent with Theorem 2.2: at `F1_140` the left run is `r_- = 1 + t` when the left neighbour is `A` (`t` the `T`-run ending at `c-2`) and the right run is `r_+ = 1 + rho`, so `r_- + r_+ >= 16` is `rho >= 15` or (`a >= 1` and `rho + t >= 14`).
 
@@ -121,7 +121,7 @@ The `T2` count (far `c` close to a near pair) is at most `60`, and the `T3` coun
 
 *Proof.* `q(0) = 1/60` and `q(u) <= 19/20`; the staircase is monotone in each `q(u)` (raising one `q(u)` is a coupling that can only turn disagreements into agreements, and the union event is increasing in the agreement indicators). On the all-`A` word every other factor is exactly `19/20`. The closed form is `M_16 = (1/60)(7/4)(19/20)^15 = p_loc/57`. `[]`
 
-At `F1_140` the exact values are: `P[O_0] = p_loc = 0.770221670140589`; max over `c != 0` of `P[O_c]` is `0.008115914570811786` at `c = 2`; max over far `c` is `0.008114490742530204` at `c = 100` and `c = 125`; min over far `c` is `7/12538266255360000000000000000 = 5.58...e-28`; mean over far `c` is `0.002382810183397795`.
+At `F1_140` the exact values are: `P[O_0] = p_loc = 0.770221670140589`; max over `c != 0` of `P[O_c]` is `0.008115914570811786` at `c = 2`; max over far `c` is `0.008114490742530204`, attained at every far `c` in `[31,125]` (in particular at `c = 100` and `c = 125`: for all these `c` the window `[c-15,c+15]` lies in the `A`-run, so the value is the same); min over far `c` is `7/12538266255360000000000000000 = 5.58...e-28`; mean over far `c` is `0.002382810183397795`.
 
 ## 5. Corrected mass-replaced bound and the required constant
 
@@ -133,7 +133,7 @@ With the audited decomposition `S_3 - Triple_far = T1 + T2 + T3 + T4` (I-S3N) an
     T3 <= Sigma0_near (FFFAR_sum + FFCLOSE_sum) + NFCLOSE S_far + NFCLOSE * 60 * (1/60),
     T4 <= p_loc FFCLOSE_sum S_far + p_loc FFCLOSE_sum * 89 * (1/60).
 ```
-The first "mass" term of each line is the only one affected by the repair (`60 * (1/60) = 1`). Using the audited displays `NNSUM = 0.004772077715`, `NFCLOSE = 0.017251918822`, `FFCLOSE_sum = 0.077316078224`, `S_far = 0.807772652171`, `Sigma0_near = 0.168674284541`, `T2_disjoint = 0.002894131396569749`, `T1 = 0.000011299202894421`, `FFFAR_sum = 0.163989460451`, `Triple_far = 0.006261562929628340`:
+The first "mass" term of each line is the only one affected by the repair (`60 * (1/60) = 1`). The per-origin factor `1/60` is justified for every close origin: if `c` is outside the fixed windows, `P[O_c | W(D)] <= kappa_C(c) = 1/60` (Corollary 2.4, since `c` far means `Z[c] != C`); if `c` lies inside a fixed alignment window of an origin `d != c`, the fixed letter at `c` is `Z[c-d]`, which is not `C` (the unique `C` of `Z` is at `0`), so `P[O_c | W(D)] = 0 <= 1/60`. Hence each of the `60` (or `X_{b,c}`) close origins contributes at most `P_3/60`, and the replacements `60*(1/60)` and `89*(1/60)` are valid. All table entries are **truncations** of the exact values, so the exact value is less than `10^-17` above its display; every strict conclusion below is robust at `+-1e-9`. Using the audited displays `NNSUM = 0.004772077715`, `NFCLOSE = 0.017251918822`, `FFCLOSE_sum = 0.077316078224`, `S_far = 0.807772652171`, `Sigma0_near = 0.168674284541`, `T2_disjoint = 0.002894131396569749`, `T1 = 0.000011299202894421`, `FFFAR_sum = 0.163989460451`, `Triple_far = 0.006261562929628340`:
 
 | term | corrected value |
 |---|---:|
@@ -155,10 +155,10 @@ The corrected bound is `0.22226520766780003`, i.e. **worse** than the failed pac
 Even with all disjoint parts discarded (`D = 0`), a closing argument of this shape would need a per-origin mass `M` with `M * W < budget`, where `W = 60 NNSUM + 60 NFCLOSE + sum_{b<c} P[O_0 O_b O_c] X_{b,c}` is the mass weight. Since `P[O_0 O_b O_c] = p_loc P[O_b O_c]`, `sum_{b<c} P[O_b O_c] = FFCLOSE_sum` and `30 <= X_{b,c} <= 89`:
 ```
     W in [3.107955359172293378, 6.621435974178470356],
-    M needed <= 0.020052036287205380   (X >= 30)
-              <= 0.011182703986839298 (at the exact mean count 71.393611540443...)
-              <= 0.009411981613077438 (X = 89 throughout)
-              <= 0.011758656327580273 (T4 close-mass alone).
+    M needed <= 0.020052036287205380   (X >= 30, rigorous)
+              = 0.011182703986839298 (if the X-weighted mean is the unweighted mean 71.393611540443...)
+              = 0.009411981613077438 (if X = 89 throughout)
+              = 0.011758656327580273 (T4 close-mass alone).
 ```
 The sharp context-free mass is `1/60 = 0.016666666666666666`: above the mean-count and T4-only thresholds, below the fully optimistic `X >= 30` one. The exact `X`-weighted pair mass (an exact joint quantity not computed here) decides between them. What is established: unless the weighted count sits near its minimum `30`, the required mass is strictly below the sharp uniform bound, and since `1/60` is attained no uniform-mass proof can go below it. This is a statement about this decomposition, not a lower bound on `S_3`.
 
@@ -172,7 +172,7 @@ A cyclic trace DP over the read automaton (external to this note, `x10-o5-massbo
 
 * `[0]` word, channel and `Z`-coordinate conventions;
 * `[E]` exhaustive validation of the union/run identity and of the staircase probability against the literal definition, on short words and all reads, with a caught threshold mutation;
-* `[U]` exact staircase at `F1_140`: `P[O_0] = p_loc` (audited fraction), `P[O_100]` and its ratio to `mu*`, the union bound `sum_j prod_j = 16 mu*` at `c = 100`, exact far max/min/mean;
+* `[U]` exact staircase at `F1_140`: `P[O_0] = p_loc` (audited fraction), `P[O_100]` and its ratio to `mu*`, the union bound at `c = 100` (its maximum term is `mu*` and its sum is below `16 mu*`, since the offsets `j >= 2` reach `Z(-2) = T`), exact far max/min/mean;
 * `[C]` exact counts: `91`, `X_{b,c}` max/min/mean, T2 `60`, T3 `59`, `9705` pairs;
 * `[M]` sharpness: `M_16 = p_loc/57` and attainment of `1/60`;
 * `[T]` the corrected table, the window budgets, the required constants and a `+-1e-9` robustness pass;
@@ -193,7 +193,7 @@ A cyclic trace DP over the read automaton (external to this note, `x10-o5-massbo
 ## Ledger
 
 - **Question.** Repair the failed mass bound of the O5 close-overlap packet: Lemma 2.2's union-over-offsets step and Lemma 2.3's count (R-O5MB-1, R-O5MB-2), or prove them false and produce a corrected structural bound, with the sharpest correct upper bound on the close-overlap 4-way hit probability and the constant that closing the `S_3` near-involved window would need.
-- **Result.** Lemma 2.2 is repaired to an exact equality: `P[O_c | W(D)] = P(r_- + r_+ >= 16)` (Theorem 2.2), with correct corollaries `min(1, sum_j prod_j)` and `kappa_C(c)`. Lemma 2.3 is repaired: `|N(x) union N(y)| = 61 + cyc(x,y) <= 91` for close pairs and `X_{b,c} <= 89` (exact max `89`, min `30`, mean `71.393611540443...`). The sharp close-overlap mass is `1/60` in the far geometry (attained), `M_16 = p_loc/57` without conditioning. The corrected mass-replaced bound is `S_3 <= 0.22226520766780003`, worse than the failed `0.172281859845` and far from the window `0.068582396570...`. Closing would need an `X`-weighted mass of at most `0.020052036287205380` (rigorous bracket) and `0.011182703986839298` at the exact mean count, below the sharp `1/60` in the latter case; so a uniform-mass proof is at best marginal and realistically needs exact joints.
+- **Result.** Lemma 2.2 is repaired to an exact equality: `P[O_c | W(D)] = P(r_- + r_+ >= 16)` (Theorem 2.2), with correct corollaries `min(1, sum_j prod_j)` and `kappa_C(c)`. Lemma 2.3 is repaired: `|N(x) union N(y)| = 61 + cyc(x,y) <= 91` for close pairs and `X_{b,c} <= 89` (exact max `89`, min `30`, mean `71.393611540443...`). The sharp close-overlap mass is `1/60` in the far geometry (attained), `M_16 = p_loc/57` without conditioning. The corrected mass-replaced bound is `S_3 <= 0.22226520766780003`, worse than the failed `0.172281859845` and far from the window `0.068582396570...`. Closing would need an `X`-weighted mass of at most `0.020052036287205380` (rigorous bracket) and `0.011182703986839298` if the `X`-weighted mean equals the unweighted mean count `71.393611540443...` (the weighted mean is not determined by the record), below the sharp `1/60` in the latter case; so a uniform-mass proof is at best marginal and realistically needs exact joints.
 - **Epistemic class.** Proved structural lemmas from the literal read law plus exact finite computation at `F1_140`; unaudited; not Lean-checked.
 - **Assumptions.** Exactly `eps = 1/20`; #506 scope lock; slice `B = L`; `L >= 400`; `S in SING`; Definition P/V; Section 1 imports in repaired/audited form.
 - **Evidence.** Sections 2-5; `verify_506_x10_o5_massfix.py`.
