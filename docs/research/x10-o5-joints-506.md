@@ -205,7 +205,9 @@ for a near pair `a<b` and `P_3(a,b) = P[O_0 O_a O_b]`:*
 *Proof.* For `c` far and outside `U_{a,b}`, the four windows `0, a, b, c` are
 pairwise disjoint and `P_4 = P_3 f(c)` by (I-Z); the two sums are the split of
 `T2` over `c`. For `c in U` use (I-MF): `c` is far from `0`, and
-`P[O_c | O_0 O_a O_b] <= 1/60` (the fixed-window case gives `0`). `[]`
+`P[O_c | O_0 O_a O_b] <= 1/60` (condition on a realised alignment window of
+each of `0, a, b` and average over realisations: `P[O_c | W] <= kappa_C(c) =
+1/60` outside the fixed positions, and the fixed-window case gives `0`). `[]`
 
 **Theorem 4.2 (`T3`; proved here).** *With `F(a) = sum_{b<c both far from a}
 P2(b,c)`, `U'_{a,b} = U_{a,b} \ {b}` and `P_3(a,b) = P[O_0 O_a O_b]` for close
@@ -221,7 +223,8 @@ near-far pairs `(a,b)`:*
 `P(0,a) F(a)`. At least one inside: overcount by summing over `b in N(a) cap
 Far` and all far `c != b`; for `c` outside `U`, the four windows are disjoint
 so `P_4 = P_3 f(c)`, and for `c in U'` use `P[O_c | O_0 O_a O_b] <= 1/60`
-(I-MF). `[]`
+(I-MF, by the same conditioning on a realised alignment window of `0, a, b`
+and averaging as in Theorem 4.1). `[]`
 
 `F(a)` is computed exactly as `(S_a^2 - sum_{Far_a} f^2)/2 + sum_{close pairs
 subseteq Far_a} (P2 - f f)`, `S_a = sum_{Far_a} f`, using the exact close-pair
@@ -317,7 +320,7 @@ the exact `S_3`. O5 stays **OPEN**; no milestone is completed.
 - **Assumptions.** Exactly `eps = 1/20`; #506 scope lock; slice `B = L`;
   `L >= 400`; `S in SING`; Definition P/V; Section 1 imports at their audited
   scope.
-- **Evidence.** Sections 2-5; `verify_506_x10_o5_joints.py` (483 checks,
+- **Evidence.** Sections 2-5; `verify_506_x10_o5_joints.py` (514 checks,
   including exhaustive small-scale validation).
 - **Failed approaches.** Exact all-origin cyclic moment DP (the trace pairing
   costs `|states|^2 L`; the state space is small but the pairing is the
