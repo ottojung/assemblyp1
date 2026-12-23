@@ -387,7 +387,7 @@ def block_E():
     tail = F(9) ** 60 / factorial(60) / (1 - F(9, 61))
     check(upper9 + tail < L, "[E] exp(9) < 19362")
     budget = 3 * 10 ** 14 * F(1, 10 ** 8) * L * 12
-    check(20 * L <= budget, "[E] 20L <= C N*")
+    check(40 * L <= budget, "[E] 40L <= C N*")
 
 
 # ------------------------------------------------------------------ block F

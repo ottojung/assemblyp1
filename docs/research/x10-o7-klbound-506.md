@@ -120,7 +120,7 @@ With `t(u,v) = 57^{-[u=A]-[v=A]+[u=C]+[v=G]}`,
 8. **Not done.** The exact limit `lim L KL` is **not** determined; only
    `1/(4L) <= KL <= 1.06 x 10^16/L`. The constants are not optimized (the
    lower one is loose by many orders). No shared `(P-sound)` certificate, no
-   uniform `B`-scaled separation lemma, no statement at ZC or the antipodal
+   uniform `B`-scaled separation lemma, no lower bound at ZC or the antipodal
    family, and no general lower bound on `N*` is proved. O7/E27 remain
    **OPEN**.
 
@@ -201,10 +201,11 @@ length `2(57^2 - 57^{-2}) < 2·57^2`.
 `chi: Z_L -> {1,...,5}` with: if `chi(j) = chi(j')` and `j != j'`, the
 circular distance of `j,j'` is at least `3`.
 
-*Proof.* Greedy in the order `0,1,...,L-1`: when `j <= L-2` is coloured, at
-most `j-1, j-2` are already coloured; when `j = L-1` is coloured, at most
-`L-2, L-3, 0, 1`. Hence at most four colours are forbidden and five suffice.
-`.`
+*Proof.* Greedy in the order `0,1,...,L-1`: when `j` is coloured, only
+positions at circular distance `1` or `2` can already be coloured, at most
+four in all (for `j = L-2` these are `L-4, L-3, L-1, 0`; for `j = L-1` they
+are `L-3, L-2, 0, 1`). Hence at most four colours are forbidden and five
+suffice. `.`
 
 **Lemma 3.3 (sub-Gaussian mgf; proved here).** *For every `L >= 3` and every
 real `t`,*
@@ -266,8 +267,9 @@ both bounds; they neither support nor refute a particular limit.
 `B = L` reversal pair:*
 
 (i) *`n = o(L)` reads do not separate: for every test, the sum error is at
-least `1 - sqrt(n KL/2) >= 1 - sqrt(n · 5.3 x 10^15/L)`, which tends to
-`1/2` (Pinsker and the audited upper bound; o7combined Corollary 4.4).*
+least `1 - sqrt(n KL/2) >= 1 - sqrt(n · 5.3 x 10^15/L)`, which tends to `1`
+(the average error to `1/2`) (Pinsker and the audited upper bound;
+o7combined Corollary 4.4).*
 
 (ii) *`n = 40L` reads suffice: the sign test "accept `x` iff
 `sum_{k=1}^{n} z(Y_k) > 0`" has sum error at most `1/8`.*
@@ -312,7 +314,7 @@ the benchmark budget, `n = 40L` is below `C N*` for the composition
 constants: with the audited lower bound `N* >= 10^{-8} L (t + ln L)`
 (`(X5)(4)`) and `C = 3 x 10^14` (`C_BL`, shared-verify-composition), the
 budget at `L = 19362`, `t = 3` is at least `3 x 10^14 · 10^{-8} · 19362 · 12`,
-far above `20 · 19362` (the verifier checks the arithmetic with the certified
+far above `40 · 19362` (the verifier checks the arithmetic with the certified
 `ln 19362 > 9`).
 
 ## 7. What this does not give
@@ -321,8 +323,8 @@ The exact constant `lim L KL` is **not** determined: only
 `1/(4L) <= KL <= 1.06 x 10^16/L`. The lower constant is not optimized; a
 variance-aware Bernstein/Freedman bound with the exact conditional variances
 (see the ledger) would improve it. No shared `(P-sound)` certificate, no
-`B`-scaled separation lemma uniform over truths and candidates, no statement
-for ZC or the antipodal family and no general lower bound on `N*` is proved.
+`B`-scaled separation lemma uniform over truths and candidates, no lower bound
+at ZC or the antipodal family and no general lower bound on `N*` is proved.
 `(O3)`, Lemma W in general, `(H-cov)`, `(6.1)`, the pair form and O7/E27
 remain **OPEN**. No claim is made for any noise rate other than `1/20`, and
 no milestone is claimed.
