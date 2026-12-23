@@ -14,7 +14,7 @@ variation, and the all-`h` antipodal variance bound as a finite case analysis
 on the `O(1)` boundary configurations. Results: the cyclic Doob martingale of
 `z` with explicit increments and conditional variances (§1), the exact mean
 `E V = 2aL + c_0` of the predictable variation (§2), its concentration (§3),
-the self-normalized mgf bound and the KL theorem `liminf L KL >= a`
+the self-normalized mgf bound and the KL theorem `liminf L KL >= a/2`
 (§4, §5), and `C_i = sum_k Var_i(B_k) <= kappa L + lambda` for every even `h`
 and every rotation (§6), which discharges (H-bvar) and (H-mean) of the
 o7variance Proposition 5.2. Exactly `epsilon = 1/20` symmetric substitution; no Lean; no
@@ -80,7 +80,7 @@ non-rotation for `L >= 3` is imported audited (o7combined Lemma 2.1). With
 ```
 b  = 181888/57                        = 3191.0175... ,
 v* = 361776687104/731025              = 494889.6236... ,
-psi(s) = s^2/(2(1 - b s/3)) .
+psi(s) = s^2/(1 - 2 b s/3) .
 ```
 
 1. **Lemma 1.1 (cyclic Doob martingale; proved here).** Under `P_i` the
@@ -134,12 +134,12 @@ psi(s) = s^2/(2(1 - b s/3)) .
    KL(q_x||q_g) >= 2as - psi(s)(2aL + c_0)
         - psi(s)^2 sigma'^2/(1 - 2 psi(s) v*/3) - psi(s) v* .
    ```
-   Consequently (`s = 1/L`) `liminf_L L KL(q_x||q_g) >= a = 2827.657...`;
-   `L KL >= 2200` for every `L >= 10^4` and `L KL >= 2780` for every
-   `L >= 10^5` (Corollary 5.1). The previous audited/variance-aware values are
-   `1/4` (o7klbound, audited) and `liminf a^2/kappa = 1388.169...` (o7variance,
-   audited): the new limit is `2.037...` times the latter and `11310.6...`
-   times `1/4`.
+   Consequently (`s = c/L`, `c = 1/2`) `liminf_L L KL(q_x||q_g) >= a/2 =
+   1413.828...`; the exact bound is `>= 1225` at `L = 10^4`, `>= 1394` at
+   `L = 10^5` and `>= 1411` at `L = 10^6` (Corollary 5.1). The previous
+   audited/variance-aware values are `1/4` (o7klbound, audited) and
+   `liminf a^2/kappa = 1388.169...` (o7variance, audited): the new limit is
+   `kappa/(2a) = 1.018...` times the latter and `5655.3...` times `1/4`.
 
 6. **Theorem 6.4 (all-`h` antipodal block variance; proved here + verified
    finite).** For every even `h >= 6`, `L = h/2+1`, every rotation `i`,
@@ -157,8 +157,8 @@ psi(s) = s^2/(2(1 - b s/3)) .
 
 7. **Not done.** No shared `(P-sound)` certificate, no `B`-scaled separation
    lemma uniform over truths and candidates, no general lower bound on `N*`,
-   no exact limit `lim L KL` (only `a <= liminf L KL <= limsup L KL <=
-   1.06 x 10^16`), no claim that the constant `a` is optimal. `(O3)`, Lemma W
+   no exact limit `lim L KL` (only `a/2 <= liminf L KL <= limsup L KL <=
+   1.06 x 10^16`), no claim that the constant `a/2` is optimal. `(O3)`, Lemma W
    in general, `(H-cov)`, `(6.1)`, the pair form and O7/E27 remain **OPEN**.
    No Definition P/V label changes.
 
@@ -315,31 +315,29 @@ reflection `E_g F(z) = E_x F(-z)`. Apply Theorem 4.1 at `-s`. `.`
 
 ## 5. The constants
 
-**Corollary 5.1 (proved here).** With `s = 1/L` (valid for `L > 2b/3`):
+**Corollary 5.1 (proved here + verified finite).** Put `s = c/L` with `c > 0`
+fixed, so that `psi(s) = c^2/(L^2(1 - 2bc/(3L)))`; for every `L` with
+`s < 3/(2b)` and `2psi(s)v* < 3`:
 ```
-L KL >= F(L) := 2a - (2aL+c_0)/(2(L-b/3))
-            - (L-2)v*^2/(16L(L-b/3)^2(1 - v*/(3L(L-b/3))))
-            - v*/(2(L-b/3)) ,
-liminf_L L KL >= lim_L F(L) = a = 2827.657... ,
-F(10^4) = 2204.91... ,   F(10^5) = 2787.18... ,
+L KL >= G(L,c) := 2ac - 2ac^2 + O(1/L)     (uniformly for c in a compact set)
+liminf_L L KL >= sup_{c>0} (2ac - 2ac^2) = a/2 = 1413.828...   (at c = 1/2)
 ```
-so `L KL >= 2200` for every `L >= 10^4` and `L KL >= 2780` for every
-`L >= 10^5`.
+so `L KL >= 1225` at `L = 10^4`, `>= 1394` at `L = 10^5` and `>= 1411` at
+`L = 10^6` (exact rational evaluations at the grid maximiser, `c = k/200`).
 
-*Proof.* Substitute `s = 1/L`, `psi = 1/(2L(L-b/3))` and
-`sigma'^2 <= (L-2)v*^2/4` in Theorem 4.2. Each correction term of `F` is
-positive and decreasing in `L` on `L > b/3 + v*`: the first is
-`a(L + c_0/(2a))/(L - b/3)` with `(L+gamma)/(L-beta)` decreasing, the last is
-`v*/(2(L-b/3))`, and the middle has log-derivative
-`1/(L-2) - 1/L - 2/(L-b/3) - O(1/L^3) = 2/(L(L-2)) - 2/(L-b/3) + O(1/L^3) < 0`
-(since `b/3 > 0`). Hence `F` is increasing and `F(L) >= F(10^4)`
-for `L >= 10^4`, `F(L) >= F(10^5)` for `L >= 10^5`. The exact rational values
-are computed in the verifier; `F(L) = 2a - a + O(1/L) = a + O(1/L)`. `.`
+*Proof.* Substitute `s = c/L`, `psi = s^2/(1-2bs/3)` and
+`sigma'^2 <= (L-2)v*^2/4` in Theorem 4.2: `L·2as = 2ac`,
+`L psi (2aL+c_0) = 2ac^2 + O(1/L)`, `L psi^2 sigma'^2 = O(1/L)` and
+`L psi v* = O(1/L)`, uniformly for `c` in a compact set. The maximum of
+`2ac - 2ac^2` over `c` is `a/2`, at `c = 1/2`. The finite pins are exact
+rational lower bounds at the grid maximiser, computed in the verifier. `.`
 
 Comparison: the audited o7klbound constant is `1/4`; the audited o7variance
-limit is `a^2/kappa = 1388.169...`; here `liminf >= a = 2827.657...`, a factor
-`2.037...` over o7variance. The upper bound `KL <= 1.06 x 10^16/L`
-(o7combined, imported audited) is far away, so the exact limit stays open.
+limit is `a^2/kappa = 1388.169...`; here `liminf >= a/2 = 1413.828...`, a
+factor `kappa/(2a) = 1.018...` over o7variance (and it is below
+`a^2/kappa` at `L = 10^4`, above at `L = 10^5`). The upper bound
+`KL <= 1.06 x 10^16/L` (o7combined, imported audited) is far away, so the
+exact limit stays open.
 
 ## 6. The antipodal family: all-`h` block variance
 
@@ -465,8 +463,8 @@ this note; the pair result does not constrain the benchmark.
 ## 8. What this does not give
 
 The exact limit `lim L KL` is **not** determined: only
-`2827.657... <= liminf L KL <= limsup L KL <= 1.06 x 10^16`. The constant `a`
-is not shown optimal. No shared `(P-sound)` certificate, no `B`-scaled
+`1413.828... <= liminf L KL <= limsup L KL <= 1.06 x 10^16`. The constant
+`a/2` is not shown optimal. No shared `(P-sound)` certificate, no `B`-scaled
 separation lemma uniform over truths and candidates, no general lower bound
 on `N*` is proved. `(O3)`, Lemma W in general, `(H-cov)`, `(6.1)`, the pair
 form and O7/E27 remain **OPEN**. No claim is made for any noise rate other
@@ -476,7 +474,7 @@ than `1/20`, and no milestone is claimed.
 
 `python3 docs/research/verify_506_x10_o7_selfnorm.py` (exact, own code;
 `--mutate` for semantic wrong variants). Blocks and pinned counts:
-`[A] 48`, `[B] 8047`, `[C] 899`, `[D] 96`, `[E] 440`, `[F] 10`; total `9540`
+`[A] 48`, `[B] 8047`, `[C] 899`, `[D] 25`, `[E] 440`, `[F] 10`; total `9469`
 checks, `8` mutations, about 2 minutes and well under 1.5 GB.
 
 - `[A]` the substitution table, `R_0`, `G_2(AA)`, `G_3(AAA)`,
@@ -491,18 +489,21 @@ checks, `8` mutations, about 2 minutes and well under 1.5 GB.
   the remainder inequality, `sigma'^2 <= (L-2)v*^2/4` for `L = 8..30`, every
   rotation, the exact second moment `Var(W') = sigma'^2`, and the exact
   product mgf compared with the Bennett mgf bound at rational `c`.
-- `[D]` the mgf range at the pins, `L KL >= 2200` at `L = 10^4`,
-  `L KL >= 2780` at `L = 10^5`, both above `a^2/kappa`, monotonicity of `F`
-  on the windows after the pins, and `F(L) < a`.
+- `[D]` the mgf range at the pins, the identity `kappa_(2s) = 2 psi(s)` that
+  Lemma 4.2 forces and `kappa_s != psi(s)`, the exact grid pins
+  `L KL >= 1225` at `L = 10^4`, `>= 1394` at `10^5`, `>= 1411` at `10^6`,
+  the failure of the old `2200`/`2780` pins, the `a^2/kappa` comparison
+  (`<` at `10^4`, `>` at `10^5`, `10^6`) and `a/2 > a^2/kappa`.
 - `[E]` for `h = 6..120`, every rotation: `C_i <= kappa L + lambda`, the
   two-point mean with `h/2` of each value, `min Var_i[z] = 2aL`,
   `max Var_i[z] = 2aL+c_0`, the maxima by `h mod 8`, and the 8-periodicity of
   `max`/`min` of `C_i - kappa L`.
 - `[F]` ZC mean blindness at `L = 3,4`, `e^9 < 19362`, `C_BL N* > 6.9e11`,
   and the unchanged O7/E27 labels in the gap map.
-- mutations: `v*-1`, `b-1`, a wrong `psi` denominator, `E V` without `c_0`,
-  the opposite `G_3` sign, `lambda+1`, `kappa = 2a` and a wrong antipodal
-  maximum; each is rejected by the check it attacks.
+- mutations: `v*-1`, `b-1`, the header `psi = kappa_s` instead of the proved
+  `s^2/(1-2bs/3)`, `E V` without `c_0`, the opposite `G_3` sign, `lambda+1`,
+  `kappa = 2a` and a wrong antipodal maximum; each is rejected by the check
+  it attacks.
 
 ## Ledger
 
@@ -518,9 +519,10 @@ conditional variances `v_j` with `E V = 2aL+c_0 = Var(z)`, `|d_j| <= b =
 181888/57`, `0 <= v_j <= v* = 361776687104/731025` and
 `sigma'^2 <= (L-2)v*^2/4`; the self-normalized mgf bound (Theorem 4.1) gives
 `KL >= 2as - psi(s)(2aL+c_0) - psi(s)^2 sigma'^2/(1-2psi(s)v*/3) - psi(s)v*`
-(Theorem 4.2), hence `liminf L KL >= a = 2827.657...`, with `L KL >= 2200`
-for `L >= 10^4` and `L KL >= 2780` for `L >= 10^5` (Corollary 5.1), against
-the audited `1/4` and `a^2/kappa = 1388.169...`. For the antipodal family:
+(Theorem 4.2), hence `liminf L KL >= a/2 = 1413.828...` (at `s = 1/(2L)`),
+with `L KL >= 1225`, `1394`, `1411` at `L = 10^4, 10^5, 10^6`
+(Corollary 5.1), against the audited `1/4` and `a^2/kappa = 1388.169...`
+(above the latter in the limit, below it at `L = 10^4`). For the antipodal family:
 `sum_k Var_i(B_k) <= kappa L + lambda` for every even `h` and every rotation
 (Theorem 6.4), with the two-point mean (Lemma 6.2), so o7variance
 Proposition 5.2 holds unconditionally and `c_anti -> a^2/(4 kappa) =
@@ -537,8 +539,9 @@ Proposition 5.2 (o7variance), the upper bound `KL <= 1.06 x 10^16/L`
 inequality and mgf bound, Cauchy-Schwarz, Donsker-Varadhan, Popoviciu.
 Verified finite: the martingale tables at `L = 4..24`, the mgf comparison at
 pinned `L`, the antipodal base table and the maxima at `h = 6..120`.
-Computed exact: `b`, `v*`, `sigma'^2` bounds, `F(10^4)`, `F(10^5)`, the
-antipodal maxima. Open: the exact limit `lim L KL`, optimality of `a`, O7/E27.
+Computed exact: `b`, `v*`, `sigma'^2` bounds, the grid pins at
+`L = 10^4, 10^5, 10^6`, the antipodal maxima. Open: the exact limit
+`lim L KL`, optimality of `a/2`, O7/E27.
 
 **Assumptions.** The scope lock of issue #506 milestone 2 at exactly
 `epsilon = 1/20`; Definition P/V; the repaired forms of the cited notes; no
@@ -546,7 +549,7 @@ new axiom/sorry/admit. No hypothesis is assumed silently: the two hypotheses
 of o7variance Proposition 5.2 are discharged in §6.
 
 **Evidence.** This note; [verify_506_x10_o7_selfnorm.py](
-verify_506_x10_o7_selfnorm.py) (`9540` checks default, `9548` with mutations,
+verify_506_x10_o7_selfnorm.py) (`9469` checks default, `9477` with mutations,
 about 2 minutes, under 1.5 GB, no shared code); the audited sources named in
 the header.
 
@@ -558,14 +561,14 @@ bound `b = 4R_0 = 12995.99...` is valid but weakens `psi` by a factor `4.07`
 near the mgf range; the exact `b = 181888/57` is used instead. The
 Hölder step `E e^{sS} <= (E e^{2sS-2psiV})^{1/2}(E e^{2psiV})^{1/2}` with
 `psi` chosen only to make the first factor at most one forces `psi` twice
-too small; the correct choice is `2psi = psi(2s)` with the second factor
-handled by the Laplace transform of `V`. The exact product mgf of `V` is not
+too small; the correct choice is `2psi(s) = kappa_(2s)` with the second
+factor handled by the Laplace transform of `V`. The exact product mgf of `V` is not
 turned into a closed-form constant; only the pins are certified.
 
 **Recommended next packet.** An independent audit of this note. Then (a) an
-upper bound closer to the new lower constant (`a`), e.g. an exact local
+upper bound closer to the new lower constant (`a/2`), e.g. an exact local
 expansion of the pair-count law or a sharpened `chi^2`/second-moment upper
-bound, to decide whether `lim L KL` exists and equals `a`; (b) the same
+bound, to decide whether `lim L KL` exists and equals `a/2`; (b) the same
 Freedman refinement for the antipodal pair, where the `E_i[z]` two-point
 mixture now has an all-`h` variance bound. Every candidate should still be
 checked against ZC and against Definition P/V at the benchmark budget.

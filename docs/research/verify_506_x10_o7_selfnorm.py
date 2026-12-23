@@ -18,9 +18,10 @@ Blocks
   [C] concentration of the predictable variation: the Bennett remainder
       coefficients, the sigma'^2 bound, and a certified rational comparison
       of the exact product mgf against the Bennett mgf bound.
-  [D] the KL theorem: exact evaluation at rational s, the pins at
-      L = 10^4 and 10^5, monotonicity, the limit constant a, and the
-      comparison with the audited a^2/kappa.
+  [D] the KL theorem: the identity kappa_(2s) = 2 psi(s) behind Lemma 4.2,
+      the exact grid pins at L = 10^4, 10^5, 10^6, the failure of the old
+      2200/2780 pins, the limit constant a/2, and the comparison with the
+      audited a^2/kappa.
   [E] antipodal family: the two-point mean, the block-variance bound with
       the same lambda for every even h, its 8-periodicity, and the variance
       range.
@@ -373,7 +374,23 @@ def block_C():
 
 # ------------------------------------------------------------------ [D] KL
 def psi_fun(s):
-    return s * s / (2 * (1 - BMAX * s / 3))
+    # Lemma 4.2: 2 psi(s) = kappa_(2s)
+    return s * s / (1 - 2 * BMAX * s / 3)
+
+
+def kappa_fun(t):
+    return t * t / (2 * (1 - abs(t) * BMAX / 3))
+
+
+def best_c(L, steps=600):
+    """Best exact value of L * kl_lb(L, c/L) over a rational grid of c."""
+    best = None
+    for k in range(1, steps + 1):
+        c = F(3 * k, steps)
+        val = L * kl_lb(L, F(c, L))
+        if best is None or val > best[1]:
+            best = (c, val)
+    return best
 
 
 def kl_lb(L, s):
@@ -383,31 +400,28 @@ def kl_lb(L, s):
             - ps * ps * sig2 / (1 - 2 * ps * VSTAR / 3) - ps * VSTAR)
 
 
-def F_limit(L):
-    return L * kl_lb(L, F(1, L))
-
-
 def block_D():
     global BLOCK
     BLOCK = "D"
     for L in (10 ** 4, 10 ** 5):
         s = F(1, L)
         ck(s < F(3, 2) / BMAX, f"s < 3/(2b) at L={L}")
-        ck(2 * psi_fun(s) * VSTAR < 3, f"2 psi v* < 3 at L={L}")
-    pin4 = F_limit(10 ** 4)
-    pin5 = F_limit(10 ** 5)
-    ck(pin4 >= 2200, f"L KL >= 2200 at L=10^4 ({pin4})")
-    ck(pin5 >= 2780, f"L KL >= 2780 at L=10^5 ({pin5})")
-    ck(pin4 < A_MEAN and pin5 < A_MEAN, "pins below the limit a")
-    ck(pin4 > A_MEAN * A_MEAN / KAPPA, "pin at 10^4 beats a^2/kappa")
-    ck(pin5 > A_MEAN * A_MEAN / KAPPA, "pin at 10^5 beats a^2/kappa")
-    for start in (10 ** 4, 10 ** 5):
-        for L in range(start, start + 40):
-            ck(F_limit(L + 1) > F_limit(L), f"F increasing at L={L}")
-    ck(A_MEAN > A_MEAN * A_MEAN / KAPPA, "a > a^2/kappa")
+        ck(2 * psi_fun(s) * VSTAR < 3, f"2 psi(s) v* < 3 at L={L}")
+    for s in (F(1, 10 ** 4), F(1, 10 ** 5), F(1, 7)):
+        ck_eq(kappa_fun(2 * s), 2 * psi_fun(s), f"kappa_(2s) = 2 psi(s) at s={s}")
+        ck(kappa_fun(s) != psi_fun(s), f"kappa_s != psi(s) at s={s}")
+    pins = {L: best_c(L) for L in (10 ** 4, 10 ** 5, 10 ** 6)}
+    for L, want in ((10 ** 4, 1225), (10 ** 5, 1394), (10 ** 6, 1411)):
+        ck(pins[L][1] >= want, f"L KL >= {want} at L={L} ({pins[L][1]})")
+    ck(pins[10 ** 4][1] < 2200, "the old 2200 pin is not a lower bound")
+    ck(pins[10 ** 5][1] < 2780, "the old 2780 pin is not a lower bound")
+    ck(pins[10 ** 4][1] < A_MEAN * A_MEAN / KAPPA, "at 10^4 the pin is below a^2/kappa")
+    ck(pins[10 ** 5][1] > A_MEAN * A_MEAN / KAPPA, "at 10^5 the pin is above a^2/kappa")
+    ck(pins[10 ** 6][1] > A_MEAN * A_MEAN / KAPPA, "at 10^6 the pin is above a^2/kappa")
+    ck(A_MEAN / 2 > A_MEAN * A_MEAN / KAPPA, "a/2 > a^2/kappa")
     for L in (10 ** 4, 10 ** 5, 10 ** 6):
-        ck(F_limit(L) < A_MEAN, f"F(L) < a at L={L}")
-        ck(F_limit(L) < F_limit(2 * L), f"F increasing across L={L}")
+        ck(pins[L][1] <= A_MEAN / 2, f"the proved value is at most a/2 at L={L}")
+        ck(A_MEAN / 2 - pins[L][1] < 200, f"it is within 200 of a/2 at L={L}")
 
 
 # --------------------------------------------------------------- [E] antipodal
@@ -506,12 +520,12 @@ def mutations():
     ck(vstats(30, 0)[1] > VSTAR - 1, "mutation v*-1 rejected")
     # b off by one is rejected: the true maximum attains b.
     ck(max_abs_d(30, 0) > BMAX - 1, "mutation b-1 rejected")
-    # psi with the wrong denominator.
+    # the header psi = kappa_s is not the proved psi: the identity rejects it.
     s = F(1, 10 ** 4)
-    ck(F(s * s / (2 * (1 - BMAX * s))) != psi_fun(s),
-       "mutation psi denominator rejected")
-    # E V without c0.
-    ck(2 * A_MEAN * 10 != 2 * A_MEAN * 10 + C0, "mutation E V without c0 rejected")
+    ck(kappa_fun(2 * s) != 2 * (s * s / (2 * (1 - BMAX * s / 3))),
+       "mutation psi = kappa_s rejected")
+    # E V without c0 is rejected by the exact mean.
+    ck(vstats(10, 0)[0] != 2 * A_MEAN * 10, "mutation E V without c0 rejected")
     # kappa with the opposite G3 sign.
     ck(G2("A", "A") - G3_AAA != KAPPA, "mutation G3 sign rejected")
     # lambda off by one.
