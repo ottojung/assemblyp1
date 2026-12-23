@@ -52,9 +52,19 @@ complete only where stated), **open**, **conjecture** (labelled).
 
 ## 0. Verdicts
 
+*Repair note (2026-12-23, audit R-O1SHO-1..3):* row 1 was narrowed to
+match the R-O1SLN-1 benchmark-membership caveat (the sharelen reduction
+characterizes the named subpart; (1)-(5) do not by themselves assert full
+`C_506/PB1/R3` membership). The Sec. 2.1 `d=gcd(p,q)>1` remark was clarified
+(for simple cycles, equal degree-1 marginals already force non-constant and
+hence `d>1`). Lemma 2.3 prose was clarified (no mathematical change). The
+companion verifier's pinned total/comment was corrected (actual count 590
+including the final self-check) and its D6-D8 block was made non-silent
+(R-O1SHO-3).
+
 | # | Item | Verdict |
 |---|---|---|
-| 1 | Target object is exactly the shared-one equal-`(2,3)` simple pair with `p,q>=L`, `min(m,m2)=1`, edge-disjoint, singleton fibre (the edge-disjoint two-petal TB/PB1 subpart) | **IMPORTED AUDITED** (sharelen Thm. 2.3, R-O1SLN-1) |
+| 1 | Target object is the shared-one equal-`(2,3)` simple pair with `p,q>=L`, `min(m,m2)=1`, edge-disjoint, singleton fibre, characterizing the edge-disjoint singleton-fibre two-petal TB/PB1 subpart in the sense of sharelen Thm. 2.3 (R-O1SLN-1; benchmark-membership conditions remain separate) | **IMPORTED AUDITED** (sharelen Thm. 2.3, R-O1SLN-1) |
 | 2 | Count-one transfer obstruction: for an equal-`(2,3)` pair, a degree-2/3 pattern count `1` on the `C` side forces `p|q`; on the `Y` side forces `q|p` | **IMPORTED AUDITED / RE-STATED HERE** (lens Lemma 3.3, R-O1L-3) |
 | 3 | Repeated-triple obstruction in the non-divisible case: if `p` does not divide `q` and `q` does not divide `p`, then every positive degree-2/3 pattern count is `>=2` on both sides; in particular every degree-3 pattern realized at the shared vertex position is realized at some other position in each cycle | **PROVED HERE** as an explicit specialization of (2) (Corollary 2.2) |
 | 4 | Divisible unequal-length branch is still constrained: `p|q`, `p!=q` implies every `Y`-count is a multiple of `q/p>=2` in integer units but `C` may have non-divisible counts; no exclusion proved | **PROVED HERE** as a case split (Lemma 2.3) |
@@ -114,12 +124,12 @@ conditions) exists.
 
 Assume (T1)-(T3). Write `d=gcd(p,q)`, `p=d p'`, `q=d q'`, `gcd(p',q')=1`.
 Since `C,Y` are simple cycles on an alphabet of size >=2 and lengths >=2,
-`p,q>=2`; equal normalized degree-1 marginals rule out `d=1` only in the
-constant-word case, but `d=1` is not excluded by the marginals alone except
-through further structure. In the target benchmark subpart, `d>1` is recorded
-as automatic for the relevant primitive/simple non-constant case
-(sharelen/Cor. 2.4 remark; share Conj. 5.1). The obstruction below is stated
-without assuming `d>1` except where named.
+`p,q>=2`. If `d=gcd(p,q)=1`, equal normalized degree-1 marginals would force
+`p | T_0(C)(a)` for every letter `a` and hence a constant word, which is
+impossible for a simple cycle of length `>=2`; thus `d>1` is automatic for
+this simple-cycle setting (also recorded in sharelen Cor. 2.4 and
+share Conj. 5.1). The obstruction below is stated without assuming `d>1`
+except where named.
 
 Let `v` be the unique shared vertex. Fix an index in each cycle at which the
 `(L-1)`-mer is `v`: `C_0...C_{L-2}=v`, `Y_0...Y_{L-2}=v` (positions mod
@@ -164,12 +174,10 @@ elsewhere in each cycle.
 `p!=q`.
 
 1. If `q = k p` with integer `k>=2` (`p|q`, `p'=1`), then
-   `T_A(Y)=k T_A(C)` for every `|A| in {2,3}`; every `Y` count is divisible by
-   `k`, but `C` may have count 1. The count-one obstruction rules out
-   `q|p`-side count-1 patterns on `Y`? No: `q|p` would mean `k<=1`; here
-   instead `p|q`. So count 1 on `Y` is forbidden when $q$ does not divide $p$,
-   which here means when $k*p$ does not divide $p$ -- i.e. always when $k>=2$.
-   Thus $T_A(Y)(phi_v(A))>=2$ for all triples in this branch as well.
+   `T_A(Y)=k T_A(C)` for every `|A| in {2,3}`. Here `q'=k>=2`, so
+   Lemma 2.1 gives `q' | T_A(Y)(phi)` for every positive `Y` count; in
+   particular $T_A(Y)(\phi_v(A))>=2$ for all triples. The `C` side has
+   $p'=1$, so count 1 on $C$ is not excluded by Lemma 2.1.
 2. Symmetrically if `p = k q`, $k>=2$, then $T_A(C)=k T_A(Y)$ and
    $T_A(C)(phi_v(A))>=2$ for all triples.
 3. If neither divides the other ($p'>=2,q'>=2$), Corollary 2.2(4) gives

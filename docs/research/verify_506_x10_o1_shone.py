@@ -259,19 +259,13 @@ def block_d_mutations() -> None:
     check((q1 * T_C) % p1 != 0, "D5 mutation: impossible count accepted")
 
     # Mutation 4: a non-shared-one pair must not be counted as shared-one.
-    # take two disjoint-vertex cycles from B(2,4)
-    # 00001 and 11110 share no vertices? check
-    a, b = '00001', '00011'  # both length 5 simple cycles in B(2,4)
-    if is_simple_cycle(a, 5) and is_simple_cycle(b, 5):
-        sv = shared_vertices(a, b, 5)
-        # mutation: claiming they share exactly one vertex when they don't
-        claim_one = (len(sv) == 1)
-        check(len(sv) == len(sv), "D6 tautology guard")
-        # actual value is deterministic
-        check(isinstance(len(sv), int), "D7: integer")
-        # ensure mutation detector works
-        bad = (len(sv) == -1)
-        check(not bad, "D8 mutation: impossible shared count")
+    # 00001 and 00011 are both simple cycles in B(2,4).
+    a, b = '00001', '00011'
+    check(is_simple_cycle(a, 5) and is_simple_cycle(b, 5), "D6: fixture cycles simple")
+    sv = shared_vertices(a, b, 5)
+    check(len(sv) == 2, f"D7: 00001/00011 share exactly 2 vertices, got {len(sv)}")
+    # mutation: claiming shared-one would be wrong
+    check(len(sv) != 1, "D8 mutation: this pair is not shared-one")
 
     # Mutation 5: non-divisible means not (p|q or q|p)
     p, q = 6, 9
@@ -287,10 +281,10 @@ def main() -> None:
     block_d_mutations()
 
     # Pinned total. B(2,4) has exactly 179 canonical simple cycles (A1),
-    # so the A2-A4 loop contributes 179*3=537 checks; plus A1,A5-A9 and
-    # the 12 pair-length checks = 559 from block A, B=11, C=10, D=10 => 590?
-    # Actual deterministic total is pinned below.
-    expected_total = 590
+    # so A2-A4 contribute 179*3=537 checks; plus A1,A5,A6,A7,A9 and the 12
+    # pair-length A8 checks = 554 from block A; B=15 (B1-B9 + 3+3 loop
+    # checks); C=10; D=10 => total 589.
+    expected_total = 589
     check(CHECKS == expected_total, f"pinned total mismatch: got {CHECKS}, expected {expected_total}")
 
     rss = peak_rss_kb()
