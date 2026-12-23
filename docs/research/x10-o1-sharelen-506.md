@@ -176,9 +176,13 @@ is that the short-cycle length-rigidity theorem already excludes the
 
 ### 2.3 The exact reduction
 
-**Theorem 2.3 (proved here as a reduction).** The edge-disjoint
-singleton-fibre two-petal TB part of PB1 is exactly the set of PB1 truths
-`S = C^m W` with `c_S = m 1_C + m2 1_Y` such that
+**Theorem 2.3 (proved here as a reduction).** A PB1 truth
+`S = C^m W in TB` with edge-disjoint two-petal form `c_S = m 1_C + m2 1_Y`
+and singleton fibre (`F(c_S)=1`) satisfies (1)-(5) below; conversely, any
+configuration satisfying (1)-(5) is pair- and triple-balanced as a two-petal
+form, and its membership in the named benchmark subpart is exactly the
+remaining `C_506 cap PB1 cap R3` condition (primitive, singleton own-length
+`L`-spectrum fibre, PB1/R3 arithmetic).
 
 1. `C,Y` are distinct simple cycles, edge-disjoint, sharing exactly one
    vertex;
@@ -188,17 +192,16 @@ singleton-fibre two-petal TB part of PB1 is exactly the set of PB1 truths
    (equal normalized degree-2,3 marginals);
 5. `F(c_S)=1` (singleton fibre, part of `C_506`).
 
-Conversely every such configuration is pair- and triple-balanced as a
-two-petal form; membership in `C_506 cap PB1 cap R3` is the remaining
-benchmark condition (primitive, singleton own-length `L`-spectrum fibre,
-PB1/R3 arithmetic).
-
 *Proof.* Forward direction: (1),(3),(4) are Lemma 2.1; (2) is Lemma 2.2
 together with the PB1 condition `p>=L`; (5) is `S in C_506`. Converse: (4)
-is exactly triple balance in the two-petal algebra (Sec. 1.2). `[]`
+is exactly triple balance in the two-petal algebra (Sec. 1.2); (5) and the
+primitive/own-length-fibre/PB1/R3 conditions are the remaining benchmark
+membership conditions, not consequences of (1)-(4) alone. `[]`
 
 This is a reduction/characterization of the named subpart, not a proof that
-it is empty.
+it is empty. (Repair R-O1SLN-1, 2026-12-23: narrowed the converse wording so
+the "exactly" claim cannot be read as asserting full `C_506/PB1/R3` membership
+from (1)-(5) alone; the forward/converse content is unchanged.)
 
 ## 3. What would empty this part, and what would not
 

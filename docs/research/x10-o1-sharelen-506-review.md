@@ -1,0 +1,46 @@
+# Audit: O1 sharelen forced-long-petal / shared-one-length boundary (x10-o1-sharelen-506)
+
+**Date:** 2026-12-23
+**Auditor:** OpenCode (iceman-free) (independent audit; author did not write the target note)
+**Target:** `origin/research/506-s50-o1sharelen-20261223` at `2577a08eb08b6fefce9e85015f57a0bb1c84b875` (note `docs/research/x10-o1-sharelen-506.md`, verifier `docs/research/verify_506_x10_o1_sharelen.py`; note commit `70429ed1`)
+**Audit branch:** `research/506-s50-o1sharelenaudit-20261223` (based on target; `origin/optimal-noisy` already an ancestor of target)
+**Scope lock:** #506 milestone 2, exactly `epsilon = 1/20`, primitive circular singleton own-length `L`-spectrum fibre truths of unknown length `h >= L >= 2`, branching allowed, `n` iid uniform-start oriented reads of common length `L`, estimator gets neither `h` nor `B`, target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`, worst-case word-RAM `O(nL)` for `n >= 1`. No other noise rates; no general lower bound / milestone completion claimed.
+
+## Inputs checked (origin/optimal-noisy / target)
+
+Scope lock `docs/research/joint-input-linear-goal-506.md`; O1/E10 gap-map entry in `docs/research/m2-gap-map-506.md` (including the r06 AUDIT-STATUS and the sharelen NOTE on target); target note and verifier; `x10-o1-r06-506.md` + review (R-O1R6-1..6); `x10-o1-rig-506.md` + review (R-O1R-1..6); `x10-o1-share-506.md` + review (R-S1..8); `x10-o1-fibre-506.md` + review (R-F1..2); `x10-o1-l5-506.md` + review (R-L5-1..4); `x10-o1-rig2-506.md` + review (R-O1R2-1..3); `x10-o1-pair-506.md` + review (R-O1P-1..3); `x10-o1-lens-506.md` + review (R-O1L-1..7); `x7-o1-r0-506.md` + review (R-r0-1..6); `x7-o1-tb-506.md` + review (R-TB1..7); `x10-o1-r04-506.md` + review (R-O1R4-1..4). Repaired forms only were used.
+
+## Verifier rerun
+
+Target verifier: `python3 docs/research/verify_506_x10_o1_sharelen.py` -> `OK (14808 checks, peak RSS 11596 kB)`. Pinned total present; blocks A-F pass; block F contains semantic mutations. The verifier is non-vacuous for the finite/boundary/arithmetic claims it names (sharpness/boundary examples, degree-2=>degree-1 marginalization identity on a concrete pair, Fine-Wilf automaticity arithmetic, lens degree-2-only shared-one example including one-shared-vertex count and degree-3 failure, rotation window arithmetic, mutations). It does not and does not claim to check the imported analytical theorems (rig/share/fibre/r04/l5/lens) or the cited large search totals; those are audited-import / cited-record claims.
+
+Independent audit verifier (new, stdlib only, no code reuse): `python3 docs/research/verify_506_x10_o1_sharelen_audit.py` -> `OK (16452 checks, peak RSS 11828 kB)`. It independently re-implements window/pattern counts, normalized marginals, simplicity (all (L-1)-mers distinct), shared-vertex intersection, and gcd; it checks Lemma 2.2 sharpness/boundary examples, the p>=L/q<=L-1 contrapositive arithmetic, the rig Prop 2.5 unequal-length non-simple degree-2 group boundary, degree-2=>degree-1 marginalization, Fine-Wilf automaticity for p,q>=L, the lens degree-2-only shared-one example (simple, same length, degree-2 equal, degree-3 not equal, exactly one shared (L-1)-mer vertex pinned), rotation window arithmetic (401 prime, floor(2*401/3)+1==268), and a small gcd(.,.)=1 sanity supporting the Cor 2.4 remark.
+
+## Item verdicts
+
+1. **Lemma 2.2 (PB1 two-petal forces p>=L and q>=L). PASS.** The PB1 hypothesis is stated as the varying-cycle length `p=|C|>=L` (consistent with the PB1 convention used by the O1 chain). The proof uses only: pair balance => equal normalized degree-2 marginals => equal normalized degree-1 marginals by summing one coordinate (`T_0(Y)=(q/p)T_0(C)`, Sec. 1.2 imports; also checked concretely by both verifiers), and audited length rigidity [x10-o1-rig-506.md] Thm 2.1 (R-O1R-1..6): for simple cycles, equal normalized degree-2 marginals and `min(p,q)<=L-1` imply `p=q`. The contradiction `p>=L` but `q<=L-1` is immediate. Hypotheses are present: both `C,Y` are simple distinct cycles; the theorem is used at the audited scope (simple pair). The note does not assume `L>=400`; it uses `L>=2` from the scope lock (more general, not weaker). No `r0<=L-1` is reintroduced (the note only states `r0<=L-1` as not used / remains open per R-O1P-1). R-O1R2 is cited as an input but is not needed for Lemma 2.2; no R-O1R2 claim is misused.
+
+2. **Theorem 2.3 reduction (edge-disjoint singleton-fibre two-petal TB part). PASS with repair R-O1SLN-1.** Forward direction: Lemma 2.1 correctly combines connectivity (single circular word => support connected => petals meet), repaired share Lemma 4.1 (R-S1, edge-disjoint petals sharing a vertex => `F>=N(m,m2)`, hence `F=1` forces `min(m,m2)=1`), fibre Thm 2.1 (R-F1..2, edge-disjoint sharing `k>=2` vertices => `F>=2` for all `m,m2>=1`, hence `F=1` forces `k=1`), and triple-balance algebra (Thm 4.3(2) / share Cor. 3.2 / L5 Lemma 1.1) giving equal normalized degree-2,3 marginals. Lemma 2.2 gives `q>=L`; PB1 gives `p>=L`; `S in C_506` gives `F(c_S)=1`. All equivalence-direction pieces are supported. The edge-disjoint and singleton-fibre hypotheses are explicit throughout. Converse: condition (4) is exactly triple/pair balance in the two-petal algebra; however (1)-(5) alone do not by themselves assert the full benchmark membership (`C_506` primitive own-length singleton-fibre class and PB1/R3 arithmetic beyond what is stated). Repair R-O1SLN-1 (applied to the note, dated 2026-12-23) narrows the converse/“exactly” wording to make those remaining benchmark conditions explicit; the forward/converse mathematical content is unchanged.
+
+3. **Corollary 2.4 (shared-one exclusion at p,q>=L would empty that subpart). PASS.** Logical consequence of Theorem 2.3: any member would yield a pair satisfying the listed conditions. The `gcd(p,q)>1` side condition is automatic for simple cycles of lengths >=2 with equal normalized degree-1 marginals (gcd 1 would force a 0/1 letter distribution, hence a constant word, impossible for a simple cycle at `L>=2`); the note states this as automatic and cites the share/r0 records. This is a correct remark, not a hidden assumption.
+
+4. **Proposition 2.5 (length rigidity would reduce to equal-length case; no overclaim). PASS.** Correctly stated as a reduction, not an emptying. Prime+window case uses imported r04 Thm 2.1 / Cor 2.2-2.3 (R-O1R4-1..4): equal degree-2,3 marginals at same prime length under `L>=2p/3+1` force a rotation; a two-petal form requires distinct cycles, so a same-cycle rotation contradicts distinctness (and Cor 2.3 also gives PB1 exclusion). Composite or out-of-window case is explicitly left open (Remark 2.4 of r04). No emptying is claimed.
+
+5. **Witness-boundary / obstruction (Secs. 3-4). PASS.** The boundary examples match cited audited records: lens degree-2-only shared-one example `0001011`/`0001101` (`L=6`) is exactly as cited (verified independently: simple, degree-2 equal, degree-3 not equal, exactly one shared 5-mer); rig Prop 2.5 gives unequal-length degree-2 equal pairs but not simple-simple (verified); lens 38 unequal-length equal-(2,3) pairs at `L=5` up to length 16, all `q=2p`, no two-simple-member pair (matches lens note); rig2 `B(2,6), L=7, lengths <=38`: 1,535,363 equal-(2,3) pairs, 0 mixed-length groups, 0 shared-one (matches rig2 note lines cited in-note context). Share-note table values 29384 (complete `B(2,5)`, `L=6`) and 4032 (lens, primitive binary necklaces `L=5` lengths <=16) match cited records. No counterexample is falsely claimed absent; all search statements are qualified as finite evidence / complete only where stated.
+
+6. **Scope/hygiene. PASS.** O1 remains OPEN throughout. No leaf/label upgraded. No `TB cap C_506` closure claimed. No `r0<=L-1` reintroduced (R-O1P-1 respected). No milestone completion, no Lean, no manuscript claim. Exactly `epsilon = 1/20` stated and preserved. The note keeps `TB = PB1 \ A3*` and the `r0 in [4,L]`-only-for-triple-balanced-truths caveat.
+
+7. **Verifier. PASS (with scope caveat already declared by note).** Target verifier reruns green (14808 checks, pinned). Independent audit verifier passes (16452 checks). Both are stdlib-only, fast, and under 1.5 GB RSS. The target verifier's block C is mostly Fine-Wilf arithmetic bulk (not wrong, but low-information); the note's declaration that it checks only small finite reduction/boundary claims and no analytical proof is accurate.
+
+## Repairs made
+
+- **R-O1SLN-1 (2026-12-23, applied in `docs/research/x10-o1-sharelen-506.md`):** narrowed Theorem 2.3 converse/“exactly” wording so it cannot be read as asserting full `C_506/PB1/R3` benchmark membership from conditions (1)-(5) alone; forward/converse mathematical content unchanged.
+- Added this audit review and `docs/research/verify_506_x10_o1_sharelen_audit.py`.
+
+## Gap-map / checks
+
+- Added an `AUDIT-STATUS` line to the O1/E10 sharelen NOTE in `docs/research/m2-gap-map-506.md` (no label upgrade; O1 remains OPEN).
+- `python3 docs/research/verify_506_m2_gap_map.py` prints `OK`.
+- `python3 scripts/check-research-docs.py` passes.
+
+Overall for merge into `optimal-noisy`: **PASS with repairs R-O1SLN-1 (converse/“exactly” wording narrowed; no mathematical claim strengthened; O1 remains OPEN).**
