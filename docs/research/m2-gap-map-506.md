@@ -1922,6 +1922,19 @@ statement about stated interface kinds, not a lower bound for general
 (corrected constants; `L`-growth labelled an estimate); no branch and
 no shrinkage; `O2` stays **OPEN**.
 
+**AUDIT-STATUS (2026-12-23, O2 full-read boundary/cert audit, x10-o2-cert-506).** Independent
+audit [x10-o2-cert-506-review.md](x10-o2-cert-506-review.md). Verdicts
+(verifier written for the audit,
+[verify_506_x10_o2_cert_audit.py](verify_506_x10_o2_cert_audit.py), exact
+`Fraction`/integer arithmetic, no randomness; independently recomputes the
+L=400 pair structure/TV/Delta_inf and the exact-window KL bracket
+`7.30e-12 < KL < 7.31e-12`, and checks the L=1000 `(Upoly)` obstruction
+arithmetic): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O2CT-1 (applied on this audit branch; C1 narrowed to the repaired
+r2-open whole-interface sub-read wording; broken local r2-* reference
+files disclosed). `O2` stays **OPEN**, no leaf is upgraded, and
+milestone 2 is not claimed complete.
+
 **Progress (session 50, 2026-12-19, `research/506-s50-o2pos-20261219`).**
 [r2-pos-506.md](r2-pos-506.md) works the positive direction and constructs
 no branch; `O2` stays **OPEN**. It states the two halves as branch
