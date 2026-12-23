@@ -11,8 +11,9 @@ based on `origin/research/506-s50-o5massbound-20261223` at
 `8a46fdfd74f07da5342a4996a527394e680d7aec` (note
 [x10-o5-massbound-506.md](x10-o5-massbound-506.md), verifier
 [verify_506_x10_o5_massbound.py](verify_506_x10_o5_massbound.py)), with
-`origin/optimal-noisy` merged first (`f82ae2ab`; the merge was already up to
-date because the target tip is itself a merge of `optimal-noisy`). Exactly
+`origin/optimal-noisy` merged first (`f82ae2ab`, the tip at setup time; the
+shared ref advanced to `4af8df98` during the audit and was merged as well,
+keeping both sides of every gap-map entry). Exactly
 `eps = 1/20` symmetric substitution; no other noise rate is considered. The
 scope is the one of [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
 (issue #506, milestone 2) at the slice `B = L` of the `X10'` branch; the
