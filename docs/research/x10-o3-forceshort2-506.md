@@ -353,13 +353,14 @@ It is not proved; the exact values suggest `q-2` for `q >= 3`.
 `G >= 6q-3` (every `q >= 2`, `rho`, non-orbit `k`, admissible `L`).
 
 *Proof.* By Theorem REFL it suffices to treat `k <= G/2` (the reflected
-parameter is also non-orbit and in the window). Put `S0 := S0(q,rho,k)` and
-`s0 := k + delta`. First `k > (G-2q+1)/2 >= 2q-1`, so `k >= 2q`. Then
+parameter is also non-orbit and in the window). Put `S0 := S0(q,rho,k)`.
+First `k > (G-2q+1)/2 >= 2q-1`, so `k >= 2q`. Then
 `G >= 2k >= S0+q+k` because `S0 <= q-1` and `k >= 2q-1`. Second,
-`s0 <= k+q-1 <= G/2+q-1`, and `L > 5(G+q)/6` gives
-`L-q-1 > (5G-q)/6-1 >= G/2+q-1` whenever `G >= 7q/2`, which holds for
-`G >= 6q-3` and every `q >= 2`, so `s0 <= L-q-1`. Theorem MID-COVER-S0
-applies. `[]`
+`S0 <= q-1 <= 4q <= L-q-1`: `L <= G` and `5(G+q) < 6L` give `G > 5q` and
+`L > 5q`, hence `L >= 5q+1`. Theorem LIMIT-REDUCTION (audited, `d`-free)
+applies with `S0` -- its `LIMIT-FORCE(q,rho,k,S0)` is the definition of
+`S0` -- and gives `E-FORCE`; Theorem EFORCE-ROTCLS gives
+`ROT-CLS-(1)`. `[]`
 
 The verifier's block E checks the two inequalities at every window `k` with
 `k <= G/2`, `G >= 6q-3`, for `q <= 200` (`31,799,804` checks). So under
@@ -432,8 +433,11 @@ mutations, each a wrong variant that must be rejected):
 - **E** (`31,799,804` inequalities). The arithmetic of Lemma NONORBIT-COVER
   for `q <= 200`: `2q-2+k <= G` and `s0 <= L-q-1` at every window `k` with
   `k <= G/2`, `G >= 6q-3`.
-- **F** (`21,173,600` inequalities). The side conditions of the settled short
-  end: `SHORT-CLOSE-ALL` at the least admissible `G > 5q` (`S0 = q+t-1`
+- **F** (`21,173,600` by the verifier's counting convention -- `2` per
+  remainder `t` at `d = q` and `3` per `t` at `d = 2q, 3q`; the number of
+  conditions actually evaluated is `10,727,493`). The side conditions of
+  the settled short end: `SHORT-CLOSE-ALL` at the least admissible
+  `G > 5q` (`S0 = q+t-1`
   inside the `E`-system, `G >= S0+q+t`) and `SHORT-FORCE` at `d = 2q, 3q`
   (`s0 = 8q+1+((rho-1) mod q) = G-(5D0-8)q`, `s0 <= L-q-1`,
   `G >= s0+q+t`), `q <= 200`.
@@ -503,7 +507,8 @@ depends on it.
 (`5208` limit-form cross-checks, `240` exact `t < q` values, `336` exact
 non-orbit/orbit cases, `57816` window instances with the interval identity and `712/712`
 exact-`S0` instances, `31,799,804` cover inequalities, `21,173,600` short-end
-side-condition inequalities, `4/4` semantic mutations caught; default,
+side-condition inequalities by the verifier's counting convention
+(`10,727,493` evaluated), `4/4` semantic mutations caught; default,
 `--deep` and `--mutate` all `OK`), plus the audited statements of the
 `c = 2` chain listed in Sec. 1.
 
