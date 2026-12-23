@@ -2181,6 +2181,8 @@ checks, no shared code): Overall for merge into `optimal-noisy`: **PASS with rep
 
 **AUDIT-STATUS (2026-12-22, O2 window2 audit).** Independent audit [x10-o2-window2-506-review.md](x10-o2-window2-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_window2_audit.py](verify_506_x10_o2_window2_audit.py), `104` exact checks including a `16`-mutation black-box matrix on the packet verifier, about `35` s and under `40` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2W2-1..9 (applied on this audit branch); after the repairs the note is a correct partial result (the `SQ_cb` upper bound and the circular-model obstruction), the identification lower bound and the exact constant of `SQ_cb` stay **OPEN**, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
+**AUDIT-STATUS (2026-12-23, O2 `WSpan` superclass audit).** Independent audit [x10-o2-llrsuper-506-review.md](x10-o2-llrsuper-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_llrsuper_audit.py](verify_506_x10_o2_llrsuper_audit.py), `1628` exact integer/Fraction checks, no shared code with the packet verifier, about `2.4` s and `24` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2LS-1..5 (applied on this audit branch; span indexing, a false affine clause narrowed, inclusion precision, verifier labels, yardstick justification); the collapse obstruction covers symmetric `WSpan` members of span `<= L-1` on the explicit pair, the true `lse` LLR escapes at span `L`, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
