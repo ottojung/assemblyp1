@@ -107,7 +107,7 @@ k is non-orbit  <=>  q does not divide k and q does not divide k-rho
 ```
 
 is used. `F(a) := p_{a+k} - p_a`, `Delta_a := p_{a+rho} - p_a`,
-`H(a) := p_{a+k-rho} - p_a`, `W(x) := P(x)P(x^-1) mod (x^q-1)` (so
+`H(a) := p_{a+k-rho} - p_a`, `W(x) := p(x)p(x^-1) mod (x^q-1)` (so
 `W_s = sum_c p_c p_{c+s}`), `cut_k(p) := sum_c (p_c - p_{c+k})^2 = 2W_0 - 2W_k`,
 `locus(g) := {p : p_i = p_{i+g}}`, `g_1 := gcd(q,k)`,
 `g_2 := gcd(q,k-rho)`, and `s0 := k + ((rho-k) mod q) = min{s >= k :
@@ -295,7 +295,7 @@ any decision; every block value is compared with `PINS`; a failure raises
   at `s <= k`.
 - **D** (`maxlag = 4`, `minlag = 1`). The lag table of Sec. 3.1.
 - **E** (`S0 = 20,32,44`). Exact `S0(12,2,k)` at `k = 30,42,54` by full
-  enumeration of the `4092` primitive words, capped at `k` (a survivor at the
+  enumeration of the `4020` primitive words, capped at `k` (a survivor at the
   cap raises instead of being miscounted), and `S0 <= k` asserted.
 - **F** (`120` words, `8` pairs, worst lag `8`). The `q = 20` family of
   Sec. 3.2: the theorem is instantiated at a second `q` with a different gcd
