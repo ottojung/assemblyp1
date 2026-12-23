@@ -12,12 +12,14 @@ It checks the finite and exact instances of the note:
       of length h has n_ab = n_ba at distance d, its endpoint marginal at
       read length L = d+1 is symmetric, and the ordered endpoint-pair
       multiset of x equals that of reverse(x) (exhaustive at h = 4, 6, 8);
-      the closed form P(a,b)*h = h*c^2 + c*dm*(cnt_a+cnt_b) + dm^2*n_ab
+      a nonzero off-diagonal count pair is pinned so the symmetry is not
+      0 == 0; the closed form P(a,b)*h = h*c^2 + c*dm*(cnt_a+cnt_b) + dm^2*n_ab
       (c = 1/60, dm = 14/15) is checked exactly;
   [B] in-class instances: at (h, L) = (6,4) and (8,5), by exhaustive
       grouping of all length-h words by their L-window multiset, the word
-      x = A^{h-2} C G has a singleton fibre of size h, is primitive, and
-      reverse(x) is not a rotation of x;
+      x = A^{h-2} C G has a singleton fibre of size h, is primitive,
+      reverse(x) is not a rotation of x, and the endpoint marginals agree
+      while the full read laws differ;
   [C] ZC pair at L = 2..5: the exact read-law difference D = q_S - q_g is
       invariant under read reversal, every antisymmetric feature has
       sum D*phi = 0, the ordered endpoint marginals of q_g and q_S are
@@ -131,7 +133,6 @@ def block_A():
     for h in (4, 6, 8):
         d = h // 2
         L = d + 1
-        cnt_words = 0
         for x in words(h):
             x = tuple(x)
             nab = Counter((x[i], x[(i + d) % h]) for i in range(h))
@@ -140,8 +141,11 @@ def block_A():
             M = Counter((x[i], x[(i + d) % h]) for i in range(h))
             Mr = Counter((rev(x)[i], rev(x)[(i + d) % h]) for i in range(h))
             check(M == Mr, f"A endpoint multiset h={h} x={x}")
-            cnt_words += 1
-        check(cnt_words == 4 ** h, f"A word count h={h}")
+        # a nonzero off-diagonal pin: the symmetry is not 0 == 0
+        w = tuple("A" * (h - 2) + "CG")
+        pairs = Counter((w[i], w[(i + d) % h]) for i in range(h))
+        check(pairs[("A", "C")] == pairs[("C", "A")] == 1,
+              f"A nonzero off-diagonal pin h={h}")
         # exact marginal symmetry and closed form (all words at h = 4, 6;
         # a deterministic sample at h = 8 keeps the run fast)
         step = 1 if h <= 6 else 97
@@ -190,10 +194,10 @@ def block_B():
         Pr = endpoint_marginal(tuple(rev(x)), L)
         check(all(P[(a, b)] == P[(b, a)] == Pr[(a, b)]
                   for a in SIG for b in SIG), f"B pair marginals h={h}")
-        # obstruction algebra: equal probabilities cannot be <= 1/4 and
-        # >= 3/4 at once (exact rational statement)
-        pr = Fraction(3, 4)
-        check(max(pr, 1 - pr) >= Fraction(1, 4), "B obstruction algebra")
+        # Theorem 3 is an endpoint statement: the endpoint marginals agree
+        # but the full read laws differ (interior coordinates still separate)
+        check(read_law(x, L) != read_law(tuple(rev(x)), L),
+              f"B full read laws differ h={h}")
 
 
 # --------------------------------------------------------------------------

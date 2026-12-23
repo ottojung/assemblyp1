@@ -1,7 +1,9 @@
 # X10 O7 orient: the reversal boundary for interaction statistics, the antipodal endpoint obstruction, and antisymmetric mean-blindness at ZC
 
 Status: **research note, new partial result (boundary lemmas and one concrete
-candidate obstruction); not yet independently audited. O7 stays OPEN and E27
+candidate obstruction); independently audited in
+[x10-o7-orient-506-review.md](x10-o7-orient-506-review.md) (PASS with repairs
+R-O7OR-1--R-O7OR-6). O7 stays OPEN and E27
 keeps its label; no milestone completion is claimed.** Session 50, 2026-12-23,
 branch `research/506-s50-o7orient-20261223`, based on `origin/optimal-noisy`
 (`54866458`). It takes the next packet recommended by the merged o7agg audit
@@ -151,9 +153,12 @@ their cited scope:
   the reflection identity of [b-gt-l-lemmaw2-506.md](b-gt-l-lemmaw2-506.md)
   §0 at the full window shape `J = [0,L-1]`).
 - **(ZC)** Theorem ZC / Remark ZC-1 of [x10-o7-sep-506.md](x10-o7-sep-506.md),
-  audited (R-O7SEP-1--R-O7SEP-4): for every integer `C_0 >= 1`, at
-  `L = 19362`, `m = 2L+12`, `B = m`, `n = C_0 4 m^4 (m+3)`, `u = 3`,
-  `S = A^{L+5}C`, `g = A^{L+12} C A^{L-2} C`, the ZC hypotheses hold
+  audited (R-O7SEP-1--R-O7SEP-4): for every integer `C_0 >= 1` a sufficient
+  `L >= 19362` exists, and `L = 19362` is exact for every `C_0 <= 10^12`
+  (R-O7OR-3, 2026-12-23: the audited pin at `L = 19362` is `C_0 <= 10^12`,
+  not every `C_0`), with
+  `m = 2L+12`, `B = m`, `n = C_0 4 m^4 (m+3)`, `u = 3`,
+  `S = A^{L+5}C`, `g = A^{L+12} C A^{L-2} C`, and the ZC hypotheses hold
   (`S,g in C_506(L)`, `g` not a rotation of `S`, `h = |S| <= B`,
   `n >= C_0 N*(B,L,1/8)`).
 - **(J5)** [psound-wide-506.md](psound-wide-506.md) §4.2, audited: the
@@ -328,8 +333,12 @@ ordered pair `(Y_0,Y_{L-1})` is not a reversal-invariant feature, it is
 `O(nL)` computable (two letters per read after `O(m)` preprocessing), every
 ordered cell has mass in `[1/3600, (19/20)^2]` under every read law (o7agg
 Lemma 1, audited), and it is not a `W_r(g)`-projection when `W_r(g)` is not
-all of `Sigma^L` (o7agg Lemma 2, repaired R-O7AG-3). Theorem 3 is therefore an
-obstruction for exactly this candidate, not for a straw man.
+all of `Sigma^L` **and** the complement of `W_r(g)` contains two words with
+different unordered endpoint pairs (o7agg Lemma 2, repaired R-O7AG-3; the
+complement condition is necessary - at `L = 2`, `g = ACG`, `r = 1`,
+`W_1(g) = Sigma^2 \ {TT}`, so the `W_1` counts determine the sample and the
+endpoint statistic *is* a `W_1`-projection; R-O7OR-1, 2026-12-23). Theorem 3
+is therefore an obstruction for exactly this candidate, not for a straw man.
 
 ## 5. Antisymmetric mean-blindness at ZC
 
@@ -354,13 +363,16 @@ under swapping the two factors, which is exactly what read reversal does.
 
 (ii) `sum_y D(y)phi(y) = sum_y D(rev y)phi(y) = sum_z D(z) phi(rev z) = -sum_z D(z)phi(z)`.
 
-(iii) By Theorem 2, `E_S[F]-E_g[F] = 2C(n,2) sum D(y) q_g(z) f(y,z)
-+ C(n,2) sum D(y)D(z) f(y,z)`. The second sum is zero because `D (x) D` is
-invariant under joint reversal and `f` is antisymmetric. For the first sum,
-write `D(y) = d(y_0,y_{L-1}) alpha^{(x)(L-2)}(y_{1..L-2})` with
-`d(a,b) = (98/(225h))(delta_C-delta_A)(a)(delta_A-delta_C)(b)` symmetric (by
-(i), or directly), and `A_g(y) = sum_z q_g(z) f(y,z)`, which for endpoint-based
-`f` depends only on `(y_0,y_{L-1})`. Since `f` is antisymmetric under joint
+(iii) `F_f = F_{f_s}` for the symmetric part `f_s`, so by the expansion behind
+Theorem 2,
+`E_S[F]-E_g[F] = 2C(n,2) sum D(y) q_g(z) f_s(y,z)
++ C(n,2) sum D(y)D(z) f_s(y,z)` (R-O7OR-2, 2026-12-23: the display is for
+`f_s`, not `f`; the statement is unchanged). The second sum is zero because
+`D (x) D` is invariant under joint reversal and `f_s` is antisymmetric.
+For the first sum,
+write `D(y) = d(y_0,y_{L-1}) alpha^{(x)(L-2)}(y_{1..L-2})` with `d(a,b) = (98/(225h))(delta_C-delta_A)(a)(delta_A-delta_C)(b)` symmetric (by
+(i), or directly), and `A_g(y) = sum_z q_g(z) f_s(y,z)`, which for endpoint-based
+`f_s` depends only on `(y_0,y_{L-1})`. Since `f_s` is antisymmetric under joint
 reversal and `P_g` is symmetric (o7agg's exact marginal, `(ZC-T1)`),
 `A_g(b,a) = -A_g(a,b)`; and `sum_{y_{1..L-2}} alpha^{(x)(L-2)} = 1`, so the
 first sum is `sum_{a,b} d(a,b) A_g(a,b) = 0`.
@@ -371,9 +383,12 @@ symmetric. `[]`
 **Corollary 5 (antipodal and antisymmetric boundaries do not overlap).** The
 ordered endpoint aggregate of Remark 4.3 is orientation-sensitive, so
 Theorem 4 does not obstruct it; Theorem 3 does. Conversely an orientation-odd
-per-read feature survives Theorem 3's family at the level of means but is
-mean-blind at ZC by Theorem 4. The two obstructions are genuinely different,
-and neither implies the other.
+per-read feature is outside Theorem 1's reversal-invariant class and, if it
+is not endpoint-only, also outside Theorem 3's endpoint family, but it is
+mean-blind at ZC by Theorem 4 (R-O7OR-4, 2026-12-23: Theorem 3 obstructs
+endpoint-based statistics of *any* orientation, so "survives Theorem 3's
+family" must be read as "is not endpoint-based"). The two obstructions are
+genuinely different, and neither implies the other.
 
 ## 6. Boundary synthesis
 
@@ -384,8 +399,8 @@ What is ruled out, where, and by which statement:
  --------------------------------------------------- ---------------------- ---------------------------
  per-read aggregate of a reversal-invariant feature  reversal (x, rev x)    blind [o7agg Thm 3]
  interaction with jointly reversal-invariant kernel  reversal               blind (Thm 2)
- endpoint-based aggregate, any orientation, order k  antipodal (h even,     blind (Thm 3)
-                                                     L = h/2+1)
+ endpoint-based aggregate, any orientation, any     antipodal (h even,     blind (Thm 3)
+ function of the endpoint counts                    L = h/2+1)
  antisymmetric per-read feature                      ZC pair                mean-blind (Thm 4)
  endpoint-based antisymmetric interaction kernel     ZC pair                mean-blind (Thm 4)
  ordered endpoint aggregate                          ZC pair                separates (o7agg Thm 2
@@ -417,8 +432,11 @@ No shared `(P-sound)` certificate is constructed; no `B`-scaled separation
 lemma uniform over all truths and all wrong candidates is proved. Theorems 3
 and 4 are boundary statements for named statistic families, not lower bounds
 for the benchmark. The antipodal family obstructs endpoint-based statistics
-only: the full read laws of `x` and `rev(x)` do differ there, so a statistic
-using interior coordinates can still separate them. The antisymmetric
+only: the full read laws of `x` and `rev(x)` are not forced to agree (they
+differ at the instances `(6,4)` and `(8,5)` of Remark 4.1, and coincide at
+`h = 4`, `L = 3`, `x = ACAG`, where `rev(x)` is a rotation), so a statistic
+using interior coordinates can still separate them when they differ
+(R-O7OR-6, 2026-12-23). The antisymmetric
 blindness at ZC is a mean statement, not a full-law statement. `(O3)`,
 Lemma W in general, `(H-cov)`, `(6.1)` for `L >= 601`, the pair form and
 O7/E27 remain **OPEN**. No lower bound, no milestone completion, and no noise
@@ -430,14 +448,16 @@ rate other than `1/20` is considered.
 
 - `[A]` antipodal symmetry, exhaustive at `h = 4, 6, 8`: for every circular
   word `x`, `n_{ab} = n_{ba}` at distance `h/2` and the ordered endpoint-pair
-  multiset equals that of `rev(x)`; the endpoint marginal is symmetric and
-  equals the exact closed form `h c^2 + c dm (cnt_a+cnt_b) + dm^2 n_{ab}`
+  multiset equals that of `rev(x)`; a nonzero off-diagonal count pair is
+  pinned; the endpoint marginal is symmetric and equals the exact closed
+  form `h c^2 + c dm (cnt_a+cnt_b) + dm^2 n_{ab}`
   (all words at `h = 4, 6`, a deterministic sample at `h = 8`); and the
   sensitivity check that `d = h/2+1` breaks the symmetry at `h = 6`.
 - `[B]` in-class instances: at `(h,L) = (6,4)` and `(8,5)`, exhaustive
   grouping of all length-`h` words by `L`-window multiset; `x = A^{h-2}CG`
   has a fibre of size `h` equal to its rotation class, is primitive,
-  `rev(x)` is not a rotation, and the two endpoint marginals coincide.
+  `rev(x)` is not a rotation, the two endpoint marginals coincide, and the
+  full read laws differ.
 - `[C]` ZC pair at `L = 2..5`: `D` is invariant under read reversal for every
   read, `sum D = 0`, five antisymmetrised features have `sum D phi = 0`, and
   the ordered endpoint marginals of `q_g` and `q_S` are symmetric.
@@ -512,5 +532,7 @@ antipodal pair for all even `h`, or a proved singleton-fibre family for
 statistic can separate the reversal family at `C N*` at the `B = L` scale.
 
 **Branch and commit.** `research/506-s50-o7orient-20261223`, based on
-`origin/optimal-noisy` (`54866458`). No gap-map NOTE is added: O7/E27 are
-unchanged and the result has no independent audit yet.
+`origin/optimal-noisy` (`54866458`). No gap-map NOTE is added by the packet
+(O7/E27 are unchanged); the independent audit
+[x10-o7-orient-506-review.md](x10-o7-orient-506-review.md) adds an
+AUDIT-STATUS to the O7/E27 entry without changing its label.
