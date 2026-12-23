@@ -182,8 +182,8 @@ for k in range(1, 17):
     e = 2 + ceil(log2(k)) if k > 1 else 2
     check(Fr(1, 2 ** e) <= Fr(1, 4 * k), "D: halvings reach delta/(4k), k=%d" % k)
 check(3 ** (2 + 4) == 729, "D: 3^6")
-check(2 * 3 * 14 * 10 ** 12 + 1 < 10 ** 14, "D: remark constant")
-check(729 < 2 * 3 * 14 * 10 ** 12, "D: branch term dominates")
+check(2 * 9 * 14 * 10 ** 12 + 1 < 3 * 10 ** 14, "D: remark constant (R-TC-1)")
+check(729 < 2 * 9 * 14 * 10 ** 12, "D: branch term dominates")
 
 if fails:
     for f in fails[:20]:
