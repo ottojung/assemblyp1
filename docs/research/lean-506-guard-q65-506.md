@@ -238,7 +238,8 @@ free memory checked before each build.
   `OK: 261 checks, 31 mutations rejected` (0.7 s wall, `19.6 MB` peak RSS,
   standard library only).
 * `python3 docs/research/verify_506_m2_gap_map.py` prints
-  `OK: 1695 gap-map checks passed` and
+  `OK: 1702 gap-map checks passed` on the final merged tree (1695 before the
+  merge with `origin/optimal-noisy`) and
   `python3 scripts/check-research-docs.py` prints
   `research documentation integrity checks passed`.
 
@@ -281,5 +282,6 @@ free memory checked before each build.
   `B > L` feasible-`N` existence.
 - **Branch and commit.** `research/506-s50-leanq65-20261223`, based on
   `origin/optimal-noisy` (`106cbfcc`), with the q64 merge `2d1b542a`, the
-  Lean commit `2748b3b8` and the documentation commit on top of it; the
-  final merge with `origin/optimal-noisy` is recorded in the follow-up.
+  Lean commit `2748b3b8`, the documentation commit `6b62deda` and the final
+  merge `25ea9d82` with `origin/optimal-noisy` (`4af8df98`); this follow-up
+  records them. `git merge-tree` into `origin/optimal-noisy` is clean.
