@@ -135,9 +135,12 @@ P = Fr("0.335228692430462")
 P0 = Fr("0.241562960123128")
 SIGMA0 = Fr("0.790838286")
 S2 = Fr("0.321530983717791")
-# Imported audited K_req bracket (I-O3C / orderk verifier)
-KREQ_AUD_LO = Fr("0.2529485871470254")
-KREQ_AUD_HI = Fr("0.2529485871470259")
+# K_req bracket computed from the displayed formula with the audited P,Sigma0,p_loc
+# values and the s(400) bracket (R-O5S3-1 repair: the previous bracket was a
+# rounded-P artifact inconsistent with the stated P by ~2.1e-10 and was not
+# present in I-O3C/orderk; the formula-derived bracket is self-consistent).
+KREQ_AUD_LO = Fr("0.2529485873560844")
+KREQ_AUD_HI = Fr("0.2529485873560845")
 # Center-display K_req (for sanity; uses rounded P,Sigma0 displays)
 KREQ_CENTER_LO = SIGMA0 + (P + Fr(1, 10) + S_LO - 2 * P_LOC) / 2
 KREQ_CENTER_HI = SIGMA0 + (P + Fr(1, 10) + S_HI - 2 * P_LOC) / 2
@@ -161,8 +164,8 @@ def block_constants():
     check(S2 == Fr("0.321530983717791"), "[0] S2 exact display")
     check(WINDOW_END_LO > 0, "[0] window end positive")
     check(WINDOW_END_HI > WINDOW_END_LO, "[0] window end bracket ordered")
-    check(WINDOW_END_LO == Fr("0.0685823965707651"), "[0] window end lo exact")
-    check(WINDOW_END_HI == Fr("0.0685823965707656"), "[0] window end hi exact")
+    check(WINDOW_END_LO == Fr("0.0685823963617065"), "[0] window end lo exact")
+    check(WINDOW_END_HI == Fr("0.0685823963617066"), "[0] window end hi exact")
     # identity: B_3 - Q_box = K_req - A_3 = K_req - S_2 + S_3
     # so threshold on S_3 is S_2 - K_req
     check(S2 - KREQ_AUD_HI == WINDOW_END_LO, "[0] window identity lo")
@@ -218,7 +221,7 @@ def block_window():
     gate_hi = (Fr(7, 30) - S_LO) / 2
     check(q_o3c - gate_hi > Fr("0.2475295"), "[W] O3 gap still > 0.2475295")
     # the obstruction magnitude: need S_3 below ~0.06858 but only lower bound 0.00626 known
-    check(S2 - KREQ_AUD_LO < Fr("0.068582396570766"), "[W] window end < 0.068582396570766")
+    check(S2 - KREQ_AUD_LO < Fr("0.068582396361707"), "[W] window end < 0.068582396361707")
 
 
 def block_moment():
@@ -289,8 +292,8 @@ def block_moment():
 def block_note_pins():
     text = open(NOTE).read()
     # key numbers
-    for token in ["0.321530983717791", "0.2529485871470254", "0.2529485871470259",
-                  "0.006261562929", "0.068582396570", "0.092426600",
+    for token in ["0.321530983717791", "0.2529485873560844", "0.2529485873560845",
+                  "0.006261562929", "0.068582396361", "0.092426600",
                   "0.107176994572"]:
         check(token in text, f"[P] note contains {token}")
     # status
