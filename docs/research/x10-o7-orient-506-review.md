@@ -3,10 +3,10 @@
 Status: **independent audit note.** Session 50, 2026-12-23. Branch
 `research/506-s50-o7orientaudit-20261223`, based on
 `origin/research/506-s50-o7orient-20261223` at
-`563a819e378699c7533ebf487ab1b1ac9dbe040b`. `origin/optimal-noisy`
-(`54866458`) is already an ancestor of that target tip, so no merge commit
-was needed (`git merge origin/optimal-noisy` reports "Already up to date");
-the gap-map entry is therefore untouched by any merge.
+`563a819e378699c7533ebf487ab1b1ac9dbe040b`. `origin/optimal-noisy` was at
+`54866458` when the target was written and has since moved to `2be85fcb`,
+which is merged into this audit branch (clean auto-merge; both sides of the
+gap-map entry kept).
 
 Target (read from scratch; I did not write it):
 - [x10-o7-orient-506.md](x10-o7-orient-506.md)
@@ -245,7 +245,8 @@ All are applied on this audit branch, in
 ## 6. Gap-map / docs checks
 
 - `python3 docs/research/verify_506_m2_gap_map.py` ->
-  `OK: 1683 gap-map checks passed` (1681 before the AUDIT-STATUS was added).
+  `OK: 1685 gap-map checks passed` (`1683` before the `origin/optimal-noisy`
+  merge of `2be85fcb`, `1681` before the AUDIT-STATUS was added).
 - `python3 scripts/check-research-docs.py` ->
   `research documentation integrity checks passed`.
 
