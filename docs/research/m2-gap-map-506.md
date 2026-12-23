@@ -7908,6 +7908,25 @@ NOTE (2026-12-20): the second route review [m2-route-review2-506.md](m2-route-re
     `L < 400` caps `D = 4^L`), audited, and x10-decoder §7 imports `(I-SHORT)`
     as closing the `L < 400` slice. *Proposed correction:* reconcile the two
     statements (the bullet predates tag 10).
+13. **`m2-stat-core`'s "statistical target not known with unbounded
+    running time" headline is superseded by `m2-plugin`'s Theorem P.**
+    m2-stat-core-506.md §1 says "Result: NO. The merged notes do **not**
+    prove the statistical target with unbounded running time" and §4 says
+    "The statistical target with unbounded running time is NOT KNOWN to be
+    achievable"; §3 also classes `O3` and `O5` as STATISTICAL, which
+    m2-plugin-506.md §4 reads as "would remain even with unbounded running
+    time". m2-plugin-506.md §3 proves Theorem P: a length-blind, computable,
+    randomized estimator `A` with `N_A <= 3 N*(B,L,delta)` uniformly in
+    `B >= L`, `L >= 2`, `0 < delta <= 1/8` (independent audit PASS with
+    repairs R-M2PL-1..6; no flaw found in the theorem). The `O(nL)` clause is
+    not touched: `A` is astronomically slow, no leaf is closed, and M2 is not
+    claimed. *Proposed correction:* once m2-plugin-506.md is merged, replace
+    the headline by "the target is achievable with an unrestricted estimator
+    (Theorem P); what is open is the `O(nL)` clause", and do not change the
+    `O3`/`O5` labels: their own `(P-sound)`/`(P-complete)` obligations are
+    unchanged, and the class change is a judgement about the meaning of the
+    classes, not a theorem. `O8` (`X5(5)`) stays OPEN; Proposition R makes it
+    relevant to that route only.
 
 ## 5. Ledger
 
@@ -7928,7 +7947,7 @@ every fixed `Q` (E31/E32) but with the exact residual `Res400` still
 open, `X8'` only on `W_band u H_gamma3`, `X9'` only `(P-complete)` on
 `W_R1`, and `X10'` only on the `H_R1` slice plus the `|S| > L` guard half.
 Every `(P-sound)` clause outside those slices is still open, and the shared
-self-check would be the highest-leverage single lemma. Twelve status-level
+self-check would be the highest-leverage single lemma. Thirteen status-level
 inconsistencies are listed in Section 4; none changes Theorem 3.1''.
 
 **Epistemic class.** Reconciliation of audited analytical notes. No new
