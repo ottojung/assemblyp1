@@ -37,7 +37,7 @@ preprocessing and output).
 
 ## 0. Verdicts
 
-AUDIT-STATUS: <<overall **PASS with repairs** (R-O7SEP-1--R-O7SEP-3; O7 remains **OPEN**, E27 keeps its label, no leaf is upgraded, milestone 2 is not claimed complete): item 1 **PASS with repairs** (Theorem ZC, the envelope passage and the threshold `L = 19362` recomputed independently; R-O7SEP-1: the monotonicity pin of Remark ZC-1 used `(m+4)` while the needed inequality has `(m+5)`); item 2 **PASS** (the refutation is airtight: the band predicate, the all-zero event, `Pr_S[E] >= 3/4`, the Bernstein bound and the failure of (GAP) at every coordinate and at the total all rechecked; the first (GAP) side also fails directly at the scale); item 3 **PASS with repairs** (`L = 19362` suffices for every `C_0 <= 10^12`, exact; R-O7SEP-2: `--C0` searches only `L >= 19362`, so it is not the global least for large `C_0`); item 4 **PASS** (the Theorem E instance is exact; the finite census at `L = 2, m <= 4` is independently confirmed by a cone/ray argument and extended to `m <= 8`; the open scope is correct); item 5 **PASS with repairs** (O3-CONV exact on 24,320 instances; R-O7SEP-3: the `O(n m log m)` count does not charge the `O(L)`-bit powers, and `m >= L` makes `m log m = O(L)` non-generic; the `O(L)`-per-read interface stays open); item 6 **PASS** (every proved lemma and import is used at its audited scope and every finite item is labelled verified finite; the unaudited DEN(1) citation is inlined in Lemma ROT); item 7 **PASS** (O7 stays OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no axiom/sorry/admit); item 8 **PASS with repairs** (the packet verifier reruns `OK (137565 exact checks)` in 41 s under a 1.5 GB limit; `137569` is the `--mutate` count; 15 further mutations tried, 9 killed and 6 recorded as weakened pins); item 9 **PASS with repairs** (the O7 entry text is accurate apart from the check count, labelled unaudited, and upgrades no label; this AUDIT-STATUS added)>>
+AUDIT-STATUS: <<overall **PASS with repairs** (R-O7SEP-1--R-O7SEP-4; O7 remains **OPEN**, E27 keeps its label, no leaf is upgraded, milestone 2 is not claimed complete): item 1 **PASS with repairs** (Theorem ZC, the envelope passage and the threshold `L = 19362` recomputed independently; R-O7SEP-1: the monotonicity pin of Remark ZC-1 used `(m+4)` while the needed inequality has `(m+5)`); item 2 **PASS** (the refutation is airtight: the band predicate, the all-zero event, `Pr_S[E] >= 3/4`, the Bernstein bound and the failure of (GAP) at every coordinate and at the total all rechecked; the first (GAP) side also fails directly at the scale); item 3 **PASS with repairs** (`L = 19362` suffices for every `C_0 <= 10^12`, exact; R-O7SEP-2: `--C0` searches only `L >= 19362`, so it is not the global least for large `C_0`); item 4 **PASS** (the Theorem E instance is exact; the finite census at `L = 2, m <= 4` is independently confirmed by a cone/ray argument and extended to `m <= 8`; the open scope is correct); item 5 **PASS with repairs** (O3-CONV exact on 24,320 instances; R-O7SEP-3: the `O(n m log m)` count does not charge the `O(L)`-bit powers, and `m >= L` makes `m log m = O(L)` non-generic; the `O(L)`-per-read interface stays open); item 6 **PASS** (every proved lemma and import is used at its audited scope and every finite item is labelled verified finite; the unaudited DEN(1) citation is inlined in Lemma ROT); item 7 **PASS** (O7 stays OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no axiom/sorry/admit); item 8 **PASS with repairs** (the packet verifier reruns `OK (137565 exact checks)` in 41 s under a 1.5 GB limit; `137569` is the `--mutate` count; 15 further mutations tried, 9 killed and 6 recorded as weakened pins); item 9 **PASS with repairs** (the O7 entry text is accurate apart from the check count, labelled unaudited, and upgrades no label; this AUDIT-STATUS added)>>
 
 ## 1. Item 1: Theorem ZC and the threshold
 
@@ -89,12 +89,15 @@ A^(L+12) C A^(L-2) C` (`m = 2L+12`), `B = m`, `n = C_0 4 m^4 (m+3)`,
   `u = 3`, `B = m`, this is `4 m^4 (m+3)`, so
   `n = C_0 4 m^4 (m+3) >= C_0 N*(B,L,1/8)`.
 - (c) *Envelope.* As in item 1: `L <= m <= n+L+1` and `m <= U`.
-- (d) *Gate.* In `g_L`, `A^L` occurs 13 times, the middle windows
-  `A^j C A^(L-1-j)` twice for `1 <= j <= L-1`, and
-  `C A^(L-1)`, `A^(L-1) C`, `C A^(L-2) C` once each; the multiplicities
-  sum to `m`. A count-1 window forces `m | h_min(p_g)`, and `h_min`
-  divides `m`, so `h_min(p_g) = m`. Checked by window enumeration for
-  `L = 2..40` and by the uniform count at `L = 19362`.
+- (d) *Gate.* In `g_L = A^{L+12} C A^{L-2} C` (length `m = 2L+12`),
+  `A^L` occurs 13 times, the middle windows `A^j C A^{L-1-j}` twice for
+  `1 <= j <= L-2`, and `C A^(L-1)`, `A^(L-1) C`, `C A^(L-2) C` once each;
+  the multiplicities sum to `13 + 2(L-2) + 3 = m`. A count-1 window forces
+  `m | h_min(p_g)`, and `h_min` divides `m`, so `h_min(p_g) = m`. Checked by
+  window enumeration for `L = 2..40` and by the uniform count at `L = 19362`.
+  (R-O7SEP-4, 2026-12-23: the earlier review text said `1 <= j <= L-1`,
+  which double-counts the endpoint windows already listed as count-1; the
+  note's own claim named only the three count-1 windows and was correct.)
 - (e) *The all-zero event.*
   `E = {N_w = 0 for all w in T(g), N_T = 0}` has
   `Pr_S[E] = (1 - mu(S,g))^n >= 1 - n mu(S,g)`, and Lemma Z-1
