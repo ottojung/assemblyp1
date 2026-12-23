@@ -496,6 +496,10 @@ and `[0.9717,0.9932]` — it does not drop below `1/8` (see the O7 entry and
 [x10-o7-berry-506.md](x10-o7-berry-506.md) §0). `(M0)` and `(6.1)` at `L = 20000`
 stay OPEN; no uniform-in-`L` statement is proved.
 
+Further delimitation of E27 (2026-12-23, `o7widthl` packet; the label stays OPEN): the fixed-finite-order FO-R/Span-R blindness mechanism does not extend to width-`L`/full-profile checks, because `K` is invertible (`q_x` determines `D_L(x)`, imported audited) and `C_506` is singleton-fibre, so distinct same-length in-class candidates have different read laws; order-growing union-bounded checks with `R(L) <= floor(L/8)` remain FO-R-blind for large `L`. A width-`L`/order-growing shared `(P-sound)` self-check therefore still needs a proved `B`-scaled statistical separation lemma uniform in `B,L,delta` at budget `C N*` (not profile-collision avoidance). (x10-o7-widthl-506.md §0.)
+
+AUDIT-STATUS (o7widthl, 2026-12-23): <<Independent audit `o7widthlaudit-20261223` ([x10-o7-widthl-506-review.md](x10-o7-widthl-506-review.md) §0): overall **PASS** (no repairs; O7 remains **OPEN**, E27 keeps its label). Packet verifier rerun `OK x10-o7-widthl: 8367 checks`; independent verifier [verify_506_x10_o7_widthl_audit.py](verify_506_x10_o7_widthl_audit.py) `OK x10-o7-widthl-audit: 8366 checks` (stdlib only, no shared code). The boundary lemma is correctly narrowed: FO-R/Span-R blindness does not extend to width-`L`/full-profile checks, but this is not a soundness proof; the remaining obligation is a proved `B`-scaled separation lemma (S1-S3).>>
+
 ## 3. Open leaves
 
 Each leaf is a node labelled OPEN (or CONDITIONAL) in §2, except O6,
