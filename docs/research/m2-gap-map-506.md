@@ -2209,6 +2209,8 @@ checks, no shared code): Overall for merge into `optimal-noisy`: **PASS with rep
 
 **AUDIT-STATUS (2026-12-23, O2 coverage audit).** Independent audit [x10-o2-coverage-506-review.md](x10-o2-coverage-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_coverage_audit.py](verify_506_x10_o2_coverage_audit.py), `1607` exact integer/Fraction checks, no shared code with the packet verifier, about `4` s and `30` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2CV-1..4 (applied on this audit branch; a queried-word precision in the transfer lemma, an `n` quantifier, the true-LLR escape proof, one wording); the coverage schema, its `WSpan` instances and the `lse`/raw-read escapes hold, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
+**AUDIT-STATUS (2026-12-23, O2 qeval audit).** Independent audit [x10-o2-qeval-506-review.md](x10-o2-qeval-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_qeval_audit.py](verify_506_x10_o2_qeval_audit.py), `101` exact integer/Fraction checks, no shared code with the packet verifier, about `38` s and `73` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2QE-1..7 (applied on this audit branch); the `H_A` evaluator, full separation and the uniform `C <= 1.23 x 10^8` chain hold, coverage `(P-sound)` is not proved, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
