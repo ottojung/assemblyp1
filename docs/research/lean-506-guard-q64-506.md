@@ -271,5 +271,6 @@ free memory checked before each build.
   `e43_guardSampleSize_general` to `delta = 1/8`; or prove the `B > L`
   feasible-`N` existence.
 - **Branch and commit.** `research/506-s50-leanq64-20261223`, based on
-  `origin/optimal-noisy` (`d03e2f5b`), with the Lean commits `7b62a256`
-  (RAM29/31) and `56d54496` (RAM33-37).
+  `origin/optimal-noisy` (`d03e2f5b`, merged with `fdf4c27b` in the final
+  merge commit `e32b94ed`), with the Lean commits `7b62a256` (RAM29/31) and
+  `56d54496` (RAM33-37) and the documentation commit `465f2d1e`.
