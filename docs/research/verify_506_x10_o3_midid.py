@@ -311,7 +311,7 @@ def block_D(mutate=None):
                 n_prim += 1
                 lags.add(next((j for j in range(q) if M[j]), None))
         census.append((rho, k, n_span, n_prim))
-        worst = max(l for l in lags if l is not None)
+        worst = max(lags)
         if mutate == "lag_pin":
             worst += 1
         check(worst == g2 - 2, "D lag max q=%d rho=%d k=%d g2=%d got %d" % (

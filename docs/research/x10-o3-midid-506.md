@@ -304,7 +304,8 @@ suppose a primitive union word `p` exists. Then there is `j <= g_2-2` with
 `M_j != 0`.
 
 *Proof.* At a union word `f` is `g_2`-periodic (Sec. 5.1), so `Phi` is
-`g_2`-periodic, and `sum_{t<g_2} Phi(t) = (sum_{c<g_2} f_c)^2 = 0`. If
+`g_2`-periodic, and `sum_{t<g_2} Phi(t) = (q/g_2)(sum_{c<g_2} f_c)^2 = 0`
+(the last because `sum_c f_c = 0`). If
 `M_j = 0` for `j <= g_2-2`, then `Phi` vanishes on `g_2-1` consecutive lags
 and Lemma ZERO-WINDOW gives `Phi = 0`, contradicting
 `Phi(0) = sum_c f_c^2 = cut_k != 0` (CUT-A-KERNEL, `q ∤ k`, primitive). []
@@ -335,12 +336,14 @@ correlation terms in `Delta` and `h`, and `Delta` is not `g_2`-periodic, so
 `omega^{k-rho} = 1` since `g_2 | k-rho`, so `hat h(omega) = 0`: `h` is
 supported on `H_1`, i.e. `g_1`-periodic. For `omega in H_1`,
 `omega^k = 1`, so `hat f(omega) = 0`: `f` is supported on `H_2`, i.e.
-`g_2`-periodic. (`Delta = (x^rho-1)p` is not `g_1`-periodic: `x^rho-1` does
-not vanish on `H_2`.) []
+`g_2`-periodic. (`Delta = (x^rho-1)p` need not be periodic on the span: it
+is `g_2`-periodic when `p in V_{g_2}`, and at `(q,k) = (12,30)` only `16` of
+the `100` span words have it `g_2`-periodic and `64` have it
+`g_1`-periodic.) []
 
 ### 5.2 Conjecture MID-HALF and Proposition MID-HALF-S0
 
-**Conjecture MID-HALF.** For every `q >= 2`, `rho in [0,q)`, `k >= 1` and
+**Conjecture MID-HALF.** For every `q >= 2`, `rho in [0,q)`, `k >= 2q+1` and
 `p in U`:
 
 ```
@@ -356,7 +359,8 @@ arbitrary `p`: at `q = 6`, `rho = 1`, `k = 15`, `p = 000111` (not a union
 word) the sum is `-1` while `cut_k/2 = 3`.
 
 **Proposition MID-HALF-S0 (PROVED implication).** Assume MID-HALF for all
-`q, rho, k`. Then `S0(q,rho,k) <= k-1` for every `q ∤ k` and `k >= 2q+1`.
+`q, rho` and `k >= 2q+1`. Then `S0(q,rho,k) <= k-1` for every `q ∤ k` and
+`k >= 2q+1`.
 
 *Proof.* Let `p` be primitive. If `p` is not a union word, then `k >= 2q+1`
 and FRONT-ZERO give `L_s(p) != 0` for some `1 <= s <= q <= k-q-1`. If `p`
@@ -371,7 +375,7 @@ more than MID-COVER-LAG); the sharper target `S0 <= k-q+g_2-2` would cover
 
 ### 5.3 Conjecture MID-LOCUS
 
-**Conjecture MID-LOCUS.** For every `q >= 2`, `rho in [0,q)`, `k >= 1`,
+**Conjecture MID-LOCUS.** For every `q >= 2`, `rho in [0,q)`, `k >= 2q+1`,
 `{p : M_j(p) = 0 for all j} = locus(g_1)`.
 
 *Evidence.* COMPUTED exact at `q <= 5`, every `rho`, `k in [2q+1,3q]` with
@@ -415,7 +419,7 @@ At `q = 12`, for the four pairs with primitive union words, the largest lag
    `(q,rho,k,s) = (5,2,3,1)`: `00011` and `00110` share `W = (2,1,0,0,1)`
    but have `L_1 = -2` and `-1`. So the polynomial route through `W` that
    proves FRONT-POLY and TAIL-POLY cannot prove MID-HALF directly.
-4. **`Delta` is not periodic on the span** (Lemma SPAN-STRUCT remark), which
+4. **`Delta` need not be periodic on the span** (Lemma SPAN-STRUCT remark), which
    is precisely what breaks the `rho = 0` mechanism.
 
 ## 7. What remains
