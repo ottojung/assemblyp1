@@ -73,8 +73,8 @@ with probability `1/60`, independently), origins `d in Z(L)`,
       Xbar = sum_{b<c close far} P2(b,c) X_{b,c} / sum P2(b,c) = 74.89862116977755...,
   ```
   while the unweighted mean count is `71.393611540443...`. The exact `W` of
-  massfix Section 5.3 is `W = 60 NNSUM + 60 NFCLOSE + p_loc Xbar-weighted sum =
-  5.781691547683492...`, hence the required per-origin mass is
+  massfix Section 5.3 is `W = 60 NNSUM + 60 NFCLOSE + p_loc sum_{b<c} P2(b,c) X_{b,c}
+  = 5.781691547683492...`, hence the required per-origin mass is
   ```
       M_req = (0.0685823965707656 - Triple_far) / W = 0.010778996618404...  <  1/60.
   ```
