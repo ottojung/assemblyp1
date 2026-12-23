@@ -29,7 +29,10 @@ merged into this packet branch before the q65 work, so the q65 chain rests on
 the q64 `_any` links. The q64 note
 [lean-506-guard-q64-506.md](lean-506-guard-q64-506.md) was used as guidance
 only; every q65 statement was re-derived from the original module and
-compared exactly with it (Section 8).
+compared exactly with it (Section 8; R-Q65-3, 2026-12-23:
+`verify_506_guard_q65.py` pins the new statements as literals and does not
+itself compare them with the originals, so that comparison is encoded in the
+audit verifier `verify_506_guard_q65_review.py`).
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506,
@@ -78,7 +81,7 @@ suite).
 | (1) Re-thread `RAM40` and `RAM45`-`RAM52` at `3 <= u` | **Done.** `RAM40` in Section 1, `RAM45` in Section 2, `RAM49` in Section 3, `RAM50` in Section 4, `RAM51` in Section 5, `RAM52` in Section 6. |
 | (2) Prove the chain-link theorems at `3 <= u` without `6 <= u` | **Done.** All 16 new theorems carry no `6 <= u` hypothesis; where a theorem already had `hu3 : 3 <= u` it is kept and the `hu6` binder is dropped. `lGuard_runs_big` had only `hu6`, so its `_any` version takes `hu3 : 3 <= u`. |
 | (3) Register in AssemblyP1.lean and keep root build green | **Done.** All 16 theorems are registered and `lake build AssemblyP1` succeeds. |
-| (4) Exact obstruction / what remains | The originals still declare `6 <= u` (raw census 67 occurrences in 24 guard modules), and the sites without an `_any` counterpart are now 6 in 3 modules: `RAM23` 2 (width diagnostics at `u + 34`), `Layout` 2, `SampleSize` 2. E43 stays OPEN. |
+| (4) Exact obstruction / what remains | The originals still declare `6 <= u` (raw census 67 occurrences in 24 guard modules), and the sites not re-threaded to `3 <= u` are now 6 in 3 modules: `RAM23` 2 (width diagnostics at `u + 34`), `Layout` 2, `SampleSize` 2. E43 stays OPEN. |
 
 The 16 theorems are registered in `AssemblyP1.lean` (Section 7) and the root
 `AssemblyP1` builds. They strengthen the runtime chain; they are not a new
@@ -195,21 +198,28 @@ clean word-RAM model, including preprocessing and output. After this packet
 the chain through `RAM52` is available at `3 <= u` (as `_any` theorems) on
 top of the q64 `RAM29`-`RAM37` links. The full re-thread is not done: the
 originals still declare `6 <= u` (they are not replaced), and `RAM23`'s two
-width diagnostics, `Layout` and `SampleSize` have no `_any` counterparts
-yet. `B > L` feasible-`N` existence is not proved, and
+width diagnostics, `Layout` and `SampleSize` are not re-threaded yet
+(`RAM23`'s `vumFits_at_u34_of_gateSmall` has only the non-chain
+Capstone diagnostic `Noisy5BLGuardCapstone.vumFits_at_u34_of_gateSmall_any`
+from q60, and `SampleSize`'s second occurrence is a proof-local `have`). `B > L` feasible-`N` existence is not proved, and
 `n >= 2^205 sampleSize L delta` is still an algorithm-design hypothesis.
 
-STATUS: <<E43 stays OPEN. q65 re-threads RAM40 and RAM45-RAM52 at 3 <= u (following q64's RAM29-RAM37 re-thread): Noisy5BLGuardVUMChain40 proves e43_letter_total_runsW_any and e43_letter_total_boundW_any (costs 800008 (n L + 1), 800271 (n L + 1)), consuming e43_after_pre_runs_any; Noisy5BLGuardVUMChain45 proves e43_global_runsW_any (cost 803542 (n L + 1)); Noisy5BLGuardVUMChain49 proves e43_global_runsW_small_any (cost 803843 (n L + 1)), consuming e43_global_runsW_any; Noisy5BLGuardVUMChain50 proves e43_global_runsW1_any (cost 803542 (n L + 1)) and e43_global_runsW_small1_any (cost 803843 (n L + 1)); Noisy5BLGuardVUMChain51 proves e43_global_runsW_cond_any, e43_global_runsW_of_fit_any, e43_global_runsW_small97_any and e43_global_runsW_gate135_any (costs 803542 (n L + 1), 803843 (n L + 1), 803843 (n L + 1), 803843 (n L + 1)); Noisy5BLGuardVUMChain52 proves lGuard_runs_big_any (cost 400000 (n L + 1)), bigCode_runsW52_any (cost 800000 (n L + 1)), e43_runsW52_any (cost 800008 (n L + 1)), e43_global_runsW52_any (cost 803542 (n L + 1)), e43_global_runsW52_of_setup_any and e43_global_runsW_all_any (costs 803843 (n L + 1), 803843 (n L + 1)). All 16 theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the originals still declare 6 <= u (raw census 67 occurrences in 24 guard modules); the sites without an _any counterpart are 6 in 3 modules (RAM23 2 width diagnostics at u + 34, Layout 2, SampleSize 2), plus the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
+STATUS: <<E43 stays OPEN. q65 re-threads RAM40 and RAM45-RAM52 at 3 <= u (following q64's RAM29-RAM37 re-thread): Noisy5BLGuardVUMChain40 proves e43_letter_total_runsW_any and e43_letter_total_boundW_any (costs 800008 (n L + 1), 800271 (n L + 1)), consuming e43_after_pre_runs_any; Noisy5BLGuardVUMChain45 proves e43_global_runsW_any (cost 803542 (n L + 1)); Noisy5BLGuardVUMChain49 proves e43_global_runsW_small_any (cost 803843 (n L + 1)), consuming e43_global_runsW_any; Noisy5BLGuardVUMChain50 proves e43_global_runsW1_any (cost 803542 (n L + 1)) and e43_global_runsW_small1_any (cost 803843 (n L + 1)); Noisy5BLGuardVUMChain51 proves e43_global_runsW_cond_any, e43_global_runsW_of_fit_any, e43_global_runsW_small97_any and e43_global_runsW_gate135_any (costs 803542 (n L + 1), 803843 (n L + 1), 803843 (n L + 1), 803843 (n L + 1)); Noisy5BLGuardVUMChain52 proves lGuard_runs_big_any (cost 400000 (n L + 1)), bigCode_runsW52_any (cost 800000 (n L + 1)), e43_runsW52_any (cost 800008 (n L + 1)), e43_global_runsW52_any (cost 803542 (n L + 1)), e43_global_runsW52_of_setup_any and e43_global_runsW_all_any (costs 803843 (n L + 1), 803843 (n L + 1)). All 16 theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the originals still declare 6 <= u (raw census 67 occurrences in 24 guard modules); the sites not re-threaded to 3 <= u are 6 in 3 modules (RAM23 2 width diagnostics at u + 34, Layout 2, SampleSize 2), plus the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 
 Site list convention: a raw source census of `6 <= u` occurrences over the
 guard modules. It is 67 occurrences in 24 modules (the new modules have
-none). Of these, the sites without a `3 <= u` `_any` counterpart are 6 in 3
+none). Of these, the sites not re-threaded to `3 <= u` are 6 in 3
 modules: `RAM23` 2 (width diagnostics at `u + 34`), `Layout` 2,
 `SampleSize` 2. The rest sit in originals already covered by `_any` versions
 (`RAM11`, `RAM18`, `RAM19`, `RAM21`, `RAM22`, `RAM24`, `RAM25`, `RAM26`,
 `RAM29`, `RAM31`, `RAM33`, `RAM34`, `RAM35`, `RAM37`, `RAM40`, `RAM45`,
 `RAM49`, `RAM50`, `RAM51`, `RAM52`) or in the non-binder
 `Noisy5BLGuardCost` occurrence.
+R-Q65-4 (2026-12-23): the 6 is a raw occurrence count, not a count of
+declarations with no `_any` theorem at all: 4 of them are declarations with
+no `_any` version, `RAM23`'s `vumFits_at_u34_of_gateSmall` is covered only by
+the non-chain Capstone diagnostic, and `SampleSize`'s second occurrence is
+a `have` inside a proof.
 
 ## 8. Environment and checks
 
