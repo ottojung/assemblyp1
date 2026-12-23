@@ -7866,6 +7866,7 @@ O4's `E_15` piece.
 O8 is not on the critical path. No single leaf closes M2.
 NOTE (2026-12-19): the route review [m2-route-review-506.md](m2-route-review-506.md) reassesses both combinations and every open leaf; it changes no label.
 NOTE (2026-12-20): the second route review [m2-route-review2-506.md](m2-route-review2-506.md) updates the ranking after the first review's ranks 1-8 were served; it changes no label.
+NOTE (2026-12-23): the independent audit [tournament-composition-506-review.md](tournament-composition-506-review.md) passes the tournament composition with repairs R-TC-1--R-TC-8: Theorem TC's first-half read count is `9 c_q N*` (the note's `3` uses the `N*` monotonicity in the wrong direction), so `C < 3 x 10^14`; the `O(nL)` length-blind version still needs `X5(5)` and a fast `C_506` membership test, and no label changes.
 
 ## 4. Inconsistencies found (proposed corrections only; no note edited)
 
