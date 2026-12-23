@@ -238,11 +238,13 @@ six-window values are not determined by `M_{L-1}`.
    extension is attached to which prefix, while `A(Y)`, `B(Y)` read exactly the
    six full windows. Conversely, for span `<= L-1` the criterion holds
    (Corollary 2.2(1)).
-2. **Sub-read algorithms cannot separate any span-`L` member.** A sub-read
+2. **A sub-read algorithm cannot evaluate a span-`L` member that separates
+   the pair.** A sub-read
    algorithm's whole per-read view lies in an interval of length `L-1`
    (r2-open Def 3.1, repaired R1); by the imported audited sub-read blindness
    theorem its transcript law is the same under `S` and `T`. Since `lse`
-   separates the pair (Theorem 3.1), `lse` is not sub-read. The sub-read
+   separates the pair (Theorem 3.1), `lse` is not sub-read (the exact
+   evaluation statement is Theorem 5.2, R-O2WO-5). The sub-read
    obstruction class is therefore disjoint from the span-`L` `lse` class.
 3. **The endpoint member is full span.** `F(w,Y) = (w_0,w_{L-1},Y_0,Y_{L-1})`
    reads `w_0` and `w_{L-1}`, so its span is `L` by Definition 2.1 (no proper
@@ -251,23 +253,30 @@ six-window values are not determined by `M_{L-1}`.
 
 ### 3.3 Boundary lemma (the sharpest honest form)
 
-**Lemma 3.3 (boundary lemma; proved here).** Let `M` be a `WSpan` member and
+**Lemma 3.3 (boundary lemma; taxonomy).** Let `M` be a `WSpan` member and
 suppose an obstruction of `M` on `R2_open^{pair}(E)` at budget `C N*` is
-claimed. Then at least one of the following must be proved, and none of them
-follows from `M_{L-1}` equality:
+claimed. Then the claimed obstruction must establish at least one of the
+following mechanisms -- the list is the taxonomy of what the available tools
+can certify, not a proved exhaustion (R-O2WO-3) -- and at span `L` none of
+them is implied by `M_{L-1}` equality (at span `<= L-1`, item (A) is,
+Corollary 2.2(1)):
 
 - **(A) candidate-index.** For every `Y`, `Agg(C(Y)+A(Y)) = Agg(C(Y)+B(Y))`
   (symmetric case), or the corresponding arrangement identity for a general
   `Agg`. This holds for span `<= L-1` (Corollary 2.2(1)) and fails for `lse`
   (Theorem 3.1(2)).
 - **(B) information.** A per-read `KL` bound `KL(M_S,M_T) <= 2 Lambda_u/(C N_ub)`
-  for the statistic's laws. This fails for `lse` and for the endpoint member
-  for every `C >= 1` (the ratio `KL N_ub/(2 Lambda_u)` exceeds `1.1 x 10^11`
-  at `L = 400`; §4).
+  for the statistic's laws. This fails for the LLR surrogate
+  `ell(S,Y)-ell(T,Y)` and for the endpoint member for every `C >= 1` (the
+  ratio `KL N_ub/(2 Lambda_u)` exceeds `1.1 x 10^11` at `L = 400`). For the
+  endpoint member it follows from §4 (Pinsker applied to `p_S`, `p_T`); for
+  the LLR surrogate `Z = log(q_S/q_T)`, use `KL(f#P || f#Q) >= E_P f - log
+  E_Q e^f` for every `f`, which at `f = log(P/Q)` gives
+  `KL(Z#q_S || Z#q_T) >= KL(q_S||q_T) >= 2 TV^2` (R-O2WO-2).
 - **(C) evaluation.** A word-RAM cost lower bound for `M`. Only window-oracle
   bounds are available (§5); they concern the opaque-oracle model and do not
-  establish a word-RAM lower bound for `lse`, whose factor has rolling
-  structure.
+  establish a word-RAM lower bound for `lse`, whose factor is a product over
+  the window (a sub-`L` rolling update is not established, R-O2WO-7).
 
 Hence no obstruction of `lse` (or of `WSpan(E)` as such) follows from the
 available tools; `O2` stays OPEN.
@@ -298,7 +307,10 @@ endpoint profiles have full support, so the value is finite). This is a
 2. Its per-read `KL` between the laws under `S` and `T` is
    `KL(p_S || p_T) >= 2 TV(p_S,p_T)^2 = 2 (49/22500)^2 = 4802/506250000
    = 9.485... x 10^-6` at `L = 400`, and `2 (49/56250)^2 = 1.518...
-   x 10^-6` at `L = 1000`.
+   x 10^-6` at `L = 1000`. The equality with `KL(p_S || p_T)` uses that the
+   score map is injective on the support -- the 16 values of `p_S` and the 16
+   values of `p_T` are pairwise distinct, checked exactly (R-O2WO-1); without
+   it data processing gives only `KL <= KL(p_S || p_T)`.
 3. With the audited necessary condition and `(Upoly)`, `N_ub(1200,3)
    = 9978163200000000` (`N_ub(3000,3) = 972972000000000000`), the forced
    constant is
@@ -314,6 +326,10 @@ endpoint profiles have full support, so the value is finite). This is a
 *Proof.* Item 1 is the definition of the empirical endpoint profile (on a
 candidate, empirical = true marginal). Item 2 is Pinsker's inequality applied
 to the two endpoint laws; `TV` is imported audited (Block B recomputes it).
+The step `KL(score law under S || score law under T) = KL(p_S || p_T)` holds
+because `u -> log p_S(u)` is injective on the 16 endpoint pairs (R-O2WO-1;
+exactly checked in the audit verifier), so the score law is a bijective image
+of the endpoint law.
 Item 3 is the threshold arithmetic of llrsuper Lemma 5.1 with the audited
 brackets, checked with exact rationals in Block F. `[]`
 
@@ -357,30 +373,38 @@ algorithms that know `F` as a program; it is not a lower bound for all
 `O(nL)` algorithms. It shows that `O(L)`-realizability of a `WSpan` member
 requires exploiting structure of `F` (rolling/incremental evaluation, or an
 `Agg` that depends on `O(1)` windows). For `lse` with
-`F = prod_i K(g_{x+i},Y_i)` the rolling update
-`p_{x+1}/p_x = K(g_{x+L},Y_{L-1}) / K(g_x,Y_0)` is `O(1)` arithmetic
-operations, but each value has `Theta(L)` bits (denominator `60^L`), so a
-sub-`L` per-window word cost needs certified bounded-precision arithmetic or a
-different representation; the exact word-RAM accounting is open and is not
-settled here.
+`F = prod_i K(g_{x+i},Y_i)` and `p_x = prod_i K(g_{x+i},Y_i)` there is no
+`O(1)` rolling update (R-O2WO-7): the exact shift ratio is
+`p_{x+1}/p_x = [K(g_{x+L},Y_{L-1})/K(g_x,Y_0)] prod_{j=1}^{L-1} K(g_{x+j},Y_{j-1})/K(g_{x+j},Y_j) = 57^{Delta(x)}`
+with `Delta(x) = sum_{j=0}^{L-1} ([g_{x+1+j} = Y_j] - [g_{x+j} = Y_j])`, a
+product of `L` factors (the endpoint-only formula holds only for the two
+extreme factors), and each value has `Theta(L)` bits (denominator `60^L`), so a
+sub-`L` per-window word cost needs certified bounded-precision arithmetic, a
+convolution, or a different representation; the exact word-RAM accounting is
+open and is not settled here.
 
 **Theorem 5.2 (sub-read boundary; proved here from the audited sub-read
 blindness).** Any `WSpan` member whose score law differs under `S` and `T` (in
-particular `lse`, since `ell = log q` and `q_S != q_T`, and the endpoint-profile
-member, since `p_S != p_T`) cannot be evaluated by any sub-read algorithm.
+particular `lse` with candidate `T`, since
+`E_{q_T} log q_T - E_{q_S} log q_T = KL(q_S||q_T) > 0`, and the endpoint-profile
+member with candidate `T`, since `p_S != p_T` and `log p_T` is injective on the
+endpoints) cannot be evaluated by any sub-read algorithm.
 
 *Proof.* A sub-read algorithm's per-read view lies in an interval of length
 `L-1`; the audited sub-read blindness theorem gives identical transcript laws
 under `S` and `T`, hence identical output laws, so it cannot output a statistic
-with different laws under the two truths. `[]`
+with different laws under the two truths. For the two named members the
+hypothesis is a mean check: `-H(q_T) - (-H(q_T) - KL(q_S||q_T)) = KL(q_S||q_T) > 0`
+for `lse`, and `KL(p_S||p_T) > 0` for the endpoint member (R-O2WO-5). `[]`
 
 ## 6. What additional structure is needed to reach `lse` / span `L`
 
 1. **Evaluator structure.** For an `O(nL)` member at span `L` one needs a
    per-window update in `O(1)` words, i.e. either an exact bounded-precision
    representation of `sum_i log K(g_{x+i},Y_i)` with certified error, or an
-   `O(1)`-word aggregate that is exact for `lse` of the `h` values. The rolling
-   ratio above is exact but its numerator/denominator have `Theta(L)` bits.
+   `O(1)`-word aggregate that is exact for `lse` of the `h` values. Each
+   window value has `Theta(L)` bits (denominator `60^L`) and the shift ratio
+   is a product of `L` factors (R-O2WO-7), not `O(1)`.
    Equivalently: an `O(L)`-amortized algorithm for the cyclic product-sum
    `q_g(Y) = (1/h) sum_x prod_i K(g_{x+i},Y_i)` (the open support/testing step
    recorded in llrsuper §7). Note the candidate-length bookkeeping: `O(1)` per
@@ -392,17 +416,19 @@ with different laws under the two truths. `[]`
    class and `(P-sound)` against every other truth, not only separation at the
    pair. The pair gives only the necessary condition of r2-full Thm 3.1; the
    endpoint member and `lse` satisfy it, so coverage must come from elsewhere.
-3. **Obstruction structure.** To obstruct `lse` one would need a lower bound
-   either on `KL(lse_S,lse_T)`-type quantities (impossible here: they are
-   `>= 2 TV^2`) or on the word-RAM cost of the cyclic product-sum (a circuit or
-   streaming lower bound, not available), or a coverage contradiction on a
-   home class (not available: `lse` is the optimal pairwise statistic).
+3. **Obstruction structure.** To obstruct `lse` one would need an upper bound
+   on `KL(lse_S,lse_T)`-type quantities (unavailable: they are `>= 2 TV^2`, so
+   the ratio to the threshold exceeds `1.1 x 10^11`; R-O2WO-4), or a word-RAM
+   cost lower bound for the cyclic product-sum (a circuit or streaming bound,
+   not available), or a coverage contradiction on a home class (not
+   available: `lse` is the optimal pairwise statistic).
 
 ## 7. What is proved, imported, computed, open
 
 **Proved here.** Theorem 2.1 (normal form), Corollary 2.2 (criterion),
 Theorem 3.1 (the `lse` identity consequences; identity imported), Theorem 3.2
-(span-`L` boundary), Lemma 3.3 (boundary lemma), Theorem 4.1 (no information
+(span-`L` boundary), Lemma 3.3 (its three mechanisms are valid sufficient
+obstructions; the list is not proved exhaustive), Theorem 4.1 (no information
 obstruction), Theorem 5.1 (window-oracle obstruction), Theorem 5.2 (sub-read
 boundary).
 
@@ -464,8 +490,8 @@ obstruction of the true `lse` member, no upgrade of any gap-map leaf.
 ## 9. Gap map
 
 No NOTE line and no gap-map entry is added or upgraded: the `O2`/`E13` leaf
-stays OPEN (`m2-gap-map-506.md` has no `O2`/`E13` entry to upgrade at this
-time), and every statement here is class-scoped. The note proposes no label
+stays OPEN (`m2-gap-map-506.md`'s `E13` entry is `OPEN` and is not upgraded;
+R-O2WO-6), and every statement here is class-scoped. The note proposes no label
 change.
 
 ## Ledger
