@@ -200,6 +200,8 @@ NODE: X5(5) uniform B>L upper bound
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X5. Yardstick `N*`
 STATUS: <<The uniform-in-`L` upper bound `N*(B,L,delta) <= C B^4 t/L` for `B > L` (item 5) is **OPEN**>>
+AUDIT: [o8-upper-506-review.md](o8-upper-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Independent audit `o8upperaudit-20261223` (2026-12-23), [o8-upper-506-review.md](o8-upper-506-review.md) §0. Verdicts (audit verifier [verify_506_o8_upper_audit.py](verify_506_o8_upper_audit.py), `OK: 21894 exact audit checks passed`, no shared code): overall **PASS with repairs** (R-O8U-1--R-O8U-4); O8 remains **OPEN**, E08 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`.>>
 
 ENTRY E09
 NODE: X6' dense branch R4
