@@ -17,13 +17,13 @@ each declaration exactly:
   * the cost constants of every module are pinned exactly (by the statements
     themselves) and the chain-link dependencies are present;
   * the raw `6 <= u` source census equals the pinned census, the remaining
-    (no `_any` counterpart) sites are the pinned 22 in 9 modules, and the note
+    (no chain `_any` link) sites are the pinned 22 in 9 modules, and the note
     states them;
   * E43 gap-map entry has exactly one AUDIT/AUDIT-STATUS/NOTE/STATUS line;
     AUDIT/AUDIT-STATUS is the q63 review's, NOTE cites this note Section 6,
     STATUS is the one in the note, and label is still OPEN;
   * note says E43 stays OPEN and has a complete Ledger;
-  * AssemblyP1.lean carries the six imports and the 21 `#print axioms`
+  * AssemblyP1.lean carries the six imports and the 28 `#print axioms`
     registration lines;
   * a statement-level mutation suite is rejected (each mutation is re-run
     through the same pin set).
@@ -399,8 +399,8 @@ def extract_e43(map_text: str) -> dict:
 def map_checks(map_text: str, note_text: str) -> None:
     e43 = extract_e43(map_text)
     check(e43["LABEL"] == "OPEN", f"E43 label is not OPEN: {e43['LABEL']}")
-    check("lean-506-guard-q63-review-506.md" in e43["AUDIT"], "E43 AUDIT should cite q63 review")
-    check("PASS with repairs R-Q63-1..3, E43 stays OPEN" in e43["AUDIT-STATUS"], "E43 AUDIT-STATUS mismatch")
+    check("lean-506-guard-q64-review-506.md" in e43["AUDIT"], "E43 AUDIT should cite the q64 review")
+    check("PASS with repairs R-Q64" in e43["AUDIT-STATUS"], "E43 AUDIT-STATUS mismatch")
     check("lean-506-guard-q64-506.md" in e43["NOTE"], "E43 NOTE should cite q64 note")
     check("§6" in e43["NOTE"], "E43 NOTE should cite section 6")
     note_status_m = re.search(r'(?m)^STATUS:\s*(<<.*?>>)\s*$', note_text)
