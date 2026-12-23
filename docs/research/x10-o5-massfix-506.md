@@ -111,7 +111,7 @@ The `T2` count (far `c` close to a near pair) is at most `60`, and the `T3` coun
 
 **Theorem 4.1 (sharp mass; proved here).** *Let `c` be outside `W(D)`. Then `P[O_c | W(D)] <= kappa_C(c)`, and for `c` far from the unique `C` this is `1/60`, attained.*
 
-*Proof.* The bound is Corollary 2.4. For attainment take the all-`A` word (`C` at `0`), the close far pair `(60,84)` and `d = 100`: the fixed window `W(84) = [69,99]` matches `Z` at all 15 positions `[85,99]` (and `W(60) = [45,75]` is consistent with it), so the left run is `r_- >= 15`, and `P[O_100 | W(60) W(84)] = P(read[100] = C) = 1/60`. `[]`
+*Proof.* The bound is Corollary 2.4. For attainment take the all-`A` word (`C` at `0`), the close far pair `(60,84)` and `d = 100`, and condition on the alignment windows `M_0(84) = [84,99]` and `M_15(60) = [45,60]` (a hit fixes one of the 16 alignment windows, not the whole 31-position window). `[84,99]` matches `Z` at all 15 positions `[85,99]`, so `r_- >= 15`, and `P[O_100 | M_0(84) M_15(60)] = P(read[100] = C) = 1/60`. `[]`
 
 **Proposition 4.2 (sharp unconditioned far mass).** *With `D = empty` and `c` far,*
 ```

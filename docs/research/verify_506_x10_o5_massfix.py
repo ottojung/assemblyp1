@@ -308,15 +308,16 @@ def qA(d, fixed=None):
 
 
 check(run_prob(qA(100)) == M16, "[M] all-A word attains M_16 at c = 100, D empty")
+# one alignment window per origin: M_0 at b = 84 is [84,99], M_15 at c = 60 is [45,60]
 fixedA = {}
 consistent = True
-for b in (60, 84):
-    for x in range(b - 15, b + 16):
-        v = ZA(x - b)
+for lo, hi, org in ((84, 99, 84), (45, 60, 60)):
+    for x in range(lo, hi + 1):
+        v = ZA(x - org)
         if x in fixedA and fixedA[x] != v:
             consistent = False
         fixedA[x] = v
-check(consistent, "[M] the fixed windows W(60), W(84) are consistent")
+check(consistent, "[M] the fixed alignment windows are consistent")
 check(all(fixedA[x] == ZA(u) for x in fixedA for u in range(-15, 16)
           if x == 100 + u), "[M] the fixed windows match at d = 100")
 check(run_prob(qA(100, fixedA)) == Fraction(1, 60),
