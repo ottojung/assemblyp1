@@ -12,7 +12,7 @@ Blocks
       against the brute-force value at L = 3..6 and the pair-marginal
       formula at L = 10, 100, 1000 (L-independent).
   [C] the conditional mean E_i[z] is independent of the hidden rotation i
-      and equals a; E_g[z^2] <= 10^9 L + a^2 at L = 3..9; and the exact
+      and equals a; E_g[z^2] <= 10^9 L at L = 3..9; and the exact
       identity Var_g(z) = 2 a L + c0 at L = 4..9 (c0 pinned, not proved in
       general).
   [D] rigorous rational enclosures of the exact KL at L = 3..9, the strict
@@ -253,7 +253,7 @@ def block_C():
     c0 = None
     for L in range(3, 10):
         ez2 = ez2_naive(L) if L <= 6 else ez2_T(L)
-        check(ez2 <= F(10) ** 9 * L + A0 * A0,
+        check(ez2 <= F(10) ** 9 * L,
               f"[C] E_g[z^2] bound at L={L}")
         if L >= 4:
             d = ez2 - A0 * A0 - 2 * A0 * L

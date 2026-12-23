@@ -264,7 +264,7 @@ and for letters `alpha, beta`
 `E[t(Y_0,Y_1)^2 | U_0 = alpha, U_1 = beta]
 = sum_{u,v} (1/60+(14/15)[u=alpha])(1/60+(14/15)[v=beta]) t(u,v)^2`
 `= S2/3600 + (14/15)(1/60)(sum_v t(alpha,v)^2 + sum_u t(u,beta)^2)
-+ 3(14/15)^2 t(alpha,beta)^2 <= 2936 + 328556 + 27582002 <= 2.8 x 10^7`,
++ (14/15)^2 t(alpha,beta)^2 <= 2936 + 328612 + 9195450 <= 2.8 x 10^7`,
 where `S2 = sum t^2 = 111566406250000/10556001 <= 1.06 x 10^7` and
 `max_u sum_v t(u,v)^2 <= 10562501` (at `u = C`), `t^2 <= 57^4 = 10556001`
 (all computed exact). So
@@ -273,7 +273,8 @@ where `S2 = sum t^2 = 111566406250000/10556001 <= 1.06 x 10^7` and
 sum expanded as above, and the terms `A(alpha_j) - A(beta_j)` telescope around
 the cycle (`A(u) = sum_v (t(u,v) - t(v,u))`, `sum_u A(u) = 0`), leaving
 `E_i[z] = (14/15)^2 sum_j (t(U_j,U_{j+1}) - t(U_{j+1},U_j)) = a`, independent
-of `i` (verified finite at `L = 3..6`). Hence
+of `i` (verified finite at `L = 3..6`). Hence, using
+`E_g[z^2] = E_x[z^2]` (because `q_g = rev_* q_x` and `z(rev y) = -z(y)`),
 `E_g[z^2] = a^2 + E_i[Var_i(z)] <= 8 x 10^6 + 5.6 x 10^8 L <= 10^9 L`. `.`
 
 *Constants.* `a = 2827.657...`, `a^2 = 7995645.09...`; `5.6 x 10^8 L` and
@@ -323,7 +324,9 @@ At the benchmark budget: for `B = L` the budget is `n >= C_0 N*(L,L,delta)`
 with `N* >= 10^{-8} L(t + ln L)` (imported audited, `X5(4)`). Corollary 4.4
 says the pair needs `omega(1)` reads and the audited Corollary 6 of o7interior
 says `2^20 L (t+2)` reads separate it, so both are consistent at the budget
-`n = 4 C_0 L^4 (L+3)` for any fixed `C_0`, which is far above `L`. No
+`n = 4 C_0 L^4 (L+3)` for every fixed `C_0 >= 1` and `t` once `L` is large
+enough (at `C_0 = 1`, `t = 3` already `L >= 34`: `4 L^3 (L+3) >= 2^20 (t+2)`
+is exactly the comparison), and this `n` is far above `L`. No
 Definition P/V label is changed by this note.
 
 ## 7. What this does not give
