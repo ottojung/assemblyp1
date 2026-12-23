@@ -98,6 +98,12 @@ import AssemblyP1.Noisy5BLGuardVUMChain33
 import AssemblyP1.Noisy5BLGuardVUMChain34
 import AssemblyP1.Noisy5BLGuardVUMChain35
 import AssemblyP1.Noisy5BLGuardVUMChain37
+import AssemblyP1.Noisy5BLGuardVUMChain40
+import AssemblyP1.Noisy5BLGuardVUMChain45
+import AssemblyP1.Noisy5BLGuardVUMChain49
+import AssemblyP1.Noisy5BLGuardVUMChain50
+import AssemblyP1.Noisy5BLGuardVUMChain51
+import AssemblyP1.Noisy5BLGuardVUMChain52
 import AssemblyP1.Noisy5BLGuardGateFromSample
 import AssemblyP1.Noisy5BLGuardLayout
 import AssemblyP1.Noisy5BLGuardSampleSize
@@ -2549,6 +2555,22 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardVUMChain37.e43_total_runsW_any
 #print axioms AssemblyP1.Noisy5BLGuardVUMChain37.e43_total_boundW_any
 #print axioms AssemblyP1.Noisy5BLGuardVUMChain37.e43_total_runsW_at_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain40.e43_letter_total_runsW_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain40.e43_letter_total_boundW_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain45.e43_global_runsW_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain49.e43_global_runsW_small_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain50.e43_global_runsW1_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain50.e43_global_runsW_small1_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain51.e43_global_runsW_cond_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain51.e43_global_runsW_of_fit_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain51.e43_global_runsW_small97_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain51.e43_global_runsW_gate135_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain52.lGuard_runs_big_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain52.bigCode_runsW52_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain52.e43_runsW52_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain52.e43_global_runsW52_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain52.e43_global_runsW52_of_setup_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain52.e43_global_runsW_all_any
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.ceilLog2_lt_two_log
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_arg_le
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_of_sample_bound
