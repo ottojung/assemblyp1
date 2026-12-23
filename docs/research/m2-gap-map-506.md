@@ -444,6 +444,9 @@ STATUS: <<(P-sound) is **OPEN** on the slice `B = L`>>
 AUDIT: [x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) §0. Verdicts
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-GATE-1 (applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
 
+AUDIT: [x10-o5-s3ub-506-review.md](x10-o5-s3ub-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Independent audit `o5s3ubaudit-20261223` (2026-12-23). Verdicts: items 1-3,5-6 PASS; item 4 PASS with repair R-O5S3-1 (K_req bracket was misattributed to I-O3C and arithmetically inconsistent with the note's stated P,Sigma0,s by ~2.1e-10; repaired to the formula-derived self-consistent bracket, window end moved by 2.1e-10, obstruction unchanged). Independent verifier `verify_506_x10_o5_s3ub_audit.py` (own code, stdlib only, 369 checks, 0 failed) confirms constants/window/moment-freedom algebra and note pins. O5 stays **OPEN**; no milestone/lower bound claimed.>>
+
 ENTRY E24
 NODE: (H_conn) connectivity hypothesis
 LABEL: PROVED-AUDITED
