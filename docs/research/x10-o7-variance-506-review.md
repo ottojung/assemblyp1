@@ -248,8 +248,8 @@ Found:
 Recorded, not changed: the multiset checks start at `L = 5` (the note's
 display is stated for `L >= 5`; `L = 4` is handled directly); the Bennett
 coefficient checks run `m = 0..20` while the proof covers every `m` (the
-ratio argument); `[A]`'s `kappa > 2a` and `[B]`'s `Var_x = Var_i` are inert
-but true. Every check is fatal on failure and the arithmetic is exact; the
+ratio argument); `[A]`'s `kappa > 2a` is true but used by no proof step.
+Every check is fatal on failure and the arithmetic is exact; the
 `9` mutations are semantic wrong variants, each rejected in the named block.
 
 ## 6. Repairs
