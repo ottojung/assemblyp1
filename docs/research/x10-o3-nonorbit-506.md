@@ -213,9 +213,10 @@ the `H`-region (`>= A`) exactly when `j >= s+q-k`. In the range
 `s <= k-q-1` the threshold `s+q-k` is negative, so every `j` is in the
 `H`-region and `C3_s = -X_H(rho-s)`.
 
-*The band sum.* Split `B1 := sum_{x<G-s-q} e_x e_{x+s+q}`. Here
-`x <= G-s-q-1 < A` (as `s >= 1`), so the first factor is `F(x)`; the second
-factor is `H(x+s+q)` exactly for `x >= x0`. In `B2 := -sum_{x<G-s} e_x e_{x+s}`
+*The band sum.* Split `B1 := sum_{x<G-s-q} e_x e_{x+s+q}`. The first factor
+is `F(x)` for `x < A` and `H(x)` for `x >= A` (the range reaches past `A`
+because `s <= k-q-1` gives `G-s-q > G-k`); the second factor is
+`H(x+s+q)` exactly for `x >= x0`. In `B2 := -sum_{x<G-s} e_x e_{x+s}`
 the first factor is `F(x)` for `x < A` and `H(x)` for `x >= A`, and the second
 factor switches at `x = x0+q` (since `A-s = x0+q`). So
 
