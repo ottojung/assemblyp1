@@ -2,8 +2,9 @@
 
 Independent review of the q64 packet on branch
 `origin/research/506-s50-leanq64-20261223` at `97983275`, reviewed on this
-audit branch `research/506-s50-leanq64chk-20261223`, which merges current
-`origin/optimal-noisy` (`55a93efb`) into that target. Scope lock:
+audit branch `research/506-s50-leanq64chk-20261223`, which merges
+`origin/optimal-noisy` (`55a93efb`, then `8d000a9e`; final merge commit
+`83a89a39`) into that target. Scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). I did not
 write the target; every claim below is checked from the source.
 
@@ -159,7 +160,8 @@ closure; all of it single-threaded).
 consumed links, the `hu3`/`hu6` split, the census, the build job counts and
 the axiom report), with three exceptions: the theorem count (28, not 21;
 R-Q64-1), the `RAM23` site convention (R-Q64-2) and the gap-map check count
-(`1671` is base-relative; the merged branch prints `1699`; R-Q64-3).
+(`1671` is base-relative; the merged branch printed `1699` at `55a93efb` and
+`1706` at `8d000a9e`; R-Q64-3).
 
 *Gap map.* E43 keeps `LABEL: OPEN` and the tree label `[OPEN] (E43)`; its
 `NOTE` cites the q64 note Section 6, its `STATUS` is verbatim the note's
@@ -215,8 +217,9 @@ completion, `(GUARD)`, Theorem SG/SP or general lower bound.
   convention and both counts; the number 22 and the per-module counts are
   unchanged.
 * **R-Q64-3 (note Section 7).** The note's `OK: 1671 gap-map checks
-  passed` is base-relative. The note now records 1671 on the packet base
-  and 1699 on the audit branch after merging current `origin/optimal-noisy`.
+  passed` is base-relative. The note now says so; on the audit branch the
+  figure grows with `optimal-noisy` (`1699` after the merge at `55a93efb`,
+  `1706` after the merge at `8d000a9e`).
 * **R-Q64-4 (gap map, q64 verifier).** E43's `AUDIT`/`AUDIT-STATUS` still
   cited the q63 review; they now cite this review's Section Overall verdict
   (`PASS with repairs R-Q64-1..4, E43 stays OPEN`), and the q64 verifier's
@@ -226,9 +229,9 @@ completion, `(GUARD)`, Theorem SG/SP or general lower bound.
 
 - Target branch: `origin/research/506-s50-leanq64-20261223` @ `97983275`.
 - Audit branch: `research/506-s50-leanq64chk-20261223`, merging
-  `origin/optimal-noisy` @ `55a93efb` (merge commit `019ffbdc`);
-  `git merge-tree --write-tree origin/optimal-noisy HEAD` is clean (tree
-  `a05c09eb`).
+  `origin/optimal-noisy` @ `55a93efb` (merge `019ffbdc`) and @ `8d000a9e`
+  (merge `83a89a39`); `git merge-tree --write-tree origin/optimal-noisy HEAD`
+  is clean (tree `5713d5b6`).
 - Build: `LEAN_NUM_THREADS=1 LAKE_JOBS=1`, single-threaded, foreground;
   `.lake` reused read-only from
   `/mnt/slow-drive/workspace/assemblyp1-session51-20261223/check`.
@@ -239,7 +242,7 @@ completion, `(GUARD)`, Theorem SG/SP or general lower bound.
 - `python3 docs/research/verify_506_guard_q64_review.py` ->
   `OK: 716 checks, 13 mutations rejected`.
 - `python3 docs/research/verify_506_m2_gap_map.py` ->
-  `OK: 1699 gap-map checks passed`.
+  `OK: 1706 gap-map checks passed` (base-relative; `1671` at the packet base).
 - `python3 scripts/check-research-docs.py` ->
   `research documentation integrity checks passed`.
 

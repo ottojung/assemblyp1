@@ -235,8 +235,7 @@ free memory checked before each build.
   standard library only).
 * `python3 docs/research/verify_506_m2_gap_map.py` prints
   `OK: 1671 gap-map checks passed` on the packet base (the count is
-  base-relative: `1699` on the audit branch after merging current
-  `origin/optimal-noisy`) and
+  base-relative: it grows with every `origin/optimal-noisy` merge) and
   `python3 scripts/check-research-docs.py` prints
   `research documentation integrity checks passed`.
 
