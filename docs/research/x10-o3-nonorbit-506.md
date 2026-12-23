@@ -241,7 +241,7 @@ Adding, `B_s = -R(s) + Y(s) - RH(s)` and hence
 `E_s = -R(s) + Y(s) - RH(s) + X(s) - X_H(rho-s)`. `[]`
 
 The verifier's block A checks the identity at every word for every case in
-its range (`9400` word evaluations default, `34744` deep), against the
+its range (`18800` evaluations default, `69488` deep), against the
 definitional `L_s`, not against the formula.
 
 ### 2.3 The equivalent RD form (PROVED)
@@ -462,7 +462,7 @@ mutations, each of which must be rejected):
   change), which is rejected.
 
 Default run `OK` (`710805` counted checks) in about `13` s; `--deep` `OK`
-(`3129747`) in about `28` s; `--mutate` `7/7` in about `8` s; peak memory
+(`3129747`) in about `28` s; `--mutate` `8/8` in about `8` s; peak memory
 `11.5` MB (`RUSAGE_CHILDREN` maxrss), far below `1.5` GB and far inside the
 `20`-minute budget. `python3 docs/research/verify_506_m2_gap_map.py` prints
 `OK` and `python3 scripts/check-research-docs.py` passes.
