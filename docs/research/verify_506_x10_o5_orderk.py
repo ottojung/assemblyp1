@@ -31,9 +31,13 @@ Every computed claim of the note is checked here in exact arithmetic:
       precision, never by substring), the statement-level pins including
       negative ones, with real semantic mutations shown to be caught.
 
-Standard library only; exact Fraction/integer arithmetic in every exact
-decision; rigorous atanh-series brackets for every logarithm and isqrt
-brackets for every square root; no randomness; one process.
+This verifier's own logic uses only the Python standard library and exact
+Fraction/integer arithmetic in every exact decision; rigorous atanh-series
+brackets for every logarithm and isqrt brackets for every square root; no
+randomness; one process. (R-O5O5-1 audit note: the imported O5 verifier
+modules `verify_506_x10_o5_fs.py` / `verify_506_x10_o5_order3.py` import
+numpy at module level, so running this file requires that import to be
+available even though no numpy API is used by this verifier's path.)
 
 The O5 statement itself stays OPEN: this verifier certifies the finite and
 algebraic claims of the note, not a proof of the far-singleton target.
