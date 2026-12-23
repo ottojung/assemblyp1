@@ -36,6 +36,8 @@ asserts that each named semantic mutation is rejected.
 """
 
 import sys
+from fractions import Fraction
+from math import gcd
 
 DEEP = "--deep" in sys.argv
 MUTATE = "--mutate" in sys.argv
@@ -191,13 +193,15 @@ def atom(word, q, rho, k, name, t):
         return sum(D(c) * F(c + t) for c in range(q))
     if name == "XH":
         return sum(D(c) * H(c + t) for c in range(q))
+    if name == "RD":
+        return sum(D(c) * D(c + t) for c in range(q))
     raise ValueError(name)
 
 
 # --------------------------------------------------------------------- blocks
 
 PINS = {
-    "A_evaluations": 9400,
+    "A_evaluations": 18800,
     "B_cases": 770,
     "C_rho0_lags": 1680,
     "C_support_triples": 5752,
@@ -210,10 +214,13 @@ PINS = {
     "F_tmax": (1, 2, 3, 5, 5, 9, 9),
     "F_witnesses": (58, 4, 20, 4, 2),
     "G_comparisons": 12928,
+    "H_cases": 60,
+    "H_cut_k": 55,
+    "H_cut_g": 54,
 }
 
 DEEP_PINS = {
-    "A_evaluations": 34744,
+    "A_evaluations": 69488,
     "B_cases": 1400,
     "C_rho0_lags": 2520,
     "C_support_triples": 13816,
@@ -240,6 +247,14 @@ def block_A():
                                + atom(word, q, rho, k, "X", s)
                                - atom(word, q, rho, k, "XH", xh_lag))
                         check(lhs == rhs, f"FRONT-FORM q={q} rho={rho} k={k} s={s} word={word}")
+                        count += 1
+                        rhs_rd = (-atom(word, q, rho, k, "R", s)
+                                  + atom(word, q, rho, k, "X", s)
+                                  - atom(word, q, rho, k, "X", (rho - s) % q)
+                                  + atom(word, q, rho, k, "X", (rho + s - k) % q)
+                                  - atom(word, q, rho, k, "RD", s)
+                                  + atom(word, q, rho, k, "RD", (k - s) % q))
+                        check(lhs == rhs_rd, f"FRONT-RD q={q} rho={rho} k={k} s={s} word={word}")
                         count += 1
     check(count == pin("A_evaluations"), f"A count {count}")
     return f"A {count}"
@@ -415,6 +430,62 @@ def block_G():
     return f"G {count}"
 
 
+def _cut_form(q, t):
+    lin = [0] * q
+    quad = {}
+    for c in range(q):
+        a, b = c, (c + t) % q
+        lin[a] += 1
+        lin[b] += 1
+        key = (min(a, b), max(a, b))
+        quad[key] = quad.get(key, 0) - 2
+    return (0, tuple(lin), tuple(sorted(quad.items())))
+
+
+def _vec(f, q):
+    c, lin, quad = f
+    d = dict(quad)
+    return ([Fraction(c)] + [Fraction(x) for x in lin]
+            + [Fraction(d.get((i, j), 0)) for i in range(q) for j in range(i + 1, q)])
+
+
+def _in_span(vecs, target):
+    basis = []
+    t = list(target)
+    for v in vecs:
+        w = list(v)
+        for piv, bv in basis:
+            if w[piv]:
+                f = w[piv] / bv[piv]
+                w = [x - f * y for x, y in zip(w, bv)]
+        nz = next((i for i, x in enumerate(w) if x), None)
+        if nz is not None:
+            basis.append((nz, w))
+    for piv, bv in basis:
+        if t[piv]:
+            f = t[piv] / bv[piv]
+            t = [x - f * y for x, y in zip(t, bv)]
+    return all(x == 0 for x in t)
+
+
+def block_H():
+    cases = mem_k = mem_g = 0
+    for q in range(2, 6):
+        for rho in range(q):
+            for k in range(q, 3 * q + 1):
+                if k % q == 0 or rho == k % q:
+                    continue
+                cases += 1
+                S = 2 * q if mut("span_at_2q") else q - 1
+                vecs = [_vec(form_coeffs(q, rho, k, s), q) for s in range(1, S + 1)]
+                mem_k += _in_span(vecs, _vec(_cut_form(q, k % q), q))
+                mem_g += _in_span(vecs, _vec(_cut_form(q, gcd(q, k)), q))
+    check(cases == pin("H_cases"), f"H cases {cases}")
+    check(mem_k == pin("H_cut_k"), f"H cut_k {mem_k}")
+    check(mem_g == pin("H_cut_g"), f"H cut_g {mem_g}")
+    return f"H {cases}/{mem_k}/{mem_g}"
+
+
 def block_F():
     tmax = tuple(max(exact_s0(q, rho, t, 4 * q) for rho in range(q) for t in range(1, q))
                  for q in range(2, 9))
@@ -426,10 +497,10 @@ def block_F():
 
 
 BLOCKS = [("A", block_A), ("B", block_B), ("C", block_C), ("D", block_D),
-          ("E", block_E), ("F", block_F), ("G", block_G)]
+          ("E", block_E), ("F", block_F), ("G", block_G), ("H", block_H)]
 
 MUTATIONS = ["front_y_sign", "front_xh_lag", "kred_shift", "rho0_R_shift",
-             "witness_rho", "primitive_filter_dropped", "s0_cap"]
+             "witness_rho", "primitive_filter_dropped", "s0_cap", "span_at_2q"]
 
 
 def run_block(name, fn):
