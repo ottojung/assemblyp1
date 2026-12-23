@@ -3,10 +3,11 @@
 Status: **independent audit note.** Session 50, 2026-12-23. Branch
 `research/506-s50-o7interioraudit-20261223`, based on
 `origin/research/506-s50-o7interior-20261223` at
-`902435c5b133aa2440187aac240fae42b9d93064`. That tip already contains the merge
-of `origin/optimal-noisy` (`f82ae2ab`), so merging `origin/optimal-noisy` into
-this audit branch was a no-op ("Already up to date"); nothing of the gap map
-had to be reconciled by hand. Overall **PASS with repairs**.
+`902435c5b133aa2440187aac240fae42b9d93064`. That tip already contains a merge
+of `origin/optimal-noisy` (`f82ae2ab`); `origin/optimal-noisy` has since moved
+to `106cbfcc`, which is merged into this audit branch at `43ed6c7e` (clean
+auto-merge; both sides of the gap-map entry kept). Overall **PASS with
+repairs**.
 
 Target (read from scratch; I did not write it):
 - [x10-o7-interior-506.md](x10-o7-interior-506.md)
@@ -250,7 +251,8 @@ Theorem 2's proof is part of R-O7IN-1's cleanup.
 ## 7. Gap-map / docs checks
 
 - `python3 docs/research/verify_506_m2_gap_map.py` ->
-  `OK: 1697 gap-map checks passed`.
+  `OK: 1699 gap-map checks passed` (at the final tip, after the
+  `origin/optimal-noisy` merge).
 - `python3 scripts/check-research-docs.py` ->
   `research documentation integrity checks passed`.
 
