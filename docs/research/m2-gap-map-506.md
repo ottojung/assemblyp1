@@ -349,8 +349,8 @@ NODE: X8' middle-band branch R2
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; the residual `R = {not WinSep, not (C), not (A)}` is **OPEN**; (P-sound) is **OPEN**>>
-AUDIT: [r2-pos-506-review.md](r2-pos-506-review.md) §0. Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2P-1..9 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.>>
+AUDIT: [x10-o2-next-506-review.md](x10-o2-next-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<AUDIT-STATUS (this audit, for E13 / O2 next-step): **PASS with repairs R-O2NX-1..9** (applied on this audit branch). O2 stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.>>
 
 ENTRY E14
 NODE: X8' on W_band
