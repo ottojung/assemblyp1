@@ -121,10 +121,10 @@ P0_140 = Fr('0.241562960123128')
 SIG0_140 = Fr('0.790838286')
 S2_AUD = Fr('0.321530983717791')
 TRIPLE_FAR_AUD = Fr('0.006261562929628163581467861521')
-KREQ_LO = Fr('0.2529485873560844')
-KREQ_HI = Fr('0.2529485873560845')
-WINDOW_END_LO = Fr('0.0685823963617065')
-WINDOW_END_HI = Fr('0.0685823963617066')
+KREQ_LO = Fr('0.2529485871470254')
+KREQ_HI = Fr('0.2529485871470259')
+WINDOW_END_LO = Fr('0.0685823965707651')
+WINDOW_END_HI = Fr('0.0685823965707656')
 
 
 def near_moments(wd, R=30, kmax=3):
@@ -268,6 +268,7 @@ def main():
     # FFCLOSE and FFFAR sums (2-origin)
     FFCLOSE_sum = Fr(0)
     FFFAR_sum = Fr(0)
+    close_pair_js = []
     ffc_count = 0
     ffs_count = 0
     for bi in range(len(far)):
@@ -278,7 +279,9 @@ def main():
                 FFFAR_sum += f[b] * f[c]
                 ffs_count += 1
             else:
-                FFCLOSE_sum += jprob(wd, [b, c])
+                jbc = jprob(wd, [b, c])
+                close_pair_js.append((b, c, jbc))
+                FFCLOSE_sum += jbc
                 ffc_count += 1
     check(ffs_count == 47586, '[T3] 47586 far-far spread pairs')
     check(ffc_count == 9705, '[T3] 9705 far-far close pairs')
@@ -291,14 +294,25 @@ def main():
     check(T3_ub >= 0, '[T3] T3 upper bound nonnegative')
     print(f'[T3] T3_ub={float(T3_ub):.12f}')
 
-    # T4 bound: <= FFCLOSE_S2 * (S_far + 60), where FFCLOSE_S2 = p_loc*FFCLOSE_sum
+    # T4 bound: overcount by close far pairs; the third origin is counted
+    # exactly (X_{b,c} far origins close to b or c, R-O5S3N-1: the uniform
+    # count 60 of the first version is not justified, max X = 89)
     FFCLOSE_S2 = p_loc * FFCLOSE_sum
-    T4_ub = FFCLOSE_S2 * (S_far + 60)
+    T4_ub = Fr(0)
+    X4_max = 0
+    for b, c, jbc in close_pair_js:
+        xs = sum(1 for d in far if d != b and d != c
+                 and (cyc(d, b, L) <= 30 or cyc(d, c, L) <= 30))
+        X4_max = max(X4_max, xs)
+        T4_ub += p_loc * jbc * (S_far + xs)
+    check(X4_max > 60, '[T4] exact close-d count exceeds 60 (R-O5S3N-1)')
     check(T4_ub >= 0, '[T4] T4 upper bound nonnegative')
-    print(f'[T4] T4_ub={float(T4_ub):.12f} (FFCLOSE_S2={float(FFCLOSE_S2):.12f})')
+    print(f'[T4] T4_ub={float(T4_ub):.12f} (FFCLOSE_S2={float(FFCLOSE_S2):.12f}, X4_max={X4_max})')
 
     # [S] total
     total_ub = T1 + T2_ub + T3_ub + T4_ub
+    check(dec_ok('5.728975033266', total_ub), '[S] total bound display')
+    check(dec_ok('4.508355036005', T4_ub), '[T4] T4 bound display')
     print(f'[S] S_3-Triple_far upper bound = {float(total_ub):.12f}')
     print(f'[S] T1={float(T1):.12f} T2_ub={float(T2_ub):.12f} T3_ub={float(T3_ub):.12f} T4_ub={float(T4_ub):.12f}')
 
@@ -307,6 +321,8 @@ def main():
     check(S2_AUD - KREQ_LO <= WINDOW_END_HI, '[S] window end upper')
     check(TRIPLE_FAR_AUD < WINDOW_END_LO, '[S] Triple_far below window end')
     S3_ub = TRIPLE_FAR_AUD + total_ub
+    check(dec_ok('5.735236596196', S3_ub), '[S] S_3 upper bound display')
+    check(not (S3_ub < WINDOW_END_LO), '[S] window is not closed')
     print(f'[S] S_3 upper bound = {float(S3_ub):.12f}')
     print(f'[S] window end = [{float(WINDOW_END_LO):.12f}, {float(WINDOW_END_HI):.12f}]')
     print(f'[S] closes window? {S3_ub < WINDOW_END_LO}')
