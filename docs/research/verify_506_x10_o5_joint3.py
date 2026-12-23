@@ -19,7 +19,7 @@ no randomness, one process):
       the exact triple probabilities, and a caught semantic mutation
       (overlapping windows);
   [C] F1_140: SING, the exact cyclic runs, the 105 pairs of Corollary 3.3,
-      disjointness and run containment for each, the lower bound
+      integer and cyclic disjointness and run containment for each, the lower bound
       105 (19/20)^46/3600 against the exact NNSUM display, the pinned ratio;
   [P] the note's prose values pinned by exact decimal parsing, with semantic
       mutations of the note shown to be caught.
@@ -37,6 +37,7 @@ from fractions import Fraction as Fr
 
 CHECKS = 0
 FAILS = []
+PINNED_CHECKS = 71   # total after the count pin itself
 
 
 def check(cond, msg):
@@ -262,6 +263,8 @@ def blockC():
             ok = False
         if not (1 <= a and b + 15 <= 140):
             ok = False
+        if not (b + 2 * W - a <= len(s)):
+            ok = False
     check(ok, "every F1_140 pair satisfies the construction hypotheses")
     lower = 105 * pair_constant(16)
     check(lower == 105 * Q ** 46 / 3600, "F1_140 near-near lower bound")
@@ -334,6 +337,7 @@ def main():
     blockB()
     blockC()
     blockP()
+    check(CHECKS == PINNED_CHECKS - 1, "pinned check count (%d)" % (PINNED_CHECKS - 1))
     if FAILS:
         print("FAILED: %d of %d checks" % (len(FAILS), CHECKS))
         return 1
