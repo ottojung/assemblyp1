@@ -142,9 +142,9 @@ law( Z(C,Y) : Y ~ q_{g1} )  =  law( Z(C,Y) : Y ~ q_{g2} ).
 ```
 
 **Lemma 2.3 (law transfer; proved here).** *If `Z` is `(g1,g2)`-law-blind up
-to `B` and `q` is `Z`-observing with output words of length at most `B`, then
-for every `n >= 1` the law of `out_q`'s output is the same under
-`Y_1..Y_n ~ q_{g1}^{tensor n}` and under `q_{g2}^{tensor n}`.*
+to `B` and `q` is `Z`-observing with every queried or output word of length
+at most `B`, then for every `n >= 1` the law of `out_q`'s output is the same
+under `Y_1..Y_n ~ q_{g1}^{tensor n}` and under `q_{g2}^{tensor n}`.*
 
 *Proof.* Condition on the coins. By induction on `j`, the joint law of
 `((C_1,Z_1),...,(C_j,Z_j))` is the same under both truths: `C_{j+1}` is a
@@ -155,14 +155,18 @@ independent of the past). The output is a function of the final transcript.
 Averaging over the coins concludes. `[]`
 
 **Theorem 2.4 (coverage obstruction; proved here).** *In the setting of
-Lemma 2.3, let `g1, g2` be distinct rotation classes with `B >= max(|g1|,|g2|)`.
+Lemma 2.3, let `g1, g2` be distinct rotation classes with
+`B >= max(|g1|,|g2|)`, let `u >= 3` and let
+`n >= max(N_q(B,L,u), C_0 N*(B,L,2^-u))`.
 1. If `g1, g2 in H_q`, then `(P-complete)` fails for at least one of
-   `g1, g2` at `(B,u)` for every `u >= 2`.
+   `g1, g2` at `(B,u,n)`.
 2. If `g1 in H_q` and `g2 in C_506` (not necessarily in `H_q`), then `q` is
-   not promise-certified, for every `u >= 2`.
+   not promise-certified at `(B,u,n)`.
 
 *Proof.* Let `D` be the common output law of Lemma 2.3 and let `E_i` be the
-event "the output is a verified certificate for a rotation of `g_i`". Since
+event "the output is a pair whose word is a rotation of `g_i`". By
+Definition V every returned pair is verified, so `E_i` is also the event
+"the output is a verified certificate for a rotation of `g_i`". Since
 `[g1] != [g2]`, a word cannot be a rotation of both, so `E_1 cap E_2 = empty`.
 
 1. `(P-complete)` at `g_i` requires `D(E_i) >= 1 - 2^-u`. Hence
@@ -393,21 +397,25 @@ exploit, but nothing is constructed either. Item 4: there is no second truth
 in the home class, and the cross-truth separation is Definition 5.1. `[]`
 
 **Theorem 5.2 (escapes; proved here).** *Let `g1, g2` be truths with
-`q_{g1} != q_{g2}` (the audited pairs have `TV > 0`).*
+`q_{g1} != q_{g2}` (the audited pairs have `TV > 0`), and let
+`B >= max(|g1|,|g2|)`, with `Z`-separation read at `B` (Definition 5.1).*
 1. **(Raw-read member.)** `F_rd(w,Y) = (w_0, w_{L-1}, Y)`, `Agg = ` third
    projection, is a full-span `WSpan` member with `Z_rd(C,Y) = Y`. It is
    `(g1,g2)`-separating: its law under `q_{g_i}` is `q_{g_i}` itself.
 2. **(True LLR.)** `Z = ell`, `ell(C,Y) = log q_C(Y)` (a `WSpan` member by
-   llrsuper Theorem 2.7). At `C = g1` the means
-   under the two truths are `-H(q_{g1})` and
-   `-H(q_{g2}) - KL(q_{g2}||q_{g1})`, which differ by
-   `KL(q_{g1}||q_{g2}) > 0`; hence the laws differ and `ell` is
-   `(g1,g2)`-separating.
+   llrsuper Theorem 2.7). Suppose both `C = g1` and `C = g2` were blind, i.e.
+   `law_{q_{g1}} ell(g_i,.) = law_{q_{g2}} ell(g_i,.)` for `i = 1, 2`. Equal
+   laws have equal means, so `E_{q_{g1}} log q_{g_i} = E_{q_{g2}} log q_{g_i}`;
+   subtracting the equality for `i = 2` from the one for `i = 1` gives
+   `E_{q_{g1}} log(q_{g1}/q_{g2}) = E_{q_{g2}} log(q_{g1}/q_{g2})`, i.e.
+   `KL(q_{g1}||q_{g2}) = -KL(q_{g2}||q_{g1})`, impossible since both are
+   `>= 0` and the first is `> 0`. Hence `ell` is `(g1,g2)`-separating.
 3. **(Equality-count.)** `Z_eq` is not separating on any pair (Theorem 4.1).
 
 *Proof.* Item 1: `F_rd` reads both endpoints (span `L`) and `Agg` returns
-`Y`; an injective observable separates distinct read laws. Item 2: the mean
-computation, and distinct means imply distinct laws. Item 3: Theorem 4.1. `[]`
+`Y`; an injective observable separates distinct read laws. Item 2: the
+two-candidate sign argument above (blindness at both candidates would force
+`KL(q_{g1}||q_{g2}) = -KL(q_{g2}||q_{g1})`). Item 3: Theorem 4.1. `[]`
 
 Summary of the instances (all at exactly `epsilon = 1/20`):
 
@@ -418,7 +426,7 @@ Summary of the instances (all at exactly `epsilon = 1/20`):
 | `Z_or` (orientation-blind LLR, `Agg = sum`) | `{S, rev S}` | Mechanism A (reversal) | yes on `S` or `rev S` |
 | `Z_pat` (equality pattern, any `Agg`) | `{g, pi g}` | Mechanism A (letters) | yes on `g` or `pi g` |
 | `Z_rd` (raw read, span `L`) | every pair with `q_{g1} != q_{g2}` | injective observable | no (escapes) |
-| `ell` (true LLR) | every pair with `q_{g1} != q_{g2}` | mean `KL > 0` | no (escapes) |
+| `ell` (true LLR) | every pair with `q_{g1} != q_{g2}` | `KL` sign at two candidates | no (escapes) |
 
 Judgement: the mechanisms of §3 are not claimed to exhaust all possible law
 coincidences; the table records the identities proved in this note.
@@ -454,9 +462,10 @@ route, and §4 exhibits members on the obstructed side.
    information obstruction of the class is claimed here.
 2. **The collapse of `llrsuper` (span `<= L-1`) is not contradicted.** The
    collapse gives candidate-index blindness for span `<= L-1`; the members
-   of §4 have span exactly `L`, and the law identity here is stronger than
-   candidate-index blindness (it is across truths, not only across
-   candidates).
+   of §4 have span exactly `L`, and the law identity here is a different,
+   distribution-level statement (across truths at a fixed candidate, not
+   across candidates at a fixed read), not a strengthening of
+   candidate-index blindness.
 3. **`r2-open` Theorem 3.2 (sub-read) is not contradicted.** The sub-read
    obstruction is about the extent of the queried read positions of the
    whole interface; Theorem 4.2 here is about a `WSpan` statistic whose read
@@ -593,8 +602,8 @@ entry, and no label change is justified).
 
 - **Assumptions.** Scope lock (joint-input-linear-goal-506.md); exactly
   `epsilon = 1/20`; `L = 400` for the audited membership (the `L = 1000`
-  instance is structural only); Definitions V and P; `u >= 3` (the coverage
-  theorem only needs `u >= 2`).
+  instance is structural only); Definitions V and P; `u >= 3` (the proof's
+  arithmetic only needs `u >= 2`).
 
 - **Evidence.** `docs/research/x10-o2-coverage-506.md`;
   `docs/research/verify_506_x10_o2_coverage.py`; the imported audited notes
