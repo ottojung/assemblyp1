@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q61-review-506.md](lean-506-guard-q61-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q61-1..3, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q61-506.md](lean-506-guard-q61-506.md) §3. E43
-STATUS: <<E43 stays OPEN. q61 removes the (V)/(UM) 3 <= u obstruction: Noisy5BLGuardVUM proves umCode_runs_any, vumBody_runs_any, vumBody_inv_any, vumLoop_runs_any, vumPre_runs_any and vumCode_runs_any with no 3 <= u (same costs 41/115/115/465/53/525) and umSmallStage_runs_any at 3 <= u (cost 519); Noisy5BLGuardVUMChain re-threads RAM19 (afterQ_runs_any, guardMid_runs_any) and Noisy5BLGuardVUMChain21 re-threads RAM21 (tail_runs_any, bndGuard_runs_any) at 3 <= u. The thirteen theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the chain above RAM21 declares 6 <= u at 59 binder sites in 19 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
+AUDIT: [lean-506-guard-q62-review-506.md](lean-506-guard-q62-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q62-1, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q62-506.md](lean-506-guard-q62-506.md) §3. E43
+STATUS: <<E43 stays OPEN. q62 re-threads RAM18/RAM22/RAM24 at 3 <= u: Noisy5BLGuardVUMChain18 proves sUMYes_runsW_any, sConj_runsW_any, sUMYes_runs_any and sConj_runs_any at 3 <= u (same costs L (974 n + 7222) + 560/669), consuming umSmallStage_runs_any; Noisy5BLGuardVUMChain22 proves sBranch_runs_any and lGuard_runs_any at 3 <= u (costs 200000 (n L + 1), 400000 (n L + 1)), consuming sConj_runs_any and bndGuard_runs_any; Noisy5BLGuardVUMChain24 proves sBranch_runsW_any and lGuard_runsW_any at 3 <= u (same costs), consuming sConj_runsW_any, bndGuard_runs_any and vumFits_at_u34_of_gateSmall_any. The eight theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the chain above RAM21 declares 6 <= u at 59 binder sites in 19 modules (RAM18, RAM22, RAM24, RAM25, RAM26, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34) in the original theorems (the new _any versions cover RAM18/RAM22/RAM24 but do not replace the originals), the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
