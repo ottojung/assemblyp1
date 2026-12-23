@@ -429,7 +429,7 @@ open the window, and it upgrades no label.
 library only, exact integers, no randomness, no floating point in any
 decision; the definitional `d`-multiple instance with the documented rotation
 convention; every count pinned in `PINS`/`DEEP_PINS`; a block failure raises
-`CheckError` and `main` returns nonzero; `--mutate` runs seven semantic
+`CheckError` and `main` returns nonzero; `--mutate` runs eight semantic
 mutations, each of which must be rejected):
 
 - **A** (`18800` evaluations; `--deep` `69488`). Theorem FRONT-FORM and its
