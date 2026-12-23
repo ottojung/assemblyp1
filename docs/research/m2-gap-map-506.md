@@ -1782,6 +1782,35 @@ claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
 **AUDIT-STATUS (2026-12-22, O1 `r0 = 5` analogue audit).** Independent audit [x10-o1-r05-506-review.md](x10-o1-r05-506-review.md) §0. Verdicts of [x10-o1-r05-506.md](x10-o1-r05-506.md) (verifier written for the audit, [verify_506_x10_o1_r05_audit.py](verify_506_x10_o1_r05_audit.py), `8307` exact checks with a pinned total, about `34` s and `16` MB peak RSS; the packet verifier reruns green at `4272` checks, about `1.4` s): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1R5-1-R-O1R5-4 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. The `r0 = 5` statement `FS(5)` is exact and stays **OPEN**, and Lemma 1.1 (`r0 = 5` forces triple balance, hence `S in TB`) is re-derived. The `L = 9` difference-level certificate is rebuilt from scratch in an independent representation (9-mers as integer bit vectors, tensor-contraction marginals, union-find connectivity): `C` is a Hamiltonian `256`-cycle of `B(2,8)` with distinct `9`-windows, `E` is a circulation with `gcd 1`, sum `0`, min `-263782109575`, max `269967216868`, `256/35/221` negative/zero/positive entries, every order-`1,2,3,4` marginal zero (`2850`) and every full-span `5` marginal zero (`35` sets, `1120` values), negative support exactly `C` with `E >= 0` off it, and the short `(0,1,2,3,4)`/`00000` marginal `7252674016` against `T_{A0}(C) = 8`; with `m = 263782109575`, `c_S = E + m 1_C` is a nonnegative connected circulation of total `h = 67528220051200 = 256 m` with `476` positive edges and one zero `C` edge, so every Euler circuit `S` is `4`-balanced against `C`, balanced at every full-span `5`-set, separates at `A0` and has `r0(S,C) = 5` with every separating `5`-set of span at most `L-2`. The repairs are: R-O1R5-1 the Corollary 1.2 proof used the `PB1` bound `r0 <= L` for an arbitrary two-petal truth (the definitional `|A| <= L` replaces it); R-O1R5-2 the two-petal `r0 <= L-1` import row is narrowed to Corollary 5.2's scope (`S in C_506`, edge-disjoint petals, not used as a proof step); R-O1R5-3 `C' = 1252698796` is cited from [x7-residual-506.md](x7-residual-506.md) Sec. 1 / [x7-residual-audit-506.md](x7-residual-audit-506.md), not only `x7-q3`; R-O1R5-4 the `p = 401, L = 400` coverage sentence is narrowed to `p = 401`. Nothing is upgraded: `FS(5)`, a `C_506` truth at `r0 = 5`, the general `r0` pattern, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**AUDIT-STATUS (2026-12-23, O1 `r0 = 6` analogue audit).** Independent audit [x10-o1-r06-506-review.md](x10-o1-r06-506-review.md) of [x10-o1-r06-506.md](x10-o1-r06-506.md) (independent verifier [verify_506_x10_o1_r06_audit.py](verify_506_x10_o1_r06_audit.py), 32 exact checks, pinned total, about 1 s and under 1.5 GB peak RSS; the packet verifier reruns green at 32 checks, about 0 s): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1R6-1-R-O1R6-6 (repairs applied on this review branch); every packet item passes after the repairs and O1 stays **OPEN**. The exact constraint-count obstruction: at L <= 18 constraints outnumber 2^L variables, and at L >= 20 exact rational linear algebra on 2^L variables is infeasible. The general r0 pattern partial proof holds: for every r0 >= 4, r0 implies triple balance and S in TB; FS(r0) is open at every r0 in [4,L]; no C_506 witness is known at any r0. No leaf is upgraded: O1 stays **OPEN**.
+
+**Progress, not a closure (2026-12-22, O1 `r0 = 6` analogue packet).**
+The note [x10-o1-r06-506.md](x10-o1-r06-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_r06.py](verify_506_x10_o1_r06.py), `32`
+checks with a pinned total, fatal blocks and semantic mutations, under
+1 s) defines `FS(6)` (every `S in PB1` with `r0 = 6` has a separating
+`6`-set of span `L-1`; **OPEN**) and proves that `r0 = 6` already forces
+triple balance, hence `S in TB` (Lemma 2.1); the equal-length two-petal case
+is excluded in the covered range by the audited rotation theorem
+(Corollary 2.2, imported from [x10-o1-r04-506.md](x10-o1-r04-506.md)).
+At the difference level `FS(6)` is **not established**: the certificate
+method that gave exact refutations at `r0 = 4` (`L = 6`) and `r0 = 5`
+(`L = 9`) is obstructed at `r0 = 6` by constraint count (Sec. 3 of the
+note): at every `L` where exact computation is feasible (`L <= 18`) the
+constraints outnumber the `2^L` variables, and at `L >= 20` where the
+variables catch up, exact rational linear algebra on `2^L` variables is
+infeasible. No exact certificate is constructed, and no `C_506` truth at
+`r0 = 6` is known. Every `C_506` route needs the shared-one exclusion,
+length rigidity, or `TB cap C_506` nonempty, all **OPEN**. The general
+pattern is partially proved: for every `r0 >= 4`, `r0` implies triple
+balance and hence `S in TB`; `FS(r0)` is open at every `r0 in [4,L]`;
+difference-level refutations exist exactly at `r0 = 4` and `r0 = 5`; no
+`C_506` witness is known at any `r0`. `TB cap C_506`, `r0 <= L-1`
+(R-O1P-1), the shared-one exclusion and length rigidity stay **OPEN**; no
+branch, selector or constant changes; `O1` stays **OPEN** on `Res400`,
+milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no
+`axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
