@@ -101,3 +101,5 @@ No full-read branch is constructed by this audit. O2 remains OPEN.
 - Exactly `epsilon = 1/20` only.
 - No axiom/sorry/admit introduced.
 - No withdrawn claim reintroduced.
+
+Overall for merge into `optimal-noisy`: **PASS with repairs R-O2NX-1..9**
