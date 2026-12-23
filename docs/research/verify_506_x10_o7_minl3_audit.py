@@ -666,6 +666,39 @@ def block_H():
           "h6: the opposite parity law is false")
     # h7: the Cantelli side condition is load bearing (block F).
     check(FACTS["nocond_pass"] != 1012, "h7: the unconditional Cantelli count differs")
+    # h8: the threshold constant 6/5 is load bearing: z = 1 gives a larger
+    # threshold and a strictly smaller exponent at 465.
+    r = data(465)
+    t65 = r["mG"] - Fr(6, 5) * r["sdG_lo"] / r["isq"]
+    t1 = r["mG"] - Fr(1) * r["sdG_lo"] / r["isq"]
+
+    def E_at(t):
+        u = r["n"] * (r["mS"] - t)
+        return u * u / (2 * r["n"] * r["vS"] + Fr(4, 3) * r["eta"] * u)
+
+    check(t1 > t65 and E_at(t1) < E_at(t65),
+          "h8: z -> 1 changes the exponent at 465")
+    # h9: the S1 weight 59^(L-k) replaced by 56^(L-k).
+    L = 4
+    c = coeffs_binom(L, 0, L)
+    check(sum(59 ** (L - k) * c[k] for k in range(1, L + 1))
+          != sum(56 ** (L - k) * c[k] for k in range(1, L + 1)),
+          "h9: the 59 weight in S1 matters at L=4")
+    # h10: the noise class factor 3^(D-d) dropped from the read average.
+    L = 465
+    cnt = start_profile("A" * (L + 5) + "C", L)
+    D = max(cnt)
+    tabm = {d: weighted_tails(L, d, L // 25) for d in range(4)}
+    num = sum(cnt[d] * tabm[d][0] * 3 ** (D - d) for d in cnt)
+    numw = sum(cnt[d] * tabm[d][0] * 3 ** D for d in cnt)
+    check(num != numw, "h10: the noise class factor 3^(D-d) matters at 465")
+    # h11 (statement-level): the exact E is strictly below s^2/2, the note's
+    # displayed approximation, so a pin on s^2/2 does not pin E.
+    r = data(465)
+    sdS_lo, sdS_hi = isqrt_bracket(r["vS"])
+    s_lo = r["isq"] * (r["mS"] - r["t_hi"]) / sdS_hi
+    check(r["E_hi"] < s_lo * s_lo / 2,
+          "h11: the exact E is strictly below s^2/2")
 
 
 def main():
@@ -677,7 +710,7 @@ def main():
     block_F()
     block_G()
     block_H()
-    expected = {"A": 12, "B": 842, "C": 14, "D": 10, "E": 9, "F": 20, "G": 30, "H": 8}
+    expected = {"A": 12, "B": 842, "C": 14, "D": 10, "E": 9, "F": 20, "G": 30, "H": 12}
     for tag, cnt in expected.items():
         assert COUNTS.get(tag, 0) == cnt, (tag, cnt, COUNTS.get(tag, 0))
     print("OK (%d exact checks)" % CHECKS[0])
