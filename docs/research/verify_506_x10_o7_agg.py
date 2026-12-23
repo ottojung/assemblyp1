@@ -21,8 +21,7 @@ Blocks
   [E] semantic mutations: deliberately wrong variants that must be rejected.
 
 Default run: ``python3 docs/research/verify_506_x10_o7_agg.py``.
-``--mutate`` runs block [E] as well; the mutation checks are always run, but
-the flag also prints each mutation's verdict.
+``--mutate`` runs block [E] as well and prints its verdict.
 """
 
 from __future__ import annotations
@@ -302,25 +301,34 @@ def block_D() -> None:
             d[key] = d.get(key, 0) + F(1, h)
         return d
 
-    P = endpoint_probs(g)
-    n0 = 10000
-    # sample 1: endpoint counts at n0*P (all reads outside W_1)
-    counts = {c: int(n0 * P.get(c, F(0))) for c in cells}
+    # Definition 1's P_g is the *noisy* read-endpoint marginal q_g, not the
+    # clean window-endpoint distribution: use Theorem 1's exact closed form.
+    al = {u: K(u, "A") for u in AL}
+    ga = {u: K(u, "C") for u in AL}
+    m = 2 * L + 12
+
+    def noisy(a: str, b: str) -> F:
+        return (al[a] * al[b] * (m - 3) + al[a] * ga[b]
+                + ga[a] * ga[b] + ga[a] * al[b]) / m
+
+    P = {}
+    for c in cells:
+        u = sorted(c)
+        P[c] = (noisy(u[0], u[0]) if len(u) == 1
+                else noisy(u[0], u[1]) + noisy(u[1], u[0]))
+    # n0 is large enough that every 5% band exceeds the rounding error
+    n0 = 10 ** 6
+    counts = {c: int(n0 * P[c]) for c in cells}
     counts[cells[0]] += n0 - sum(counts.values())
 
     def accepts(counts: dict) -> bool:
-        return all(abs(F(counts.get(c, 0), n0) - P.get(c, F(0)))
-                   <= P.get(c, F(0)) / 20 for c in cells)
+        return all(abs(F(counts.get(c, 0), n0) - P[c]) <= P[c] / 20 for c in cells)
 
     ok("[D] sample 1 (all off W_1) accepted by V_end", accepts(counts))
-    # sample 2: one read moved from a heavy cell to {C,C}; the {C,C} band is
-    # 5% of a mass of about 3/10000, so one read already leaves it
-    cc = cells[1]  # {A,C}
-    for c in cells:
-        if frozenset(c) == frozenset(("C", "C")):
-            cc = c
+    # sample 2: one shift from a heavy cell to {C,C} leaves its 5% band
+    cc = frozenset(("C", "C"))
     heavy = max(cells, key=lambda c: counts[c])
-    delta = int(n0 * P.get(cc, F(0)) / 10) + 1
+    delta = int(n0 * P[cc] / 10) + 1
     counts2 = dict(counts)
     counts2[heavy] -= delta
     counts2[cc] += delta
