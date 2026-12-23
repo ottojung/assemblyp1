@@ -287,7 +287,8 @@ def block_B():
     for q in range(2, 11):
         for rho in range(q):
             for k in range(q + 1, 2 * q + 2):
-                form_matrix(q, lambda p, rho=rho, k=k: block_sum(q, rho, k, p))
+                M = form_matrix(q, lambda p, rho=rho, k=k: block_sum(q, rho, k, p))
+                check(is_circulant(M), "block sum matrix not circulant")
                 n += 1
     check(n == PINS["B"], "B pin")
 

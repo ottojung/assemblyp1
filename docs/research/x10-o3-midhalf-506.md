@@ -8,7 +8,7 @@ milestone 2, exactly `eps = 1/20`, under the scope lock in
 exact verifier is
 [verify_506_x10_o3_midhalf.py](verify_506_x10_o3_midhalf.py) (standard
 library only, exact integers and `Fraction`s, no randomness, no floating
-point in any decision; default `OK` `896` checks in about `2.5` s, `6/6`
+point in any decision; default `OK` `1334` checks in about `2.5` s, `6/6`
 semantic mutations detected, `13.6` MB peak).
 
 This packet was asked, after the merged O3 middle-range identity packet and
@@ -91,7 +91,7 @@ computation, complete only for the stated range), **REFUTED**, **OPEN**,
 As in [x10-o3-midid-506.md](x10-o3-midid-506.md) Sec. 1 (repaired R-O3MI-1..4).
 At the limit instance `d = q`, `m = G+q`, `G = rho (mod q)`,
 `p = u^infty` binary `q`-periodic, `w = p^infty[:G+q]`, `P = w[:G]`,
-`v = w[G:G+q]`, `z = rot_k(P)`, `S = P v z`, `T = w w`,
+`v = w[G:G+q]`, `z = rot_k(P)`, `S = w + v + z`, `T = w w`,
 `e_x = z_x - P_x`, `A := G-k`, `D_s := n_11(S,s) - n_11(T,s)`,
 `E_s := D_{s+q} - D_s`, and
 
@@ -176,10 +176,11 @@ Ahat(X) := sum_r A_r X^r.
 F(p) = (1/q) sum_t c_t c_{-t} Ahat(X_t).
 ```
 
-If moreover `F` is real-valued on real `p`, then for real `p`
+If moreover `F` is real-valued on real `p` and `Ahat(1) = 0`, then for
+real `p`
 
 ```
-F(p) = (2/q) sum_{pairs {t,-t}} |c_t|^2 Re Ahat(X_t).
+F(p) = (2/q) sum_{pairs {t,-t}, t != 0} |c_t|^2 Re Ahat(X_t).
 ```
 
 *Proof.* Expand `p_u p_v` and sum: `sum_u X_t^{u} X_{t'}^{u} = q` if
@@ -187,16 +188,18 @@ F(p) = (2/q) sum_{pairs {t,-t}} |c_t|^2 Re Ahat(X_t).
 `A_{v-u}`, giving `(1/q) sum_{t} c_t c_{-t} Ahat(X_t)` (a change of
 variable `r = v-u`). The second display uses `c_{-t} = conj(c_t)` for real
 `p`, `|c_t| = |c_{-t}|` and `Ahat(X_{-t}) = conj(Ahat(X_t))` (the `A_r` are
-real). []
+real), and drops the `t = 0` term `c_0^2 Ahat(1)`, which vanishes by
+hypothesis. []
 
 **Lemma SYMBOL-SPAN.** Let `T` be a set of residues closed under negation.
 Then `F` vanishes on every `p` whose Fourier support lies in `T` if and
 only if `Re Ahat(X_t) = 0` for every `t in T`.
 
 *Proof.* If `Re Ahat = 0` on `T`, the pair sum in Lemma SYMBOL-DECOMP
-vanishes term by term. Conversely, take `p` real with support in `T`; by
-the pair display `0 = sum_{pairs}|c_t|^2 Re Ahat(X_t)` for every choice of
-the real numbers `|c_t|^2 >= 0`, so each term vanishes. []
+vanishes term by term. Conversely, take `p` real with support in `T`; if
+`0 in T` the constant word gives `Ahat(1) = 0`, and by the pair display
+`0 = sum_{pairs t != 0}|c_t|^2 Re Ahat(X_t)` for every choice of the real
+numbers `|c_t|^2 >= 0`, so each term vanishes. []
 
 ## 3. Lemma HALF-G1
 
@@ -284,7 +287,8 @@ sum_{j<q} M_j = cut_k/2 = W_0 - W_k.
 *Proof.* Let `F := Q - cut_k/2`. By Lemma MID-INV and the definition of
 `cut`, both `Q` and `cut_k/2` are translation-invariant quadratic forms, so
 `F` is one. By Lemma HALF-G1, `F = 0` on `V_{g_1}`; by Lemma HALF-G2,
-`F = 0` on `V_{g_2}`. Apply Lemma SYMBOL-SPAN: `F = 0` on `V_{g}`
+`F = 0` on `V_{g_2}`. The constant word lies in both loci, so
+`F(1,...,1) = 0`, i.e. `Ahat(1) = 0`. Apply Lemma SYMBOL-SPAN: `F = 0` on `V_{g}`
 (`g in {g_1,g_2}`) gives `Re Ahat(X_t) = 0` for every `t` with
 `X_t in H_{g}`, i.e. for every `t` in the support set of `V_g`. Hence
 `Re Ahat(X_t) = 0` for every `t in H_{g_1} u H_{g_2}`, and applying Lemma
@@ -396,7 +400,7 @@ raises `CheckError` and `main` returns nonzero):
   length `2..10`; the audited BLOCK-SUM formula against the definitional
   `sum_{j<q} E_{k-q+j}` at limit instances, `q <= 6`, every `rho`,
   `k in [q+1,2q]`, every word.
-- **B** (`438`). Lemma MID-INV: the exact symmetric matrix of the block
+- **B** (`438` cases, `438` checks). Lemma MID-INV: the exact symmetric matrix of the block
   sum is circulant, `q <= 10`, every `rho`, `k in [q+1,2q+1]`.
 - **C** (`9080`). Lemma HALF-G1: every `0/1` `g_1`-periodic word has
   `Q = 0` and `cut_k = 0`, `q <= 9`, every `rho`, `k in [q+1,2q+1]`.
@@ -423,7 +427,7 @@ raises `CheckError` and `main` returns nonzero):
   the lag pin `g_2-1` for the computed `g_2-2`; the tail period `g_1` for
   `g_2`.
 
-Default `OK` `896` checks in about `2.5` s, `6/6` mutations, `13.6` MB peak,
+Default `OK` `1334` checks in about `2.5` s, `6/6` mutations, `13.6` MB peak,
 far below `1.5` GB and `20` min. `python3 docs/research/verify_506_m2_gap_map.py`
 prints `OK` and `python3 scripts/check-research-docs.py` passes.
 
@@ -463,7 +467,7 @@ arithmetic; primitivity and non-orbit only where stated; the union span
 over `R`.
 
 **Evidence.** Secs. 2-6 and
-[verify_506_x10_o3_midhalf.py](verify_506_x10_o3_midhalf.py): `896` counted
+[verify_506_x10_o3_midhalf.py](verify_506_x10_o3_midhalf.py): `1334` counted
 checks (`2044`/`3448` engine, `438` invariance, `9080`/`10126` loci,
 `400+7852+72` span, `438` symbol cases with `286` nonzero and digest
 `427773`, the `q = 12` census and lag pins, the refuted-route witnesses, and
