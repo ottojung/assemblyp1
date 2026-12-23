@@ -352,6 +352,16 @@ def block_E():
                   f"E definitional {rho} {k} {word} s={s} G={G + q} d=q")
             check(e_defect(word, q, rho, k, s, G, 2 * q) == 0,
                   f"E definitional {rho} {k} {word} s={s} G={G} d=2q")
+            check(naive_E(word, q, rho, k, s, G, q, +1) == 0,
+                  f"E tuple convention A {rho} {k} {word} s={s}")
+        # the opposite rotation convention has its own witness at the same pair
+        if (rho, k) == (2, 20):
+            other = 806
+            check(period[other] == q, "E opposite witness primitive")
+            for s in range(1, q):
+                G = limit_G(s, q, k, rho)
+                check(naive_E(other, q, rho, k, s, G, q, -1) == 0,
+                      f"E opposite convention {rho} {k} {other} s={s}")
     cap = q - 2 if mut("s0_cap") else 4 * q
     s0s = [(rho, k, exact_s0(q, rho, k, cap)) for (rho, k, _) in pairs]
     check(s0s == PINS["E_s0"], f"E S0 values {s0s}")
@@ -366,14 +376,18 @@ def block_E():
     return "E 5/24"
 
 
-def naive_E(p, q, rho, k, s, G, d):
-    """Independent tuple implementation of E_s (convention A), explicit loops."""
+def naive_E(p, q, rho, k, s, G, d, direction=1):
+    """Independent tuple implementation of E_s, explicit loops.
+
+    direction = +1 is convention A (z_x = P[(x+k) % G]); -1 is the opposite
+    rotation used by some bitmask engines (z_x = P[(x-k) % G]).
+    """
     bits = [(p >> i) & 1 for i in range(q)]
     m = G + d
     w = [bits[t % q] for t in range(m)]
     P = w[:G]
     v = w[G:m]
-    z = [P[(x + k) % G] for x in range(G)]
+    z = [P[(x + direction * k) % G] for x in range(G)]
     S = w + v + z
     T = w + w
 
