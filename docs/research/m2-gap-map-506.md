@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q62-review-506.md](lean-506-guard-q62-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q62-1, E43 stays OPEN**>>
+AUDIT: [lean-506-guard-q63-review-506.md](lean-506-guard-q63-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q63-1..3, E43 stays OPEN**>>
 NOTE: [lean-506-guard-q63-506.md](lean-506-guard-q63-506.md) §3. E43
 STATUS: <<E43 stays OPEN. q63 re-threads RAM25/RAM26 at 3 <= u: Noisy5BLGuardVUMChain25 proves bndGuard_runsHigh_any and lGuard_runsWHigh_any at 3 <= u (costs 7000 (n L + 1), 400000 (n L + 1)), consuming tail_runs_any, sBranch_runsW_any and the new bndGuard_runsHigh_any; Noisy5BLGuardVUMChain26 proves bigCode_runs_any with the 6 <= u binder dropped and the remaining 3 <= u binder feeding uWordFits_of_gate, uStatFits_of_gate and lGuard_runsW_any (cost 800000 (n L + 1)). The three theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the original theorems declare 6 <= u at 56 binder sites in 17 modules (RAM18, RAM22, RAM24, RAM29, RAM31, RAM33, RAM34, RAM35, RAM37, RAM40, RAM45, RAM49, RAM50, RAM51, RAM52, Layout, SampleSize; RAM23's two are width diagnostics at u + 34) -- the new _any versions cover RAM18/RAM22/RAM24/RAM25/RAM26 but do not replace the originals -- plus the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 ENTRY E13

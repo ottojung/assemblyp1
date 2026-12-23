@@ -32,9 +32,12 @@ with repairs R-Q62-1; E43 stays OPEN), which recommended re-threading
 `RAM25`/`RAM26` at `3 <= u`. The consumed links are
 `Noisy5BLGuardVUMChain21.tail_runs_any`,
 `Noisy5BLGuardVUMChain24.sBranch_runsW_any` and
-`Noisy5BLGuardVUMChain24.lGuard_runsW_any`; the originals live in
+`Noisy5BLGuardVUMChain24.lGuard_runsW_any`; the originals of the two
+re-proved `RAM25` links and of `RAM26`'s `bigCode_runs` live in
 [Noisy5BLGuardRAM25.lean](../../AssemblyP1/Noisy5BLGuardRAM25.lean) and
-[Noisy5BLGuardRAM26.lean](../../AssemblyP1/Noisy5BLGuardRAM26.lean).
+[Noisy5BLGuardRAM26.lean](../../AssemblyP1/Noisy5BLGuardRAM26.lean) (the
+consumed links' originals are `tail_runs` in `RAM21` and `sBranch_runsW` /
+`lGuard_runsW` in `RAM24`).
 
 Companion finite verifier: [verify_506_guard_q63.py](verify_506_guard_q63.py)
 (standard library only; no randomness; it parses the declarations of the two

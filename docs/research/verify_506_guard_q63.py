@@ -9,7 +9,8 @@ each declaration exactly:
   * every theorem of Noisy5BLGuardVUMChain25/26 is pinned by exact normalised
     statement, with completeness and duplicate-name checks;
   * the modules define nothing (no def/instance/structure/...) and import
-    exactly their pinned sources;
+    their pinned sources (presence only; the independent review verifier
+    pins the import list exactly);
   * no sorry/admit/axiom/constant/native_decide/unsafe/partial/extern/
     implemented_by/opaque, no private/protected/local/scoped/attributed or
     indented declarations;
@@ -18,7 +19,7 @@ each declaration exactly:
     chain-link dependencies (tail_runs_any, sBranch_runsW_any,
     lGuard_runsW_any, uWordFits_of_gate, uStatFits_of_gate) are present;
   * E43 gap-map entry has exactly one AUDIT/AUDIT-STATUS/NOTE/STATUS line;
-    AUDIT/AUDIT-STATUS is the q62 review's, NOTE cites this note Section 3,
+    AUDIT/AUDIT-STATUS is the q63 review's, NOTE cites this note Section 3,
     STATUS is the one in the note, and label is still OPEN;
   * note says E43 stays OPEN, records costs and the remaining 6 <= u site
     list (56 binder sites in 17 modules), and has a complete Ledger;
@@ -311,8 +312,8 @@ def extract_e43(map_text: str) -> dict:
 def map_checks(map_text: str, note_text: str) -> None:
     e43 = extract_e43(map_text)
     check(e43["LABEL"] == "OPEN", f"E43 label is not OPEN: {e43['LABEL']}")
-    check("lean-506-guard-q62-review-506.md" in e43["AUDIT"], "E43 AUDIT should cite q62 review")
-    check("PASS with repairs R-Q62-1, E43 stays OPEN" in e43["AUDIT-STATUS"], "E43 AUDIT-STATUS mismatch")
+    check("lean-506-guard-q63-review-506.md" in e43["AUDIT"], "E43 AUDIT should cite q63 review")
+    check("PASS with repairs R-Q63-1..3, E43 stays OPEN" in e43["AUDIT-STATUS"], "E43 AUDIT-STATUS mismatch")
     check("lean-506-guard-q63-506.md" in e43["NOTE"], "E43 NOTE should cite q63 note")
     check("§3. E43" in e43["NOTE"] or "§3" in e43["NOTE"], "E43 NOTE should cite section 3")
     # STATUS must match note's STATUS line exactly
@@ -403,11 +404,11 @@ def main() -> None:
     mutation("E43 label PROVED", lambda: m(map_t=mut_e43("LABEL", "PROVED-AUDITED")))
     mutation("E43 status loses OPEN", lambda: m(map_t=gmap.replace("E43 stays OPEN. q63", "E43 closed. q63", 1),
                                              note_t=note.replace("E43 stays OPEN. q63", "E43 closed. q63", 1)))
-    mutation("E43 audit swapped to q63 review", lambda: m(map_t=mut_e43("AUDIT", "[lean-506-guard-q63-506.md](lean-506-guard-q63-506.md) §Overall")))
+    mutation("E43 audit swapped to q62 review", lambda: m(map_t=mut_e43("AUDIT", "[lean-506-guard-q62-review-506.md](lean-506-guard-q62-review-506.md) §Overall")))
     mutation("note loses 56 count", lambda: m(note_t=note.replace("56 binder sites in 17 modules", "55 binder sites in 17 modules")))
     mutation("note loses ledger", lambda: m(note_t=note.replace("## Ledger", "## Ledger notes")))
     mutation("note loses cost 7000", lambda: m(note_t=note.replace("7000 * (n * L + 1)", "6999 * (n * L + 1)")))
-    mutation("audit status changed", lambda: m(map_t=gmap.replace("PASS with repairs R-Q62-1, E43 stays OPEN", "PASS, E43 stays OPEN", 1)))
+    mutation("audit status changed", lambda: m(map_t=gmap.replace("PASS with repairs R-Q63-1..3, E43 stays OPEN", "PASS, E43 stays OPEN", 1)))
     mutation("note status removed", lambda: m(note_t=re.sub(r'(?m)^STATUS:.*\n', '', note, count=1)))
     mutation("note status diverges from map", lambda: m(note_t=mut_status("<<E43 stays OPEN. divergent.>>")))
 
