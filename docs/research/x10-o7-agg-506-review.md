@@ -3,9 +3,10 @@
 Status: **independent audit note.** Session 50, 2026-12-23. Branch
 `research/506-s50-o7aggaudit-20261223`, based on
 `origin/research/506-s50-o7agg-20261223` at
-`7a0781e21c14b1456360e61b37240d15876b83ea`. `origin/optimal-noisy`
-(`6d3a74d8`) is already an ancestor of that target, so no merge was needed;
-the target commit touches only the note and its verifier.
+`7a0781e21c14b1456360e61b37240d15876b83ea`. `origin/optimal-noisy` was at
+`6d3a74d8` when the target was written and has since moved; the audit branch
+merges it at `d03e2f5b` (clean auto-merge, both sides of the gap map kept).
+The target commit touches only the note and its verifier.
 
 Target (read from scratch; I did not write it):
 - [x10-o7-agg-506.md](x10-o7-agg-506.md)
@@ -224,7 +225,7 @@ pin the `L >= 19` claims. My audit verifier supplies the missing pins
 
 ## 6. Gap-map / docs checks
 
-- `python3 docs/research/verify_506_m2_gap_map.py` -> `OK: 1667 gap-map checks passed`.
+- `python3 docs/research/verify_506_m2_gap_map.py` -> `OK: 1681 gap-map checks passed`.
 - `python3 scripts/check-research-docs.py` -> `research documentation integrity checks passed`.
 
 ## 7. Scope / epistemic boundary
