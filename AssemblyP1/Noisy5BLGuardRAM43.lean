@@ -1004,7 +1004,7 @@ theorem qsum5_fit {n L u : ℕ} (hLa : LayoutW n L u) (j : ℕ) (hj : j < GQ u) 
   omega
 
 /-- The count table is below the sum base. -/
-theorem cb_le_qsum {n L u : ℕ} (hnL : 17 ≤ n * L) (j : ℕ) :
+theorem cb_le_qsum {n L : ℕ} (hnL : 17 ≤ n * L) (j : ℕ) :
     cbW + 4 ≤ qBaseW n L + 9 * j + 1 := by
   unfold cbW qBaseW
   omega
@@ -1156,7 +1156,7 @@ theorem qReadAdv_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
     simpa [qGroup_card hj] using card_le_n (u := u) ⟨j, hj⟩
   have hIeq : regVal s rI = (groupReads rr ⟨j, hj⟩).length := by
     rw [hI0, hlen, qGroup_card hj]
-  have hCS : cbW + 4 ≤ qBaseW n L + 9 * j + 1 := cb_le_qsum (u := u) hnL j
+  have hCS : cbW + 4 ≤ qBaseW n L + 9 * j + 1 := cb_le_qsum hnL j
   have hCQ : cbW + 4 ≤ qBaseW n L + 9 * j + 5 := le_trans hCS (by omega)
   have hSQ : qBaseW n L + 9 * j + 1 + 4 ≤ qBaseW n L + 9 * j + 5 := by omega
   have hdisj : rbW n L u + qStart n (GQ u) j * L +
