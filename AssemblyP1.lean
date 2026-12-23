@@ -87,6 +87,9 @@ import AssemblyP1.Noisy5BLGuardRAM52
 import AssemblyP1.Noisy5BLGuardVUM
 import AssemblyP1.Noisy5BLGuardVUMChain
 import AssemblyP1.Noisy5BLGuardVUMChain21
+import AssemblyP1.Noisy5BLGuardVUMChain18
+import AssemblyP1.Noisy5BLGuardVUMChain22
+import AssemblyP1.Noisy5BLGuardVUMChain24
 import AssemblyP1.Noisy5BLGuardGateFromSample
 import AssemblyP1.Noisy5BLGuardLayout
 import AssemblyP1.Noisy5BLGuardSampleSize
@@ -2499,6 +2502,14 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardVUMChain.guardMid_runs_any
 #print axioms AssemblyP1.Noisy5BLGuardVUMChain21.tail_runs_any
 #print axioms AssemblyP1.Noisy5BLGuardVUMChain21.bndGuard_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain18.sUMYes_runsW_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain18.sConj_runsW_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain18.sUMYes_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain18.sConj_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain22.sBranch_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain22.lGuard_runs_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain24.sBranch_runsW_any
+#print axioms AssemblyP1.Noisy5BLGuardVUMChain24.lGuard_runsW_any
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.ceilLog2_lt_two_log
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_arg_le
 #print axioms AssemblyP1.Noisy5BLGuardGateFromSample.gate_of_sample_bound
