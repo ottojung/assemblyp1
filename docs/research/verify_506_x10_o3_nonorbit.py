@@ -209,6 +209,7 @@ PINS = {
     "E_over": 5,
     "F_tmax": (1, 2, 3, 5, 5, 9, 9),
     "F_witnesses": (58, 4, 20, 4, 2),
+    "G_comparisons": 12928,
 }
 
 DEEP_PINS = {
@@ -365,6 +366,41 @@ def block_E():
     return "E 5/24"
 
 
+def naive_E(p, q, rho, k, s, G, d):
+    """Independent tuple implementation of E_s (convention A), explicit loops."""
+    bits = [(p >> i) & 1 for i in range(q)]
+    m = G + d
+    w = [bits[t % q] for t in range(m)]
+    P = w[:G]
+    v = w[G:m]
+    z = [P[(x + k) % G] for x in range(G)]
+    S = w + v + z
+    T = w + w
+
+    def n11(W, s):
+        M = len(W)
+        return sum(W[i] * W[(i + s) % M] for i in range(M))
+
+    return n11(S, s + q) - n11(S, s) - (n11(T, s + q) - n11(T, s))
+
+
+def block_G():
+    count = 0
+    for q in range(2, 5):
+        for rho in range(q):
+            for k in range(1, 2 * q + 1):
+                for G in (rho + q * (k // q + 2), rho + q * (k // q + 3)):
+                    for d in (q, 2 * q):
+                        for s in range(1, q + 2):
+                            for p in range(1 << q):
+                                check(e_defect(p, q, rho, k, s, G, d)
+                                      == naive_E(p, q, rho, k, s, G, d),
+                                      f"engine q={q} rho={rho} k={k} s={s} G={G} d={d} p={p}")
+                                count += 1
+    check(count == pin("G_comparisons"), f"G count {count}")
+    return f"G {count}"
+
+
 def block_F():
     tmax = tuple(max(exact_s0(q, rho, t, 4 * q) for rho in range(q) for t in range(1, q))
                  for q in range(2, 9))
@@ -376,7 +412,7 @@ def block_F():
 
 
 BLOCKS = [("A", block_A), ("B", block_B), ("C", block_C), ("D", block_D),
-          ("E", block_E), ("F", block_F)]
+          ("E", block_E), ("F", block_F), ("G", block_G)]
 
 MUTATIONS = ["front_y_sign", "front_xh_lag", "kred_shift", "rho0_R_shift",
              "witness_rho", "primitive_filter_dropped", "s0_cap"]
