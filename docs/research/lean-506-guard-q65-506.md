@@ -42,11 +42,16 @@ uniformly in `B >= L` and `0 < delta <= 1/8`; worst-case word-RAM `O(nL)` for
 proves no general lower bound.
 
 Predecessors: the q64 note
-[lean-506-guard-q64-506.md](lean-506-guard-q64-506.md) (no review is merged),
-which re-threaded `RAM29`-`RAM37`; the q63 note
+[lean-506-guard-q64-506.md](lean-506-guard-q64-506.md), which re-threaded
+`RAM29`-`RAM37`; the q63 note
 [lean-506-guard-q63-506.md](lean-506-guard-q63-506.md) and its review
 [lean-506-guard-q63-review-506.md](lean-506-guard-q63-review-506.md) (PASS
-with repairs R-Q63-1..3; E43 stays OPEN), the last merged independent review.
+with repairs R-Q63-1..3; E43 stays OPEN).  R-Q65-2 (2026-12-23): the q64
+review [lean-506-guard-q64-review-506.md](lean-506-guard-q64-review-506.md)
+(PASS with repairs R-Q64-1..4; E43 stays OPEN) is merged on
+`origin/optimal-noisy` at `b19e4b6b`, after this packet's base; the earlier
+sentence calling q63's review "the last merged independent review" and
+saying "no review is merged" for q64 is superseded by that merge.
 The consumed links in this packet are
 `Noisy5BLGuardVUMChain35.e43_after_pre_runs_any`,
 `Noisy5BLGuardVUMChain34.smallCode_runsW_any`,

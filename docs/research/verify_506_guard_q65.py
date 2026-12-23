@@ -407,9 +407,13 @@ def extract_e43(map_text: str) -> dict:
 def map_checks(map_text: str, note_text: str) -> None:
     e43 = extract_e43(map_text)
     check(e43["LABEL"] == "OPEN", f"E43 label is not OPEN: {e43['LABEL']}")
-    check("lean-506-guard-q63-review-506.md" in e43["AUDIT"],
-          "E43 AUDIT should cite the last merged review (q63)")
-    check("PASS with repairs R-Q63-1..3, E43 stays OPEN" in e43["AUDIT-STATUS"],
+    # R-Q65-1 (2026-12-23): the base `origin/optimal-noisy` moved from
+    # `8d000a9e` to `b19e4b6b`, which integrates the q64 review; the E43
+    # AUDIT is therefore the q64 review, not q63's.  The pin follows the
+    # merge and still requires E43 to stay OPEN.
+    check("lean-506-guard-q64-review-506.md" in e43["AUDIT"],
+          "E43 AUDIT should cite the last merged review (q64)")
+    check("PASS with repairs R-Q64-1..4, E43 stays OPEN" in e43["AUDIT-STATUS"],
           "E43 AUDIT-STATUS mismatch")
     check("lean-506-guard-q65-506.md" in e43["NOTE"], "E43 NOTE should cite q65 note")
     check("§7" in e43["NOTE"], "E43 NOTE should cite section 7")
