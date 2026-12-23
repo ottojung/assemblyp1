@@ -26,11 +26,11 @@ precisely in §6.
 | Explicit envelope at `B > L`: `c_B B^4 (s-1)/L <= N* <= 4 B^4 (B+s)` | **PROVED** from the audited `X5(2)` and Lemma Upoly (imported) |
 | Piecewise `N~` (§2) with `A_= = 15000`, `A_+ = 912` | **PROVED** (elementary) |
 | Junction monotonicity `N~(L,L,s) <= N~(L+1,L,s)`; `912` is the least integer | **PROVED**; the constant is **computed-exact** |
-| `N~ <= K N*` with `K = 3/2 x 10^12` | **PROVED** from the audited `X5(2)`/`X5(3)` |
+| `N~ <= K N*(B,L,2^-s)` with `K = 3/2 x 10^12`; hence `N~ <= 3K N*(B,L,delta)` | **PROVED** from the audited `X5(2)`/`X5(3)` and `m2-plugin` Lemma 2 |
 | `N* <= N~` at `B = L` | **PROVED** from the audited `X5(3)` |
 | `N* <= N~` at `B > L` for all `s >= 3` | **OPEN**; exactly `X5(5)` modulo the factor `4/3` |
 | `B_hat` in `O(log(nL))` word operations | **PROVED** |
-| Known-length sharp bound: `N*_h <= 2 h^4 s/L` (Theorem 2) | **PROVED** here |
+| Known-length upper bound: `N*_h <= 2 h^4 s/L` (Theorem 2) | **PROVED** here |
 
 Labels used: **PROVED** (elementary mathematics in this note),
 **IMPORTED-AUDITED** (`X5(2)`, `X5(3)`, Lemma Upoly, taken at their merged and
@@ -84,11 +84,13 @@ N_high(B,L,s) = 15000 L (s + ln L)          if B = L
 ```
 
 `N_mid` is the candidate yardstick of Proposition R; `N_low` and `N_high` are
-the proved envelope. All three are nondecreasing in `B` for fixed `L, s`:
-`N_mid` at the junction is Lemma 2, the other two jump up there
-(`10^-8 L(s-1+ln L) <= (1/52500)(L+1)^4(s-1)/L` and
-`15000 L(s+ln L) <= 4(L+1)^4(L+1+s)`), and inside `B > L` each is strictly
-increasing in `B`.
+the proved envelope. `N_mid` and `N_low` are nondecreasing in `B` for fixed
+`L, s`: `N_mid` at the junction is Lemma 2, `N_low` jumps up there
+(`10^-8 L(s-1+ln L) <= (1/52500)(L+1)^4(s-1)/L`), and inside `B > L` both are
+strictly increasing in `B`. `N_high` is strictly increasing inside `B > L`,
+but at the junction it is **not** monotone (R-O8U-1): for `L = 2`, `s = 3`,
+`15000*2*(3+ln 2) > 4*3^4*6`, and for `L = 10`, `s = 4`,
+`15000*10*(4+ln 10) > 4*11^4*15`. Its monotonicity is not used anywhere.
 
 ## 3. Junction monotonicity
 
@@ -144,7 +146,8 @@ the binary search (R-M2PL-2), and it holds with the least integer constant.
 ```
 (a)  N_low(B,L,s)  <= N*(B,L,delta)                       [PROVED]
 (b)  N*(B,L,delta) <= N_high(B,L,s)                       [PROVED]
-(c)  N_mid(B,L,s)  <= K N*(B,L,delta),  K = 3/2 x 10^12   [PROVED]
+(c)  N_mid(B,L,s)  <= K N*(B,L,delta_s),  K = 3/2 x 10^12  [PROVED]
+     (hence N_mid(B,L,s) <= 3K N*(B,L,delta) by m2-plugin Lemma 2)
 (d)  N*(L,L,delta) <= N_mid(L,L,s)                        [PROVED]
 (e)  "N*(B,L,delta) <= N_mid(B,L,s) for every B > L and s >= 3"
      is equivalent to X5(5) up to the factor 4/3:
@@ -161,10 +164,13 @@ Lemma Upoly ([psound-wide-506.md](psound-wide-506.md) §4.1, audited with
 repairs R-W1..R-W8) gives `N*(B,L,2^{-s}) <= 4 B^4 (B+s)`. At `B = L`,
 `X5(3)` gives `N*(L,L,delta) <= 15000 L(t+ln L) <= 15000 L(s+ln L)`.
 
-(c) At `B = L`, `X5(3)` gives `N*(L,L,delta_s) >= 10^-8 L(s + ln L)`, hence
-`N_mid = 15000 L(s+ln L) = (3/2 x 10^12) 10^-8 L(s+ln L) <= K N*`. At
-`B > L`, `X5(2)` gives `N* >= c_B B^4 s/L`, hence
-`N_mid = 912 B^4 s/L = 912 * 52500 * c_B B^4 s/L <= 4.788 x 10^7 N* <= K N*`.
+(c) At `B = L`, `X5(3)` at `delta_s` gives
+`N*(L,L,delta_s) >= 10^-8 L(s + ln L)`, hence
+`N_mid = 15000 L(s+ln L) = (3/2 x 10^12) 10^-8 L(s+ln L) <= K N*(L,L,delta_s)`.
+At `B > L`, `X5(2)` at `delta_s` gives `N*(B,L,delta_s) >= c_B B^4 s/L`, hence
+`N_mid = 912 B^4 s/L = 912 * 52500 * c_B B^4 s/L <= 4.788 x 10^7 N*(B,L,delta_s) <= K N*(B,L,delta_s)`.
+The `delta` form follows from `N*(B,L,delta_s) <= 3 N*(B,L,delta)`
+(`m2-plugin` Lemma 2), so `N_mid <= 3K N*(B,L,delta)`.
 
 (d) `N*(L,L,delta) <= 15000 L(t+ln L) <= 15000 L(s+ln L)` by `X5(3)`.
 
@@ -224,7 +230,8 @@ Then the following hold.
    which Proposition R is applied -- then `B <= B_hat`.
 3. If `B_hat = L` then `n >= K' N*(L,L,delta_s)`; if `B_hat > L` then
    `n >= K' N_mid(B_hat,L,s)`, and `n >= K' N*(B_hat,L,delta_s)` follows
-   from `X5(5)`.
+   from `N* <= N_mid` at `B_hat` (Theorem 1(e); in particular from `X5(5)`
+   with `C <= 912`).
 
 *Proof.* 1. `r4` is a binary search on `[0, nL+1]` with `O(1)` word
 operations per step (`O(log(nL))` steps); the `L` test uses `hi`;
@@ -242,8 +249,10 @@ n >= 3 K K' N* >= 45000 K' L (s - 1 + ln L) > K' 15000 L (s + hi),
 because
 `45000(s-1+lnL) - 15000(s+hi) = 15000 [2s - 3 + 3 lnL - hi] > 0`
 for `s >= 3` and `hi <= ln L + 1`. So `qual_L` holds and `B_hat >= L`. If
-`B = L` this is all we need. If `B > L` then `N_mid(B,L,s) <= K N*`
-(Theorem 1(c)) gives `K' N_mid(B,L,s) <= K K' N* <= n`, so the first branch
+`B = L` this is all we need. If `B > L` then
+`N_mid(B,L,s) <= K N*(B,L,delta_s)` (Theorem 1(c)) and
+`N*(B,L,delta_s) <= 3 N*(B,L,delta)` give
+`K' N_mid(B,L,s) <= 3 K K' N*(B,L,delta) <= n`, so the first branch
 fires and `B_max >= B`, i.e. `B_hat = B_max >= B`.
 
 3. If `B_hat = B_max >= L+1`, then
@@ -262,7 +271,7 @@ under Proposition R's own hypothesis this never excludes the true `B`.
 missing, so that the leaf's remaining content is not confused with the pieces
 above.
 
-### 6.1 With the length known, the sharp scale is reached
+### 6.1 With the length known, the `B^4/L` upper scale is reached
 
 Define `N*_h = N*_h(L,delta)` as the least `m` at which a comparator that may
 depend on `h, L, m, delta` (but not on other lengths) has supremum rotation
@@ -303,6 +312,8 @@ both variables. So the error is at most `4^h exp(-h ln4 - s ln2) = 2^{-s}`. ∎
 Consequently `N*_h <= 2 h^4 s/L <= 2 B^4 s/L` for every `h <= B`: **the known-length
 problem is not the obstruction**. `X5(5)` is exactly the statement that the
 length-blind comparator loses no more than a constant factor over this.
+Theorem 2 is an upper bound only (R-O8U-4): no matching lower bound for
+`N*_h` is proved here.
 
 ### 6.2 Why the class union bound fails
 
@@ -417,10 +428,11 @@ monotonicity.
 **Result.** `X5(5)` is **not proved**; O8/E08 stay `OPEN`. Delivered: the
 explicit two-sided envelope `c_B B^4 t/L <= N* <= 4 B^4 (B+s)` at `B > L`;
 the piecewise `N~` with `A_= = 15000`, `A_+ = 912`, junction monotone with
-`912` the least integer; `N~ <= (3/2 x 10^12) N*` and `N* <= N~` at `B = L`;
+`912` the least integer; `N~ <= (3/2 x 10^12) N*(B,L,2^-s)` (hence
+`<= (9/2 x 10^12) N*(B,L,delta)`) and `N* <= N~` at `B = L`;
 the equivalence of `N* <= N~` at `B > L` with `X5(5)` up to the factor
 `4/3`; the explicit `O(log(nL))` `B_hat` computation; and Theorem 2, the
-known-length sharp bound `N*_h <= 2 h^4 s/L`, which isolates the residual as
+known-length upper bound `N*_h <= 2 h^4 s/L`, which isolates the residual as
 cross-length aggregation only.
 
 **Epistemic class.** Proved elementary mathematics plus imported audited
