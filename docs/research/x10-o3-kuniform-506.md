@@ -362,9 +362,9 @@ LIMIT-FORCE(q,rho,k,G-q-k):   no primitive p has L_s(p) = 0 for s <= G-q-k.
 ```
 
 At the window with `k <= G/2` (the half that matters, by Theorem REFL's
-bijection) one has `G-q-k >= k-q`, and union words have `S0 >= k-q`; the
-needed bound exceeds this unconditional lower bound by exactly `G-2k`, so no
-uniform slack is available near `k = G/2`.
+bijection) one has `G-q-k >= k-q`, and at `k >= 2q+1` union words have
+`S0 >= k-q`; the needed bound exceeds this lower bound by exactly `G-2k`, so
+no uniform slack is available near `k = G/2`.
 
 Two facts delimit what a proof can use.
 

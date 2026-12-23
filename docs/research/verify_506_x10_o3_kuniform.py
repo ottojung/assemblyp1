@@ -461,7 +461,7 @@ def mutations():
 PINS = {
     "A": 15360,
     "B": 2064,
-    "T": None,
+    "T": 58692,
     "C": (204, 200, 4, 0),
     "C12": 6,
     "D": 6,
@@ -502,6 +502,9 @@ def main():
     try:
         if args.mutate:
             caught = mutations()
+            if len(caught) != 7:
+                print(f"FAIL x10-o3-kuniform mutate {len(caught)}/7 {' '.join(caught)}")
+                return 1
             print(f"OK x10-o3-kuniform mutate {len(caught)}/7 {' '.join(caught)}")
             return 0
         got = run(args.deep)
