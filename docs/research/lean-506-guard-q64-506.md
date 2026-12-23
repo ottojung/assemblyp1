@@ -11,9 +11,10 @@ original `6 <= u` binders of the guard chain at `3 <= u`: the fixed-`SB`
 small-`L` assembly of `RAM29`/`RAM31`, the width-dependent chain of `RAM33`,
 the width-dependent assembly and fixed-`SB` wrappers of `RAM34`, the
 preprocessing composition of `RAM35` and the total E43 composition of
-`RAM37`. Twenty-one theorems are proved at `3 <= u` without the `6 <= u`
-hypothesis, registered in `AssemblyP1.lean`, and the root `AssemblyP1`
-builds; E43 stays OPEN.**
+`RAM37`. Twenty-eight theorems are proved at `3 <= u` without the `6 <= u`
+hypothesis (seven in the `RAM29`/`RAM31` commit and twenty-one in the
+`RAM33`-`RAM37` commit), registered in `AssemblyP1.lean`, and the root
+`AssemblyP1` builds; E43 stays OPEN.**
 
 Session 64, 2026-12-23, branch `research/506-s50-leanq64-20261223`, based on
 `origin/optimal-noisy` (`d03e2f5b`). Exactly `epsilon = 1/20`; no other
@@ -60,11 +61,11 @@ note and the source census, and runs a statement-level mutation suite).
 | Packet item | State in this note |
 |---|---|
 | (1) Re-thread `RAM29`-`RAM37` at `3 <= u` | **Done for the chain through `RAM37`.** `RAM29`/`RAM31` in Sections 1-2; `RAM33` in Section 3; `RAM34` in Section 4; `RAM35`/`RAM37` in Section 5. |
-| (2) Prove the chain-link theorems at `3 <= u` without `6 <= u` | **Done.** All 21 new theorems carry no `6 <= u` hypothesis; where a theorem already had `hu3 : 3 <= u` it is kept and the `hu6` binder is dropped. |
-| (3) Register in AssemblyP1.lean and keep root build green | **Done.** All 21 theorems are registered and `lake build AssemblyP1` succeeds. |
+| (2) Prove the chain-link theorems at `3 <= u` without `6 <= u` | **Done.** All 28 new theorems carry no `6 <= u` hypothesis; where a theorem already had `hu3 : 3 <= u` it is kept and the `hu6` binder is dropped. |
+| (3) Register in AssemblyP1.lean and keep root build green | **Done.** All 28 theorems are registered and `lake build AssemblyP1` succeeds. |
 | (4) Exact obstruction / what remains | The originals still declare `6 <= u` (raw census 67 occurrences in 24 guard modules), and the sites without an `_any` counterpart are 22 in 9 modules. E43 stays OPEN. |
 
-The 21 theorems are registered in `AssemblyP1.lean` (Section 6) and the root
+The 28 theorems are registered in `AssemblyP1.lean` (Section 6) and the root
 `AssemblyP1` builds. They strengthen the runtime chain; they are not a new
 capstone for E43, which stays OPEN.
 
@@ -186,15 +187,18 @@ no `_any` counterparts yet. `B > L` feasible-`N` existence is not proved, and
 
 Site list convention: a raw source census of `6 <= u` occurrences over the
 guard modules. It is 67 occurrences in 24 modules (the new modules have
-none). Of these, the sites without a `3 <= u` `_any` counterpart are 22 in 9
-modules: `RAM23` 2 (width diagnostics at `u + 34`), `RAM40` 2, `RAM45` 1,
-`RAM49` 1, `RAM50` 2, `RAM51` 4, `RAM52` 6, `Layout` 2, `SampleSize` 2. The
-rest sit in originals already covered by `_any` versions (`RAM11`, `RAM18`,
+none). Of these, 22 in 9 modules are not covered by a chain `_any` link:
+`RAM23` 2 (width diagnostics at `u + 34`; `gateSmall_facts_at_u34` has no
+`_any` counterpart and `vumFits_at_u34_of_gateSmall` only the non-chain
+diagnostic `vumFits_at_u34_of_gateSmall_any` in `Noisy5BLGuardCapstone`, so
+the strict no-`_any`-at-all count is 21), `RAM40` 2, `RAM45` 1, `RAM49` 1,
+`RAM50` 2, `RAM51` 4, `RAM52` 6, `Layout` 2, `SampleSize` 2. The remaining 45
+sit in originals already covered by `_any` versions (`RAM11`, `RAM18`,
 `RAM19`, `RAM21`, `RAM22`, `RAM24`, `RAM25`, `RAM26`, `RAM29`, `RAM31`,
 `RAM33`, `RAM34`, `RAM35`, `RAM37`) or in the non-binder
 `Noisy5BLGuardCost` occurrence.
 
-STATUS: <<E43 stays OPEN. q64 re-threads RAM29-RAM37 at 3 <= u: Noisy5BLGuardVUMChain29 proves restore_sBranch_runs_any, uThenS_runs_any, uSPrim_runs_any, vThen_runs_any, gThen_runs_any and smallCode_runs_any (costs 200000 (n L + 1) + 14, 200000 (n L + 1) + 200, 200300 (n L + 1), 200500 (n L + 1), 200600 (n L + 1), 200600 (n L + 1)), consuming sBranch_runsW_any; Noisy5BLGuardVUMChain31 proves e43_runs_any (cost 800008 (n L + 1)), consuming smallCode_runs_any and bigCode_runs_any; Noisy5BLGuardVUMChain33 proves afterQ_runsW_any, guardMid_runsW_any, tail_runsW_any, bndGuard_runsW_any, sBranch_runsW_any, lGuard_runsW_any and bigCode_runsW_any (costs 3400 (n L) + 4000, 4000 (n L + 1), 4006 (n L + 1), 7000 (n L + 1), 200000 (n L + 1), 400000 (n L + 1), 800000 (n L + 1)), consuming sConj_runsW_any and vumFits_at_u34_of_gateSmall_any; Noisy5BLGuardVUMChain34 proves the SBw assembly restore_sBranch_runsW_any through e43_runsW_any, e43_runsW_at_any and the fixed-SB wrappers smallCode_runs_fixed_any and e43_runs_fixed_any; Noisy5BLGuardVUMChain35 proves e43_after_pre_runs_any and Noisy5BLGuardVUMChain37 proves e43_total_runsW_any, e43_total_boundW_any and e43_total_runsW_at_any. All 21 theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the originals still declare 6 <= u (raw census 67 occurrences in 24 guard modules); the sites without an _any counterpart are 22 in 9 modules (RAM23 2 width diagnostics at u + 34, RAM40 2, RAM45 1, RAM49 1, RAM50 2, RAM51 4, RAM52 6, Layout 2, SampleSize 2), plus the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
+STATUS: <<E43 stays OPEN. q64 re-threads RAM29-RAM37 at 3 <= u: Noisy5BLGuardVUMChain29 proves restore_sBranch_runs_any, uThenS_runs_any, uSPrim_runs_any, vThen_runs_any, gThen_runs_any and smallCode_runs_any (costs 200000 (n L + 1) + 14, 200000 (n L + 1) + 200, 200300 (n L + 1), 200500 (n L + 1), 200600 (n L + 1), 200600 (n L + 1)), consuming sBranch_runsW_any; Noisy5BLGuardVUMChain31 proves e43_runs_any (cost 800008 (n L + 1)), consuming smallCode_runs_any and bigCode_runs_any; Noisy5BLGuardVUMChain33 proves afterQ_runsW_any, guardMid_runsW_any, tail_runsW_any, bndGuard_runsW_any, sBranch_runsW_any, lGuard_runsW_any and bigCode_runsW_any (costs 3400 (n L) + 4000, 4000 (n L + 1), 4006 (n L + 1), 7000 (n L + 1), 200000 (n L + 1), 400000 (n L + 1), 800000 (n L + 1)), consuming sConj_runsW_any and vumFits_at_u34_of_gateSmall_any; Noisy5BLGuardVUMChain34 proves the SBw assembly restore_sBranch_runsW_any through e43_runsW_any, e43_runsW_at_any and the fixed-SB wrappers smallCode_runs_fixed_any and e43_runs_fixed_any; Noisy5BLGuardVUMChain35 proves e43_after_pre_runs_any and Noisy5BLGuardVUMChain37 proves e43_total_runsW_any, e43_total_boundW_any and e43_total_runsW_at_any. All 28 theorems are registered in AssemblyP1.lean and the root AssemblyP1 builds. Still open: the originals still declare 6 <= u (raw census 67 occurrences in 24 guard modules); the sites not covered by a chain _any link are 22 in 9 modules (RAM23 2 width diagnostics at u + 34, RAM40 2, RAM45 1, RAM49 1, RAM50 2, RAM51 4, RAM52 6, Layout 2, SampleSize 2), plus the existence of a feasible N for B > L (milestone 2), and the sample-size choice n >= 2^205 sampleSize L delta.>>
 
 ## 7. Environment and checks
 
@@ -222,7 +226,7 @@ free memory checked before each build.
   (`Build completed successfully (9451 jobs)`).
 * `lake build --wfail AssemblyP1.Noisy5BLGuardVUMChain37`: clean
   (`Build completed successfully (9452 jobs)`).
-* `#print axioms` of all 21 new theorems in the root build reports exactly
+* `#print axioms` of all 28 new theorems in the root build reports exactly
   `[propext, Classical.choice, Quot.sound]`.
 * `lake build AssemblyP1` (the root, with the registration) completes:
   `Build completed successfully (10121 jobs)`.
@@ -230,19 +234,24 @@ free memory checked before each build.
   `OK: 288 checks, 27 mutations rejected` (0.63 s wall, `19.9 MB` peak RSS,
   standard library only).
 * `python3 docs/research/verify_506_m2_gap_map.py` prints
-  `OK: 1671 gap-map checks passed` and
+  `OK: 1671 gap-map checks passed` on the packet base (the count is
+  base-relative: `1699` on the audit branch after merging current
+  `origin/optimal-noisy`) and
   `python3 scripts/check-research-docs.py` prints
   `research documentation integrity checks passed`.
+
+Audit repairs R-Q64-1..4 (2026-12-23) are recorded in
+[lean-506-guard-q64-review-506.md](lean-506-guard-q64-review-506.md).
 
 ## Ledger
 
 - **Question.** Can the next original `6 <= u` binders of the guard chain
   (`RAM29`, `RAM31`, `RAM33`, `RAM34`, `RAM35`, `RAM37`) be re-threaded at
   `3 <= u` without the `6 <= u` hypothesis?
-- **Result.** Yes, for the whole chain `RAM29`-`RAM37`: 21 `_any` theorems in
+- **Result.** Yes, for the whole chain `RAM29`-`RAM37`: 28 `_any` theorems in
   `Noisy5BLGuardVUMChain29/31/33/34/35/37`, all registered in
   `AssemblyP1.lean`, with the root build green. E43 stays OPEN.
-- **Epistemic class.** Kernel-checked Lean theorems for all 21 statements
+- **Epistemic class.** Kernel-checked Lean theorems for all 28 statements
   (axioms `[propext, Classical.choice, Quot.sound]`); the finite verifier is
   evidence for the statement pins, not a proof; the E43 status and the
   remaining-site list are research assessments from the source census.
