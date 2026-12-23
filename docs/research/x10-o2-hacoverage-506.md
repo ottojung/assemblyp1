@@ -360,8 +360,9 @@ Boundary 4.6; `(SUP')`; `X8'`; `O2`; milestone 2. Also open: whether the
 
 **Not claimed.** No `O2` closure; no `(P-complete)`/`(P-sound)` branch; no
 general lower bound for `O(nL)` algorithms; no upgrade of any gap-map leaf; no
-claim that `(P-sound)` is impossible (the minimax estimator is promise-certified
-information-theoretically, so the obstruction is algorithmic).
+claim that `(P-sound)` is statistically impossible (`N*` is defined so that the
+minimax estimator separates every pair, so the obstruction recorded here is
+algorithmic: an `O(nL)` certificate and one composite test).
 
 ## 6. Finite verifier
 
@@ -462,5 +463,6 @@ unaudited and proposes no label change.
   `(P-complete)` + `(P-sound)` + certificate + `O(nL)` package.
 
 - **Branch/commit.** `research/506-s50-o2hacoverage-20261223`, based on
-  `origin/optimal-noisy` at `8d7c8be5`; the packet commit contains this note
-  and its verifier only.
+  `origin/optimal-noisy` at `8d7c8be5` and merged with `origin/optimal-noisy`
+  at `6e29c8ce` before publication; the packet commits contain this note and
+  its verifier only.
