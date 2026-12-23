@@ -300,9 +300,11 @@ def block_b() -> None:
 # ---------------------------------------------------------------- Block C
 
 def block_c() -> None:
-    # C1: affine aggregation collapses to a function of (M_{r+1}, read).
-    # Blindness is claimed only for r+1 <= L-1 (i.e. r <= L-2): at r+1 = L the
-    # L-spectra differ, so no blindness is available.
+    # C1: the uniform affine aggregation of this profile-sum member collapses
+    # (it is a function of (M_{L-1}, M_1, read)). Note: window_score reads the
+    # full L-window through the position loop, so this is a span-L member, not
+    # the faithful span-r factor of Theorem 3.1; the faithful instance is
+    # checked in verify_506_x10_o2_llrsuper_audit.py (R-O2LS-4).
     for v, ell, h in ((V_BLOCK, L400, H400), (V_1000, L1000, H1000)):
         s, t = pair(v)
         sw, tw = windows(s, ell), windows(t, ell)
@@ -364,7 +366,7 @@ def block_d() -> None:
     for v, ell, h, x0 in ((V_BLOCK, L400, H400, L400 - 1), (V_1000, L1000, H1000, L1000 - 1)):
         s, t = pair(v)
         y = s[x0: x0 + ell]          # read equal to the S window at the connector
-        rr = ell - 2                 # span rr = L-2: inside the blind range
+        rr = ell - 2                 # beta sees L-1 letters; phi still reads all L
         weighted_s = window_score(s, x0, y, rr, ell)
         weighted_t = window_score(t, x0, y, rr, ell)
         check(weighted_s != weighted_t,

@@ -58,8 +58,8 @@ three minutes, 28 MB peak).
 | Deliverable | Status |
 |---|---|
 | Precise superclass strictly containing the ruled-out window-sum class and the true full LLR | **YES.** Definition 2.3 (`WSpan(E)`: soft window-local evaluators whose per-window local factor may read the whole `[0,L)` window, with an arbitrary fixed aggregator; `WSpan_full(E)` is the span-`L` sub-class). Inclusions: Theorem 2.6 (contains the x10-o2-fullspan Def 2.2 window-sum/lse class, and the multiplicity-aware overlap score of x10-o2-eval Def 2.2), Theorem 2.7 (contains the true LLR `ell`). |
-| Obstruction for the superclass on an explicit `R2_open` family | **PARTIAL, exact for the aggregation-invariant sub-family.** Theorem 3.2: every member whose per-window factor `s_x` depends on `x` only through `g[x..x+r)` (`r <= L-2`) and whose aggregator is symmetric is candidate-index blind on `R2_open^{pair}(L)` at `L = 400` and `L = 1000`. Not an obstruction for all of `WSpan(E)`. |
-| Does it reach the true LLR? | **NO.** Theorem 4.1 (escape lemma): symmetric-aggregation blindness is sharp at span `L-2` (it holds for span `<= L-2` and fails at span `L-1`, where `lse` escapes because `M_L(S) != M_L(T)`), and position weighting already escapes at span `L-2`. The true LLR has span `L` and is such a member. |
+| Obstruction for the superclass on an explicit `R2_open` family | **PARTIAL, exact for the aggregation-invariant sub-family.** Theorem 3.2: every member whose per-window factor `s_x` depends on `x` only through `g[x..x+r)` (`r <= L-1`) and whose aggregator is symmetric is candidate-index blind on `R2_open^{pair}(L)` at `L = 400` and `L = 1000`. Not an obstruction for all of `WSpan(E)`. |
+| Does it reach the true LLR? | **NO.** Theorem 4.1 (escape lemma): symmetric-aggregation blindness is sharp at span `L-1` (it holds for span `<= L-1` and fails at span `L`, where `lse` escapes because `M_L(S) != M_L(T)`), and position weighting already escapes at span `L-2` and `L-1`. The true LLR has span `L` and is such a member. |
 | Information-threshold obstruction at budget `C N*` | **YES, as a threshold lemma (Lemma 5.1).** `n D_B(q_S,q_g) >= Lambda_u` for every promise-certified branch; hence any per-read statistic with `KL <= 2 Lambda_u / N_ub` forces `max(c_q,C_0) >= 1` at `(L,B)`. For the pair the full-read LLR clears this threshold by an exact factor `>= 1.1 x 10^11` at `L = 400` and `>= 1.7 x 10^12` at `L = 1000` (Pinsker lower bound). The lemma reproduces the imported exact-window obstruction `6.7 x 10^6` at `L = 1000`. |
 | O2 closed | **NO.** No `(P-complete)`, no `(P-sound)`, no certificate, no O(nL) package. |
 
@@ -177,22 +177,26 @@ class).** Every score of x10-o2-fullspan Def 2.2 (`W_{phi,Op}(g,Y)
 aggregator. The multiplicity-aware `k`-mer overlap score
 `sum_j N_k(g)(Y[j..j+k])` of x10-o2-eval Def 2.2 is also a `WSpan` member:
 `F_local(window, Y) = sum_j 1[Y[j..j+k] = window[x..x+k)]` (which reads only
-`g[x..x+k)`), `Agg = sum`, span `k`. The support version `F_k` is not
-literally a `WSpan` member (it reads the global profile `M_k(g)`), and its
-blindness is imported separately (x10-o2-fullspan Thm 3.1(2)).
-Hence `WSpan(E)` strictly contains the class ruled out by x10-o2-fullspan
-Thm 3.1(2) on `R2_open^{pair}`: strictness is Theorem 2.7 below (the true
-LLR is in `WSpan` and is information-bearing on the pair, while every
-profile-factorizing span-`<= L-1` member is blind there).
+`g[x..x+k)`), `Agg = sum`, span `k`. More generally every score that is a
+function of `(M_k(g), Y)` with `k <= L` -- in particular the support version
+`F_k` of x10-o2-eval Def 2.2 and every profile-factorizing score of
+x10-o2-fullspan Def 2.4 -- is a `WSpan` member: take the identity local
+factor `s_x = (Y, g[x..x+L))` and a symmetric aggregator that reads
+`M_k` off the window multiset and then applies the score.
+Hence `WSpan(E)` strictly contains the profile-factorizing class ruled out
+by x10-o2-fullspan Thm 3.1(2) on `R2_open^{pair}`: strictness is Theorem 2.7
+below (the true LLR is in `WSpan` and is information-bearing on the pair,
+while every profile-factorizing span-`<= L-1` member is blind there).
 
 *Proof.* The definitions match term by term (`phi` is a local position score,
 `b` a boundary term, `Op` an aggregator). For the multiplicity-aware overlap,
 `sum_x F_local(g[x..x+L), Y) = sum_x sum_j 1[Y[j..j+k] = g[x..x+k)]
 = sum_j N_k(g)(Y[j..j+k])` because `sum_x [g[x..x+k) = w] = N_k(g)(w)` (the
-marginal tower, r2-mass Lemma 2.3, audited). The support version `F_k` is a
-function of `(M_k(g), Y)` (x10-o2-eval Def 2.2) and is blind by the imported
-profile equality, not by `WSpan`. Strictness: x10-o2-fullspan Thm 3.1(1)-(2)
-and Theorem 4.1(2). `[]`
+marginal tower, r2-mass Lemma 2.3, audited). For a function of
+`(M_k(g), Y)` with `k <= L`: the multiset of identity factors is
+`{(Y, w) : w in M_L(g)}`, from which `(M_k(g), Y)` is a fixed function (the
+marginal tower), and the aggregator is symmetric, so it is a `WSpan` member.
+Strictness: x10-o2-fullspan Thm 3.1(2) and Theorem 4.1(2). `[]`
 
 **Theorem 2.7 (`WSpan` contains the true full LLR).** `ell(g,Y)` is a
 `WSpan` member (full-span-L, soft, `Agg = lse`, `F_local` separable as
@@ -207,8 +211,9 @@ information claim (audited). `[]`
 **Inclusion picture (explicit, proved).** `{x10-o2-fullspan Def 2.2
 window-sum/lse class} subset WSpan(E)` (Theorem 2.6) and
 `{true LLR} subset WSpan(E)` (Theorem 2.7). The class ruled out earlier
-(profile-factorizing at span `<= L-1`, x10-o2-fullspan Def 2.4) is *not* a
-sub-chain of these: it is a different sufficient condition for blindness.
+(profile-factorizing at span `<= L-1`, x10-o2-fullspan Def 2.4) is also
+contained in `WSpan(E)` (Theorem 2.6), but its blindness is a different
+sufficient condition from the collapse.
 Strictness relative to it is proved: `WSpan(E)` contains `ell`, every
 function of `(M_{L-1}(g), Y)` is blind on the pair (imported `M_{L-1}`
 equality), and `ell` separates the pair (Theorem 4.1(2)); so
@@ -225,34 +230,38 @@ definition).
 **Theorem 3.1 (aggregation collapse; proved here).** Let `S(g,Y)` be a
 window-local score of Definition 2.1 on a candidate `g`, and suppose its
 per-window factor `s_x` depends on `x` only through `g[x..x+r)` with
-`r + 1 <= L - 1` (span `r <= L - 2`). Then for every read `Y`,
+`r <= L-1` (span `r`). Then for every read `Y`,
 
-1. `s_x` is a function of the `(r+1)`-mer `g[x..x+r)` and `Y`;
-2. if `Agg` is symmetric, and `M_{r+1}(S) = M_{r+1}(T)` as multisets, then
+1. `s_x` is a function of the `r`-mer `g[x..x+r)` and `Y`;
+2. if `Agg` is symmetric, and `M_r(S) = M_r(T)` as multisets, then
    `S(S,Y) = S(T,Y)` for every `Y`; in particular every symmetric-aggregation
-   member of span `<= L-2` is candidate-index blind on `R2_open^{pair}(E)`;
-3. if `Agg` is affine with weights `a_x` that are themselves a function of
-   `x` only through `g[x..x+L-1)` (in particular uniform `a_x = 1`), the same
-   blindness holds, with the same hypothesis.
+   member of span `<= L-1` is candidate-index blind on `R2_open^{pair}(E)`;
+3. if `Agg` is affine with weights `a_x` that are themselves a function of the
+   `r`-mer `g[x..x+r)` only (in particular uniform `a_x = 1`), the same
+   blindness holds, with the same hypothesis. Weights that depend on the
+   remaining `L-1-r` letters of the window (or fixed non-uniform weights) are
+   **not** covered: with `S = AAAACCCC`, `T = AACCAACC`, `s_x = 1[g_x = A]` and
+   `a_x = 1[g[x..x+3) = AAA]` (or the fixed weight `a_4 = 1`, all other
+   `a_x = 0`), the weighted sums are `2` for `S` and `0` for `T` (resp. `0`
+   for `S` and `1` for `T`) although `M_1(S) = M_1(T)`.
 
 *Proof.* (1) The window `g[x..x+L)` contains `g[x..x+r)`; if `s_x` does not
-depend on the remaining letters, it is a function of the `(r+1)`-mer.
-(2) As `x` ranges over `Z_{h_g}`, the multiset of `(r+1)`-mers `g[x..x+r)` is
-exactly `M_{r+1}(g)`; by (1) the multiset of values `{s_x}` is the image of
-`M_{r+1}(g)` under a fixed map, and a symmetric aggregator depends only on
-that value multiset. (3) `sum_x a_x s_x` is a sum over the entries of
-`M_{r+1}(g)` with coefficients attached to each entry (the coefficient of the
-entry at `x` is a function of the window at `x`, hence of that entry and of
-nothing else in `g`), so it is a function of `M_{r+1}(g)` as well. `[]`
+depend on the remaining letters, it is a function of the `r`-mer.
+(2) As `x` ranges over `Z_{h_g}`, the multiset of `r`-mers `g[x..x+r)` is
+exactly `M_r(g)`; by (1) the multiset of values `{s_x}` is the image of
+`M_r(g)` under a fixed map, and a symmetric aggregator depends only on
+that value multiset. (3) `sum_x a(g[x..x+r)) s_x` is
+`sum_{w in M_r(g)} a(w) s(w,Y)`, a function of `M_r(g)` and `Y`. The
+counterexample is checked exactly in the audit verifier (Block 4). `[]`
 
 **Theorem 3.2 (the obstruction on `R2_open^{pair}(E)`; proved here from
 imported profile equality).** At `L in {400, 1000}` the pair has
 `M_k(S_L) = M_k(T_L)` for every `k <= L-1` (imported audited). Therefore
-every `WSpan` member with span `<= L-2` and symmetric aggregation, or affine
-aggregation with uniform or window-function weights, is candidate-index blind
-on the pair: `S(S_L,Y) = S(T_L,Y)` for every read `Y`
-and every sample size `n`, giving zero candidate-separation information at any
-budget. This covers, in particular, the multiplicity-aware overlap score
+every `WSpan` member with span `<= L-1` and symmetric aggregation, or affine
+aggregation with entry-dependent (in particular uniform) weights, is
+candidate-index blind on the pair: `S(S_L,Y) = S(T_L,Y)` for every read `Y`
+and every sample size `n`, giving zero candidate-separation information at
+any budget. This covers, in particular, the multiplicity-aware overlap score
 for every `k <= L-1` (span `k`) and every separable window-sum with `phi`
 supported on `<= L-1` read positions and uniform weights.
 
@@ -260,15 +269,15 @@ supported on `<= L-1` read positions and uniform weights.
 
 **Theorem 4.1 (escape lemma; proved here).**
 
-1. **(Position weighting escapes at span `L-2`.)** For `r = L-2` (the
-   largest span covered by Theorem 3.1) and `x_0 = L-1` (at both
+1. **(Position weighting escapes at span `L-2` and `L-1`.)** For `r = L-2`
+   (inside the span range covered by Theorem 3.1) and `x_0 = L-1` (at both
    `L = 400` and `L = 1000`) the `x_0`-window of `S_L` is a differing window
    (first letter `C`, at `L = 400`: `C v G`) while the `x_0`-window of `T_L`
    is its differing partner (first letter `T`: `T v A`); for the read
    `Y = S_L[x_0..x_0+L)` the factors `s_{x_0}` of `S_L` and `T_L` differ
-   (checked exactly at both lengths). The affine
+   (checked exactly at both lengths; the same holds at `r = L-1`). The affine
    aggregator `sum_x w_x s_x` with `w_{x_0} = 1`, `w_x = 0` otherwise is a
-   `WSpan` member of span `L-2` that separates the pair, while the uniform
+   `WSpan` member of span `r` that separates the pair, while the uniform
    aggregator of the same `s_x` is still blind. Position weighting is
    therefore exactly what Theorem 3.1(3) cannot absorb.
 2. **(The `lse` aggregator escapes.)** For the `lse` member with
@@ -278,27 +287,29 @@ supported on `<= L-1` read positions and uniform weights.
    plus the pointwise identity
    `q_S(Y) - q_T(Y) = (1/h) R(Y_0,Y_{L-1}) P_v(Y_{1..L-2})`
    (zero at, e.g., `Y = G v G` because `R(G,G) = 0`; this null witness shows
-   the test is not vacuous). `lse` is symmetric, so clause (2) would catch
-   any span-`<= L-2` truncation; the true LLR has span `L`, where clause (2)'s
-   hypothesis `M_L(S) = M_L(T)` fails.
-3. **(Span `L-1` is the symmetric threshold.)** At `r + 1 = L` (span `L-1`)
-   the hypothesis `M_L(S) = M_L(T)` of Theorem 3.1(2) fails (the `L`-spectra
-   differ, imported audited), and the symmetric `lse` member of item 2
-   escapes; at span `L-2` symmetric aggregation is still blind. The
-   symmetric-aggregation bound is therefore sharp at `L-2`, and position
-   weighting (item 1) is already enough to escape at `L-2`.
+   the test is not vacuous).
+3. **(Span `L` is the symmetric threshold.)** For every `r <= L-1` the
+   hypothesis `M_r(S) = M_r(T)` of Theorem 3.1(2) holds, so every symmetric
+   member of span `<= L-1` is blind; in particular the `lse` member truncated
+   to span `L-1` is blind (its product sum is equal; checked in the audit
+   verifier). At span `L` the hypothesis `M_L(S) = M_L(T)` fails (the
+   `L`-spectra differ, imported audited), and the true `lse` member of item 2
+   (span `L`) escapes. The symmetric-aggregation bound is therefore sharp at
+   `L-1`, and position weighting (item 1) is already enough to escape at
+   `L-2` and `L-1`.
 
 **Boundary lemma (what the proof needs, and why the true LLR escapes).**
-The collapse proof needs exactly: (i) span `r + 1 <= L-1`, so that the
-`(r+1)`-mer multiset of `g` is `M_{r+1}(g)` and is equal for the two
-candidates; and (ii) an aggregator that is invariant under the arrangement
-(symmetric) or whose weights do not depend on the window content (affine with
-window-function weights). The true LLR has span exactly `L`: `s_x` contains
-`log K(g_{x+L-1}, Y_{L-1})`, which changes when `g[x+L-1]` changes (all kernel
-entries are positive and pairwise distinct), so it is not a function of any
+The collapse proof needs exactly: (i) span `r <= L-1`, so that the
+`r`-mer multiset of `g` is `M_r(g)` and is equal for the two candidates; and
+(ii) an aggregator that is invariant under the arrangement (symmetric) or
+whose weights are functions of the local `r`-mer (in particular uniform).
+The true LLR has span exactly `L`: `s_x` contains
+`log K(g_{x+L-1}, Y_{L-1})`, which changes when `g[x+L-1]` changes
+(`K(a,Y_{L-1})` differs between `a = Y_{L-1}` and `a != Y_{L-1}`, and all
+kernel entries are positive), so it is not a function of any
 proper window (fails (i); its `L`-window scores are exactly what distinguishes
 `S` from `T`). Its aggregator `lse` is symmetric but not affine, so a
-span-`<= L-2` truncation would still be caught by clause (2). It escapes at
+span-`<= L-1` truncation would still be caught by clause (2). It escapes at
 span cost `L` and at evaluator cost: naive evaluation of `ell` is `O(h_g L)`
 per read (imported cost accounting, r2-full §5 / x10-o2-cert Lemma 3.1), and
 no `O(L)`-amortized evaluator for it is established here.
@@ -352,9 +363,11 @@ is bracketed by `4133/10^4 < Lambda_3 < 4134/10^4`.
   = 2.96... x 10^5` at `B = h = 1200`, and `880000` reads suffice for the
   optimal two-point test at the pair (Bhattacharyya bound
   `880000 * TV^2/2 > 3 ln 2`); at `L = 1000` the sufficient bound is
-  `5.5 x 10^6` reads and `880000` is provably not sufficient
-  (`880000 * TV_{1000}^2/2 < 3 ln 2`). The pair is at a constant factor of
-  the yardstick.
+  `5.5 x 10^6` reads and `880000` is not certified sufficient by this bound
+  (`880000 * TV_{1000}^2/2 < 3 ln 2`). It is in fact insufficient: `X5(2)`
+  at `B = h = 3000 > L = 1000` gives
+  `N* >= 3000^4 * 3/(52500 * 1000) = 4.6... x 10^6 > 880000`. The pair is at
+  a constant factor of the yardstick.
 
 ## 6. What this does and does not establish
 
@@ -469,11 +482,11 @@ obstruction under `X8'` with label OPEN, not as a proof.
 - **Result.** Superclass `WSpan(E)` (Def 2.3) with explicit inclusions
   (Thm 2.6 from x10-o2-fullspan Def 2.2 / x10-o2-eval Def 2.2; Thm 2.7 for
   the true LLR). Aggregation-collapse obstruction (Thm 3.1) giving
-  candidate-index blindness of every span-`<= L-2` symmetric-or-affine member
-  on `R2_open^{pair}(E)` (Thm 3.2). Escape lemma (Thm 4.1): position
-  weighting escapes at span `L-2`, `lse` at span `L-1`, the true LLR (span
-  `L`) escapes both hypotheses, and the true LLR has no known `O(L)`
-  evaluator. Information threshold (Lemma 5.1) at `C N*`: the full LLR clears
+  candidate-index blindness of every span-`<= L-1` symmetric-or-entry-
+  dependent-affine member on `R2_open^{pair}(E)` (Thm 3.2). Escape lemma
+  (Thm 4.1): position weighting escapes at span `L-2` and `L-1`, symmetric
+  aggregation stays blind through span `L-1`, the true LLR (span `L`)
+  escapes, and the true LLR has no known `O(L)` evaluator. Information threshold (Lemma 5.1) at `C N*`: the full LLR clears
   it by `>= 1.1 x 10^11` (`L = 400`) and `>= 1.7 x 10^12` (`L = 1000`), and
   the lemma reproduces the exact-window obstruction `6.7 x 10^6`.
 
@@ -493,10 +506,11 @@ obstruction under `X8'` with label OPEN, not as a proof.
   `docs/research/verify_506_x10_o2_llrsuper.py` (57958 exact checks);
   the imported audited notes cited in Section 1.
 
-- **Failed approaches / ruled out (this class).** Span-`<= L-2`
-  symmetric-aggregation and affine window-local members (candidate-index
-  blind on the pair). Position-unweighted separable window sums at span
-  `<= L-1` (same). Not retried: `k <= L-1` factorizing blindness, the
+- **Failed approaches / ruled out (this class).** Span-`<= L-1`
+  symmetric-aggregation and entry-dependent-affine window-local members
+  (candidate-index blind on the pair). Position-unweighted separable window
+  sums at span `<= L-1` (same). Not retried: `k <= L-1` factorizing
+  blindness, the
   exact-window `F_L` hard-hit class, naive `O(hL)` LLR evaluation as an
   `O(nL)` route.
 
