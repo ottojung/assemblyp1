@@ -4,8 +4,8 @@ Status: **research note with new proofs and exact finite checks;
 UNAUDITED.** No Lean formalization, no milestone completion, no leaf
 upgraded. Issue #506, milestone 2, exactly `eps = 1/20`, under the scope
 lock in [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
-Branch `research/506-s50-o3middle-20261223`, based on `origin/optimal-noisy`
-(`b7e156a5`). Exact verifier:
+Branch `research/506-s50-o3middle-20261223` (tip `64076573`), based on
+`origin/optimal-noisy` (`b7e156a5`, merged again at `6d3a74d8`). Exact verifier:
 [verify_506_x10_o3_middle.py](verify_506_x10_o3_middle.py) (standard
 library only, exact integers, no randomness, no floating point in any
 decision; default `OK` in about `2` s, `--deep` `OK` in about `5` s,
@@ -63,7 +63,8 @@ What is obtained:
   earlier), R-O3IC-1 and the audited period note keep it a CONJECTURE.
   No note records a refutation of `REV-Z`, and the CONJECTURE label
   traces to the pre-`REV-Z` repair R-O3LZ-2. The conflict is documented
-  in Sec. 1.2; **no gap-map label is changed here**.
+  in Sec. 1.2 and resolved there (R-O3MD-1: the CONJECTURE labels are
+  stale; `LIMIT-Z` in full is proved); **no gap-map label is changed**.
 - (2) **`S0(q,rho,k) <= q+k-1` for every `q ∤ k`** (Theorem
   S0-BOUND-MID, Sec. 4), from Theorem ID-CUT and Lemma CUT-A-KERNEL.
   This improves the audited `S0 <= 4k+9q` by a factor of `4` in `k`. It
@@ -166,7 +167,7 @@ record contains both labels:
 |---|---|---|
 | [x10-o3-limitz-506-review.md](x10-o3-limitz-506-review.md), R-O3LZ-2 | 2026-12-19 | "`LIMIT-Z` stays a CONJECTURE; the reverse inclusion ... computed exactly" |
 | [x10-o3-revz-506.md](x10-o3-revz-506.md) §4.2, Theorem LIMIT-Z | 2026-12-19 | **PROVED** (reverse inclusion Theorem REV-Z, containment LIMIT-CONTAIN) |
-| [x10-o3-revz-506-review.md](x10-o3-revz-506-review.md) §0 item 5 | 2026-12-19 | **PASS**: "Theorem LIMIT-Z (both inclusions) are confirmed" |
+| [x10-o3-revz-506-review.md](x10-o3-revz-506-review.md) §4 item 5 | 2026-12-19 | **PASS**: "Correct. The two inclusions are proved at compatible scopes" |
 | [m2-gap-map-506.md](m2-gap-map-506.md) O3 paragraph | 2026-12-19 | "`LIMIT-Z` is now proved for every `q, rho, k`" |
 | [x10-o3-idcut-506.md](x10-o3-idcut-506.md) header, R-O3IC-1 | 2026-12-21 | "the full `LIMIT-Z` is a **CONJECTURE** ... only its containment half ... is proved (R-O3LZ-2)" |
 | [x10-o3-sym-506.md](x10-o3-sym-506.md), [x10-o3-zglocus-506.md](x10-o3-zglocus-506.md) ledgers | 2026-12-19/20 | `Theorem LIMIT-Z (R-O3RZ)` listed among **imported audited** results |
@@ -187,10 +188,24 @@ Reading the record:
 
 So the written record contains a PROVED determination (twice, and now a
 third time in Sec. 3) and repeated CONJECTURE labels inherited from a
-pre-`REV-Z` repair. Under this note's scope rule the gap-map label is
-**not** changed: the conflict is reported, not resolved. If a later audit
-holds an unrecorded doubt about `REV-Z` or `DEFECT-LOCUS`, it would have
-to state it; nothing of the kind is recorded.
+pre-`REV-Z` repair. No note records a doubt about `REV-Z`, `DEFECT-LOCUS`
+or `LIMIT-Z` after the revz audit; a later audit holding one would have to
+state it.
+
+**Resolution (audit repair R-O3MD-1, 2026-12-23).** The independent audit
+[x10-o3-middle-506-review.md](x10-o3-middle-506-review.md) resolves the
+record explicitly, without changing any gap-map label: the CONJECTURE
+labels are stale. R-O3LZ-2 was written before Theorem REV-Z and concerns
+the limtz packet's own evidence; R-O3IC-1 and
+[x10-o3-period-506.md](x10-o3-period-506.md) §5.3 repeat it without
+importing `LIMIT-Z`; the merged period audit repeats the period packet's
+scope (its parenthetical "prefix reverse inclusion open" describes what
+that packet proved, not a refutation of `REV-Z`). What is proved:
+Theorem REV-Z (audited, R-O3RZ) and Theorem PREFIX-VANISH (Sec. 3 here,
+independently re-derived by the audit) give `locus <= zeros`, and
+Corollary LIMIT-CONTAIN (audited, R-O3LZ) gives `zeros <= locus` for
+`q ∤ k` (trivial for `q | k`). Hence `LIMIT-Z` in full is **PROVED**;
+`O3` and `E16` remain **OPEN** and no leaf label changes.
 
 ## 2. Lemma E-FORM (PROVED)
 
@@ -471,7 +486,8 @@ a class is proved.
 - Theorem E-FORCE-K gives `k <= d-q = 0` at `d = q`: nothing.
 - The short end `t = G-k < q` is `k >= G-q+1`, contained in the mirror
   range when `G >= 4q-3`; at `d = q` this is not new, the short end being
-  settled for every `d` by Corollary SHORT-CLOSE-ALL (R-O3PD).
+  settled for every `d` by Corollary SHORT-CLOSE-ALL at `d = q` (R-O3PD)
+  together with Corollary SHORT-FORCE for `d >= 2q` (R-O3SH).
 - With the audited `S0 <= 4k+9q` the reduction needed `G >= 5k+10q`,
   i.e. `k <= (G-10q)/5`; the new range `k <= (G-2q+1)/2` is strictly larger
   for every `G >= 1`. The genuinely new part is the middle stretch
@@ -609,6 +625,8 @@ of Sec. 1.2. (ii) The window `(G-2q+1)/2 < k < (G+2q-1)/2` at `d = q`:
 a sharper bound on `S0(q,rho,k)` for `k >= q`, or a non-vanishing argument
 at `s = G-q-k` / a separator at the lag `s = G-d`. (iii) Only then `c = 3`.
 
-**Branch and commit.** `research/506-s50-o3middle-20261223`, based on
-`origin/optimal-noisy` (`b7e156a5`), signed commit with `Co-authored-by`
-per AGENTS.md (see the final commit of the branch for the hash).
+**Branch and commit.** `research/506-s50-o3middle-20261223` (tip
+`64076573`), based on `origin/optimal-noisy` (`b7e156a5`, merged again at
+`6d3a74d8`); signed commit with `Co-authored-by` per AGENTS.md (see the
+final commit of the branch for the hash). Independent audit R-O3MD-1..3 on
+`research/506-s50-o3middleaudit-20261223`.
