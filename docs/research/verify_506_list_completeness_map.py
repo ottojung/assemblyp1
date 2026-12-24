@@ -30,8 +30,12 @@ Blocks
   [M] Proposition LC-K (repair R-LC-1): Theorem LO-F at family size k <= 128 in
       exact arithmetic: error budget, cheap-phase requirement a_c(k) and the
       near-twin constant, per-candidate Guard M, SEP guard, table and exact
-      constants, step-3b abort exponent, the moved one-marginal range, the
-      branch count k = 125 of the regime table, and K(L) above the range.
+      constants, step-3b abort exponent and constant R_3b(k), the moved
+      one-marginal range, the menu thresholds at k = 128 (R-LK-2), the
+      Corollary CF1 range, the list-size limits k = 211 / 386 (R-LK-4), the
+      branch count k = 35 computed from the regime table (one extended R3
+      branch at any fixed Q7, R-LK-1; 37 with TWIN, TWIN0), and K(L) above
+      the range.
 
 --mutate replaces one claim per block by a false variant; every block must
 then fail and the script exits 1.
@@ -712,18 +716,48 @@ def block_K():
 
 
 # ---------------------------------------------------------------- [M]
-# Fast branches of the regime table (section 2.1, family count of section 3.6).  The R3
-# arms are counted as separate branches (an upper bound: the arm notes attach them to
-# the out_7^(Q) branch); the map schedules Q = 1..Q7 with Q7 = 19.
-FAMILY_BASE = (["SHORT tag 10", "G*", "sepgen", "V", "ACAG", "ANCHOR", "out12", "out_inv16",
-                "out_eu16", "k-mer decoder", "folding"]
-               + ["BRA Q=%d" % q for q in range(2, 7)]
-               + ["B_R1*", "separated length certificate"]
-               + ["bounded-ambiguity length certificate Q=%d" % q for q in range(1, 7)]
-               + ["gap-elimination markers", "WSEP", "B* (W_band)", "B_gamma3", "ONEDEF",
-                  "monotone lap"])
-R3_PER_Q = ["out_7^(Q)", "span-p arm", "strip arm", "single-cycle arm", "multi-cycle arm"]
-Q7 = 19
+# Fast branches of the regime table (section 2.1, family count of section 3.6), row by row.
+# The R3 rows contribute one extended branch out_7^(Q7) with its four arms, at one fixed
+# design value Q7: H7^Q is nondecreasing in Q ((C_Q) implies (C_{Q+1}), x7-q3-506.md Sec. 2)
+# and the arms are added inside the same branch (x7-residual Thm 2.5, x7-tail Sec. 1).  The
+# arms are counted as separate branches (an over-count).  Repair R-LK-1 of the LC-K audit.
+R3_EXTENDED = ["out_7^(Q7)", "span-p arm (Q7)", "strip arm (Q7)", "single-cycle arm (Q7)",
+               "multi-cycle arm (Q7)"]
+FAMILY_TABLE = [
+    ("any h < K4, L < 400", ["SHORT tag 10"]),
+    ("R4, all truths", ["G*"]),
+    ("R0, D(S) >= tau_0(L)", ["sepgen"]),
+    ("R0, bounded rotation ambiguity, 2 <= Q <= 6", ["BRA Q=%d" % q for q in range(2, 7)]),
+    ("R0, H_V u H_ACAG^bal u A_dag u H_R1", ["V", "ACAG", "ANCHOR", "out12"]),
+    ("R0, {k* <= 15} and E_16", ["out_inv16", "out_eu16"]),
+    ("R0, 9-mer-rigid", ["k-mer decoder"]),
+    ("R0, one-defect near-periodic (folding)", ["folding"]),
+    ("R1, W_R1", ["B_R1*"]),
+    ("R1, class (A)", ["separated length certificate"]),
+    ("R1, bounded rotation ambiguity, Q <= 6",
+     ["bounded-ambiguity length certificate Q=%d" % q for q in range(1, 7)]),
+    ("R1 and R2 with h < 4L/3, unique <= 3-point marker", ["gap-elimination markers"]),
+    ("L < h < 2L, dmin >= tau_W(L)", ["WSEP"]),
+    ("R2, W_band", ["B* (W_band)"]),
+    ("R2, H_gamma3", ["B_gamma3"]),
+    ("every h > L, a^{h-1} c", ["ONEDEF"]),
+    ("R3, H7^Q for every Q <= Q7, and the arms", None),      # the extended branch
+    ("R3, (D)+(A)-(E)", ["monotone lap"]),
+]
+# Branches of notes merged after the map (section 3.6, last sentence of the family count).
+LATER_BRANCHES = [("near-repeat-bootstrap-506.md", ["TWIN", "TWIN0"])]
+
+
+def family(Q7):
+    out = []
+    for _row, br in FAMILY_TABLE:
+        out += [x.replace("Q7", str(Q7)) for x in R3_EXTENDED] if br is None else br
+    return out
+
+
+def x7_CQ(P, Q, L):
+    """(C_Q) of x7-q3-506.md Sec. 2: |P| <= Q and every period p in P has 4p + 2 <= L."""
+    return len(P) <= Q and all(4 * p + 2 <= L for p in P)
 
 
 def lof_budget(k):
@@ -733,6 +767,11 @@ def lof_budget(k):
     1/(8k) per rival; the deciding item's abort 1/(16k^2) per rival."""
     return (F(1, 2) + (k - 1) * (F(3, 64 * k) + F(1, 1024) + F(1, 8 * k))
             + F(k - 1, 8 * k) + F(k - 1, 16 * k * k))
+
+
+def a_cheap_lo(k):
+    """Lower bracket of a_c(k)."""
+    return (F(201, 200) + ln_br(64 * k)[0] / 2 + ln_br(8 * k)[0]) / 3 + F(3, 2) * LN2B[0]
 
 
 def a_cheap(k):
@@ -758,7 +797,11 @@ def block_M():
        "exact-phase soundness 1/Q <= delta/(64k) only for k <= 16")
     # (2) cheap phase: a_c(k) <= 4.52 exactly for k <= 33; a*(k) = max(4.52, a_c(k)) <= 5.188
     small = [k for k in range(2, 129) if a_cheap(k) <= F(452, 100)]
-    ok(b, small == list(range(2, 34)), "a_c(k) <= 4.52 iff k <= 33 (%s)" % small[-1:])
+    ok(b, small == list(range(2, 34)), "a_c(k) <= 4.52 for k <= 33 (%s)" % small[-1:])
+    # "only if": lower brackets exceed 4.52 for every 34 <= k <= 128 (R-LK-6 item 2)
+    big = [k for k in range(2, 129) if a_cheap_lo(k) > F(452, 100)]
+    ok(b, big == list(range(34, 129)), "a_c(k) > 4.52 for 34 <= k <= 128 (lower bracket)")
+    ok(b, a_cheap_lo(34) > F(4524, 1000), "a_c(34) > 4.524")
     ok(b, a_cheap(16) <= F(4148, 1000) and a_cheap(128) <= F(5188, 1000), "a_c(16), a_c(128)")
     # requirement holds for every t >= 3: a* t - (1.005 + (1/2) ln 64k + ln 8k + 1.5 t ln 2) is
     # increasing in t (a* > 1.5 ln 2) and >= 0 at t = 3
@@ -771,15 +814,25 @@ def block_M():
     # near-twin constant kappa_k = 4 a*(k)/(C c_B); with C >= 3e14 a*(k)/4.52 it is at most the
     # merged 18.08/(3e14 c_B) <= 18.08 * 52500/3e14 < 3.2e-9 (step 3b needs <= 1.0204e-8;
     # Corollary 1 of near-twin-narrow needs < 98/225)
-    for k in range(2, 129):
-        ast = max(F(452, 100), a_cheap(k))
-        Ck = F(3 * 10 ** 14) * ast / F(452, 100)
-        kap = 4 * ast * 52500 / Ck
-        ok(b, kap == F(1808, 100) * 52500 / (3 * 10 ** 14), "kappa_k equals merged bound k=%d" % k)
+    # (c_B >= 1/52500, so kappa_k <= 18.08 * 52500/3e14 =: kap at every admissible C).  Check the
+    # merged numerical uses of kappa, each an upper bound (R-LK-6 item 3):
     kap = F(1808, 100) * 52500 / (3 * 10 ** 14)
-    ok(b, kap < F(32, 10 ** 10) and 2 * 49 * 10 ** 6 * kap <= 1 and kap < F(98, 225), "kappa bounds")
+    ok(b, kap < F(32, 10 ** 10), "kappa_k < 3.2e-9")
+    ok(b, kap < F(98, 225), "Corollary 1 of near-twin-narrow: kappa < 98/225")
+    ok(b, 98 * 10 ** 6 * kap <= 1, "step-3b / M-ELL abort: 7 sqrt(2 kappa) <= 1e-3")
+    ok(b, F(256, 9) * 2 * kap <= F(425, 10 ** 6) ** 2, "Theorem A: (16/3) sqrt(2 kappa) <= 4.25e-4")
+    # DP abort: (log2(2B) + 1) sqrt(2 kappa)/B <= 9.6e-5 for B >= 3 (decreasing), log2 6 < 2.585
+    ok(b, F(3585, 1000) ** 2 * 2 * kap / 9 <= F(96, 10 ** 6) ** 2, "DP abort factor at B = 3")
+    ok(b, ln_br(6)[1] / LN2B[0] < F(2585, 1000), "log2 6 < 2.585")
+    # exact c_B = ln 2/(684 v5), v5 = 45472/855: c_B >= 1/52500, and B L > (98/225)/kappa >= 1.377e8
+    V5 = F(45472, 855)
+    cB = (LN2B[0] / (684 * V5), LN2B[1] / (684 * V5))
+    ok(b, cB[0] >= CB and cB[1] < F(19055, 10 ** 9), "c_B in [1/52500, 1.9055e-5)")
+    ok(b, F(98, 225) / (F(1808, 100) / (3 * 10 ** 14 * cB[0])) >= F(1377, 10) * 10 ** 6, "B L > 1.377e8 valid")
     # (3) per-candidate Guard M: C c_B t >= K_M k at t >= 3 if C >= K_M k/(3 c_B); c_B >= 1/52500
     ok(b, 3 * CB * 17500 == 1, "17500 K_M k = K_M k/(3/52500)")
+    for k in (2, 16, 18, 35, 37, 128):
+        ok(b, 3 * F(17500 * k * 10 ** 9) * cB[0] >= 10 ** 9 * k, "Guard M at exact c_B, k=%d" % k)
     CG = {k: 17500 * k * 10 ** 9 for k in (16, 18, 125, 128)}
     ok(b, CG[16] == 28 * 10 ** 13 and CG[125] == 21875 * 10 ** 11 and CG[128] == 224 * 10 ** 13,
        "guard terms")
@@ -790,11 +843,27 @@ def block_M():
         sep = 2 * (g3 + 1) / (F(1, 10 ** 8) * 3)
         ok(b, sep <= (F(29, 10) * 10 ** 10 if k == 16 else F(372, 100) * 10 ** 10),
            "SEP guard k=%d %.4g" % (k, float(sep)))
-    # (5) C_LO(k) = max(3e14 a*(k)/4.52, 17500 k K_M, C_SEP, R, 52 + 4 log2 k): at K_M = 10^9 the
-    # guard dominates for 18 <= k <= 128, the first term for k <= 17
+    # lower side at k = 128, t = 3: m_1 = ceil(g(3)) gives C_SEP(128) >= 3.71e10 (tight)
+    g3lo = (ln_br(8 * 128)[0] + 3 * LN2B[0]) / F(162, 10000)
+    m1 = -((-g3lo.numerator) // g3lo.denominator)
+    ok(b, 2 * F(m1) / F(3, 10 ** 8) >= F(371, 100) * 10 ** 10, "C_SEP(128) >= 3.71e10 (m_1 = %d)" % m1)
+    # (5) C_LO(k) = max(3e14 a*(k)/4.52, 17500 k K_M, C_SEP, R, 52 + 4 log2 k, R_3b(k)): at
+    # K_M = 10^9 the guard dominates for 18 <= k <= 128, the first term for k <= 17.
+    # Step 3b's constant (R-LK-3): R_3b(k) = 4(ln 64k + 1 + 2 ln 8k)/ln 2 + 36 (sup over t >= 3).
+    def R3b(k):
+        lo = 4 * (ln_br(64 * k)[0] + 1 + 2 * ln_br(8 * k)[0]) / LN2B[1] + 36
+        hi = 4 * (ln_br(64 * k)[1] + 1 + 2 * ln_br(8 * k)[1]) / LN2B[0] + 36
+        return lo, hi
+    for k in range(2, 129):
+        r3 = R3b(k)
+        ok(b, r3[1] <= 174, "R_3b(%d) <= 174" % k)
+        ok(b, r3[0] > R_k(k)[0][1] and r3[0] > 80, "R_3b(%d) above R(k) and 52 + 4 log2 k" % k)
+    ok(b, F(1377, 10) < R3b(16)[0] and R3b(16)[1] < F(1379, 10), "R_3b(16) = 137.8")
+    ok(b, F(1737, 10) < R3b(128)[0] and R3b(128)[1] < F(1739, 10), "R_3b(128) = 173.8")
+
     def CLO(k, KM=10 ** 9):
         ast = max(F(452, 100), a_cheap(k))
-        return max(F(3 * 10 ** 14) * ast / F(452, 100), F(17500 * k * KM), F(372, 100) * 10 ** 10, F(90))
+        return max(F(3 * 10 ** 14) * ast / F(452, 100), F(17500 * k * KM), F(372, 100) * 10 ** 10, F(174))
     ok(b, all(CLO(k) == 3 * 10 ** 14 for k in range(2, 18)), "C_LO = 3e14 for k <= 17")
     ok(b, all(CLO(k) == 17500 * k * 10 ** 9 for k in range(18, 129)), "C_LO = 1.75e13 k for 18 <= k <= 128")
     ok(b, F(3 * 10 ** 14) * a_cheap(128) / F(452, 100) <= F(3443, 1000) * 10 ** 14, "cheap term at k=128")
@@ -813,7 +882,8 @@ def block_M():
     # (8) R3 lies above the LO-CP range 2.494e13 once L >= 906: K(L) = least k >= L with
     # k^2 3136^L >= L^2 3307^L (V = 3307/3136), increasing in L
     def Kof(L):
-        lo, hi = L, max(L, int(L * math.exp(L / 2 * math.log(3307 / 3136))) + 2)
+        # exact upper end: (isqrt(floor(L^2 V^L)) + 1)^2 > L^2 V^L (R-LK-6 item 5)
+        lo, hi = L, max(L, math.isqrt(L * L * 3307 ** L // 3136 ** L) + 1)
         while lo < hi:
             mid = (lo + hi) // 2
             if mid * mid * 3136 ** L >= L * L * 3307 ** L:
@@ -824,15 +894,63 @@ def block_M():
     hm = F(2494, 100) * 10 ** 12
     above = [L for L in range(850, 1001) if Kof(L) > hm]
     ok(b, above and above[0] == 906 and above == list(range(906, 1001)), "K(L) > 2.494e13 from L=%s" % above[:1])
-    # (9) family count
-    k_map = len(FAMILY_BASE) + len(R3_PER_Q) * Q7
-    ok(b, len(FAMILY_BASE) == 30 and len(set(FAMILY_BASE)) == 30, "30 Q-independent fast branches")
-    ok(b, k_map == 125 and (k_map <= 128 if not MUTATE else k_map <= 16), "family size %d <= 128" % k_map)
-    ok(b, len(FAMILY_BASE) + len(R3_PER_Q) * 20 > 128, "Q7 = 19 is the largest schedule with k <= 128")
+    # (9) family count from the table (R-LK-1): one extended R3 branch at any fixed Q7
+    ok(b, CLO(35) == F(6125, 10) * 10 ** 12, "C_LO(35) = 6.125e14")
+    k_map = len(family(19))
+    ok(b, len(set(family(19))) == k_map, "family entries distinct")
+    ok(b, k_map == 35 and (k_map <= 128 if not MUTATE else k_map <= 16), "family size %d <= 128" % k_map)
+    ok(b, all(len(family(Q7)) == 35 for Q7 in (1, 2, 19, 20, 100, 1021, 10 ** 6)),
+       "k = 35 for every fixed Q7")
+    k_later = k_map + sum(len(x[1]) for x in LATER_BRANCHES)
+    ok(b, k_later == 37 and k_later <= 128, "with TWIN and TWIN0: k = %d <= 128" % k_later)
+    # (C_Q) implies (C_{Q+1}), exhaustively on small cases: H7^Q is nondecreasing in Q
+    import itertools
+    for L in range(6, 30):
+        for size in range(0, 5):
+            for P in itertools.combinations(range(1, 9), size):
+                for Q in range(1, 6):
+                    ok(b, (not x7_CQ(P, Q, L)) or x7_CQ(P, Q + 1, L), "(C_Q) => (C_Q+1)")
+    # (10) menu thresholds at target delta/(8k) (R-LK-2), worst at t = 3, monotone in k
+    CA = (2 * LAM * LAM) ** 5 / 1040
+    terms = [(2 * LAM * LAM) ** m / (8 * m * (1 + m * m)) for m in range(1, 200)]
+    ok(b, min(terms) == terms[4] == CA and F(15434, 10 ** 6) < CA < F(15435, 10 ** 6), "c_A = 0.015434 at m = 5")
+    def G0(k):      # Theorem G floor / C
+        X = (3 * LN2B[0] + ln_br(8 * k)[0] + F(1, 2), 3 * LN2B[1] + ln_br(8 * k)[1] + F(1, 2))
+        return (LN2B[0] / (4 * F(225, 98) * X[1] + F(1, 2)), LN2B[1] / (4 * F(225, 98) * X[0] + F(1, 2)))
+    def QLC(k):     # Corollary A two-point threshold / C
+        return (CA * LN2B[0] / (4 * (3 * LN2B[1] + ln_br(8 * k)[1])),
+                CA * LN2B[1] / (4 * (3 * LN2B[0] + ln_br(8 * k)[0])))
+    def rho(k):     # Lemma TP threshold * C
+        return (4 * (3 * LN2B[0] + ln_br(8 * k)[0] + F(1, 1000)) / LN2B[1],
+                4 * (3 * LN2B[1] + ln_br(8 * k)[1] + F(1, 1000)) / LN2B[0])
+    ok(b, G0(16)[0] >= F(100, 10000) and F(789, 100000) <= G0(128)[0] and G0(128)[1] < F(790, 100000),
+       "G0'(16) >= 0.0100 C, G0'(128) = 0.00789 C")
+    ok(b, QLC(16)[0] >= F(385, 10 ** 6) and QLC(16)[1] < F(386, 10 ** 6), "Q_LC'(16) = 3.85e-4 C (not 3.86)")
+    ok(b, F(296, 10 ** 6) <= QLC(128)[0] and QLC(128)[1] < F(297, 10 ** 6), "Q_LC'(128) = 2.96e-4 C")
+    ok(b, rho(16)[1] <= F(4001, 100) and F(5200, 100) < rho(128)[0] and rho(128)[1] <= F(5201, 100),
+       "rho_LC' = 40.01/C, 52.01/C")
+    ok(b, all(G0(k)[0] >= G0(128)[1] and QLC(k)[0] >= QLC(128)[1] and rho(k)[1] <= rho(128)[0] + F(1, 10 ** 20)
+              for k in range(2, 128)), "menu thresholds monotone in k")
+    aA = LN2B[1] + ln_br(8 * 128)[1] / 3
+    QB = F(3 * 10 ** 14) * CB * CA / (2 * aA)
+    ok(b, F(146, 10) * 10 ** 6 <= QB < F(19, 10) * 10 ** 7, "Q_B'(128) >= 1.46e7 at C = 3e14")
+    # Corollary CF1: 0.25 (1 - 5.4e-6)^m >= rho'(k)/C for m <= 5.2e6 at C = 3e14 a*(k)/4.52 (in logs)
+    x = F(54, 10 ** 7)
+    worst = max(rho(k)[1] / (F(3 * 10 ** 14) * max(F(452, 100), a_cheap_lo(k)) / F(452, 100))
+                for k in range(2, 129))
+    ok(b, ln_br(F(1, 4))[0] + 52 * 10 ** 5 * ln_br(1 - x)[0] >= ln_br(worst)[1],
+       "CF1 range m <= 5.2e6 valid for k <= 128")
+    # (11) list-size limits at every C (R-LK-4): LO-F budget > 1 from k = 211, LO-P total from 386
+    ok(b, all(lof_budget(k) > 1 for k in range(211, 1000)), "LO-F budget > 1 for 211 <= k < 1000")
+    lop_total = max(k for k in range(2, 2000) if F(1, 2) + (k - 1) * (F(1, 1024) + F(1, 8 * k)) <= 1)
+    ok(b, lop_total == 385, "LO-P total budget <= 1 exactly up to k = %d" % lop_total)
+    ok(b, [k for k in range(2, 400) if (k - 1) * (F(1, 1024) + F(1, 8 * k)) >= F(1, 4)][:1] == [130],
+       "LO-P split < 1/4 fails from k = 130")
     global M_INFO
-    M_INFO = (k_map, float(lof_budget(128)), kmax, float(a_cheap(128)), float(L1_128))
-    print("  [M] k_map = %d; budget(128) = %.4f (<= 1 up to k = %d); a_c(128) <= %.4f; "
-          "C_LO(128) = 2.24e15 at K_M = 1e9; L1'(128) = %.4g" % M_INFO)
+    M_INFO = (k_map, k_later, float(lof_budget(128)), kmax, float(a_cheap(128)), float(L1_128),
+              float(R3b(128)[0]))
+    print("  [M] k_map = %d (%d with TWIN, TWIN0); budget(128) = %.4f (<= 1 up to k = %d); "
+          "a_c(128) <= %.4f; C_LO(128) = 2.24e15 at K_M = 1e9; L1'(128) = %.4g; R_3b(128) = %.2f" % M_INFO)
 
 
 M_INFO = None
@@ -893,7 +1011,8 @@ def main():
         sys.exit(1)
     print("OK: %d checks passed (blocks A-M; tau_W(400)=131, tau_W(1000)=200, "
           "crossover for all L>=303, c_WS=6e6, R(16)=%.4f<=71.8, max_{k<=128} R(k)=%.4f<=89.8, "
-          "k_map=%d, LO-F budget(128)=%.4f)" % (checks, SUP_R16, SUP_RMAX, M_INFO[0], M_INFO[1]))
+          "k_map=%d (%d with TWIN, TWIN0), LO-F budget(128)=%.4f)" % (checks, SUP_R16, SUP_RMAX, M_INFO[0],
+                                                              M_INFO[1], M_INFO[2]))
 
 
 if __name__ == "__main__":
