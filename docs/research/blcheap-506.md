@@ -31,9 +31,9 @@ Imported audited facts (used by reference only):
 **Proposition 2.3 (uniform B=L distance threshold).** [proved] Under the promise of Proposition 2.1, for distinct rotation classes `S,g in C_506(L)`,
 `m' * D_B(q_S,q_g) >= 1.5 * eta + 0.5` whenever
 `D_B(q_S,q_g) >= D_thr(L,t) := 4.14 * t / (1.5 * 10^6 * (t + ln L) - 1)`.
-Moreover `D_thr(L,t) <= 2.76 * 10^-6` for every `L >= 2`, `t >= 3` (and `D_thr(L,t) -> 0` as `L -> infinity` for fixed `t`; `D_thr(L,t) -> 4.14/1.5*10^6 = 2.76*10^-6` as `t -> infinity`).
+Moreover `D_thr(L,t) < 2.76 * 10^-6` for every `L >= 2`, `t >= 3` (and `D_thr(L,t) -> 0` as `L -> infinity` for fixed `t`; `D_thr(L,t) -> 4.14/1.5*10^6 = 2.76*10^-6` from below as `t -> infinity`, at fixed `L`).
 
-*Proof.* The first claim is Propositions 2.1 and Lemma 2.2. For the uniform bound, `D_thr(L,t) < 4.14*t/(1.5*10^6*t - 1) = 4.14/(1.5*10^6 - 1/t) <= 4.14/(1.5*10^6 - 1/3) = 2.7600006...*10^-6` (using `ln L >= ln 2 > 0` and `t >= 3`), and this is `<= 2.76*10^-6` in the exact decimal sense used here; the verifier checks the endpoint and monotonicity witnesses. The limit in `t` is `4.14/1.5*10^6 = 2.76*10^-6`.  QED.
+*Proof.* The first claim is Propositions 2.1 and Lemma 2.2. For the uniform bound, compare `D_thr(L,t)` with `2.76*10^-6 = 4.14/1.5*10^6`: cross-multiplying (all positive) gives `4.14*t * 1.5*10^6 < 4.14*(1.5*10^6*(t+ln L) - 1)` iff `0 < 4.14*(1.5*10^6*ln L - 1)`, which holds since `L >= 2` (`ln L >= ln 2`). Hence `D_thr(L,t) < 2.76*10^-6` for every `L >= 2`, `t >= 3`. (Dropping `ln L` instead gives only the weaker `4.14/(1.5*10^6 - 1/3) = 2.7600006...*10^-6`; the audit verifier [verify_506_blcheap_audit.py](verify_506_blcheap_audit.py) checks both the true bound and this weaker dropped-ln-`L` bound.) The `t -> infinity` limit at fixed `L` is `4.14/1.5*10^6 = 2.76*10^-6`.  QED.
 
 *Remark (the prompt's round constant).* Since `2.76*10^-6 < 3.0*10^-6`, the condition `D_B(q_S,q_g) >= 3.0*10^-6` is also sufficient under the same promise; it is a looser convenient constant.
 

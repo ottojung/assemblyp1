@@ -8038,6 +8038,7 @@ decoder target is `RES \ H_R1` or the `NP1-home \ VC` certificate. `X7'` at
 correct general branch before a certificate.
 
 NOTE (2026-12-24, nearpercontest-506 audit): nearpercontest-506.md audited (PASS with repairs R-NPC-1..R-NPC-4); no label/leaf change; O(nL) B=L contest remains OPEN.
+NOTE (2026-12-24, blcheap-506 audit): [blcheap-506.md](blcheap-506.md) audited (PASS with repairs R-BLC-1..R-BLC-4, [blcheap-506-review.md](blcheap-506-review.md), [verify_506_blcheap_audit.py](verify_506_blcheap_audit.py)); B=L cheap rounded-likelihood phase settles D_B >= D_thr(L,t) (uniform sufficient D_B >= 2.76e-6, 3.0e-6 => L<=381, exact t=3 crossover L=709) at O(nL) per pair via X5(4)/Lemma R/TC; large-L near-twin band below D_thr(L,t) remains OPEN; no label/leaf change, milestone 2 not claimed.
 
 **Branch and commit.** `research/506-s50-gapmap-20261213`, based on
 `origin/optimal-noisy` at `59dd9363`; this note and
