@@ -56,28 +56,35 @@ Choose `M = ceil((tau_*(L)+2)/2) = Theta(ln L)`. For large `L`, `M^2 << L`,
 ### 3.2 Anchor minimizer is unreliable at `tau_*`
 
 Fix one group. Let the anchor be a noisy read of `S` and let another read be a
-noisy read of `rot_s S`. Write `Sc(s)` for the Hamming score of offset `s`.
-For a shift with `D=D(S,s)=2M`, `Sc(0)-Sc(s) = sum_{j in D} X_j` with independent
-coordinates: at each differing position `X_j in {+1,0,-1}` has mean
-`E X_j = lambda^2` and variance `p0(1-p0) + q1(1-q1) = 2711/20250`.
-Thus
-`E[Sc(0)-Sc(s)] = lambda^2 D = Theta(ln L)`,
-while the standard deviation is `Theta(sqrt D)=Theta(sqrt(ln L))` and the
-normalization by `sqrt(L)` against the `Theta(sqrt L)` common noise gives a
-per-comparison advantage of order only
-`lambda^2 D / sqrt(L p0(1-p0)) = O((ln L)/sqrt L) -> 0`.
+noisy read of `rot_s S`. Write `Sc(r)` for the Hamming score of alignment
+offset `r` (anchor versus the other read rotated by `r`, as in §1). The correct
+offset has mean `p0 L`; a wrong offset with `D=D(S,s)=2M` has mean
+`p0 L + lambda^2 D` (the `D` differing positions contribute `q1-p0=lambda^2`
+each, the rest `0`).
 
-For the explicit family (with at least `L-M^2` shifts of the same distance
-`2M`), the correct offset has no growing mean advantage over a typical wrong
-offset: the mean gap is `O(ln L)` but the score fluctuation is
-`Theta(sqrt(L))` (and across `Theta(L)` nearly-identical wrong shifts the
-minimum wrong score is below the correct score with probability bounded away
-from 0 for large `L`). A Monte Carlo sanity check on a larger pinned family
-(`L=16384`, `M=10`) shows a sampled wrong-shift-beats-correct rate
-`19/320` (seeded, not part of the proof). Therefore the anchor-Hamming
-per-comparison error is not `o(1/L)` at `tau_*`; the §1 union bound
-`(m-1)L exp(-lambda^4 D^2/(2L))` is useless because the exponent
-`lambda^4 D^2/(2L)=O((ln L)^2/L)` tends to 0.
+For the score difference `Delta_s := Sc(s)-Sc(0)`, the mean is
+`E[Delta_s] = lambda^2 D = Theta(ln L)`. The two scores are sums of `L`
+independent per-position indicators (for a fixed alignment, distinct read
+positions are independent), but the difference terms are not independent across
+positions because they share the anchor and permuted other-read positions; in
+particular
+`Var(1[A_j!=B^{(s)}_j]-1[A_j!=B_j]) = 59167/405000` (not `p0(1-p0)+q1(1-q1)`),
+and `Var(Delta_s)=Theta(L)` because of the `L-D` common-noise positions. Thus
+the signal-to-noise ratio is
+`lambda^2 D / sqrt(Var(Delta_s)) = O((ln L)/sqrt(L)) -> 0`.
+
+Heuristically (CLT scale) this gives a wrong-over-correct event of constant
+order for a fixed wrong shift at distance `2M`; it is not a rigorous lower
+bound on `P(Sc(s) < Sc(0))`. A Monte Carlo sanity check on a larger pinned
+family (`L=16384`, `M=10`, `tau_*=18`, `2M=20`) shows a sampled
+wrong-shift-beats-correct rate `19/320` over 40 trials x 8 sampled wrong shifts
+(seeded, not part of the proof). Therefore the §1 Hoeffding/union argument
+does not certify a small per-comparison wrong-minimizer probability at
+`tau_*`: its exponent `lambda^4 D^2/(2L)=O((ln L)^2/L)` tends to 0, and the
+pinned family gives concrete evidence that wrong shifts win a non-negligible
+fraction of sampled comparisons. This does not lower-bound the probability
+that the global minimizer is wrong, and it is not a global lower bound for all
+algorithms.
 
 ### 3.3 Consequence for the §1 generator
 
@@ -149,13 +156,15 @@ threshold is
 Markov on `exp(-s0 Sc(s))` gives
 `Pr[Sc(s) <= T_th] <= exp(-s0 T_th - D log(1-q1+q1 e^{-s0}) - (L-D) log(1-p0+p0 e^{-s0})) =: exp(-Ew)`.
 
-*Per-comparison bound.* For every `L>=31` and `D>=tau_0(L)` (in particular for
-`D=tau_0(L)`; the same Chernoff bound is monotone in the natural direction and
-is checked on the verifier grid),
+*Per-comparison bound.* For every `L>=31` and `D=tau_0(L)`,
 `p_cmp(L,D) <= exp(-Ec) + L exp(-Ew) <= 1/(1000 L)`.
 The finite verifier checks this on `L=31..2000` and a sparse grid to `10^12`,
 with worst observed `p_cmp*L = 0.000266` at `L=35`, `D=25`; it also checks the
-exact positive-exponent conditions and the two tail formulas.
+exact positive-exponent conditions and the two tail formulas. For a wrong
+shift with larger `D(S,s) >= tau_0(L)`, the same midpoint-threshold Chernoff
+bound is stronger (larger separation margin); the audit verifier checks this
+monotonicity on sampled `D>=tau_0(L)` values (finite evidence, not used as the
+only proof). The theorem invokes the bound at `D(S,s) >= D(S) >= tau_0(L)`.
 
 *Group alignment/consensus.* Union bound over `m-1` comparisons:
 alignment failure is `<= (m-1)p_cmp <= m/(1000 L)`. Conditioned on correct
@@ -175,11 +184,12 @@ because `log2(1/(2 sqrt(p))) >= b/4` for `L>=2^(b-1)`. This is checked exactly
 by finite inequalities in the verifier for `b<=120`, `t<=200` and follows from
 the same bound symbolically.
 
-*Reads, guard, and work.* `m*g <= 32b (4t/b + 1) = 128t + 32b <= 128t + 32(t+ln L) <= 320(t+ln L)`
-(using `t>=3`, `b <= 1+log2 L <= 1+2 ln L <= t+ln L` in the coarse form; the
-verifier checks the final inequality directly on its grid). By X5(3)
-(PROVED-AUDITED, [b-gt-l-map-506.md](b-gt-l-map-506.md) row for composition3 §X5
-item 3 / [composition3-promise-506.md](composition3-promise-506.md) §X5),
+*Reads, guard, and work.* `m*g <= 32b (4t/b + 1) = 128t + 32b <= 128t + 32 + 46.2 ln L <= 320(t+ln L)`
+for `L>=2, t>=3` (using `b = ceil(log2 L) <= 1 + log2 L < 1 + 1.443 ln L`, so
+`32b < 32 + 46.2 ln L`; and `128t+32 <= 139t <= 320t`; the verifier checks the
+exact final inequality on its grid). By X5(3) (PROVED-AUDITED, as used in
+[composition3-promise-506.md](composition3-promise-506.md) §X5 item 3 and
+[tournament-bl-sep-506.md](tournament-bl-sep-506.md)),
 `N*(L,L,2^-t) >= 10^-8 L (t+ln L)`.
 With `C=10^11`, `C*10^-8 = 1000 >= 320`, so `n >= C N*` implies
 `m*g*L <= 320 L (t+ln L) <= n` and the guard passes.
@@ -218,9 +228,12 @@ separation, too-small guard constant, too-small Sidon set, too-few groups).
 ## 6. Scope and non-claims
 
 - Proved here (elementary, unaudited): the §4 theorem for `tau_0`-separated
-  words; the §2 hypothesis-gap calculation; the §3 Sidon-defect family and the
-  resulting failure of the anchor-Hamming §1 generator/constant-factor variants
-  at `tau_*` and any fixed `Theta(ln L)` threshold.
+  words; the §2 hypothesis-gap calculation; the §3 Sidon-defect family
+  (explicit, `tau_*`-separated, distance split `2M-2/2M`) and the asymptotic
+  failure of the §1 Hoeffding/union certificate at `tau_*` / any fixed
+  `Theta(ln L)` threshold (signal-to-noise ratio `O((ln L)/sqrt(L)) -> 0`,
+  Monte Carlo sanity evidence, no rigorous per-comparison lower bound, no
+  global lower bound for non-anchor-Hamming algorithms).
 - Not claimed: milestone 2 closure; raw completeness on all of `C_L`; any
   global lower bound for non-anchor-Hamming algorithms; any change to O1/O2/O3/
   O5/O7/O8/E43 labels; any Lean formalization.
