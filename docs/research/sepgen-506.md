@@ -1,6 +1,6 @@
 # Separated-rotation generator threshold for `B = L` at exactly `epsilon = 1/20` (#506)
 
-Status: **research note, unaudited; elementary proof with finite verifier evidence.** Session 51, 2026-12-24, branch `research/506-s51-sepgen-20261224`, based on `origin/optimal-noisy` at `edd41338`. It answers the recommended next packet of [tournament-bl-logsep-506.md](tournament-bl-logsep-506.md) §6: is the separated-rotation generator of [separated-alignment-506.md](separated-alignment-506.md) §1 raw-complete at `tau_*(L) = Theta(ln L)`, and if not, what threshold is proved? No leaf label is changed and milestone 2 is not claimed. Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
+Status: **research note, independently audited (PASS with repairs R-SEPG-1..R-SEPG-5); elementary proof with finite verifier evidence.** Session 51, 2026-12-24, branch `research/506-s51-sepgen-20261224`, based on `origin/optimal-noisy` at `edd41338`. Independent audit: [sepgen-506-review.md](sepgen-506-review.md), audit checker [verify_506_sepgen_audit.py](verify_506_sepgen_audit.py). It answers the recommended next packet of [tournament-bl-logsep-506.md](tournament-bl-logsep-506.md) §6: is the separated-rotation generator of [separated-alignment-506.md](separated-alignment-506.md) §1 raw-complete at `tau_*(L) = Theta(ln L)`, and if not, what threshold is proved? No leaf label is changed and milestone 2 is not claimed. Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 
 ## 1. Question and answer
 
