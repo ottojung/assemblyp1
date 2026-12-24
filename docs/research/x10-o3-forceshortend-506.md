@@ -161,15 +161,15 @@ The verifier checks this definitionally on the whole pinned remainder scan:
 
 ### 3.2 MID-ID as an instance split
 
-The middle-block algebraic split of MID-ID is derived from E-ID-BAND. The
-boundary decomposition for `s = k-r` (`1 <= r <= q`) uses the index
-`G-s-q = A+r-q in [A-q+1,A]`, which is determined by `A = G-k` alone and is
-valid whenever `0 <= s <= G-q`. Consequently the E-ID-BAND decomposition of
-`E_s` in the middle block is available in the remainder (Block C covers it;
-Block F covers front/middle indices through E-ID-BAND).
+E-ID-BAND (Sec. 3.1) applies to `E_s` in the middle block whenever
+`0 <= s <= G-q` (Block C covers it; Block F covers front/middle indices
+through E-ID-BAND). The boundary index for `s = k-r` (`1 <= r <= q`) is
+`G-s-q = A+r-q in [A-q+1,A]`, which is determined by `A = G-k` alone.
 
 What is **not** available in the remainder is the final identification
-`E_s = L_s =` the G-free MID-ID formula: that identification uses M-IND.
+`E_s = L_s =` the G-free MID-ID formula: that identification uses M-IND
+(and MID-ID's closed formula is proved under the transfer hypothesis
+`G >= 2k+q`, which fails in the remainder by Sec. 2.2).
 
 ## 4. The limit-form obstruction (COMPUTED exact)
 

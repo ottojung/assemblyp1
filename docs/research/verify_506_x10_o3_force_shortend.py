@@ -16,9 +16,9 @@ Blocks
      (d = q): E_s = B_s + C2_s + C3_s for 0 <= s <= G-q;
   D  no primitive non-orbit common zero of E_1,..,E_{L-q-1} exists in the
      short-end remainder A = G-k in [1,q-1] over the pinned scan (d = q);
-  E  MID-ID middle-block identity holds for E_s in the remainder whenever
-     the boundary index is in [A-q+1,A] and s <= G-q (instance identity,
-     no L_s transfer);
+  E  MID-ID/L_s G-free formula compared to actual E_s in the remainder:
+     transfer fails on the whole remainder, so the formula may differ from
+     E_s (and does in 17678/22836 checked middle-block evaluations);
   F  front-range E_s values in the remainder: definitional check against the
      direct E-ID-BAND decomposition (no front L_s transfer); confirms the
      transfer is unavailable but the instance identity holds;
@@ -375,8 +375,8 @@ def block_D():
 
 
 def block_E():
-    # MID-ID middle-block identity: the formula is G-free (gives L_s).
-    # It equals E_s when the M-IND transfer condition G >= s+q+k holds.
+    # MID-ID/L_s G-free formula vs actual E_s.
+    # The formula equals E_s when the M-IND transfer condition G >= s+q+k holds.
     # In the short-end remainder the transfer fails for every s, so E_s can
     # differ from the MID-ID/L_s formula even though E-ID-BAND still holds.
     n_ok = 0       # cases where transfer holds and identity holds
