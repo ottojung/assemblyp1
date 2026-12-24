@@ -174,3 +174,5 @@ Result: `1078` checks, `OK`.
 - Theorem 4.2 gives a sufficient condition (`Delta_AC > 8*tau`), not a
   necessary-and-sufficient decision rule; it is intentionally a partial
   soundness statement.
+
+Overall for merge into `optimal-noisy`: **PASS with repairs R-O2GOF-1 (applied). O2/E13 stays OPEN; no full (P-complete)+(P-sound)+certificate+O(nL) package; no milestone-2 closure; exactly epsilon=1/20.**
