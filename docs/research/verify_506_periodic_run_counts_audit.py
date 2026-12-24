@@ -24,7 +24,8 @@ Blocks
   [T2A] Lemma PC (formula iff GAP; end and start counts per letter) by brute force.
   [T2B] Lemmas ST, FL, GI, MK and ST(4) (P <= h) on small words and planted words.
   [T2C] Lemma SC: exact margin, adversarial sign patterns, boundary instances, sharpness.
-  [T2D] Proposition SC'': exact Need on H < 12800, majorant, term-expanded tail.
+  [T2D] Proposition SC'': exact Need on H < 12800, majorant, term-expanded tail; W_blk as repaired
+        (R-PR-2, with the rounding term 16 M (k + 2)^2 (4V + 1); changed at the merge of the note).
   [T2E] Independent XREP-R oracle: small members, near-boundary dominance members in adversarial
         winding modes, XREP' path (U-free words), work counters on members and non-members.
   [T2F] M1, M2, M3 at L = 1000: class facts (C_506 by compacted BEST, (R1)-(R6)), table values,
@@ -462,6 +463,7 @@ def params(L, H, D, variant, M=4):
         V = 2 * H
         W = (k * Nc * (1 + mT) + 2 * (k + 1) ** 2 * Nc + (L + V + 1) * k * mR + (k + L + V * (k + 1)) * mE
              + 8 * (k + 2) ** 2 * (L + 2 * V + 1) + 24 * V * L + 2 * H * H + 64 * V)
+        W += 16 * M * (k + 2) ** 2 * (4 * V + 1)      # repaired W_blk (R-PR-2): XREP''s rounding term on 4V arrows
     else:
         W = (k * Nc * (1 + mT) + 2 * (k + 1) ** 2 * Nc + (L + H + 1) * k * mR + (k + L + H * (k + 1)) * mE
              + 8 * (k + 2) ** 2 * (L + H + 1) + 16 * H * L + 2 * H * H)
@@ -555,6 +557,7 @@ def majorant_poly(D, variant, M=4):
         W = (K * nc * (one + mT) + 2 * (K + one) * (K + one) * nc + (Lh + V + one) * K * mR
              + (K + Lh + V * (K + one)) * mE + 8 * (K + 2 * one) * (K + 2 * one) * (Lh + 2 * V + one)
              + 24 * V * Lh + 2 * Hm * Hm + 64 * V)
+        W = W + 16 * M * (K + 2 * one) * (K + 2 * one) * (4 * V + one)    # repaired W_blk (R-PR-2)
     else:
         W = (K * nc * (one + mT) + 2 * (K + one) * (K + one) * nc + (Lh + Hm + one) * K * mR
              + (K + Lh + Hm * (K + one)) * mE + 8 * (K + 2 * one) * (K + 2 * one) * (Lh + Hm + one)
