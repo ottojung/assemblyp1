@@ -354,6 +354,8 @@ STATUS: <<The verified form is **OPEN**; the residual `R = {not WinSep, not (C),
 AUDIT: [x10-o2-eval-506-review.md](x10-o2-eval-506-review.md) §0. Verdicts
 AUDIT-STATUS: <<AUDIT-STATUS (this audit, for E13 / O2 soft-score eval boundary): **PASS with repairs R-O2EV-1** (typo only, applied on this audit branch). O2 stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.>>
 
+AUDIT-STATUS (o2gof audit, 2026-12-24): <<Independent audit `o2gofaudit-20261224` ([x10-o2-gof-506-review.md](x10-o2-gof-506-review.md) §0): overall **PASS with repairs** R-O2GOF-1 (Theorem 4.2 projection used unobserved G/T means and an over-optimistic constant; repaired to the observable (A,C) projection with threshold `Delta_AC > 8*tau`; qualitative conclusion unchanged). Target verifier rerun `OK` (1991 checks); independent verifier [verify_506_x10_o2_gof_audit.py](verify_506_x10_o2_gof_audit.py) `OK` (1078 checks, stdlib only, no shared code). O2/E13 stays **OPEN** (no full (P-complete)+(P-sound)+certificate+O(nL) package), no leaf upgraded, milestone 2 not claimed, exactly `epsilon = 1/20`.>>
+
 ENTRY E14
 NODE: X8' on W_band
 LABEL: PROVED-AUDITED
