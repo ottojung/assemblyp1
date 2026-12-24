@@ -198,11 +198,13 @@ $(A,A,A,A)$ except for the five positions $j$ whose window meets the two-letter
 defect $\{C,G\}$; those five tuples are $(A,A,A,C),(A,A,C,G),(A,C,G,A),(C,G,A,A),
 (G,A,A,A)$ in cyclic order and are independent of $L$.  Hence
 `Cov_i(z,T^{rev}) = (L-5)gamma + sum_{j in D} G(tuple_j) = -aL + Delta` for a
-constant $\Delta$.  The same identity holds for $L=4$ (the window wraps but the
-same five tuple contributions occur) and $L=3$ by exact enumeration; the
-verifier pins $\Delta = -2890747171364864/9375395625$ at $L=4,5$ and checks the
-identity at $L=3,4,5$.  Since every rotation of $x$ has the same cyclic tuple
-multiset, the value is independent of $i$. `□`
+constant $\Delta$.  For $L=4$ the four positions are all defective and the
+cyclic tuples are $(G,A,A,C),(A,A,C,G),(A,C,G,A),(C,G,A,A)$ (the $L>=5$ end
+tuples $(A,A,A,C),(G,A,A,A)$ merge because the window wraps); the exact
+computation gives the same affine value $-4a+\Delta$.  The verifier pins
+$\Delta = -2890747171364864/9375395625$ and checks $Cov_i(z,T^{rev})=-aL+\Delta$
+at $L=3,4,5$.  Since every rotation of $x$ has the same cyclic tuple multiset,
+the value is independent of $i$. `□`
 
 **Lemma 2.4 (fourth moments; proved here).** For $S=z-a$ and $W=T^{rev}-E_x[T^{rev}]$,
 `E_x[S^4] <= 64 K_SG^2 L^2` and `E_x[W^4] <= 64 K_SG^2 L^2`.
@@ -250,11 +252,14 @@ sqrt(2aL+c_0+a^2)*8*K_SG*L$ (Lemmas 2.1-2.4),
 ```
 
 *Second moment.* $E_x[u^2]=E_x[z^2]/m^2 - 2E_x[z^2W/(m^2T^{rev})] + E_x[z^2W^2/(m^2(T^{rev})^2)]$.
-The main term is $(2aL+c_0+a^2)/m^2 = 2a/L + O(1/L^2)$.  Moreover
+The main term is $(2aL+c_0+a^2)/m^2 = 2a/L + O(1/L^2)$.  For the remainders use
+the general 1-dependence/range bound $Var_x(T^{rev})<=3L R_0^2/4 <= 3L*57^4/4$
+(and similarly $Var_x(T)<=3L*57^4/4$), checked at $L=3,4,5$ by verifier `[G]`,
+and $E_x[z^4] <= 8(a^4 + E_x[S^4]) <= 8(a^4 + 64 K_{SG}^2 L^2)$.  Therefore
 $|E_x[z^2W/(m^2T^{rev})]| <= 3249*E_x[z^2|W|]/(m^2L) <= 3249*E_x[z^4]^{1/2}E_x[W^2]^{1/2}/(m^2L)
-<= 3249*8*K_SG*L*sqrt(V1*L)/(m^2L)$ with $V1<=3*57^4$ (1-dependence variance
-bound, verifier `[G]`), and the last term is
-$<=3249^2*E_x[z^4]^{1/2}E_x[W^4]^{1/2}/(m^2L^2)=O(K_SG^2/L^2)$.
+<= 3249*sqrt(8(a^4+64K_{SG}^2L^2))*sqrt(3*57^4*L/4)/(m^2L)=O(L^{-3/2})$, and
+$E_x[z^2W^2/(m^2(T^{rev})^2)] <= 3249^2*E_x[z^4]^{1/2}E_x[W^4]^{1/2}/(m^2L^2)
+<= 3249^2*sqrt(8(a^4+64K_{SG}^2L^2))*8K_{SG}L/(m^2L^2)=O(L^{-2})$.
 
 *Third moment.* $|E_x[u^3]| <= 3249^3*E_x[|z|^3]/L^3 <= 3249^3*(E_x[z^4])^{3/4}/L^3
 <= 3249^3*(8(a^4+64*K_SG^2*L^2))^{3/4}/L^3 = O(L^{-3/2})$.
