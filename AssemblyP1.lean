@@ -119,6 +119,7 @@ import AssemblyP1.Issue94Step4Prop
 import AssemblyP1.Issue94Step5Heads
 import AssemblyP1.Issue94HeadCollision
 import AssemblyP1.LikelihoodRatioMarkov
+import AssemblyP1.LengthOrderedRule
 import AssemblyP1.Issue94Step5NoChord
 import AssemblyP1.Issue94NoCollision
 import AssemblyP1.Issue94CaseSplit
