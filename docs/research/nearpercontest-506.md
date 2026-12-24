@@ -105,12 +105,17 @@ one can compute a value `l^(g,Y)` with
 *Proof.*  From the profile compute `M*` and `r_0,...,r_K` in one `O(L)` pass
 (`K+1 = O(log(nL))` counters).  Form `N_K` by the integer recurrence
 `N_K = r_0*57^K + ... + r_K*57^0` in `O(K)` `O(1)`-word operations.  Compute
-`ln q_g(Y) = -ln L - L ln 60 + M* ln 57 + ln(N_K) - K ln 57` by evaluating
-`ln L`, `ln 60`, `ln 57`, `ln N_K` to absolute accuracy `1/(64 m L)` each
-(`O(1)` operations after the log table, as in Lemma R).  The log-truncation
-error is `<= 1/(16 m L)` by Lemma L and the fixed-point/log-table error is
-`<= 4/(64 m L) = 1/(16 m L)`, so the total is `<= 1/(8 m L)`.  Summing $m$
-reads gives $|Lambda^-Lambda| <= \sum_{r=1}^{m} (1/(8mL) + 1/(8mL)) = 1/(4L) <= 1/8 <= 1$.
+`ln q_g(Y) = -ln L - L ln 60 + M* ln 57 + ln(N_K) - K ln 57 = -ln L - L ln 60 + (M*-K) ln 57 + ln(N_K)`
+by evaluating the four terms `ln L`, `L*ln 60`, `(M*-K)*ln 57`, and `ln(N_K)`
+(each as an integer-coefficient multiple of a base logarithm, or as a direct
+fixed-point value) to absolute accuracy `1/(64 m L)` each; this needs
+`O(log(mL))`-bit fixed point (`O(1)` words), since the integer coefficients
+have magnitude at most `L` (`O(1)` operations after the log table / range
+reduction, as in Lemma R of tournament-bgl-506.md, R-BG-2).  The
+log-truncation error is `<= 1/(16 m L)` by Lemma L and the fixed-point/log
+evaluation error is `<= 4/(64 m L) = 1/(16 m L)`, so the total is
+`<= 1/(8 m L)`.  Summing $m$ reads gives
+$|Lambda^-Lambda| <= \sum_{r=1}^{m} (1/(8mL) + 1/(8mL)) = 1/(4L) <= 1/8 <= 1$.
 Antisymmetry holds because the same `l^` is used for a word regardless of the
 opponent.  ∎
 
@@ -233,15 +238,15 @@ compute $Lambda^(S,g)$ by Lemma R / Proposition LT (accuracy $1$).  Then:
    $D_B(q_S,q_g) >= 2.76*10^-6$.
 5. *Consequence of Lemma S.*  Since $D_B(q_S,q_g) >= 0.435555/L^2$, condition
    (4) holds whenever $L^2 <= 157874*(1+ln L/t)$ (sufficient).  At the worst
-   case $t=3$ this holds up to $L=688$ (exact crossover checked by the
+   case $t=3$ this holds up to $L=709$ (the exact crossover, checked by the
    verifier); for larger $t$ the threshold increases.  In particular all
    same-length pairs are settled by the $n/L$-read cheap phase for every
-   $L <= 688$ and all $0<delta<=1/8$.
+   $L <= 709$ and all $0<delta<=1/8$.
 
 *Proof.*  (1) $n_2>=n/2 >= C*N*/2 >= 1.5*10^6 * L * (t+ln L)$, so
 $m' >= n_2/L-1 >= 1.5*10^6*(t+ln L)-1$.
 (2) $eta = ln(8e*k) + t ln 2 <= ln(128e) + 0.69315*t <= 5.852 + 0.69315*t$, so
-$1.5*eta+0.5 <= 9.278 + 1.03973*t <= 4.132*t$ for $t>=3$.
+$1.5*eta+0.5 <= 9.278 + 1.03973*t <= 4.14*t$ for $t>=3$ (at $t=3,k=16$ the value is $<12.398$).
 (3) The first inequality is Markov: $Pr_S[Lambda(g,S) >= eta-1] <= e^{-(eta-1)}
 <= e*delta''$, and $Lambda^>=eta$ implies $Lambda>=eta-1$.  The second is
 Bhattacharyya--Chernoff: $Pr_S[Lambda(S,g) <= eta+1] <= e^{(eta+1)/2}
@@ -277,7 +282,7 @@ $D_g(s) < tau_*(L)$, $D_{g'}(s') < tau_*(L)$.
 
 **Covered cases (proved, TC-compatible).**
 
-1. **All $L <= 688$ (worst-case $t=3$), all non-`SEP*` same-length pairs.**
+1. **All $L <= 709$ (worst-case $t=3$), all non-`SEP*` same-length pairs.**
    The $B=L$ cheap phase (Proposition BL) on $m'=floor(n_2/L)$ reads costs
    $O(m' L^2)=O(nL)$ per pair and gives a TC-compatible two-sided test
    (Corollary LT-TC).  Lemma S of near-twin-narrow gives
@@ -311,7 +316,7 @@ $D_g(s) < tau_*(L)$, $D_{g'}(s') < tau_*(L)$.
 
 5. **The $O(nL)$ worst case for large-$L$ same-length near-twins with
    $D_B(q_g,q_{g'})$ below the $n/L$-read budget threshold.**  By Lemma S this
-   requires $L > 688$ at $t=3$ (and larger for larger $t$).  The available
+   requires $L > 709$ at $t=3$ (and larger for larger $t$).  The available
    read budget $n_2$ is itself ample up to $L$ of order $6*10^5$ at $t=3$
    (Remark after Proposition BL), so the obstruction is profile/log evaluation
    cost, not statistical power.
@@ -387,7 +392,7 @@ $O(nL log L)$ when the near-period shifts have $g0,g0'=O(ln L)$.  The FFT
 profile gives a TC-compatible $O(nL log L)$ contest for every $B=L$ pair.
 Separately, the direct $O(L^2)$-per-read cheap phase on $m'=floor(n_2/L)$ reads
 is worst-case $O(nL)$ and settles every same-length pair with
-$D_B>=2.76*10^{-6}$, which includes all $L<=688$ at $t=3$ by Lemma S
+$D_B>=2.76*10^{-6}$, which includes all $L<=709$ at $t=3$ by Lemma S
 (Proposition BL).  The remaining obstruction is profile/log evaluation for
 large-$L$ near-twins below the $n/L$-read budget threshold whose near-period
 shifts have large $gcd$; the read budget is ample up to $L$ of order $6*10^5$.
