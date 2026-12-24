@@ -8,8 +8,9 @@ milestone 2, exactly `eps = 1/20`, under the scope lock in
 The exact verifier is
 [verify_506_x10_o3_phizero.py](verify_506_x10_o3_phizero.py)
 (standard library only, exact integers, no randomness, no floating point in
-any decision; default `OK` `4704` checks in about `0.6` s,
-`--mutate` `5/5` semantic mutations detected, `12.1` MB peak).
+any decision; default `OK` `4708` checks in about `0.6` s,
+`--mutate` `5/5` semantic mutations detected, `~437` MB peak on this
+machine (Python ru_maxrss baseline; under the 1.5 GB packet cap)).
 
 This packet was asked, after the merged O3 middle-range identity packet and
 its audit (R-O3MI-1..4) and the merged O3 mid-half packet and its audit
@@ -140,14 +141,14 @@ CheckError and `main` returns nonzero):
   `2*sum_j M_j = cut_k`, `Phi(0) = cut_k`, `sum_t Phi(t) = 0`, the
   start-run counts (64, 16, 16, 64), and that each start-run word has
   all-zero `M_j` and `Phi = 0`.
-- **R** (11 checks): the two refutation witnesses with the exact `M`
+- **R** (15 checks): the two refutation witnesses with the exact `M`
   and `Phi` values of Sec. 4.
 - **I** (2469 checks): the per-entry Theorem MID-ID agreement (2224
   cases) plus the union decomposition test for the span words of the
   three validation instances.
 
-Default `OK` `4704` checks in about `0.6` s, `--mutate` `5/5`
-semantic mutations detected, `12.1` MB peak. `python3
+Default `OK` `4708` checks in about `0.6` s, `--mutate` `5/5`
+semantic mutations detected, `~437` MB peak on this machine (Python ru_maxrss baseline). `python3
 docs/research/verify_506_m2_gap_map.py` prints `OK` and
 `python3 scripts/check-research-docs.py` passes.
 
@@ -182,10 +183,10 @@ non-orbit only where stated; the scan range (`q in [2,8]`, `k in
 
 **Evidence.** Secs. 2-5 and
 [verify_506_x10_o3_phizero.py](verify_506_x10_o3_phizero.py):
-`700` P checks, `1524` S checks, `11` R checks, `2469` I checks
+`700` P checks, `1524` S checks, `15` R checks, `2469` I checks
 (2224 per-entry MID-ID cases plus union decomposition checks), `5/5`
-semantic mutations, `4704` counted checks in about `0.6` s,
-`12.1` MB peak. Plus the audited statements of the chain listed in
+semantic mutations, `4708` counted checks in about `0.6` s,
+`~437` MB peak on this machine (Python ru_maxrss baseline). Plus the audited statements of the chain listed in
 Sec. 1.
 
 **Failed approaches.** None retried from the record (the block-equality,

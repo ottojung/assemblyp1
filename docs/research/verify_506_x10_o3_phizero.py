@@ -291,9 +291,11 @@ def block_R():
     check(span_member(kernel, p), "refutation witness is not in the span")
     check(minperiod(p) == q, "refutation witness is not primitive")
     M = midblock(q, rho, k, p)
+    check(M == [0, 0, 0, 0, 0, 0, 1], "refutation witness 1 exact M")
     check(all(M[j] == 0 for j in range(g2 - 1)), "refutation witness has a nonzero before g_2-1")
     check(M[g2 - 1] != 0, "refutation witness has no nonzero at g_2-1")
     Ph = phi_values(q, k, p)
+    check(Ph == [2, -1, 0, 0, 0, 0, -1], "refutation witness 1 exact Phi")
     check(any(t != 0 for t in Ph), "Phi = 0 at the refutation witness")
     check(Ph[0] != 0, "Phi(0) = 0 at the refutation witness")
     # (q, rho, k) = (8, 1, 13): span word 00010001 has the start zero run
@@ -306,8 +308,10 @@ def block_R():
     check(span_member(kernel, p), "refutation witness 2 is not in the span")
     check(minperiod(p) != q, "refutation witness 2 is not primitive")
     M = midblock(q, rho, k, p)
+    check(M == [0, 0, 0, 1, -2, 1, 0, 2], "refutation witness 2 exact M")
     check(all(M[j] == 0 for j in range(g2 - 1)), "refutation witness 2 has a nonzero before g_2-1")
     Ph = phi_values(q, k, p)
+    check(Ph == [4, -2, 0, -2, 4, -2, 0, -2], "refutation witness 2 exact Phi")
     check(any(t != 0 for t in Ph), "Phi = 0 at refutation witness 2")
     check(Ph[0] == cut(p, k), "Phi(0) != cut_k at refutation witness 2")
 
