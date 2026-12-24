@@ -8035,6 +8035,8 @@ decoder target is `RES \ H_R1` or the `NP1-home \ VC` certificate. `X7'` at
 `Q >= 3`, `X8'` on `R2_open` and `X9'` on `R1 \ W_R1` each still need a
 correct general branch before a certificate.
 
+NOTE (2026-12-24, nearpercontest-506 audit): nearpercontest-506.md audited (PASS with repairs R-NPC-1..R-NPC-4); no label/leaf change; O(nL) B=L contest remains OPEN.
+
 **Branch and commit.** `research/506-s50-gapmap-20261213`, based on
 `origin/optimal-noisy` at `59dd9363`; this note and
 `verify_506_m2_gap_map.py` are committed on it.
