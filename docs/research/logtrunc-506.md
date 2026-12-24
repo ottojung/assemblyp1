@@ -71,12 +71,13 @@ Lemma 1 replaces `ln T` by `ln N_K - K ln 57`, so define the exact target
 which satisfies `|ln q_g(Y) - V(Y,g)| <= 1/(16 m L)`.
 
 **Lemma 2 (coefficient-scaled fixed-point evaluation).** [proved, conditional
-on fixed-point log evaluation]  Assume a fixed-point evaluator that, on input
-an integer `a` with `|a| <= L` or a positive integer `b <= 912*m*L^3`, returns
-a value within absolute error `delta_term := 1/(64 m L)` for any prescribed
-term among `ln L`, `a*ln 60`, `a*ln 57`, `ln b`, using `O(1)` `w`-bit words
-and `O(log(mL))` word operations after one-time preprocessing of at most
-`o(nL)` word operations shared across all reads/candidates.  Then
+on fixed-point log evaluation]  Assume a deterministic fixed-point evaluator
+that, on input an integer coefficient `a` with `|a| <= L+K` (in particular
+`a=L` or `a=M*-K in {-K,...,L}`) or a positive integer `b <= 912*m*L^3`,
+returns a value within absolute error `delta_term := 1/(64 m L)` for any
+prescribed term among `ln L`, `a*ln 60`, `a*ln 57`, `ln b`, using `O(1)`
+`w`-bit words and `O(log(mL))` word operations after one-time preprocessing of
+at most `o(nL)` word operations shared across all reads/candidates.  Then
 `V(Y,g)` can be approximated by a value `l^(g,Y)` with
 `|l^(g,Y) - V(Y,g)| <= 1/(16 m L)`, and therefore
 `|l^(g,Y) - ln q_g(Y)| <= 1/(8 m L)`.
