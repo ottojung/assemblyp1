@@ -14,7 +14,7 @@ branch `research/506-s51-balhighpsynthonaudit-20261225`, based on the target wit
 
 ## 0. Verdict
 
-**PASS with repairs R-BHS-1 (applied).** The synthesis statement is in scope, the
+**PASS with repairs R-BHS-1 and R-BHS-2 (applied).** The synthesis statement is in scope, the
 verifier passes (347 checks) and its `--mutate` check catches all 5 blocks, the
 arithmetic (BAL `Omega`, `Bpair`, TWO `D_v`/`Nbad`/lcm, HIGH-P parameters) is
 correct, and no closure/milestone-2 claim is made. One residual-membership
@@ -36,10 +36,12 @@ BAL block. Matches `bal-meter-506.md` (Lemma PM, Proposition BAL-PM,
 Proposition BAL-OB) and `bal-meter-506-review.md` (R-BALM-1): `h=5000`,
 `f_A=f_C=2500`, `delta_A=delta_C=0`, pair counts `AA=CC=13`,
 `AC=CA=2487`, `delta_AA=delta_CC=26`, `Omega=57.1395... > 23`,
-`Bpair(AA)=2,025,514,118,961`. Note: the bal-meter note's own ledger still
-prints the pre-repair number `688,763,581,569`, but its Proposition and its
-verifier use the repaired `2,025,514,118,961`; the synthesis note and this
-audit use the repaired value, consistent with Lemma PM(2) and the verifier.
+`Bpair(AA)=2,025,514,118,961`. Note: the bal-meter note has an internal inconsistency that is outside
+this packet's repair scope: its section 3 and verifier use the repaired
+`2,025,514,118,961`, while Proposition BAL-PM and its ledger still print
+`688,763,581,569`. Independent recomputation of the Lemma PM(3) formula gives
+`2,025,514,118,961`, so the synthesis note's value is correct; the
+bal-meter note's Proposition should be repaired separately.
 
 TWO block. Matches `two-meter-506.md`: solution space
 `{(a,-a,b,c,-3a-b-c)}`, `D_{C-G}=-20`, `D_{C-T}=-6`, `D_A=8`,
@@ -63,6 +65,11 @@ Listing it in `R_struct` for XREP-RM was therefore an overstatement. Removed the
 by XREP-RM branches `s`/`m` and is not in `R_struct`; updated the ledger
 accordingly. `SHADOW`, `SAMECTX`, and `HIGH-P` (low threshold) remain the named
 `R_struct` witnesses, together with the open side conditions `(R5)`/(R6+).
+
+**Repair R-BHS-2.** Section 6 referred to the high-threshold instance as
+"Proposition HI'/HI". The cited periodic-run-counts note calls it Proposition HI
+(`XREP-R+`, `k=45` if added), and `highp-witness-506.md` records the same
+instance. The citation was normalized to "Proposition HI (`XREP-R+`)".
 
 ## 2. Verifier rerun + `--mutate` - PASS
 
@@ -142,4 +149,4 @@ closure. Do not combine with unrelated fronts.
 `origin/research/506-s51-balhighpsynth-20261225` with `origin/optimal-noisy`
 merged.
 
-Overall for merge into `optimal-noisy`: **PASS with repairs (R-BHS-1 applied)**
+Overall for merge into `optimal-noisy`: **PASS with repairs (R-BHS-1, R-BHS-2 applied)**

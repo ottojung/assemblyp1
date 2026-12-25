@@ -103,7 +103,7 @@ where
 - `R_struct(L) := {S in D_RM(L) : not (R1 and R2 and R3M and R5 and R6+)}`. Named witnesses:
   - SHADOW fails (R3M) (and also R1) with a shadowed medium run.
   - SAMECTX fails (R1) by identical outer context.
-  - HIGH-P fails (R1) at the low threshold (period in `(p_R(L), L/2]`); covered by the unadded high-threshold instance (Proposition HI'/HI) but remains in `R_struct` for the low-threshold XREP-RM family.
+  - HIGH-P fails (R1) at the low threshold (period in `(p_R(L), L/2]`); covered by the unadded high-threshold instance (Proposition HI, `XREP-R+`) but remains in `R_struct` for the low-threshold XREP-RM family.
   - (MED is outside `H_RR` but is listed by XREP-RM branches `s`/`m` (route A) per medium-and-dominant-runs-506.md §6, Table; it is therefore not in `R_struct` for XREP-RM.)
   - (R5), (R6+) remain side conditions; examples in C_506 were not searched.
 - `R_meter(L) := {S in D_RM(L) : Common, J>=1, not (R4), not (L*)}`. This splits into
