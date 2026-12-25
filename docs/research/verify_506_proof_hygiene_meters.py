@@ -16,6 +16,8 @@ REQUIRED_FILES = [
     "list-completeness-map-v2-506.md",
     "spread-obstruction-506.md",
     "spread-obstruction-506-review.md",
+    "bal-meter-506.md",
+    "bal-meter-506-review.md",
     "two-meter-506.md",
     "two-meter-506-review.md",
     "band-two-block-506.md",
@@ -29,11 +31,12 @@ MUST_CONTAIN = {
     "506-proof-hygiene-meters-506.md": [
         "No closure claim for milestone 2",
         "spread-obstruction-506.md",
+        "bal-meter-506.md",
         "two-meter-506.md",
         "band-two-block-506.md",
         "three-block-o3-506.md",
-        "no BAL/pair-meter note found",
         "R-SPDO-1",
+        "R-BALM-1",
         "R-2M-1..R-2M-2",
         "R-B2B-1",
         "R-3BO3-1..R-3BO3-3",
@@ -65,6 +68,11 @@ MUST_CONTAIN = {
         "Lemma 2 (three-block certificate for an O3-type window)",
         "O3-type",
     ],
+    "bal-meter-506.md": [
+        "Lemma PM (pair meter)",
+        "Proposition BAL-PM",
+        "Proposition BAL-OB",
+    ],
     "list-completeness-map-v2-506.md": [
         "SPREAD2",
         "U(a)",
@@ -79,7 +87,7 @@ MUST_CONTAIN = {
 }
 
 ABSENT_FILES = [
-    "bal-meter-506.md",
+    "definitely-not-a-real-bal-meter-506.md",
 ]
 
 
@@ -111,19 +119,26 @@ def check() -> list[str]:
 
 
 def mutate() -> int:
-    # Mutation: pretend BAL meter exists. The checker must catch it.
+    # Mutation: remove a required cross-link string from our own hygiene note.
     errors = check()
-    fake = (ROOT / "bal-meter-506.md")
+    if errors:
+        print("MUTATION SETUP FAILED:")
+        for e in errors:
+            print(e)
+        return 1
+    target = ROOT / "506-proof-hygiene-meters-506.md"
+    real = target.read_text(encoding="utf-8")
+    needle = "R-BALM-1"
+    assert needle in real
     try:
-        fake.write_text("fake\n", encoding="utf-8")
+        target.write_text(real.replace(needle, "R-BALM-X"), encoding="utf-8")
         mutated_errors = check()
     finally:
-        if fake.exists():
-            fake.unlink()
-    if any("expected absent but exists: bal-meter-506.md" in e for e in mutated_errors):
-        print("MUTATION DETECTED: fake bal-meter-506.md caught")
+        target.write_text(real, encoding="utf-8")
+    if any("R-BALM-1" in e and "missing string" in e for e in mutated_errors):
+        print("MUTATION DETECTED: removed R-BALM-1 cross-link caught")
         return 0
-    print("MUTATION MISSED")
+    print("MUTATION MISSED:", mutated_errors)
     return 1
 
 
