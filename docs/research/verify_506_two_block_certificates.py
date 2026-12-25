@@ -52,7 +52,7 @@ LET = "ACGT"
 MCAP = 4
 KAPPA = 32
 C_RM = Fr(57751, 1000) * 10 ** 9                  # 5.7751e10: XREP-RM's Need bound at every scale (imported, audited)
-C_X2 = 11 * 10 ** 10
+C_X2 = 15 * 10 ** 10
 RHO = Fr(3307, 3136)
 R59 = Fr(59, 56)
 QQ = Fr(20, 19)
@@ -1135,10 +1135,10 @@ def par_x2(L, H, kap=KAPPA):
     V = 2 * H
     F = full_test(L, H, k, kap)
     nD = (lam - k) if F else 1
-    m2 = bsize(k, Fr(1, 5 * H), 40960 * H * nD)          # at most 5h|D| patterns: 2 * 5h|D|/X <= 2^-12
+    m2 = bsize(k, Fr(1, 5 * H), 8192 * H * L * L)          # audit repair R-TBC-1: natural-placement family <= hL^2 patterns
     mE2 = bsize(k + 1, Fr(1, 18 * H), 32768 * H * L * nD)
     if F:
-        dW = (m2 * (L * L + 20 * V * L + 3 * L + 3 * V) + 8 * (k + 2) ** 2 * (L * L + 5 * V * L) + 40 * V * L
+        dW = (m2 * (2 * L * L + 31 * V * L + 3 * L + 4 * V) + 8 * (k + 2) ** 2 * (L * L + 5 * V * L) + 40 * V * L
               + (k + 5) * V * mE2 + 32 * V * (k + 3) ** 2)
     else:
         dW = (m2 * k * (1 + 5 * V) + 8 * (k + 2) ** 2 * (1 + 5 * V) + 32 * V
@@ -1173,19 +1173,19 @@ L2_54 = Fr(321929, 10 ** 6)      # >= log2(5/4)
 def maj_terms(k, H, lgH, kap=KAPPA):
     """majorant of dNeed at H >= 12800 (so k >= 42, (5/4)^k <= H, L <= H/2, b = bitlen(HL) >= 23):
     returns (A, f_full, f_nf): dNeed <= max(A + f_full, f_nf), A the regime constant (uses Full), lgH >= log2 H.
-    bitlen(X_2) <= 16 + bitlen(HL) (full) or 17 + log2 H (end); bitlen(X_E2) <= 14 + 3 log2 H or 15 + 2 log2 H."""
+    bitlen(X_2) <= 15 + 3 log2 H (X_2 = 8192HL^2, repair R-TBC-1); bitlen(X_E2) <= 14 + 3 log2 H or 15 + 2 log2 H."""
     H = Fr(H)
     rk, rk1, Rk, Rk1 = rpow(RHO, k), rpow(RHO, k + 1), rpow(R59, k), rpow(R59, k + 1)
     c = 560000
-    A = c * Fr(4052, 100) * 50 * kap * LNB * Fr(39, 23)
-    t1 = c * Fr(4052, 100) * (Fr(5, 3) * (Rk + 1) * LNB * (16 + 2 * lgH) / H + 1 / (2 * H * H))
+    A = c * Fr(631, 10) * 50 * kap * LNB * Fr(209, 100)
+    t1 = c * Fr(631, 10) * (Fr(5, 3) * (Rk + 1) * LNB * (15 + 3 * lgH) / H + 1 / (2 * H * H))
     t2 = c * 42 * (k + 2) ** 2 / H ** 2
     t3 = c * 40 / H ** 2
     t4 = c * 2 * (k + 5) * (648 * rk1 * LNB * (14 + 3 * lgH) / H + 12 * (Rk1 + 1) * LNB * (14 + 3 * lgH) / H ** 2
                             + 1 / H ** 3)
     t5 = c * 64 * (k + 3) ** 2 / H ** 3
     f_full = t1 + t2 + t3 + t4 + t5
-    u1 = c * Fr(100001, 10000) * k * (50 * rk * LNB * (17 + lgH) / H + Fr(10, 3) * (Rk + 1) * LNB * (17 + lgH) / H ** 2
+    u1 = c * Fr(100001, 10000) * k * (50 * rk * LNB * (15 + 3 * lgH) / H + Fr(10, 3) * (Rk + 1) * LNB * (15 + 3 * lgH) / H ** 2
                                     + 1 / H ** 3)
     u2 = c * Fr(80001, 1000) * (k + 2) ** 2 / H ** 3
     u3 = c * 64 / H ** 3
@@ -1201,7 +1201,7 @@ def maj_tail_monomials(kap=KAPPA):
     Q = Fr(5, 4)
     l2 = L2_54
     c = 560000
-    a = Fr(4052, 100)
+    a = Fr(631, 10)
     l = LNB
 
     def add(d, i, th, v):
@@ -1210,8 +1210,8 @@ def maj_tail_monomials(kap=KAPPA):
     full, nf = {}, {}
     # t1
     for th in (R59 / Q, 1 / Q):
-        add(full, 0, th, c * a * Fr(5, 3) * l * 16)
-        add(full, 1, th, c * a * Fr(5, 3) * l * 2 * l2)
+        add(full, 0, th, c * a * Fr(5, 3) * l * 15)
+        add(full, 1, th, c * a * Fr(5, 3) * l * 3 * l2)
     add(full, 0, 1 / Q ** 2, c * a / 2)
     # t2, t3
     for (i, v) in ((2, 42), (1, 168), (0, 168)):
@@ -1234,10 +1234,10 @@ def maj_tail_monomials(kap=KAPPA):
     t4like(full, 14, 3 * l2)
     t5(full)
     b1 = Fr(100001, 10000)
-    # u1: c b1 k [50 l (17 + l2 k)(rho/Q)^k + (10/3) l (16 + l2 k)((R/Q^2)^k + (1/Q^2)^k) + (1/Q^3)^k]
+    # u1: c b1 k [50 l (15 + 3 l2 k)(rho/Q)^k + (10/3) l (15 + 3 l2 k)((R/Q^2)^k + (1/Q^2)^k) + (1/Q^3)^k]
     for (th, w, rr) in ((RHO / Q, 50 * l, 1), (R59 / Q ** 2, Fr(10, 3) * l, 1), (1 / Q ** 2, Fr(10, 3) * l, 1)):
-        add(nf, 1, th, c * b1 * w * 17)
-        add(nf, 2, th, c * b1 * w * l2)
+        add(nf, 1, th, c * b1 * w * 15)
+        add(nf, 2, th, c * b1 * w * 3 * l2)
     add(nf, 1, 1 / Q ** 3, c * b1)
     for (i, v) in ((2, 1), (1, 4), (0, 4)):
         add(nf, i, 1 / Q ** 3, c * Fr(80001, 1000) * v)
