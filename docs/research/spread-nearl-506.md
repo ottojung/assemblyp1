@@ -58,28 +58,27 @@ and Lemma VB).
 ## 1. Single-lag variance floor
 
 **Lemma SLV (single-lag variance floor).** [proved] Let `chi_0, ..., chi_{L-1}`
-be iid with mean `0` and variance `s0 = 171/3136`. For `d != 0` with
-`2d not equiv 0 (mod L)`, put `X_d = sum_{j=0}^{L-1} chi_j chi_{j+d}`. Then
+be iid with mean `0` and variance `s0 = 171/3136`. For `d != 0`, put
+`X_d = sum_{j=0}^{L-1} chi_j chi_{j+d}`. Then
 
 ```
-E[X_d] = 0,     Var(X_d) = L s0^2.
+E[X_d] = 0,     Var(X_d) = L s0^2    if 2d not equiv 0 (mod L),
+             Var(X_d) = 2 L s0^2  if 2d equiv 0 (mod L) (d = L/2, L even).
 ```
 
-If `2d equiv 0 (mod L)` (i.e. `d = L/2` for even `L`), then `Var(X_d) = 2 L s0^2`?
-No: the pairing `d` with `-d` coincides, so the two covariance cases collapse and
-`Var(X_d) = L s0^2` still (the single pairing case contributes once). More
-generally `Var(X_d) <= 2 L s0^2` for every `d != 0`, and equality `L s0^2` holds
-whenever `d` and `-d` are distinct lags.
+In particular `Var(X_d) <= 2 L s0^2` for every `d != 0`: equality `2 L s0^2`
+holds when `d = -d (mod L)`, and equality `L s0^2` holds when `d` and `-d` are
+distinct lags.
 
 *Proof.* `E[X_d] = sum_j E[chi_j] E[chi_{j+d}] = 0`. For the variance,
 `Var(X_d) = sum_{j,k} E[chi_j chi_{j+d} chi_k chi_{k+d}]`. A term is nonzero
-only when the index set `{j, j+d}` is matched by `{k, k+d}` as a pair: that is
-`k = j` (contributes `E[chi_j^2] E[chi_{j+d}^2] = s0^2`) or `k = j - d` with
-the second pair reversed, which contributes only when `2d equiv 0 (mod L)` and
-then coincides with the first case. Otherwise at least one index appears alone and
-its zero mean kills the term. There are `L` indices `j`, hence `L s0^2`. The
-bound `<= 2 L s0^2` follows because the reversed pairing can add at most one more
-`L s0^2`. ∎
+only when the four indices pair into two equal pairs. The pairing `k = j` always
+contributes `L s0^2` (indices `j` and `j+d` each appear twice). The reversed
+pairing `k = j + d` contributes an additional `L s0^2` exactly when
+`2d equiv 0 (mod L)`, because then `j + 2d = j` makes the two middle indices
+coincide; otherwise two indices appear alone and their zero means kill the term.
+Hence `Var(X_d) = L s0^2` for `2d not equiv 0 (mod L)` and `2 L s0^2` for
+`2d equiv 0 (mod L)`; in all cases `Var(X_d) <= 2 L s0^2`. ∎
 
 **Corollary SLV (per-lag signal-to-noise).** [proved] For a two-defect word whose
 defect set has a unique difference at lag `d0` (so `c_P(d0) = 1`), the B1
@@ -102,11 +101,12 @@ two symmetric peaks `±d0`.)
 `M = |D|` elements. Put `A_D = sum_{d in D} X_d`. Under the null word `a^L`,
 
 ```
-Var(A_D) = L s0^2 * ( M + p(D) ),    0 <= p(D) <= M/2,
+Var(A_D) = L s0^2 * ( M + q(D) + 2 p(D) ),   0 <= p(D) <= (M - q(D))/2,  q(D) in {0,1},
 ```
 
-where `p(D)` is the number of unordered pairs `{d, -d}` contained in `D`. In
-particular `M L s0^2 <= Var(A_D) <= (3/2) M L s0^2`.
+where `p(D)` is the number of unordered pairs `{d, -d}` contained in `D` with
+`d != -d`, and `q(D) = 1` if the self-paired lag `L/2` (when `L` is even) lies in
+`D`, else `0`. In particular `M L s0^2 <= Var(A_D) <= 2 M L s0^2`.
 
 *Proof.* Expand `Var(A_D) = sum_{d,e in D} Cov(X_d, X_e)`. By Lemma SLV,
 `Cov(X_d, X_e)` is `L s0^2` if `e = d`, `L s0^2` if `e = -d`, and `0`
@@ -148,7 +148,7 @@ Cov(X_d, X_e) is nonzero only when e = -d (giving L s0²), assuming d ≠ -d. (I
 
 So if D contains both d and -d (and d ≠ -d), the pair contributes 2 * L s0² (the factor 2 for ordered pair d,e and e,d) to the sum over d<e? Let's compute: sum_{d<e} Cov(X_d,X_e) + Cov(X_e,X_d) = 2 sum_{d<e} Cov(X_d,X_e) in the expansion? Actually Var(A) = sum_d Var(X_d) + sum_{d≠e} Cov(X_d,X_e) = sum_d Var(X_d) + 2 sum_{d<e} Cov(X_d,X_e). Each unordered pair {d,-d} in D contributes 2 * L s0² to the second term (since Cov(X_d,X_{-d}) = L s0² and there are two ordered pairs? Wait sum_{d≠e} Cov = sum_{d<e} [Cov(X_d,X_e)+Cov(X_e,X_d)] = 2 sum_{d<e} Cov(X_d,X_e). If Cov(X_d,X_{-d})=L s0², then contribution from pair {d,-d} is 2 * L s0². So total pair contribution = 2 p(D) L s0².
 
-Thus Var(A_D) = M L s0² + 2 p(D) L s0² = L s0² (M + 2 p(D)). With p(D) ≤ M/2, so ≤ L s0² (M + M) = 2 M L s0². And ≥ M L s0².
+Thus, including the self-paired lag when it lies in `D`, `Var(A_D) = (M + q(D)) L s0² + 2 p(D) L s0² = L s0² (M + q(D) + 2 p(D))`. With `p(D) ≤ (M - q(D))/2`, so `M L s0² ≤ Var(A_D) ≤ 2 M L s0²`.
 
 Hmm, my earlier "1.5" was wrong. Let me correct: variance of aggregate over M lags is between M L s0² and 2 M L s0². The verifier can check the upper bound 2 M L s0² and lower bound M L s0². And the Monte Carlo check can use the lower bound (or the exact formula with p(D)).
 
@@ -162,7 +162,7 @@ Let `n = Theta(L(u+ln L))` be the read budget (`X5(3)`), and consider a placemen
 
 1. **Per-lag sample count.** Each of the `L` candidate lags is computed in at most `O(n K / L) = O(K (u+ln L))` reads. With `K = O(1)` this is `O(u+ln L)` reads per lag.
 
-2. **Per-lag signal-to-noise.** A lag that is computed in `r` reads has combined SNR at most `r / (2 L s0^2)` (Corollary SLV). With `r = O(u+ln L)` this is `O((u+ln L)/L)`, which for `L >= 400` and `u >= 3` is at most `O(ln L / L) << 1`. For `L = 400` this is below `0.02`; for `L = 262147` it is below `10^{-4}`. Detection of a unit-mean peak in Gaussian noise requires combined SNR at least a constant (in fact at least `2 ln L` for a maximum over `L` lags, i.e. combined SNR at least `2 ln L`), so `O((u+ln L)/L)` is insufficient by a factor of `Theta(L / (u+ln L)^2)`.
+2. **Per-lag signal-to-noise.** A lag that is computed in `r` reads has combined SNR at most `r / (2 L s0^2)` (Corollary SLV). With `r = O(u+ln L)` this is `O((u+ln L)/L)`, which for `L >= 400` and `u >= 3` is at most `O(ln L / L) << 1`. For `L = 400` this is below `0.02`; for `L = 262147` it is below `10^{-4}`. Detection of a unit-mean peak in Gaussian noise requires combined SNR at least a constant (in fact at least `2 ln L` for a maximum over `L` lags, i.e. combined SNR at least `2 ln L`), so `O((u+ln L)/L)` is insufficient by a factor of `Theta(L ln L / (u+ln L))`.
 
 3. **Cost of closing the gap.** To give every lag `r = Theta(L)` reads (combined SNR `Theta(1)`), one needs `Theta(L^2)` reads total, exceeding the read budget `Theta(L(u+ln L))` by `Theta(L / (u+ln L))`. Alternatively, keeping the read budget and computing all `L` lags per read requires `Theta(L log L)` work per read (FFT) or `Theta(L^2)` (direct), which is the `SNC` route and is `O(nL)` only below the length cap of Corollary SNC-I/F.
 

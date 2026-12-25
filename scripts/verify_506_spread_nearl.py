@@ -97,8 +97,8 @@ def check_coverage(mutated: bool) -> None:
         if mutated and L == 400:
             snr = snr * 100.0  # pretend sufficient
         assert snr < thr, (L, snr, thr)
-        # factor by which it falls short
-        factor = (L / ((u + math.log(L)) ** 2))
+        # factor by which it falls short (read-count ratio, up to constants)
+        factor = (L * math.log(L) / (u + math.log(L)))
         assert factor > 1.0
 
 
