@@ -30,7 +30,7 @@ Fix `L = 1000`, `H = 2L = 2000`, `k = k(H) = 34`, `b_1 = b_2 = 17`, and the prim
 
 `S_clean = A^{1000} C` (length `h = 1001`, `L < h < 2L`).
 
-Let `F = S_clean[2, 2 + 999) = A^{998} C` (a `lambda`-window ending at the single `C`). Then `c(F) = 1` (only one `C`), `R = A^{16} C` has `c(R) = 1`, and the end pattern `E = A^{17} ... A^{16} C` has `c(E) = 1`. Lemma EA-rightblock applies: `c(R) = c(F) = 1` implies `c(E) = 1`, so `E` certifies `F` and `EA_k(F)` contains a certificate. (This word is already listed by `XREP`'s contiguous certificate `A^{33} C`; it is used only to verify the lemma's arithmetic, not as a new `C_506` member.)
+Let `F = S_clean[2, 2 + 999) = A^{998} C` (a `lambda`-window ending at the single `C`). Then `c(F) = 1` (only one `C`), `R = A^{16} C` has `c(R) = 1`, and the end pattern `E = A^{17} ... A^{16} C` has `c(E) = 1`. Lemma EA-rightblock applies: `c(R) = c(F) = 1` implies `c(E) = 1`, so `E` certifies `F` and `EA_k(F)` contains a certificate. (This word is already listed by `XREP`'s contiguous certificate `A^{29} C` (`k_S(h=1001)=30`); it is used only to verify the lemma's arithmetic, not as a new `C_506` member.)
 
 ### 2.2 Shadow instance (B2, sufficiency hypothesis fails)
 
