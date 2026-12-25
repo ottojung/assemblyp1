@@ -47,7 +47,7 @@ Both do satisfy the right block: at `y_1`, `S[1001..1016] = A^{16}` and `S[1017]
 * For `0 <= s <= 963`, `y_1 + s = 19 + s` and `y_1 + s + 16 = 35 + s <= 998`, so the whole left block lies in `S[0..998] = A^{999}`; hence `c(Q_s) >= 1` (via `y_1`).
 * For `s in {964, 965}`, use `y_2`: `y_2 + s` is `1018` or `1019` and the block ends at `1034` or `1035`, inside the final run `S[1018..1051] = A^{34}`; the right block is the one checked above, so `c(Q_s) >= 1` (via `y_2`).
 
-Thus every `Q_s` occurs at least once. (For `y_1`, `s = 964,965` block the separator `C` at `999`; for `y_2`, `s <= 963` is covered by `y_1`. No other right-block anchors exist.) The exact histograms were computed by the same anchor enumeration and cross-checked by full cyclic scanning in verifier [C]. ∎
+Thus every `Q_s` occurs at least once. (For `y_1`, `s = 964,965` block the separator `C` at `999`; `y_2` also matches some offsets with `s <= 963` (for example `s = 946`), but those offsets are already covered by `y_1`. No other right-block anchors exist.) The exact histograms were computed by the same anchor enumeration and cross-checked by full cyclic scanning in verifier [C]. ∎
 
 [finite check] Verifier [B] checks primitivity, `S in C_506` data, `c(A^{999}C)=1`, `c(A^{999}G)=0`, `c(B_{0,G})=1` at `k=34` and `k_S=31`, `c(U)=0`, and all `k`-mer counts. Verifier [C] checks all `966` counts of `EA_k(U)`, the anchor set `{19,54}`, the histograms, and the fixed end-pattern counts.
 
