@@ -215,4 +215,4 @@ Checked claims:
 
 **Recommended next packet.** (a) Audit this note, checking Lemma SLV's case split at `2d ≡ 0`, Lemma ALV's `p(D)` bound, and Proposition CO's detection threshold `2 ln L`. (b) If the audit passes, the next computational front is the `O(L)` all-lag primitive question: either exhibit an `O(L)` routine for these specific 0/1-plus-noise vectors, or prove a lower bound for this vector class in the word-RAM model. (c) In parallel, the `p | L` near-periodic extension (`SNC` §8.3) and the long-run few-run proposer (`SNC` §8.4) remain separate fronts.
 
-**Branch and commit.** `research/506-s51-spreadnearl-20261225`, commit to be recorded after push.
+**Branch and commit.** `research/506-s51-spreadnearl-20261225`, commit `28571cddcdc6e3745d3891789a3c57750fd2adf8` (signed, pushed, `git ls-remote` verified).
