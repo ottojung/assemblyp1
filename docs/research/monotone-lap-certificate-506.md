@@ -58,7 +58,7 @@ distinguish those spectra uniformly at the target budget.
 
 ## 2. Dense coarse estimation with a guarded ceiling
 
-For a fixed integer C=C_Q (explicit sufficient choice: C_Q(Q):=160000*(8*Q^2*16^Q+2), Q the fixed parameter above; see [monotone-lap-cq-506.md](monotone-lap-cq-506.md), R-MLC-1), define U as the largest
+For a sufficiently large fixed integer C=C_Q (explicit sufficient choice: C_Q(Q):=160000*(8*Q^2*16^Q+2), Q the fixed parameter above; see [monotone-lap-cq-506.md](monotone-lap-cq-506.md), R-MLC-1), define U as the largest
 integer satisfying C U^4 t <= nL. Use saturating binary search over
 [0,n+L+1], and fall back to A^L when t is invalid, t>n, n<4, U<L,
 or the subsequent guards fail. If (1) holds with C_Q=C then U>=h.
