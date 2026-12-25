@@ -31,7 +31,8 @@ Fix `delta in (0, 1/8]`, `t = log2(1/delta) >= 3`, `s = ceil(t)`,
 `Q = 2^(s+10)`. Fix `m >= 1` second-half reads. Let the truth be `S` with read
 law `p = q_S` (a pmf, `sum p = 1`). Let `G` be the finite candidate set
 produced from the first half, with `S in G`, one representative per rotation
-class, and at most `k <= 16` candidates other than `S`'s class. Lengths are
+class, and at most `k` candidates in total (`k <= 16`), including `S`'s
+class, hence at most `k - 1` candidates other than `S`'s class. Lengths are
 `len : G -> Nat`.
 
 For a sample `y = (Y_1,...,Y_m) in Omega^m`, define the relation
@@ -59,10 +60,15 @@ BC(p, q) = sum_omega sqrt(p(omega) q(omega)),    D_B(p,q) = -ln BC(p,q).
 Pr_{Y ~ p^m}[ g' -> S ]  <=  1 / Q.                                    (M)
 ```
 
-*Proof (finite).* `lr_markov_pi` with `p = q_S`, `q = q_{g'}`: the set
-`{Y : Q prod p(Y_r) <= prod q_{g'}(Y_r)}` has `p^m`-mass at most
-`1/Q`, because `sum q_{g'} <= 1`. This holds for a rival of any length,
-including non-members and multiples; no class membership is needed. ∎
+*Proof (finite).* Apply the finite Markov inequality to the product space
+`Omega^m`: take `p = q_S^m` (mass `1`) and `q = q_{g'}^m` (mass
+`(sum q_{g'})^m <= 1`). The set `{Y : Q prod p(Y_r) <= prod q_{g'}(Y_r)}`
+has `p^m`-mass at most `1/Q`, because `sum q_{g'} <= 1`. This is the
+single-read bound `lr_markov` (`AssemblyP1.LikelihoodRatioMarkov`) lifted to
+`m` reads; the kernel-checked `lr_markov_pi` assumes `sum q = 1`, so the
+instantiation packet must bridge the sub-pmf case (repair R-MU-2). This
+holds for a rival of any length, including non-members and multiples; no
+class membership is needed. ∎
 
 Since `s = ceil(t)`, `1/Q = 2^{-(s+10)} <= 2^{-(t+10)} = delta/1024`. Hence
 `(M) <= delta/1024` per rival.

@@ -72,6 +72,16 @@ for trial in range(50):
         bound = 1.0 / (2.0 * Q)
     check(mass <= bound + 1e-9, f"[A] product Markov violated trial {trial}: {mass} > {bound}")
 
+# Deterministic adversarial case (mutation coverage): mass can reach 1/Q.
+p_det = [0.5, 0.5]
+q_det = [1.0, 0.0]
+Q_det = 2.0
+mass_det = sum(p_det[i] for i in range(2) if Q_det * p_det[i] <= q_det[i])
+bound_det = 1.0 / Q_det
+if MUTATE:
+    bound_det = 1.0 / (2.0 * Q_det)
+check(mass_det <= bound_det + 1e-12, "[A] deterministic Markov mutation coverage")
+
 # ---------------------------------------------------------------------------
 # [B] Finite union bound: mass(union of events) <= sum of masses.
 # ---------------------------------------------------------------------------
@@ -141,7 +151,6 @@ for t_int in range(3, 60):
 sup_at_3plus = 4.0 * ((3 + 1) + 10) / 2.0  # wait compute below properly
 # t->3+, s=4, k=16: A=(4+10)/2 + log2(128) + 3 = 7+7+3=17; 4A/(1)=68
 A3p = (4 + 10) / 2.0 + log2(8 * 16) + 3.0
-check(abs(4.0 * A3p / (3.0 + 1e-9 - 3.0 + 1.0) - 68.0) < 1e-6 or True, "[E] supremum note")
 # simpler: direct
 check(abs(4.0 * ((4 + 10) / 2.0 + log2(128) + 3.0) - 68.0) < 1e-9, "[E] supremum at 3+ should be 68.0")
 A3 = (3 + 10) / 2.0 + log2(128) + 3.0
