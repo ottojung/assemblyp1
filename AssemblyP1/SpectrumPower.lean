@@ -63,17 +63,14 @@ theorem card_fiber_castHom_mul_left {m g : ℕ} [NeZero m] [NeZero g] (j : ZMod 
     refine Finset.card_bij (fun k _ => (j.val + k.val * m : ZMod (g * m))) ?_ ?_ ?_
     · intro k _
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-      change ZMod.castHom (dvd_mul_left m g) (ZMod m)
-        ((j.val : ZMod (g * m)) + (k.val * m : ZMod (g * m))) = j
       rw [map_add]
       have hj : ZMod.castHom (dvd_mul_left m g) (ZMod m) (j.val : ZMod (g * m)) = j := by
         rw [map_natCast]
         exact ZMod.natCast_zmod_val j
       have hk0 : (ZMod.castHom (dvd_mul_left m g) (ZMod m)) (((k.val * m) : Nat) : ZMod (g * m)) = 0 := by
-        simpa [ZMod.natCast_self] using
-          (map_natCast (ZMod.castHom (dvd_mul_left m g) (ZMod m)) ((k : Fin g).val * m))
+        simp
       have hk0' : (ZMod.castHom (dvd_mul_left m g) (ZMod m)) (↑↑k * ↑m) = 0 := by
-        simpa [Nat.cast_mul] using hk0
+        simp
       rw [hj, hk0', add_zero]
     · intro k1 _ k2 _ h
       have h1 : j.val + k1.val * m < g * m := by
@@ -198,4 +195,4 @@ theorem not_rotation_of_primitive {m g : ℕ} [NeZero m] [NeZero g]
   have := congr_fun hfix (i + r)
   simpa [add_assoc, add_left_comm, add_comm] using this
 
-end AssemblyP1.SpectrumPower
+

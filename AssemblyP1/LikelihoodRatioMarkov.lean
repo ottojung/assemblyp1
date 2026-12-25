@@ -1,7 +1,7 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Finite likelihood-ratio Markov inequality
@@ -31,7 +31,7 @@ most `1` and `p, q` are nonnegative, then the `p`-mass of outcomes with
 `Q * p ω ≤ q ω` is at most `1 / Q`. This is the finite form of the Lemma 2(a)
 soundness bound in `length-ordered-tournament-506.md`. -/
 theorem lr_markov {Ω : Type*} [Fintype Ω] (p q : Ω → ℝ)
-    (hp : ∀ ω, 0 ≤ p ω) (hq : ∀ ω, 0 ≤ q ω)
+    (_hp : ∀ ω, 0 ≤ p ω) (hq : ∀ ω, 0 ≤ q ω)
     (hq1 : ∑ ω, q ω ≤ 1) (Q : ℝ) (hQ : 0 < Q) :
     ∑ ω ∈ Finset.univ.filter (fun ω => Q * p ω ≤ q ω), p ω ≤ 1 / Q := by
   classical
