@@ -8,8 +8,8 @@ script, or --note FILE).  Written from the definitions in the cited merged
 notes, not from the note's own verifier.
 
 Blocks
-  [A] family table: 46 rows, states, minimal 39, retired rows; FMARK merged at
-      HEAD with its own count 46 (finding R-V2-1).
+  [A] family table: 46 rows (34 M, 7 R, 5 opt), reduced 39 (not minimal),
+      retired rows; FMARK merged at HEAD with its own count 46 (R-V2-1, R-V2-4).
   [B] LC-K arithmetic: R(k), a_c(k), 4a*(k), budget, C_LO(k), LO-CP ranges,
       one-marginal range Lambda, G0', Q_LC', Q_B', rho_LC' at k = 34, 39, 45, 46.
   [C] Proposition RET-A: tau_W exact (map §3.1), a, a_h, tau_0 (sepgen §1);
@@ -30,11 +30,12 @@ Blocks
   [H] HIGH-P (periodic-run-counts §8 construction): dmin = 149, not <= 81
       (R-V2-9), but below tau_LW(1000, 5100) = 223 and tier(1000) = 289.
   [I] monotone lap's read constant is unquantified (R-V2-5); C_Q(19) explicit.
-  [J] gap map: G1..G14 apply once each; merged gap-map verifier passes on the
-      patched copy (OK 1909); the merged map audit checker
-      verify_506_list_completeness_map_audit.py passes on the original and FAILS
-      on the patched copy ([P] E30, [Q] O7 quote) (R-V2-4); with the repair of
-      R-V2-4 (G14 keeps the old sentence, G3/G4 dropped) both pass.
+  [J] gap map: G1, G2, G5..G14 apply once each (G3/G4 dropped), G14 is the
+      old sentence plus the update (R-V2-2); patched copy passes the merged
+      gap-map verifier (OK 1909) and the merged map audit checker
+      verify_506_list_completeness_map_audit.py; the old G3/G4/G14 patch FAILS
+      the merged map audit checker ([P] E30, [Q] O7 quote); G10/G13 wording
+      and no existing leaf label changed (R-V2-6).
 
 Prints "OK: N checks passed" and exits 0.  --mutate replaces one fact per
 block by a false one; every block must then fail; exits 1 if all fail.
@@ -256,20 +257,26 @@ def block_A():
             ok(n not in rows, "duplicate row %d" % n)
             rows[n] = (state, cells[1])
     ok(sorted(rows) == list(range(1, 47)), "rows 1..46")
+    if MUT:
+        rows[46] = ("P", rows[46][1])
     st = Counter(s for s, _ in rows.values())
-    ok(st == Counter({"M": 33, "R": 7, "opt": 5, "P": 1}), "state counts %s" % st)
+    ok(st == Counter({"M": 34, "R": 7, "opt": 5}), "state counts %s" % st)
     retired = sorted(n for n, (s, _) in rows.items() if s == "R")
     ok(retired == [16, 17, 18, 26, 28, 41, 43], "retired rows")
     ok(46 - len(retired) == 39 and 39 - 5 == 34 and 46 - 4 == 42, "39 / 34 / 42")
-    # FMARK is merged at HEAD (R-V2-1): the note's "pending" state is stale
+    # FMARK is merged at HEAD (R-V2-4)
     fm = read("full-length-marker-proposer-506.md")
     ok("45 + 1 = 46" in fm, "merged FMARK note counts 46")
     ok("(The unaudited note counted `44 + 1 = 45`" in fm, "merged FMARK note records the old 45")
-    ok(rows[46][0] == ("M" if MUT else "P"), "note still marks FMARK pending (stale; R-V2-1)")
-    ok("The `FMARK` note's own count (`44 + 1 = 45`" in TEXT, "stale sentence present (R-V2-1)")
-    # the minimal-family sentence
-    m = re.search(r"F_min` is rows ([0-9–, ]+): \*\*`k = 39`", TEXT)
-    ok(m is not None, "minimal sentence")
+    ok(rows[46][0] == "M", "row 46 FMARK is merged (M), got %s" % rows[46][0])
+    ok("**M** merged and counted at `9b85b6e`" in TEXT, "merged-state legend")
+    ok("The `FMARK` note, merged at `9b85b6e`, also counts 46" in TEXT,
+       "FMARK merged count sentence")
+    ok("The `FMARK` note's own count (`44 + 1 = 45`" not in TEXT and "one too low" not in TEXT,
+       "stale FMARK count sentence present")
+    # the reduced-family sentence and non-minimality caveat (R-V2-1)
+    m = re.search(r"The \*\*reduced family\*\* `F_min` is rows ([0-9–, ]+): \*\*`k = 39`\*\*", TEXT)
+    ok(m is not None, "reduced-family sentence (R-V2-1)")
     keep = []
     for part in m.group(1).split(","):
         part = part.strip()
@@ -278,8 +285,20 @@ def block_A():
             keep += list(range(int(a), int(b) + 1))
         else:
             keep.append(int(part))
-    ok(keep == [n for n in range(1, 47) if n not in retired], "minimal rows sentence")
-    return "46 rows (33 M, 7 R, 5 opt, 1 P), minimal 39; FMARK merged at HEAD with count 46"
+    ok(keep == [n for n in range(1, 47) if n not in retired], "reduced rows sentence")
+    ok("### 2.3 The reduced family" in TEXT, "reduced-family heading")
+    ok("minimal family" not in TEXT, "stale 'minimal family' wording")
+    ok("It is not minimal: `BRA_Q ∩ P_L ⊆ H_NP0` is also a proved containment, "
+       "and the five `BRA` rows are kept only because `NPOW0` is numerical beyond `L = 2000`." in TEXT,
+       "reduced-family non-minimality caveat")
+    ok("so at `h = L` it is then listed through `NPOW0` (numerical beyond `L = 2000`, R-SEPG-4) "
+       "unless `FMARK` or `BRA` lists it" in TEXT, "row 17 NPOW0 caveat")
+    ok("(the same `h = L` caveat)" in TEXT, "row 18 NPOW0 caveat")
+    ok("Seven of them are redundant: every genome each one handles lies in the class of another kept proposer. "
+       "For the genomes one read long that two of them handle, that other proposer is `NPOW0`, "
+       "whose guarantee is checked by computer, not proved, for reads longer than 2000 letters." in TEXT,
+       "plain-summary reduced-family caveat")
+    return "46 rows (34 M, 7 R, 5 opt), reduced 39 (not minimal); FMARK merged at HEAD with count 46"
 
 
 # ------------------------------------------------------------------ [B] LC-K arithmetic
@@ -434,6 +453,8 @@ def block_C():
     Dmin = min(sum(map(operator.ne, S, SS[s:s + Lx])) for s in range(1, Lx))
     ok(Dmin >= 5 * a_of(Lx) + (10 ** 6 if MUT else 0), "random length-20000 word in class (A) at h = L (D = %d)" % Dmin)
     ok(5 * a_of(Lx, 34) * (Lx - 6) > 3 * Lx * Lx // 4 + 1, "BRA_2..6 classes empty at L = 20000 (averaging)")
+    ok("(3.031 + 3.188 + 2/0.83) sqrt(L ln L) <= 8.7 sqrt(L ln L)" in TEXT, "RET-A(ii) repaired bound (R-V2-7)")
+    ok("5.6 sqrt(L ln L)" not in TEXT, "false 5.6 sqrt bound present (R-V2-7)")
     return "5a >= tau_W on [400, 2e5] (max tau_W/5a = %.4f) and grid to 1e60; sandwich, (ii), (iii) hold; (A) at h = L = 20000 nonempty (D = %d >= 5a = %d)" % (worst, Dmin, 5 * a_of(Lx))
 
 
@@ -686,7 +707,9 @@ def block_H():
     ok(t == 223, "tau_LW(1000, 5100) = 223")
     ok(d == (81 if MUT else 149), "HIGH-P dmin = %d" % d)
     ok(d > 81 and d < t and d < 29 * L // 100 - 1, "dmin above 81, below tau_LW and tier")
-    ok("all have `dmin <= 81`" in TEXT, "the note's sentence (R-V2-9)")
+    ok("all have `dmin <= 149` (`0` for the five with a run of at least `L` letters, `81` for `O2`, `149` for `HIGH-P`)"
+       in TEXT, "the note's sentence (R-V2-9)")
+    ok("all have `dmin <= 81`" not in TEXT, "stale dmin <= 81 sentence")
     return "HIGH-P dmin = %d (> 81), tau_LW = %d, tier = %d" % (d, t, 29 * L // 100 - 1)
 
 
@@ -694,9 +717,16 @@ def block_H():
 def block_I():
     ml = read("monotone-lap-certificate-506.md")
     ok("For a sufficiently large fixed integer C=C_Q" in ml, "monotone lap: unquantified constant (R-V2-5)")
-    ok("[judgement]; the read constants of rows 17–24 are [judgement]" in TEXT or
-       "the read constants of rows 17–24 are [judgement]" in TEXT, "note limits the judgement constants to rows 17-24")
+    ok("the read constants of rows 17–24 and 29 are [judgement]" in TEXT,
+       "note includes row 29 in the judgement constants (R-V2-5)")
+    ok("the read constants of rows 17–24 are [judgement]" not in TEXT, "stale rows 17-24-only caveat")
     ok("| 29 | monotone lap | `(D)+(A)-(E)` | `R3` | `L >= 400` | absolute |" in TEXT, "row 29 'absolute'")
+    ok("judgement-level constants of rows 17–24 and 29 exceeds `2^4140`, or `K_M > 2^4123`" in TEXT,
+       "§1.3 equality caveat (R-V2-5)")
+    ok("equality unless a judgement-level constant of rows 19–24 and 29 is larger, or `K_M > 2^4123`" in TEXT,
+       "§5 equality caveat (R-V2-5)")
+    ok('and the monotone lap (row 29, "a sufficiently large fixed integer `C = C_Q`")' in TEXT,
+       "§5 row 29 judgement bullet (R-V2-5)")
     # C_Q(19) is explicit and tiny against 2^4140
     KQ = 8 * 19 * 19 * 16 ** 19 + 2
     CQ = -((-(7 + 56 * 2 ** 14 * KQ)) // 12)
@@ -704,7 +734,8 @@ def block_I():
     c7 = 105000 * CQ
     ok(c7 < 2 ** 140 if not MUT else c7 > 2 ** 4140, "c_7(19) far below 2^4140")
     ok("C_eff = max(C_Q(Q), C')" in read("x7-residual-506.md"), "arms: C_eff = C_Q(Q) for Q >= 3")
-    return "row 29's constant unquantified; c_7(19) = 105000 C_Q(19) < 2^140"
+    ok("105000 C_Q(19)" in TEXT, "x7 row constant in note")
+    return "row 29's constant unquantified and in the judgement list; c_7(19) = 105000 C_Q(19) < 2^140"
 
 
 # ------------------------------------------------------------------ [J] gap map
@@ -751,46 +782,83 @@ def run(args):
     return r.returncode, r.stdout
 
 
+OLD_G3_OLD = "      - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)"
+OLD_G3_NEW = "      - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-AUDITED] (E30)"
+OLD_G4_OLD = "LABEL: PROVED-UNAUDITED"
+OLD_G4_NEW = "LABEL: PROVED-AUDITED"
+OLD_G14_BROKEN = """**Recommended next packet.** (2026-12-24, head-to-head route; supersedes
+the certificate-route packet of 2026-12-13, which targeted O7.) The
+highest-leverage open piece is list completeness at `h = L` for
+near-periodic words with spread defects: an `O(nL)` placement-free
+proposer. Next, two-block certificates and length meters for the run
+proposers at `h >= 2L` (`SHADOW`, `SAMECTX`, `BAL`, `TWO`). The ranked
+list is in [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md) §6."""
+
+
 def block_J():
     blocks = gap_blocks(TEXT)
-    ok(sorted(blocks, key=lambda s: int(s[1:])) == ["G%d" % i for i in range(1, 15)], "G1..G14")
+    expected = ["G1", "G2"] + ["G%d" % i for i in range(5, 15)]
+    ok(sorted(blocks, key=lambda s: int(s[1:])) == expected, "G1, G2, G5..G14 (G3/G4 dropped)")
+    ok("G3" not in blocks and "G4" not in blocks, "G3 and G4 absent")
     orig = read("m2-gap-map-506.md")
     for gid, b in blocks.items():
+        ok("old" in b and "new" in b, "%s complete" % gid)
         ok(orig.count(b["old"]) == 1, "%s occurs once" % gid)
+    if MUT:
+        blocks["G14"]["new"] = blocks["G14"]["new"].replace("head-to-head", "wrong")
+    ok(blocks["G14"]["new"] == blocks["G14"]["old"] + "\n\n" + G14_REPAIR,
+       "G14 keeps old sentence plus update (R-V2-2)")
     audit = os.path.join(RES, "verify_506_list_completeness_map_audit.py")
     # baseline: merged audit checker passes on the merged tree
     rc0, out0 = run([audit, "--repo", RES])
-    ok(rc0 == 0, "merged map audit checker passes on the merged tree")
-    # the note's patch
+    ok(rc0 == 0 and out0.strip().splitlines()[-1].startswith("OK:"),
+       "merged map audit checker passes on the merged tree: %s" % out0[-200:])
+    # the note's patch passes both merged checkers
     tmp = make_copy(blocks)
     try:
         rc, out = run([os.path.join(tmp, "verify_506_m2_gap_map.py")])
         last = out.strip().splitlines()[-1]
         ok(rc == 0 and last == "OK: 1909 gap-map checks passed", "patched gap map: %s" % last)
         rc2, out2 = run([audit, "--repo", tmp])
+        ok(rc2 == 0 and out2.strip().splitlines()[-1].startswith("OK:"),
+           "patched tree passes map audit checker: %s" % out2[-200:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # old broken patch (G3/G4 plus update-only G14) fails the map audit checker at [P], [Q]
+    broken = dict(blocks)
+    broken["G3"] = {"old": OLD_G3_OLD, "new": OLD_G3_NEW}
+    broken["G4"] = {"old": OLD_G4_OLD, "new": OLD_G4_NEW}
+    tmp = make_copy(broken, override={"G14": OLD_G14_BROKEN})
+    try:
+        rc2, out2 = run([audit, "--repo", tmp])
         fails = [ln for ln in out2.splitlines() if ln.startswith("FAIL")]
         expect = ["FAIL [P] 1: ['E30 label vs audit']",
                   "FAIL [Q] 1: ['m2-gap-map-506.md: Attack the shared `(P-sound)` self-check (O7)']"]
-        ok(rc2 != 0 and fails == expect, "patched tree breaks the map audit checker exactly at [P], [Q]: %s" % fails)
+        ok(rc2 != 0 and fails == expect, "old broken patch breaks map audit checker at [P], [Q]: %s" % fails)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    # the repair of R-V2-4: drop G3/G4, keep the old G14 sentence ahead of the update
-    g14 = blocks["G14"]["old"] + "\n\n" + G14_REPAIR
-    if MUT:
-        g14 = blocks["G14"]["new"]
-    tmp = make_copy(blocks, drop=("G3", "G4"), override={"G14": g14})
-    try:
-        rc, out = run([os.path.join(tmp, "verify_506_m2_gap_map.py")])
-        ok(rc == 0 and out.strip().splitlines()[-1].startswith("OK:"), "repaired patch: gap-map verifier")
-        rc2, out2 = run([audit, "--repo", tmp])
-        ok(rc2 == 0, "repaired patch: map audit checker passes")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    # G13 says "No label change" while G2/G3/G4 add and change labels (R-V2-3)
-    ok("No label change; milestone 2 not claimed." in blocks["G13"]["new"], "G13 wording")
-    ok("PROVED-AUDITED" in blocks["G4"]["new"] and "PROVED-UNAUDITED" in blocks["G4"]["old"], "G4 changes E30's label")
-    ok("No leaf label is changed" in TEXT.split("\n")[2], "status line says no leaf label is changed")
-    return "G1..G14 apply once; gap map OK 1909; map audit checker fails at [P], [Q] on the patch, passes with the repair"
+    # E30's label is unchanged and the new tree entries are present
+    new = orig
+    for gid in sorted(blocks, key=lambda s: int(s[1:])):
+        new = new.replace(blocks[gid]["old"], blocks[gid]["new"])
+    tree = re.findall(r"^\s*- .*\[([^\]]*)\] \((E\d+)\)\s*$", new, re.M)
+    ok(len(tree) == 48 and ("PROVED-UNAUDITED", "E30") in tree and ("CONDITIONAL", "E44") in tree,
+       "patched tree: 48 entries, E30 unchanged, E44 conditional")
+    # G10, G13 and the status line wording (R-V2-6)
+    ok("No existing leaf label is changed; five new entries (E44–E48) are proposed; milestone 2 not claimed."
+       in blocks["G13"]["new"], "G13 wording")
+    ok("not minimal since `NPOW0` is numerical beyond `L = 2000`" in blocks["G13"]["new"], "G13 non-minimal caveat")
+    ok("audited with repairs" in blocks["G13"]["new"], "G13 audited wording")
+    g10 = blocks["G10"]["new"]
+    ok("46 fast branches (46 merged)" in g10, "G10 merged branch count")
+    ok("39" in g10, "G10 reduced count")
+    ok("after removing branches whose classes are contained in others" in g10, "G10 removal basis")
+    ok("three of the" in g10 and "seven removals rest on this note's unaudited "
+       "Propositions RET-A and RET-D" in g10, "G10 unaudited-basis caveat")
+    status = next(ln for ln in TEXT.splitlines()[:8] if ln.startswith("Status:"))
+    ok("No existing leaf label is changed; five new entries (E44–E48) are proposed" in status,
+       "status line says no existing leaf label is changed")
+    return "G1, G2, G5..G14 apply once; patched gap map OK 1909; map audit checker passes; old patch fails [P], [Q]"
 
 
 BLOCKS = [("A", block_A), ("B", block_B), ("C", block_C), ("D", block_D), ("E", block_E),

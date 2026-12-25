@@ -5,23 +5,29 @@ Standard library only; run with `python3 -I`.  It looks for docs/research/
 next to itself (once merged) or in repo/docs/research/ beside it.
 
 Blocks:
-  [F] family table: 46 rows (45 merged + FMARK), minimal family 39, optional 34,
-      count history, retirement table.
+  [F] family table: 46 rows (46 merged), the reduced family 39 (not minimal),
+      optional 34, count history, retirement table.
   [K] family-size arithmetic (R(k), a_c(k), budget, C_LO(k), LO-CP ranges,
-      one-marginal range, menu thresholds) in exact rationals with ln brackets.
+      one-marginal range, menu thresholds) in exact rationals with ln
+      brackets, plus the R-V2-3/R-V2-5 note wording checks.
   [W] Proposition RET-A: tau_W exact for 400 <= L <= 2e5, 5a >= tau_W,
-      tau_W <= 2L/5 - 1, grid tail to 1e60, 5a >= tau_0, BALC_1 inside (A).
+      tau_W <= 2L/5 - 1, grid tail to 1e60, 5a >= tau_0, BALC_1 inside (A),
+      and the repaired RET-A(ii) constant bound.
   [D] Proposition RET-D: the XREP-RMm clauses for a^{h-1}c from their
-      definitions (small analogues and L = 400).
+      definitions (small analogues and L = 400), with a shadow analogue
+      that fails (R3M).
   [C] Lemma KR1 and the certificate core of Lemma XR2 (binary h <= 10);
       Proposition GP-LM ((KR) for A^{L-2}CA^{L-2}G).
   [H] Propositions TR and SPREAD (Euler circuits of G_9, 16-spectra,
-      no once-occurring 55-window, constants at L = 262147); D(S,2) = 4 for
+      no once-occurring 55-window, BEST Phi_16 checks at L = 400 and
+      262147, SPREAD's a^k count and H_ACAG^bal wording); D(S,2) = 4 for
       the FMARK Proposition NE members.
-  [L] every relative link of the note resolves.
-  [T] every cited theorem name occurs in its source note.
-  [G] the gap-map replacements apply exactly once each, and the merged
-      gap-map verifier passes on a patched copy.
+  [L] every relative link of the note resolves (FMARK files are linked).
+  [T] every cited theorem name occurs in its source note, plus content
+      checks (106 name/source pairs, plus 34 content checks).
+  [G] the gap-map replacements (G1, G2, G5..G14) apply exactly once each,
+      the merged gap-map verifier passes on a patched copy, and the
+      merged map audit checker passes on the same copy.
 
 Prints "OK: ..." and exits 0 on success; prints FAIL lines and exits 1 on
 failure.  --mutate injects one false claim per block; every block must fail;
@@ -56,13 +62,6 @@ def find_research():
 RES = find_research()
 NOTE = HERE / NOTE_NAME if (HERE / NOTE_NAME).is_file() else RES / NOTE_NAME
 TEXT = NOTE.read_text()
-
-
-def find_pending(name):
-    for cand in (RES, HERE, Path("/home/user/w22"), Path("/home/user/audit24")):
-        if (cand / name).is_file():
-            return cand / name
-    return None
 
 
 CHECKS = [0]
@@ -196,7 +195,7 @@ def parse_family():
             nums = [int(num)]
         for n in nums:
             ok(n not in rows, "duplicate row %d" % n)
-            rows[n] = state
+            rows[n] = (state, cells)
     return rows
 
 
@@ -215,28 +214,93 @@ def expand(spec):
 def block_F(mut):
     rows = parse_family()
     ok(sorted(rows) == list(range(1, 47)), "rows are not exactly 1..46")
-    merged = [n for n, s in rows.items() if s in ("M", "R", "opt")]
-    pending = [n for n, s in rows.items() if s == "P"]
     if mut:
-        merged = merged + pending
+        rows[46] = ("P", rows[46][1])
+    states = Counter(s for s, _ in rows.values())
+    ok(states == Counter({"M": 34, "R": 7, "opt": 5}), "state counts %s" % states)
+    merged = [n for n, (s, _) in rows.items() if s in ("M", "R", "opt")]
+    pending = [n for n, (s, _) in rows.items() if s == "P"]
     ok(len(rows) == 46, "family is not 46")
-    ok(len(merged) == 45, "merged family is not 45")
-    ok(pending == [46], "pending row is not 46 only")
-    retired = sorted(n for n, s in rows.items() if s == "R")
+    ok(len(merged) == 46, "merged family is not 46")
+    ok(pending == [], "pending rows %s" % pending)
+    retired = sorted(n for n, (s, _) in rows.items() if s == "R")
     ok(retired == [16, 17, 18, 26, 28, 41, 43], "retired rows %s" % retired)
-    optional = sorted(n for n, s in rows.items() if s == "opt")
+    optional = sorted(n for n, (s, _) in rows.items() if s == "opt")
     ok(optional == [11, 12, 13, 14, 15], "optional rows")
-    minimal = sorted(n for n in rows if n not in retired)
-    ok(len(minimal) == 39, "minimal family is not 39")
-    ok(len(minimal) - len(optional) == 34, "optional family is not 34")
-    m = re.search(r"The \*\*minimal family\*\* `F_min` is rows ([0-9–, ]+): \*\*`k = 39`\*\*", TEXT)
-    ok(m is not None, "minimal-family sentence missing")
-    ok(expand(m.group(1)) == minimal, "minimal-family rows sentence disagrees with the table")
-    ok(len(minimal) - 4 == 35, "distinct-algorithm count")
-    # retirement table of §2.3 names exactly the retired rows
-    sec = TEXT.split("### 2.3 The minimal family", 1)[1].split("## 3.", 1)[0]
-    named = sorted(int(x) for x in re.findall(r"^\| [^|]*\((\d+)\) \|", sec, re.M))
+    reduced = sorted(n for n in rows if n not in retired)
+    ok(len(reduced) == 39, "reduced family is not 39")
+    ok(len(reduced) - len(optional) == 34, "optional family is not 34")
+    m = re.search(r"The \*\*reduced family\*\* `F_min` is rows ([0-9–, ]+): \*\*`k = 39`\*\*", TEXT)
+    ok(m is not None, "reduced-family sentence missing")
+    ok(expand(m.group(1)) == reduced, "reduced-family rows sentence disagrees with the table")
+    ok(len(reduced) - 4 == 35, "distinct-algorithm count")
+    ok("minimal family" not in TEXT, "stale 'minimal family' wording")
+    ok("### 2.3 The reduced family" in TEXT, "reduced-family heading missing")
+    ok("It is not minimal: `BRA_Q ∩ P_L ⊆ H_NP0` is also a proved containment, and the five `BRA` rows are kept only because `NPOW0` is numerical beyond `L = 2000`." in TEXT,
+       "reduced-family non-minimality caveat missing")
+    # FMARK is merged at 9b85b6e, counted as row 46 M
+    ok(rows[46][0] == "M", "row 46 state is %s" % rows[46][0])
+    ok("[full-length-marker-proposer-506.md](full-length-marker-proposer-506.md)" in rows[46][1][7],
+       "row 46 FMARK link missing")
+    ok("[review](full-length-marker-proposer-506-review.md)" in rows[46][1][7],
+       "row 46 FMARK review link missing")
+    ok("**M** merged and counted at `9b85b6e`" in TEXT, "merged legend stale")
+    ok("The `FMARK` note, merged at `9b85b6e`, also counts 46 [proved]." in TEXT,
+       "merged FMARK count sentence missing")
+    ok("The `FMARK` note's own count (`44 + 1 = 45`" not in TEXT, "stale FMARK count sentence")
+    # retirement table of §2.3 names exactly the retired rows, and each retired
+    # row's named containments target kept rows at compatible (h, L) ranges (R-V2-10)
+    sec = TEXT.split("### 2.3 The reduced family", 1)[1].split("## 3.", 1)[0]
+    retire_cells = {}
+    for line in sec.splitlines():
+        mm = re.match(r"^\| [^|]*\((\d+)\) \|([^|]*)\|", line)
+        if mm:
+            retire_cells[int(mm.group(1))] = mm.group(2)
+    named = sorted(retire_cells)
     ok(named == retired, "retirement table rows %s" % named)
+    expected_targets = {
+        16: [25],
+        17: [25, 40, 1, 46, 11, 12, 13, 14, 15],
+        18: [25, 40, 1, 46, 11, 12, 13, 14, 15],
+        26: [27],
+        28: [45, 1, 2],
+        41: [44, 1],
+        43: [44],
+    }
+    required_tokens = {
+        16: ["H_WS"],
+        17: ["H_WS", "H_NP0", "SHORT", "FMARK", "BRA"],
+        18: ["class (A)"],
+        26: ["H_gamma3"],
+        28: ["H_RMm", "SHORT", "G*"],
+        41: ["H_RMs", "SHORT"],
+        43: ["H_RMs"],
+    }
+    def lmin(cell):
+        if cell == "all" or cell.startswith("L <"):
+            return 2
+        mm = re.search(r"L >= ([0-9]+)", cell)
+        return int(mm.group(1)) if mm else 10 ** 99
+    for r in retired:
+        cell = retire_cells[r]
+        for tok in required_tokens[r]:
+            ok(tok in cell, "retired row %d does not name %s" % (r, tok))
+        for t in expected_targets[r]:
+            ok(t in rows and t not in retired, "retired row %d target row %d is not kept" % (r, t))
+            if r in (26, 43):
+                ok(rows[t][1][3] == rows[r][1][3] and rows[t][1][4] == rows[r][1][4],
+                   "retired row %d target row %d differs in h/L range" % (r, t))
+            else:
+                tl = rows[t][1][4].strip("`")
+                rl = rows[r][1][4].strip("`")
+                if tl.startswith("L <"):
+                    ok(rl == "all", "retired row %d target row %d only covers low L" % (r, t))
+                else:
+                    ok(rl == "all" or lmin(tl) <= lmin(rl),
+                       "retired row %d target row %d starts later in L" % (r, t))
+        if rows[r][1][4].strip("`") == "all":
+            ok(any(rows[t][1][4].strip("`").startswith("L <") or rows[t][1][4].strip("`") == "all" for t in expected_targets[r]),
+               "retired row %d has no small-L target" % r)
     # count history
     hist = [35, 37, 41, 40, 41, 42, 43, 44, 44, 45, 46]
     deltas = [(+2, 0), (+4, 0), (+2, -3), (+1, 0), (+1, 0), (+1, 0), (+1, 0), (+1, -1), (+2, -1), (+1, 0)]
@@ -244,8 +308,9 @@ def block_F(mut):
         ok(a + p + q == b, "history step %d -> %d" % (a, b))
     chain = "`35` (map, after R-LK-1) `-> 37` (`TWIN`, `TWIN0`) `-> 41` (`MR_0..2`, `ONEDEF0`) `-> 40`"
     ok(chain in TEXT, "history text missing")
-    ok("**`k = 45`** (rows 1–45)" in TEXT and "**`k = 46`**" in TEXT, "count statements missing")
-    return "k = 46 (45 merged), minimal 39, optional 34"
+    ok("**`k = 46`** (rows 1–46; it was **`k = 45`** at `0ca670fe`, rows 1–45)" in TEXT,
+       "count statements missing")
+    return "k = 46 (46 merged), reduced 39, optional 34; FMARK merged; retired targets kept"
 
 
 # ---------------------------------------------------------------- [K]
@@ -322,6 +387,16 @@ def block_K(mut):
     csep = 2 * ((math.log(1024) + 3 * math.log(2)) / 0.0162 + 1) / 3e-8
     ok(csep <= 3.72e10, "C_SEP(128)")
     ok(budget(128) <= Fr(9191, 10000) + Fr(1, 10000) and budget(211) > 1 >= budget(210), "LC-K budget limits")
+    # R-V2-3, R-V2-5 note wording
+    ok("`U(b) = U(b)(n, delta)` is the set of listed truths" in TEXT, "U(b)(n, delta) definition missing")
+    ok(TEXT.count("`4^L (|S| + 1) > n`") >= 2, "both residual bullets must state LO-F(3)(a)")
+    ok("L > (1 - 10^-6)(1 - 1/C) C/R(k)" in TEXT, "B = L residual threshold missing")
+    ok("with `S notin U(a) ∪ U(b)(n, delta)`" in TEXT, "Theorem M2-C quantifier missing")
+    ok("An `n`-free superset is obtained by dropping the conditions on `n`." in TEXT, "n-free superset sentence missing")
+    ok("the read constants of rows 17–24 and 29 are [judgement]" in TEXT, "row 29 judgement caveat missing")
+    ok("judgement-level constants of rows 17–24 and 29 exceeds `2^4140`, or `K_M > 2^4123`" in TEXT, "equality caveat missing")
+    ok("equality unless a judgement-level constant of rows 19–24 and 29 is larger, or `K_M > 2^4123`" in TEXT,
+       "Theorem M2-C equality caveat missing")
     out.append("R(39) = 79.5120, R(46) = 80.9410, C_LO(39) = 6.825e14, budget(39) = 0.8279")
     return "; ".join(out)
 
@@ -396,6 +471,8 @@ def block_W(mut):
     for L in range(2, 200001):
         ok(5 * a_sep(L) >= 2 * tau0_float(L), "5a >= 2 tau_0 at %d" % L)
     ok(math.sqrt(4 / 0.4355) <= 3.031 and 4 / 1.255 <= 3.188 and 20 / math.sqrt(math.log(2)) >= 24.02, "RET-A(ii) constants")
+    ok("(3.031 + 3.188 + 2/0.83) sqrt(L ln L) <= 8.7 sqrt(L ln L)" in TEXT, "RET-A(ii) repaired bound missing")
+    ok("5.6 sqrt(L ln L)" not in TEXT, "false 5.6 sqrt bound present")
     # (iii) A_1 = 47 >= 16 gives 24 a_h' >= 5 a_h
     for h in range(2, 5000):
         b = (h - 1).bit_length()
@@ -437,7 +514,7 @@ def cyc(S, x, n):
     return (S + S * (n // h + 1))[x:x + n]
 
 
-def rm_clauses(S, L):
+def rm_clauses(S, L, disable_r3m=False):
     """Return dict of the XREP-RM clauses for S (h > L) at read length L."""
     h = len(S)
     lam = L - 1
@@ -465,7 +542,7 @@ def rm_clauses(S, L):
     R2 = all(Fc[w] <= 4 for w in Fc if w not in run)
     # maximal matches of each class, medium and shadowed
     R3M = True
-    for P in classes:
+    for P in (() if disable_r3m else classes):
         p = len(P)
         for phi in range(p):
             for s in range(h):
@@ -498,7 +575,7 @@ def block_D(mut):
     for L, h in cases:
         S = "A" * (h - 1) + "C"
         c = rm_clauses(S, L)
-        ok(c["J"] == (0 if mut else 1), "J for a^(h-1)c, L=%d h=%d" % (L, h))
+        ok(c["J"] == 1, "J for a^(h-1)c, L=%d h=%d" % (L, h))
         ok(c["R1"] and c["R2"] and c["R3M"] and c["R5"] and c["Lstar"], "clauses fail at L=%d h=%d: %s" % (L, h, c))
         n += 1
     # the (R3M) check has teeth: a small SHADOW analogue (long run, C, medium
@@ -508,7 +585,7 @@ def block_D(mut):
     tail = "".join(rng.choice("CGT") if i % 3 else rng.choice("ACGT") for i in range(150))
     L = 100
     S = "A" * 101 + "C" + "A" * 50 + "G" + tail
-    c = rm_clauses(S, L)
+    c = rm_clauses(S, L, disable_r3m=mut)
     ok(c["J"] >= 1 and c["R3M"] is False, "shadow analogue does not fail (R3M): %s" % c)
     return "%d one-defect words satisfy (R1),(R2),(R3M),(R5),(L*) with J = 1; the shadow analogue fails (R3M)" % n
 
@@ -604,6 +681,66 @@ def euler_words(S, k=9):
     return words
 
 
+def det_frac(M):
+    M = [[Fr(x) for x in row] for row in M]
+    n = len(M)
+    d = Fr(1)
+    for c in range(n):
+        p = next((r for r in range(c, n) if M[r][c] != 0), None)
+        if p is None:
+            return Fr(0)
+        if p != c:
+            M[c], M[p] = M[p], M[c]
+            d = -d
+        d *= M[c][c]
+        for r in range(c + 1, n):
+            if M[r][c]:
+                f = M[r][c] / M[c][c]
+                for j in range(c, n):
+                    M[r][j] -= f * M[c][j]
+    return d
+
+
+def best_phi_k(S, k):
+    """Exact BEST count T_w prod(outdeg-1)! / prod mult! of G_k(S)."""
+    h = len(S)
+    T = S + S[:k]
+    edges = Counter(T[x:x + k] for x in range(h))
+    verts = sorted({e[:-1] for e in edges} | {e[1:] for e in edges})
+    idx = {v: i for i, v in enumerate(verts)}
+    n = len(verts)
+    outdeg = [0] * n
+    Lap = [[0] * n for _ in range(n)]
+    for e, m in edges.items():
+        u, v = idx[e[:-1]], idx[e[1:]]
+        outdeg[u] += m
+        if u != v:
+            Lap[u][u] += m
+            Lap[u][v] -= m
+    root = idx[T[:k - 1]]
+    minor = [[Lap[i][j] for j in range(n) if j != root] for i in range(n) if i != root]
+    Tw = det_frac(minor) if minor else Fr(1)
+    nums = sorted((d - 1 for d in outdeg), reverse=True)
+    dens = sorted(edges.values(), reverse=True)
+    while len(nums) < len(dens):
+        nums.append(0)
+    while len(dens) < len(nums):
+        dens.append(0)
+    ratio = Fr(1)
+    for a, b in zip(nums, dens):
+        if a >= b:
+            p = 1
+            for j in range(b + 1, a + 1):
+                p *= j
+            ratio *= p
+        else:
+            p = 1
+            for j in range(a + 1, b + 1):
+                p *= j
+            ratio /= p
+    return Tw * ratio
+
+
 def block_H(mut):
     n = 0
     for L in range(18, 31):
@@ -639,6 +776,27 @@ def block_H(mut):
     ok([dfm(400), dfm(262147), dfm(10 ** 6), dfm(10 ** 12)] == [3, 5, 5, 9], "d_FM values")
     fmax = max(f for f in range(2, L) if 2 * f < 2901 and f * (math.ceil(math.log(L)) + 2) * 10 < 9 * L and 55 * f <= L)
     ok(fmax == 1450, "f bound 1450 (got %d)" % fmax)
+    # BEST count of G_16 for every spread word: Phi_16 = prod_{j=1}^{f-1}(L - 16f + j)/f!
+    def spread_formula(f, Lx):
+        M = Lx - 16 * f
+        num = 1
+        for j in range(1, f):
+            num *= M + j
+        return Fr(num, math.factorial(f))
+    for f, Lx in ((2, 400), (3, 400), (5, 400), (17, 400)):
+        gaps = [16] * (f - 1) + [Lx - 16 * (f - 1)]
+        Sx = "".join("C" + "A" * (g - 1) for g in gaps)
+        ok(best_phi_k(Sx, 16) == spread_formula(f, Lx), "BEST Phi_16 formula at f = %d" % f)
+    fact = 1
+    for f in range(2, 1451):
+        fact *= f
+        M = L - 16 * f
+        num = 1
+        for j in range(1, f):
+            num *= M + j
+        ok(num >= 2 * fact, "Phi_16 >= 2 at L = 262147, f = %d" % f)
+    ok("and `a^k` occurs `L - fk >= 2` times" in TEXT, "SPREAD a^k count sentence missing")
+    ok("its members use three letters" in TEXT, "SPREAD H_ACAG^bal proof sentence missing")
     x1 = 131000
     S1 = "C" + "A" * (x1 - 1) + "C" + "A" * (L - x1 - 1)
     S2 = "C" + "A" * x1 + "C" + "A" * (L - x1 - 2)
@@ -693,8 +851,10 @@ def block_L(mut):
         pat = re.compile(r"^#+\s+" + re.escape(tok) + r"(?:[.\s:]|$)")
         ok(any(pat.match(h) for h in heads), "section %s §%s not found" % (name, tok))
         n += 1
-    for name in (FMARK_NAME, FMARK_REVIEW, "lean-506-lr-markov-506.md"):
-        ok("](%s)" % name not in TEXT, "unmerged note %s is linked" % name)
+    for name in (FMARK_NAME, FMARK_REVIEW):
+        ok("](%s)" % name in TEXT, "merged FMARK link %s missing" % name)
+        ok((RES / name).is_file(), "merged FMARK file %s missing" % name)
+    ok("](lean-506-lr-markov-506.md)" not in TEXT, "pending lean-markov note is linked")
     return "%d links and section citations resolve" % n
 
 
@@ -738,10 +898,44 @@ NAMES = [
     ("composition3-promise-506.md", ["X4"]),
     ("lean-506-length-ordered-rule-506.md", ["shortest_unbeaten_eq_truth"]),
     ("sepgen-506-review.md", ["R-SEPG-4"]),
-]
-PENDING_NAMES = [
     (FMARK_NAME, ["Theorem FM", "Lemma 1.2", "Proposition OUT", "Proposition OB", "Proposition NE", "Lemma W", "7.6 Odd-length near squares"]),
     (FMARK_REVIEW, ["PASS with repairs R-FM-1..R-FM-7", "R-FM-5"]),
+]
+CONTENT = [
+    ("short-read-shared-verify-506.md", "2^4140", "2^4140"),
+    ("dense-long-read-sound-506.md", "2^42", "2^42"),
+    ("x10-decoder-506.md", "3x10^12", "3 x 10^12"),
+    ("x10-decoder-half-506.md", "10^18", "10^18"),
+    ("x10-t16-506.md", "5 x 10^18", "5 x 10^18"),
+    ("list-completeness-map-506.md", "1.4 x 10^12", "1.4 x 10^12"),
+    ("near-periodic-literal-506.md", r"2.448\times10^{11}", "2.448 x 10^11"),
+    ("list-completeness-map-506.md", "3 x 10^8 (C_Q + 1)", "3 x 10^8 (C_Q + 1)"),
+    ("long-read-branches-shared-verify-506.md", "215040000", "215040000"),
+    ("separated-length-certificate-506.md", "2k + 5 a_h", "2(h - L) + 5 a_h"),
+    ("bounded-ambiguity-length-certificate-506.md", "A_Q(near-full) = 47", "A_1 = 47"),
+    ("bounded-ambiguity-length-certificate-506.md", "12(Q+1)", "12(Q+1) a_h"),
+    ("gap-elimination-markers-506.md", "at most three indexed symbols", "at most 3 points"),
+    ("list-completeness-map-506.md", "6 x 10^6", "6 x 10^6"),
+    ("r2-low-distance-next-506.md", "c_q = 1.4·10^13", "1.4 x 10^13"),
+    ("list-completeness-map-506.md", "c_D1 = 10^6", "10^6"),
+    ("monotone-lap-certificate-506.md", "For a sufficiently large fixed integer C=C_Q", "a sufficiently large fixed integer `C = C_Q`"),
+    ("x7-q3-506.md", "105000", "105000 C_Q(19)"),
+    ("almost-constant-proposer-506.md", "5 x 10^10", "5 x 10^10"),
+    ("almost-constant-proposer-506.md", "10^9", "10^9"),
+    ("near-power-proposer-506.md", "2.3 x 10^8", "2.3 x 10^8"),
+    ("near-power-proposer-506.md", "2.05 x 10^11", "2.05 x 10^11"),
+    ("gradual-near-repeat-506.md", "1.6 x 10^9", "1.6 x 10^9"),
+    ("long-genome-separated-proposer-506.md", "1.6 x 10^6", "1.6 x 10^6"),
+    ("long-genome-separated-proposer-506.md", "6.5 x 10^4", "6.5 x 10^4"),
+    ("long-genome-marker-proposer-506.md", "10^10", "10^10"),
+    ("medium-and-dominant-runs-506.md", "6 x 10^10", "6 x 10^10"),
+    (FMARK_NAME, "1.25 x 10^12", "1.25 x 10^12"),
+    (FMARK_REVIEW, "PASS with repairs R-FM-1..R-FM-7", "PASS with repairs R-FM-1..R-FM-7"),
+    (FMARK_REVIEW, "R-FM-5", "R-FM-5"),
+    ("list-completeness-map-506.md", "R-TC-8", "R-TC-8"),
+    ("list-completeness-map-506.md", "X5(2)", "X5(2)"),
+    ("list-completeness-map-506.md", "TC §1", "TC §1"),
+    ("x10-decoder-506.md", "R1mult", "R1mult"),
 ]
 
 
@@ -755,15 +949,14 @@ def block_T(mut):
         for nm in ns:
             ok(nm in text, "%s not in %s" % (nm, f))
             n += 1
-    for f, ns in PENDING_NAMES:
-        p = find_pending(f)
-        ok(p is not None, "pending note %s not found" % f)
-        text = p.read_text()
-        for nm in ns:
-            ok(nm in text, "%s not in %s" % (nm, f))
-            n += 1
-    ok("(%d pairs)" % n in TEXT or mut, "the note's pair count is not %d" % n)
-    return "%d name/source pairs" % n
+    for f, src, note in CONTENT:
+        ok(src in (RES / f).read_text(), "%r not in %s" % (src, f))
+        ok(note in TEXT, "%r not in note (from %s: %r)" % (note, f, src))
+    count_ok = (("%d pairs" % n in TEXT)
+                 or ("(%d pairs)" % n in TEXT)
+                 or ("(%d name/source pairs" % n in TEXT))
+    ok(count_ok or mut, "the note's pair count is not %d" % n)
+    return "%d name/source pairs (plus %d content checks)" % (n, len(CONTENT))
 
 
 # ---------------------------------------------------------------- [G]
@@ -778,7 +971,9 @@ def block_G(mut):
     gm_path = RES / "m2-gap-map-506.md"
     orig = gm_path.read_text()
     blocks = gap_blocks()
-    ok(sorted(blocks, key=lambda g: int(g[1:])) == ["G%d" % i for i in range(1, 15)], "gap blocks G1..G14")
+    expected_ids = ["G1", "G2"] + ["G%d" % i for i in range(5, 15)]
+    ok(sorted(blocks, key=lambda g: int(g[1:])) == expected_ids,
+       "gap blocks G1, G2, G5..G14 (got %s)" % sorted(blocks, key=lambda g: int(g[1:])))
     new = orig
     for gid in sorted(blocks, key=lambda g: int(g[1:])):
         b = blocks[gid]
@@ -791,24 +986,36 @@ def block_G(mut):
         new = new.replace(b["old"], repl)
     tree = re.findall(r"^\s*- .*\[([^\]]*)\] \((E\d+)\)\s*$", new, re.M)
     ok(len(tree) == 48, "patched tree has %d entries" % len(tree))
-    ok(("CONDITIONAL", "E44") in tree and ("PROVED-AUDITED", "E30") in tree, "patched tree labels")
+    ok(("CONDITIONAL", "E44") in tree and ("PROVED-UNAUDITED", "E30") in tree, "patched tree labels")
     tmp = Path(tempfile.mkdtemp(prefix="gapmap506_"))
     try:
+        skip = ("m2-gap-map-506.md", "verify_506_m2_gap_map.py",
+                "verify_506_list_completeness_map_audit.py", NOTE_NAME)
         for entry in os.listdir(RES):
-            if entry in ("m2-gap-map-506.md", "verify_506_m2_gap_map.py", NOTE_NAME):
+            if entry in skip:
                 continue
             os.symlink(RES / entry, tmp / entry)
         shutil.copy(RES / "verify_506_m2_gap_map.py", tmp / "verify_506_m2_gap_map.py")
+        shutil.copy(RES / "verify_506_list_completeness_map_audit.py",
+                    tmp / "verify_506_list_completeness_map_audit.py")
         shutil.copy(NOTE, tmp / NOTE_NAME)
         (tmp / "m2-gap-map-506.md").write_text(new)
         r = subprocess.run([sys.executable, "-I", str(tmp / "verify_506_m2_gap_map.py")],
                            capture_output=True, text=True, timeout=900)
-        ok(r.returncode == 0 and r.stdout.strip().splitlines()[-1].startswith("OK:"),
-           "gap-map verifier on the patched copy: %s" % r.stdout.strip().splitlines()[-3:])
-        last = r.stdout.strip().splitlines()[-1]
+        lines = r.stdout.strip().splitlines()
+        ok(r.returncode == 0 and lines[-1] == "OK: 1909 gap-map checks passed",
+           "gap-map verifier on the patched copy: %s" % lines[-3:])
+        last = lines[-1]
+        r2 = subprocess.run([sys.executable, "-I", str(tmp / "verify_506_list_completeness_map_audit.py"),
+                             "--repo", str(tmp)], capture_output=True, text=True, timeout=900)
+        lines2 = r2.stdout.strip().splitlines()
+        ok(r2.returncode == 0 and lines2[-1].startswith("OK:"),
+           "merged map audit checker on the patched copy: %s" % lines2[-3:])
+        last2 = lines2[-1]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return "14 replacements apply once each; patched gap map: " + last
+    return ("%d replacements apply once each; patched gap map: %s; map audit: %s"
+            % (len(blocks), last, last2))
 
 
 BLOCKS = [("F", block_F), ("K", block_K), ("W", block_W), ("D", block_D), ("C", block_C),
