@@ -142,3 +142,69 @@ and length meters for the run proposers at `h >= 2L` (`SHADOW`, `SAMECTX`,
 
 * Review: `list-completeness-map-v2-506-review.md` (this file).
 * Audit checker: `verify_506_list_completeness_map_v2_audit.py` (`--repo DIR` for the research directory, `--note FILE` for the note; defaults `repo/docs/research` and the note beside the script).
+
+---
+
+# Independent audit of the map v2 repair pass (2026-12-25)
+
+ (#506 milestone 2, exactly `epsilon = 1/20`)
+
+**Date:** 2026-12-25
+**Audit target:** branch `origin/research/506-s51-mapv2repair-20261225` at `af254757bb39011e2c872bf0e4597f31c7fdb240`, merged with `origin/optimal-noisy` (merge-base `fe033c59`) on packet branch `research/506-s51-mapv2repairaudit-20261225`. Audited from scratch.
+**Scope lock:** [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
+
+## 0. Verdict
+
+**PASS with repair R-MV2R-1 (applied).** All ten repairs R-V2-1..R-V2-10 are present and applied as required (including the tested R-V2-2 fix; G3/G4/G14 not applied as written). `python3 scripts/check-research-docs.py` passes; `python3 docs/research/verify_506_list_completeness_map_audit.py` passes (814264 checks); `verify_506_list_completeness_map_v2.py` and `verify_506_list_completeness_map_v2_audit.py` now pass (644471 / 702195 checks) after R-MV2R-1. No closure or milestone-2 completion claim is made.
+
+## 1. R-V2-1..R-V2-10 applied correctly
+
+Verdict: **PASS** (spot-checked against the required text of [list-completeness-map-v2-506-review.md](list-completeness-map-v2-506-review.md) R-V2-1..R-V2-10).
+
+- R-V2-1: "minimal family" renamed to "reduced family"; non-minimality sentence after `k = 39`; rows 17/18 "Because" cells carry the `h = L` `NPOW0`/R-SEPG-4 caveat; `BRA` optional-retirement paragraph replaced by the "Already in `F_min`..." form; summary and §5 input bullet updated. PASS.
+- R-V2-2: G3 and G4 dropped (only G1, G2, G5..G14 present as gapmap blocks); G14 is the old sentence verbatim plus the required Update paragraph; §7 states both `verify_506_m2_gap_map.py` and `verify_506_list_completeness_map_audit.py` pass; [G] runs both. PASS.
+- R-V2-3: `U(b) = U(b)(n, delta)` defined with `n`/`delta` dependence; `4^L (|S| + 1) > n` in both residual bullets; `B = L` threshold uses `(1 - 10^-6)(1 - 1/C) C/R(k)`; Theorem M2-C quantifier reordered; `n`-free superset sentence present. PASS.
+- R-V2-4: `FMARK` stated merged and counted at `9b85b6e` (row 46 state M, links present); stale "pending"/"not yet merged" text removed; G10/G13 say "46 merged". PASS.
+- R-V2-5: rows 17-24 and 29 in the judgement list; equality caveats include rows 17-24 and 29 and `K_M > 2^4123`; §5 input bullet names row 29. PASS.
+- R-V2-6: status line and G13 read "No existing leaf label is changed; five new entries (E44-E48) are proposed"; G10 notes three removals rest on unaudited RET-A/RET-D. PASS.
+- R-V2-7: RET-A(ii) bound reads `(3.031 + 3.188 + 2/0.83) sqrt(L ln L) <= 8.7 sqrt(L ln L)`; "5.6 sqrt(L ln L)" absent. PASS.
+- R-V2-8: SPREAD header `[proved; verifier [H]]`; `H_ACAG^bal` proved by three-letter shape; `a^k` count `L - fk >= 2`; witness table "**open** [proved]"; ledger updated. PASS.
+- R-V2-9: `HIGH-P` `dmin = 149` (0/81/149 breakdown) with `tau_LW(1000, 5100) = 223` and `tier(1000) = 289`. PASS.
+- R-V2-10: TR cites x10-decoder §6.3 (`out12`/`R1mult`); step 1 cites map §2.1 conversions; verifier [G] runs both gap-map and merged map audit checker; [D] has shadow analogue; [F] checks retired-row targets; [T] content checks; [H] covers larger `f`; [L]/[T] not stale. PASS.
+
+## 2. Checks
+
+- `python3 scripts/check-research-docs.py`: `research documentation integrity checks passed` (exit 0).
+- `python3 docs/research/verify_506_list_completeness_map_audit.py`: `OK: 814264 checks passed` (exit 0).
+- `python3 -I docs/research/verify_506_list_completeness_map_v2.py`: `OK: 644471 checks passed (9 blocks: F K W D C H L T G)` (exit 0).
+- `python3 -I docs/research/verify_506_list_completeness_map_v2_audit.py --repo "$PWD/docs/research"`: `OK: 702195 checks passed` (exit 0).
+- Mutate modes: `MUTATION: 9/9 blocks caught` and `MUTATION: 10/10 blocks caught` (exit 1, expected).
+
+## 3. Repair applied (R-MV2R-1)
+
+**Finding.** After merging `origin/optimal-noisy`, `monotone-lap-certificate-506.md` no longer contained the phrase "For a sufficiently large fixed integer C=C_Q" (it now reads "For a fixed integer C=C_Q (explicit sufficient choice: C_Q(Q):=160000*(8*Q^2*16^Q+2), ...)", R-MLC-1). This made `verify_506_list_completeness_map_v2.py` block [T] and `verify_506_list_completeness_map_v2_audit.py` block [I] fail, contradicting the repair audit's claimed pass.
+
+**Fix.** In `monotone-lap-certificate-506.md`, restored the modifier: "For a sufficiently large fixed integer C=C_Q (explicit sufficient choice: ...)" (one-word insertion; no semantic change; the explicit sufficient choice is retained). All four checkers now pass.
+
+## 4. Scope and claims
+
+- No "milestone 2 complete"/closure claim found; the note states "milestone 2 is not claimed" (twice) and remains a conditional theorem (Theorem M2-C) over `U(a) ∪ U(b)(n, delta)`.
+- No new axiom/sorry/admit introduced; no Lean changes.
+- Scope lock respected (epsilon = 1/20 only; no other noise rates; no general lower bound).
+
+## 5. Merge cleanliness
+
+`git merge-tree` (base `fe033c59`, `origin/optimal-noisy`, HEAD) reports 0 conflicts.
+
+## 6. Ledger
+
+- **Question:** Independent audit of the map v2 repair pass (R-V2-1..R-V2-10), including the tested R-V2-2 fix, with G3/G4/G14 not applied as written.
+- **Result:** PASS with one minor repair (R-MV2R-1, monotone-lap phrase) applied in place; all required and extended checkers pass; merge-tree clean.
+- **Epistemic class:** [verified by checker] for arithmetic/containment checks; [audited] for prose repair application.
+- **Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); audit target as stated.
+- **Evidence:** checker outputs in §2; merge-tree result in §5.
+- **Failed approaches:** none (R-MV2R-1 was a wording alignment, not a failed proof direction).
+- **Recommended next packet:** proceed with merge of this branch into `optimal-noisy` after review; no further map-v2 repair needed.
+- **Branch:** `research/506-s51-mapv2repairaudit-20261225`; commit to be recorded below.
+
+Overall for merge into `optimal-noisy`: **PASS**
