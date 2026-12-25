@@ -55,7 +55,7 @@ for which the explicit sufficient condition is
 
 `B >= B0 := ceil(57*v5/(2*kappa) + 2) = 479,222,331,695`.
 
-Thus for every `L >= 2` and every `B >= max(L+1, B0)`, the pair `(S_B, g_B)` is an explicit `B > L` near-twin with the properties of §2.
+Thus for every `L >= 2` and every `B >= max(L+1, B0)`, the pair `(S_B, g_B)` is an explicit `B > L` near-twin with the properties of §2. (The near-twin property itself needs only `B >= L+1`; the one-`C` menu resolution of §4 additionally needs `B >= L+2`, so that the smaller length `B-1` is at least `L+1` as required by Corollary F'.)
 
 *Numerical sanity (not the proof):* the bound is loose/sufficient; the actual `D_B` is much smaller than this upper bound. The point is only that an explicit parameter regime exists.
 
@@ -67,9 +67,9 @@ By Corollary F' of [near-twin-residual-506.md](near-twin-residual-506.md) (one-`
 
 `e >= 0.205 * L / lcm^2 = 0.205 * L / (B(B-1))^2`,
 
-and under the promise `n_2 >= (C c_B B^4 t/L - 1)/2` this gives `n_2 * e >= 0.1 * C * c_B * t - 1 >> 2.08 * t >= ln(4k/delta) + 1/2` (for `t >= 3`, `k <= 16`). Therefore `TOUR5_B` resolves this pair for every `L` [imported: near-twin-residual-506.md, Corollary F'; uniform-near-twin-contest-506.md, Lemma 3.3/Theorem 5]. Verifier [E] checks the arithmetic.
+and under the promise `n_2 >= (C c_B B^4 t/L - 1)/2` this gives `n_2 * e >= 0.1 * C * c_B * t - 1 >> 2.08 * t >= ln(4k/delta) + 1/2` (for `t >= 3`, `k <= 16`). Therefore `TOUR5_B` resolves this pair for every `L` with `B >= L+2` (equivalently `B-1 >= L+1`), i.e. whenever the smaller length is at least `L+1` as required by Corollary F' [imported: near-twin-residual-506.md, Corollary F'; uniform-near-twin-contest-506.md, Lemma 3.3/Theorem 5]. For `B = L+1` the near-twin property of §3 still holds, but Corollary F' does not apply and that boundary case is not claimed as resolved here. Verifier [E] checks the arithmetic for the admissible regime.
 
-This is exactly why the note makes **no closure claim**: the witness shows the obstruction shape (small diameter / span guard inapplicable) occurs in an explicit genuine near-twin, but this instance is settled by another menu certificate (spread/exponent), not by the span guard.
+This is exactly why the note makes **no closure claim**: the witness shows the obstruction shape (small diameter / span guard inapplicable) occurs in an explicit genuine near-twin, but this instance is settled by another menu certificate (the one-`C` exponent of Corollary F', for `B >= L+2`), not by the span guard.
 
 ## 5. What this does and does not show
 
