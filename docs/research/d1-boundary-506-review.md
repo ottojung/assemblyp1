@@ -67,6 +67,6 @@ All five built-in mutations (wrong `D` magnitude, dropped `v5`, reversed boundar
 
 **Recommended next packet.** Search for a `d1 = 1` family with `g0 = 1` whose separating marginal is not certified (or prove a structural theorem excluding all such families), to decide whether the `B > L` residual can be witnessed at `k = 1`.
 
-**Branch and commit.** `research/506-s51-d1boundaryaudit-20261225`, commit to be recorded after push (see below).
+**Branch and commit.** `research/506-s51-d1boundaryaudit-20261225` at `a650877f139478da9b18f87045f69a016082f707`.
 
 Overall for merge into `optimal-noisy`: **PASS**
