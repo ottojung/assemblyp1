@@ -74,4 +74,4 @@ The broader original verifier remains valid:
 
 **Branch.** `research/506-s51-sepgenbound-20261225`
 
-**Commit.** (to be recorded on commit)
+**Commit.** tip of this branch (hash reported in the final ledger)
