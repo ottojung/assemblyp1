@@ -367,17 +367,14 @@ def sec_D(cst):
         exact_start[b]=sum(g*c*(u+b+s+3) for g,c,s in [(1,1,1)])/(u+math.log(L))
 
     # Actual sup (exhaustive b<=16, plus 2^{b-1}+1 and analytic tail).
-    # The note states 209.48/3923.30/44.1/263.62 but the true sups are slightly higher
-    # because the note's grid missed L=2^{b-1}+1 (b=10,L=513,u=3). Safe ceilings:
+    # R-SNC-3 repair: note now states safe ceilings 44.16/209.74/263.96/3928.24
+    # (the earlier 44.1/209.48/263.62/3923.30 grid missed L=2^{b-1}+1, e.g. b=10,L=513,u=3).
     check(max(rN,best_tail_N) <= 209.74, f'[D] N calls ratio {max(rN,best_tail_N)}')
     check(max(rT,best_tail_T) <= 3928.24, f'[D] COP calls ratio {max(rT,best_tail_T)}')
     check(max(rrN,0) <= 44.16, f'[D] N reads ratio {rrN}')
     check(max(rrT,0) <= 263.96, f'[D] COP reads ratio {rrT}')
-    # The note's stated ceilings are too tight (grid missed the true max; exhaustive check finds slightly larger sups).
-    note_ceilings_tight = (max(rN,best_tail_N) <= 209.48 and max(rT,best_tail_T) <= 3923.30
-                           and max(rrN,0) <= 44.10 and max(rrT,0) <= 263.62)
-    # This is an audit finding (not a theorem failure); the safe ceilings above hold.
-    # We expose it as a returned field and print it; do not fail the math check.
+    repaired_ceilings_hold = (max(rN,best_tail_N) <= 209.74 and max(rT,best_tail_T) <= 3928.24
+                              and max(rrN,0) <= 44.16 and max(rrT,0) <= 263.96)
     check(max(rSub,0) <= 2.1, f'[D] subsample ratio {rSub}')
 
     cN=math.ceil(1e8*max(rN,best_tail_N)/1e9)*1e9
@@ -385,11 +382,11 @@ def sec_D(cst):
     check(cN == 2.1e10, f'[D] c_N {cN}')
     check(cT == 3.93e11, f'[D] c_COP {cT}')
 
-    # explicit exact starts show the grid miss possibility (audit evidence)
+    # explicit exact starts show the 2^{b-1}+1 breakpoint (audit evidence for R-SNC-3)
     # worst for (u+b+4)/(u+lnL) among b=10..16 is b=10,L=513,u=3
 
     return dict(Ks={k:float(v) for k,v in Ks.items()}, gam=gam, rN=max(rN,best_tail_N), rT=max(rT,best_tail_T),
-                rrN=rrN, rrT=rrT, cN=cN, cT=cT, exact_start=exact_start, ptN=ptN, ptT=ptT, note_ceilings_tight=note_ceilings_tight)
+                rrN=rrN, rrT=rrT, cN=cN, cT=cT, exact_start=exact_start, ptN=ptN, ptT=ptT, repaired_ceilings_hold=repaired_ceilings_hold)
 
 # ------------------------------- [E] MULT / COP-RUNS
 
@@ -661,7 +658,7 @@ def main():
     print('OK: [D] K=', {k:round(v,4) for k,v in d['Ks'].items()}, 'gamma=', d['gam'])
     print(f"OK: [D] reads/(L(u+lnL)) <= {d['rrN']:.2f} N, {d['rrT']:.2f} COP; calls <= {d['rN']:.2f} N, {d['rT']:.2f} COP")
     print(f"OK: [D] c_N={d['cN']:.3g} Lambda, c_COP={d['cT']:.3g} Lambda; exact-start (u+b+4)/(u+lnL) b=10..16: { {k:round(v,4) for k,v in d['exact_start'].items()} }")
-    print(f"NOTE: [D] note's stated ratio ceilings (209.48/3923.30/44.1/263.62) are tight-vs-actual? {d['note_ceilings_tight']} (actual sups {d['rrN']:.4f}/{d['rrT']:.4f}/{d['rN']:.4f}/{d['rT']:.4f}); c_N/c_COP unchanged.")
+    print(f"NOTE: [D] repaired ratio ceilings (44.16/209.74/263.96/3928.24) hold? {d['repaired_ceilings_hold']} (actual sups reads {d['rrN']:.4f}/{d['rrT']:.4f}, calls {d['rN']:.4f}/{d['rT']:.4f}); c_N/c_COP unchanged (R-SNC-3).")
     print(f'OK: [E] MULT exact read laws; COP-RUNS on {nI} (word,g) cases')
     print(f"OK: [F] QS chi identity total={q['total_chi']} ; fixed-letter counterexample total={q['total_fixedC']} (larger)")
     print('OK: [G] SPREAD2/odd-near-square/4-run/9-mer-collision/3-deck-collisions/NZ sanity')

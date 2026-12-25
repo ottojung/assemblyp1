@@ -359,12 +359,23 @@ def sec_D(cst):
 
     def ratio_sup(terms):
         # sup over u >= 3, L >= 400 of sum_i g_i c_i (u + b + s_i + 3) / (u + ln L)
+        # Exhaustive for L=400..65536 (covers all b-breakpoints, including 2^{b-1}+1)
+        # plus 2^k+1 for larger k and an analytic tail. (R-SNC-3: the old step-7 grid
+        # missed the true maximum at small 2^{b-1}+1.)
         best = 0.0
-        for L in list(range(400, 70000, 7)) + [2 ** k + 1 for k in range(17, 64)]:
+        for L in range(400, 65537):
             b = (L - 1).bit_length()
             for u in (3, 4, 6, 10, 30, 100):
                 val = sum(g * c * (u + b + s + 3) for g, c, s in terms) / (u + math.log(L))
-                best = max(best, val)
+                if val > best:
+                    best = val
+        for k in range(17, 64):
+            L = 2 ** k + 1
+            b = (L - 1).bit_length()
+            for u in (3, 4, 6, 10, 30, 100):
+                val = sum(g * c * (u + b + s + 3) for g, c, s in terms) / (u + math.log(L))
+                if val > best:
+                    best = val
         # analytic tail: b <= log2 L + 1 <= (100/69) ln L + 1, so the ratio is at most
         # sum g c * max(1, (u + (100/69) lnL + s + 4)/(u + lnL)) <= sum g c (100/69 + (s+4)/(3+ln 2^63))
         tail = sum(g * c * (100 / 69 + (s + 4) / (3 + 63 * math.log(2))) for g, c, s in terms)
