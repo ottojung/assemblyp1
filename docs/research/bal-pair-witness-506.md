@@ -114,8 +114,8 @@ For a cross pair `q` we have `f_q = 1`, so the required precision is
 
 The per-read statistic `Z_q` has variance at most `3 rho^2/m + f_q^2/(h m)`
 (Lemma PM(2),(5)), with `m = L - 1 = 999` for these `p = 1` classes. The
-Bernstein read count of Proposition BAL-PM(3) is therefore
-
+Bernstein read count from Lemma PM(5) (same form as Proposition
+BAL-PM(3) of [bal-meter-506.md](bal-meter-506.md)) is therefore
 ```
 Bpair(q) = ceil( (54 rho^2 h^4/(m f_q^2)
                   + 18 h^3/m
