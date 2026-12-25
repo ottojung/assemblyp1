@@ -10,6 +10,8 @@ This audit does **not** claim milestone 2 completion. It preserves the
 source/proved/numerical/finite distinction and does not extend the note's
 claims beyond the stated length cap.
 
+**Post-repair status (2026-12-25, R-SNCF-1):** R-SNC-1..R-SNC-8 were applied in commit `64fa1548` on `origin/research/506-s51-spreadfix-20261225`. An independent post-repair audit is recorded in `docs/research/spread-near-constant-proposer-506-fix-audit.md`; see that file for the post-repair merge verdict.
+
 ## Per-item verdicts
 
 1. **Classes/scope / unaudited imports — PASS with repair (R-SNC-1, R-SNC-8).**
@@ -118,4 +120,6 @@ claims beyond the stated length cap.
 
 ## Overall
 
-Overall for merge into optimal-noisy: **PASS with repairs (R-SNC-1..R-SNC-8; no theorem-breaking flaw found in Theorems SNC/COP, Lemma RC/BIS/NZ/MULT, or QS's chi-quadratic identity; QS universality wording and ratio ceilings need repair; map-v2-dependent claims remain unaudited/in-worktree-unavailable).**
+Original audit verdict (pre-repair): **PASS with repairs (R-SNC-1..R-SNC-8; no theorem-breaking flaw found in Theorems SNC/COP, Lemma RC/BIS/NZ/MULT, or QS's chi-quadratic identity; QS universality wording and ratio ceilings need repair; map-v2-dependent claims remain unaudited/in-worktree-unavailable).**
+
+Post-repair status (R-SNCF-1, 2026-12-25): repairs R-SNC-1..R-SNC-8 applied in `64fa1548`; see `docs/research/spread-near-constant-proposer-506-fix-audit.md` for the independent post-repair audit verdict.
