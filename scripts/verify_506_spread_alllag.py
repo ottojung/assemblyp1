@@ -63,7 +63,7 @@ def check_gt_tradeoff(mutated: bool) -> None:
     # check g=1 gives ratio = L which is > 1, but g=1 is the original AC; record as not-a-new-route
     for L in [400, 1000]:
         assert 1 * L > 1  # g=1 still has L factor but is the original AC
-    # g = L gives O(L^3) work
+    # g = L gives O(L^4) total work (O(L^3) reads)
     for L in [400, 1000]:
         g = L
         ratio = g * L
@@ -125,7 +125,7 @@ def check_qs(mutated: bool) -> None:
 
 
 def check_group_admissibility(mutated: bool) -> None:
-    # only g=1 admissible; g>=2 fails; g=L gives O(L^3)
+    # only g=1 admissible; g>=2 fails; g=L gives O(L^4) total work
     for L in [400, 1000]:
         for g in [2, 3, 5]:
             ratio = g * L

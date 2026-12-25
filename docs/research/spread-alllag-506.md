@@ -1,6 +1,6 @@
 # All-lag correlation for spread near-periodic `h = L` words: a group-testing partial step and its obstruction (#506, exactly `epsilon = 1/20`)
 
-Status: research note; not audited; not Lean-checked. 2026-12-25, written against `origin/optimal-noisy` at `fe033c59` (worktree). Builds on [spread-near-constant-proposer-506.md](spread-near-constant-proposer-506.md) (SNC, repaired, unaudited/unmerged) and [spread-obstruction-506.md](spread-obstruction-506.md) (SPDO, audited PASS with repairs). Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No leaf label changed; milestone 2 not claimed. Labels: [proved] means proved here or composed here from cited results at their stated scope; [numerical] means computed by a finite check; [judgement] means an open algorithmic interpretation, not a lower bound.
+Status: research note; audited by this packet with repairs R-SAL-1..R-SAL-3 (see spread-alllag-506-review.md); not Lean-checked. 2026-12-25, written against `origin/optimal-noisy` at `fe033c59`. Builds on [spread-near-constant-proposer-506.md](spread-near-constant-proposer-506.md) (SNC, repaired and audited R-SNC-1..8, merged into `optimal-noisy`) and [spread-obstruction-506.md](spread-obstruction-506.md) (SPDO, audited PASS with repairs). Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No leaf label changed; milestone 2 not claimed. Labels: [proved] means proved here or composed here from cited results at their stated scope; [numerical] means computed by a finite check; [judgement] means an open algorithmic interpretation, not a lower bound.
 
 ## Plain words
 
@@ -38,7 +38,7 @@ Proof: Each `N_Y(d)` has variance `O(L)` (Lemma VB, pair statistic, `|U-U| = 3`,
 2. Work. Per read the work is `O(L^2 / g)`. Total work `Theta(m_g * L^2 / g) = Theta(g L^3 (u + ln L))`.
 3. Tradeoff. The target is `O(n L) = O(L^2 (u + ln L))` with `n = Theta(N*)`. Group testing achieves this only if `g L^3 (u+ln L) <= L^2 (u+ln L)`, i.e. `g <= 1` (up to constants). For `g = 1` the method is exactly the full per-lag autocorrelation (`AC`), not a new route. For `g >= 2` the work exceeds the budget by a factor `g L`.
 
-Proof: Items 1-2 as above; item 3 substitutes and compares. QED.
+Proof: Items 1-2 as above; item 3 substitutes and compares. The 'mean 1 vs 0' comparison is the most favourable case (smallest possible mean gap of 1 and no larger variance); actual UD sets carry additional positive lag counts, which can only increase the required reads. QED.
 
 **Corollary GT-C.** [proved] For every `g >= 2` and every `L >= 400`, group testing uses either more than the allowed `O(nL)` work or more than the `Theta(N*)` reads. It is not a placement-free `O(nL)`-for-every-`L` proposer. The only admissible group size is `g = 1`.
 
@@ -79,7 +79,7 @@ Checked claims:
 - NF: density lower bound `q_f >= 1/20` and sparse enumeration `Theta(L^2)`.
 - PEAK: `f(f-1) <= (L/8)^2` for `f <= L/8`.
 - QS: total SNR `19668992/(29241 L)` numeric sanity at `L = 400` and `L = 262147`.
-- Group-size admissibility: `g = 1` only; `g = L` gives `O(L^3)` work.
+- Group-size admissibility: `g = 1` only; `g = L` gives `O(L^4)` total work (`O(L^3)` reads).
 
 ## Ledger
 
@@ -92,7 +92,7 @@ Result.
 - Proposition QS [proved, imported]: total SNR `672.65/L` over all lags for chi-quadratic statistics. [proved]
 - Corollary GT-C [proved]: group testing does not close the uniform gap. [proved]
 
-Epistemic class. Proved arithmetic here; density and QS imported from SPDO/SNC at their stated (audited-for-SPDO, repaired-but-unaudited-for-SNC) scopes. No new Lean. No milestone 2 claim.
+Epistemic class. Proved arithmetic here; density imported from SPDO (audited) and QS/variability imported from SNC (repaired and audited, R-SNC-1..8). No new Lean. No milestone 2 claim.
 
 Evidence. This note; `scripts/verify_506_spread_alllag.py`; [spread-near-constant-proposer-506.md](spread-near-constant-proposer-506.md); [spread-obstruction-506.md](spread-obstruction-506.md).
 
