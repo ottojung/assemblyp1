@@ -52,21 +52,21 @@ Remaining judgement inside row 46: none for `c_FM`, failure, or time. The exact 
 
 ## Remaining judgement (rows 19-24, 29, per map v2)
 
-The packet also asked to record any remaining judgement for session-44/45/46 rows. Rows 44-46 have no remaining "absolute/judgement" constant: their read constants are explicit (`6 x 10^10`, `1.25 x 10^12`). The following map rows remain judgement/absolute (not made explicit here):
+The packet also asked to record any remaining judgement for session-44/45/46 rows. Rows 44-46 have no remaining "absolute/judgement" constant: their read constants are explicit (`6 x 10^10`, `1.25 x 10^12`). Rows 19-24 remain judgement/absolute in the map (not made explicit here). Row 29 was the R-V2-5 judgement case but now has an explicit `C_Q` in the merged row29cq note; the map v2 table has not yet been updated to show that value.
 
 | Row | Branch | Map constant status | Source note |
 |---:|---|---|---|
 | 19-23 | `BALC_Q`, `Q=2..6` | "absolute" (no numeric value in map) | [bounded-ambiguity-length-certificate-506.md](bounded-ambiguity-length-certificate-506.md) §1 (session-45 audit) |
 | 24 | `GEM` gap-elimination markers | "absolute (`n >= C L^3 t`)" (C,t not named as a single explicit absolute in map) | [gap-elimination-markers-506.md](gap-elimination-markers-506.md) §1 (session-46 review) |
-| 29 | monotone lap | "absolute" (no numeric value in map); row 29/C_Q constant note exists separately | [monotone-lap-certificate-506.md](monotone-lap-certificate-506.md) §1 (E11, audited); see [monotone-lap-cq-506.md](monotone-lap-cq-506.md) |
+| 29 | monotone lap | map table still shows "absolute" (no numeric value in map); explicit `C_Q(Q)=160000*(8*Q^2*16^Q+2)` given separately (R-V2-5 resolved) | [monotone-lap-certificate-506.md](monotone-lap-certificate-506.md) §1 (E11, audited); [monotone-lap-cq-506.md](monotone-lap-cq-506.md) |
 
-These rows are outside this packet's extraction target except for this judgement record; no new bound is claimed.
+These rows are outside this packet's extraction target except for this record; no new bound is claimed.
 
 ## Evidence / epistemic class
 
 - [proved arithmetic]: ratios, failure-probability identities, meter contribution formula, `R(45)`, `R(46)`, `C_LO` values, and the simple inequalities above (checked by [verify_506_const_rows_44_46.py](verify_506_const_rows_44_46.py)).
 - [numerical/imported]: exact maxima/majorants/tails are as reported by the cited source notes and their verifiers; this note does not rerun those source verifiers, it records and sanity-checks the stated arithmetic.
-- [judgement]: none for rows 44-46 constants; rows 19-24,29 remain judgement/absolute as listed.
+- [judgement]: none for rows 44-46 constants; rows 19-24 remain judgement/absolute as listed; row 29 has an explicit `C_Q` note but the map table is not yet updated (R-C46-1).
 
 ## Verification
 
