@@ -188,15 +188,17 @@ def block_A() -> tuple[str, bool, str]:
     # Concrete word check: missed variant column => the near-copy anchor matches the pattern.
     word_cases = 0
     for r in (1, 2):
-        for beta, h, trials in [(4, 60, 4), (5, 70, 3)]:
-            lam = h - 20
+        for beta, lam, trials in [(3, 18, 6), (4, 20, 4)]:
+            h = (r + 3) * (lam + 5)
             for _ in range(trials):
-                S = list(rng.choice("AC") for _ in range(h))
-                F = [rng.choice("AC") for _ in range(lam)]
+                Fstr = "".join(rng.choice("ACD") for _ in range(lam))
+                S = list(rng.choice("ACD") for _ in range(h))
+                # place F at position 0
                 for i in range(lam):
-                    S[i] = F[i]
+                    S[i] = Fstr[i]
+                # choose r+1 variant columns with gaps >= beta
                 cols = []
-                pos = rng.randrange(0, 5)
+                pos = rng.randrange(0, 2)
                 okcols = True
                 for _i in range(r + 1):
                     if pos >= lam:
@@ -204,12 +206,13 @@ def block_A() -> tuple[str, bool, str]:
                         break
                     cols.append(pos)
                     pos += beta + rng.randrange(0, 2)
-                if not okcols:
+                if not okcols or cols[-1] >= lam:
                     continue
+                # place r+1 near-copies at separated anchors
                 anchors = []
-                base = lam + 2
+                base = lam + 3
                 for i in range(r + 1):
-                    a = base + i * (lam + 2)
+                    a = base + i * (lam + 3)
                     if a + lam > h:
                         okcols = False
                         break
@@ -218,16 +221,27 @@ def block_A() -> tuple[str, bool, str]:
                     continue
                 for i, a in enumerate(anchors):
                     for j in range(lam):
-                        S[a + j] = F[j]
-                    old = S[a + cols[i]]
-                    S[a + cols[i]] = "B" if old == "A" else "A"
+                        S[a + j] = Fstr[j]
+                    oldc = S[a + cols[i]]
+                    # change exactly at cols[i] to a different letter
+                    choices = [c for c in "ACD" if c != oldc]
+                    S[a + cols[i]] = choices[rng.randrange(len(choices))]
                 S2 = "".join(S)
                 T = ext(S2, lam + 2)
-                Fstr = "".join(F)
                 cF = sum(1 for y in range(len(S2)) if T[y:y + lam] == Fstr)
                 if cF != 1:
                     continue
                 Cc = Counts(S2, lam + 2)
+                # verify the near-copies differ from F only at the named column
+                diffs_ok = True
+                for i, a in enumerate(anchors):
+                    w = T[a:a + lam]
+                    diff = [j for j in range(lam) if w[j] != Fstr[j]]
+                    if diff != [cols[i]]:
+                        diffs_ok = False
+                        break
+                if not diffs_ok:
+                    continue
                 for blocks in iter_r_blocks(r, beta, lam):
                     if covers_all(cols, blocks):
                         return ("A", False, f"unexpected cover r={r}")
