@@ -118,7 +118,9 @@ research notes that the full section must cite. Scope lock:
 
 - Scope and milestone plan: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 - Family and open sets: [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md)
-  (audited; repairs R-V2-1..R-V2-10 applied on the repair branch).
+  (audited; repairs R-V2-1..R-V2-10 applied and merged into
+  `origin/optimal-noisy` (8222bdab); further repairs R-MV2R-1 and
+  R-MV2-1 also applied).
 - Tournament rule and fast contests:
   [length-ordered-tournament-506.md](length-ordered-tournament-506.md)
   (audited, repairs R-LO-1..R-LO-10).
@@ -153,7 +155,7 @@ research notes that the full section must cite. Scope lock:
 3. Once M2 is stated as one theorem, replace this outline by the full
    Section 8 text and update the epistemic ledger and `AssemblyP1/MainResults.lean`
    if new public endpoints are added.
-4. Build the paper and run `scripts/verify-proof-links.py` / `test-proof-links.py`
+4. Build the paper and run `paper/verify-proof-links.py` / `paper/test-proof-links.py`
    after the full text lands.
 
 ## Ledger
