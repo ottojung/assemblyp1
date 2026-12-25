@@ -23,14 +23,15 @@ Let `S` be a cyclic word of length `h >= L >= 2` over an alphabet, and let
 `G_S` be its order-`(L-1)` de Bruijn multigraph:
 
 - vertices: distinct `(L-1)`-windows `F_x = S[x, x+L-1)`;
-- edges: for each position `x`, an edge `e_x` from `F_x` to `F_{x+1}` labelled
-  by the `L`-window `W_x = S[x, x+L)`, with multiplicity `m_e = c(W_x)` (the
-  cyclic count of that `L`-mer).
+- edges: one edge for each distinct `L`-window `W` of `S`, from `W[0,L-1)` to
+  `W[1,L)`, with multiplicity `m_W = c(W)` (the cyclic count of that
+  `L`-mer).  Positions `x` with the same `L`-window collapse to this single
+  edge; the cyclic word `S` traverses every such edge at least once.
 
 Because `S` is cyclic, `G_S` is balanced: for every vertex `v`,
 `indeg(v) = outdeg(v) = c(v)` (the count of the corresponding `(L-1)`-window).
 The support of `G_S` is strongly connected, since `S` itself is a closed walk
-using every edge with its multiplicity.
+that uses every distinct `L`-window (hence every edge of `G_S`) at least once.
 
 **Lemma UNIT-Euler (quotient existence).** If an integer `g >= 2` divides every
 edge multiplicity `m_e` of `G_S`, then the divided multigraph `G'` with the
@@ -67,7 +68,8 @@ own-length `L`-spectrum fibre, contradicting `C_506(L)` membership.
 2. **Euler circuit existence.** A finite directed multigraph whose support is
    strongly connected on its non-isolated vertices and which is balanced at
    every vertex has an Euler circuit (Euler's theorem). Here `G'` has
-   `M = sum_e m'_e = (sum_e m_e)/g = h/g` edges, so the circuit has length `M`.
+   `M = sum_e m'_e = (sum_e m_e)/g = h/g` edges, so the circuit has length `M`;
+   the division is integral because `h = sum_e m_e` is a sum of multiples of `g`.
 
 3. **Spelling.** The circuit satisfies `head(e_i) = tail(e_{i+1})` cyclically,
    i.e. `e_i[1, L-1) = e_{i+1}[0, L-2)`. Define `S'[i] = e_i[0]`. By
