@@ -1,9 +1,8 @@
 # Lean: length-ordered tournament error bound (#506, milestone 3 support)
 
-Status: Lean source written (not kernel-checked in this environment: `lake exe cache get`
-hung with no output/progress, so Mathlib cache was unavailable and no Lean build was run).
-This is a small formalization target for the combinatorial/probabilistic shell used by the
-length-ordered tournament; it does not claim milestone 2 or milestone 3
+Status: kernel-checked Lean shell (module build passed; no `sorry`/`admit` and no nonstandard
+project axiom). This is a small formalization target for the combinatorial/probabilistic shell
+used by the length-ordered tournament; it does not claim milestone 2 or milestone 3
 completion and it does not settle any open genome claim.
 
 Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
@@ -45,7 +44,7 @@ theorem good_imp_truth (F : Finset α) (len : α → Nat)
     (hmin : ∀ g', LengthOrderedRule.unbeaten F len (beats ω) g' → len g ≤ len g') :
     equiv g S
 
-theorem error_le_sum (F : Finset α) (len : α → Nat) (beats : Ω → α → α → Prop)
+theorem error_le_sum [Fintype Ω] (F : Finset α) (len : α → Nat) (beats : Ω → α → α → Prop)
     [∀ ω g g', Decidable (beats ω g g')] (equiv : α → α → Prop) (S : α)
     (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) :
     (∑ ω ∈ (Finset.univ : Finset Ω).filter
@@ -79,30 +78,52 @@ theorem error_le_sum (F : Finset α) (len : α → Nat) (beats : Ω → α → �
   [tournament-composition-506.md](tournament-composition-506.md); the Lean
   statement keeps those estimates abstract as per-pair masses.
 
-## Axiom check
+## Repair (2026-12-25)
 
-Not executed in this environment (no Lean build). The source includes
-`#print axioms` for both theorems; a successful build should show only standard
-Lean/Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) and no
-`sorryAx`/no project axiom.
+The earlier source (origin/research/506-s51-leantc-20261224, 2b8ea91a) did not
+compile: it was missing the real-number import for `ℝ` and the `sum_union_inter`
+application in `error_le_sum` was malformed (see the FAIL review
+`docs/research/lean-506-lo-error-bound-506-review.md` on branch
+`research/506-s51-leantcchk-20261224`). This repair adds `Mathlib.Basic.Real.Basic`
+(the non-deprecated real import for this toolchain; `Mathlib.Data.Real.Basic` is
+a deprecated shim here), fixes the `Finset.sum_union_inter` decomposition in
+`sum_union_le`, and moves the unused section typeclass assumptions off the
+section so the theorem hypotheses are explicit where needed.
+
+## Build / axiom check
+
+`LEAN_NUM_THREADS=2 lake build AssemblyP1.LengthOrderedErrorBound` succeeds in
+this worktree (Lean v4.34.0, Mathlib cache present; `lake exe cache get`
+reported already decompressed). The `#print axioms` output is:
+
+```
+'AssemblyP1.LengthOrderedErrorBound.good_imp_truth' depends on axioms: [propext, choice, Quot.sound]
+'AssemblyP1.LengthOrderedErrorBound.error_le_sum' depends on axioms: [propext, choice, Quot.sound]
+```
+
+No `sorryAx` and no nonstandard project axiom.
 
 ## Ledger
 
-- Question: formalize the length-ordered tournament error bound (Lemma 1 shell +
-  Theorem LO-P union bound) in Lean for the #506 milestone-3 support.
-- Result: added `AssemblyP1/LengthOrderedErrorBound.lean` with
-  `badSound`/`badComplete`, `good_imp_truth`, and `error_le_sum`; registered it
-  in `AssemblyP1.lean`.
-- Epistemic class: Lean proof source written (not kernel-checked in this environment; build blocked by cache download hang). The connection to the full
-  noisy-read LO-P theorem remains a note-level citation, not a Lean proof.
+- Question: repair and kernel-check the length-ordered tournament error-bound
+  shell (Lemma 1 shell + Theorem LO-P union bound) in Lean for #506 milestone-3
+  support.
+- Result: fixed import/proof issues in
+  `AssemblyP1/LengthOrderedErrorBound.lean`; `good_imp_truth` and `error_le_sum`
+  compile and have only standard Lean axioms.
+- Epistemic class: kernel-checked Lean theorem shell (module build). The
+  connection to the full noisy-read LO-P theorem remains a note-level citation,
+  not a Lean proof.
 - Assumptions: finite sample space, nonnegative weights, finite candidate set,
   decidable samplewise beat relation; the per-pair statistical bounds are left
   abstract as filter masses.
-- Evidence: source in `AssemblyP1/LengthOrderedErrorBound.lean` and note;
-  `python3 scripts/check-research-docs.py` passes. Lean build not executed here
-  because `lake exe cache get` hung with no output/progress (network to GitHub
-  reachable), and building Mathlib from source was not attempted per instructions.
-- Failed approaches: none (small direct formalization).
+- Evidence: `LEAN_NUM_THREADS=2 lake build AssemblyP1.LengthOrderedErrorBound`
+  succeeds; `#print axioms` shows `[propext, choice, Quot.sound]` for both
+  theorems (no `sorryAx`); `python3 scripts/check-research-docs.py` passes.
+- Failed approaches: `Mathlib.Data.Real.Basic` is a deprecated shim in this
+  Mathlib version; replaced with `Mathlib.Basic.Real.Basic`. The original
+  `Finset.sum_union_inter (f := p) s t` application was malformed for this
+  Mathlib signature.
 - Recommended next packet: instantiate `beats`/`p` with the noisy-read pairwise
   likelihood events and connect `error_le_sum` to the concrete LO-P constants.
-- Branch/commit: `research/506-s51-leantc-20261224`, commit `93ed6079` (+ follow-up correction).
+- Branch/commit: `research/506-s51-leantcfix-20261225`, commit recorded by git.

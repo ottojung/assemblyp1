@@ -2,6 +2,7 @@ import AssemblyP1.LengthOrderedRule
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Basic
+import Mathlib.Basic.Real.Basic
 
 /-!
 Error bound for the length-ordered tournament rule (#506).
@@ -16,7 +17,7 @@ open Classical
 
 namespace AssemblyP1.LengthOrderedErrorBound
 
-variable {α Ω : Type*} [Fintype Ω] [DecidableEq α]
+variable {α Ω : Type*}
 
 /-- A sample is sound-bad when some longer-or-equal candidate beats the truth. -/
 def badSound (F : Finset α) (len : α → Nat) (beats : Ω → α → α → Prop) (S : α)
@@ -49,7 +50,8 @@ theorem good_imp_truth (F : Finset α) (len : α → Nat)
 private lemma sum_union_le {β : Type*} [DecidableEq β] (s t : Finset β) (p : β → ℝ)
     (hp : ∀ ω, 0 ≤ p ω) :
     (∑ ω ∈ s ∪ t, p ω) ≤ (∑ ω ∈ s, p ω) + (∑ ω ∈ t, p ω) := by
-  have h := Finset.sum_union_inter (f := p) s t
+  have h : (∑ ω ∈ s ∪ t, p ω) + ∑ ω ∈ s ∩ t, p ω = (∑ ω ∈ s, p ω) + ∑ ω ∈ t, p ω :=
+    Finset.sum_union_inter
   have hnn : 0 ≤ ∑ ω ∈ s ∩ t, p ω := by
     refine Finset.sum_nonneg ?_
     intro ω _
@@ -76,7 +78,7 @@ private lemma sum_biUnion_le {ι β : Type*} [DecidableEq β] (s : Finset ι)
 
 /-- The bad-sample mass is bounded by the sum of per-pair soundness and
 completeness masses. -/
-theorem error_le_sum (F : Finset α) (len : α → Nat) (beats : Ω → α → α → Prop)
+theorem error_le_sum [Fintype Ω] (F : Finset α) (len : α → Nat) (beats : Ω → α → α → Prop)
     [∀ ω g g', Decidable (beats ω g g')] (equiv : α → α → Prop) (S : α)
     (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) :
     (∑ ω ∈ (Finset.univ : Finset Ω).filter
