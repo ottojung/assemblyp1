@@ -18,27 +18,24 @@ def cyclic_autocorr(z):
 
 
 def check_nf_bounds(mutated: bool) -> None:
-    # q_f = 1/20 + 19*f/(20*L),  f <= L/8
+    # q_f = 1/20 + 14*f/(15*L),  f <= L/8
     for L in [400, 401, 1000, 262147, 10**6]:
         for f in [0, 1, 2, 3, L // 8, L // 16, L // 100]:
             if f < 0 or f > L // 8:
                 continue
-            q = 1 / 20 + 19 * f / (20 * L)
+            q = 1 / 20 + 14 * f / (15 * L)
             lower = 1 / 20
-            upper = 27 / 160  # 0.16875
+            upper = 1 / 6  # 0.166...
             if mutated:
                 lower = 1 / 10  # wrong
             assert q >= lower - 1e-15, (L, f, q, lower)
             assert q <= upper + 1e-15, (L, f, q, upper)
             EZ = L * q
             assert EZ >= L / 20 - 1e-9
-            # Var = sum p_j(1-p_j) <= L/4
-            # worst case per position is 1/4, but actual is q_f*(1-q_f) averaged? compute exactly:
-            # f positions have p=19/20, L-f have p=1/20
-            var = f * (19 / 20) * (1 / 20) + (L - f) * (1 / 20) * (19 / 20)
-            assert abs(var - (f * 19 / 400 + (L - f) * 19 / 400)) < 1e-9
-            assert abs(var - L * 19 / 400) < 1e-9
-            assert var <= L / 4 + 1e-9
+            # Var = sum p_j(1-p_j): f positions have p=59/60, L-f have p=1/20
+            var = f * (59 / 60) * (1 / 60) + (L - f) * (1 / 20) * (19 / 20)
+            assert abs(var - (19 * L / 400 - 7 * f / 225)) < 1e-9, (L, f, var)
+            assert var <= 19 * L / 400 + 1e-9
             assert var >= 0
     # Chernoff arithmetic: delta=1/2, mu >= L/20
     delta = 1 / 2

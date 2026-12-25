@@ -28,17 +28,17 @@ The target class in this note is the spread near-periodic `h=L` family: `H_N(L)`
 
 ## 2. Noise-floor obstruction to sparsity
 
-Let $Z(Y)=sum_{j in Z_L} z_j$ be the number of marked positions in one read. For $S in H_N(L)$ with $f=|P|$ defects over background $a$, $p_j := Pr(z_j=1) = 1/20 + (19/20)[S_{R+j}!=a]$ given $R$, and unconditionally $E[Z] = L q_f$ where
+Let $Z(Y)=sum_{j in Z_L} z_j$ be the number of marked positions in one read. For $S in H_N(L)$ with $f=|P|$ defects over background $a$, $p_j := Pr(z_j=1) = 1/20 + (14/15)[S_{R+j}!=a]$ given $R$ (that is, $1/20$ on background and $59/60$ on a defect), and unconditionally $E[Z] = L q_f$ where
 
-$$q_f = 1/20 + 19 f/(20L), \qquad 1/20 <= q_f <= 27/160 = 0.16875 \quad (f <= L/8).$$
+$$q_f = 1/20 + 14 f/(15L), \qquad 1/20 <= q_f <= 1/6 \quad (f <= L/8).$$
 
 **Lemma NF (noise floor).** [proved] For every $S in H_N(L)$, every $L>=400$, and every rotation $R$:
 
-* (a) $E[Z|R]=L q_f >= L/20$ and $Var(Z|R)=L q_f(1-q_f) <= L/4$.
+* (a) $E[Z|R]=L q_f >= L/20$ and $Var(Z|R)= (L-f)\cdot 19/400 + f\cdot 59/3600 \le 19L/400$.
 * (b) $Pr(Z <= L/40 | R) <= exp(-L/320)$.
 * (c) For the sparse pair-enumeration autocorrelation (enumerate all marked pairs and increment their lag), the per-read work is `W_sparse(Y)=Z(Y)(Z(Y)-1)/2` and `E[W_sparse | R] >= E[Z | R] * (E[Z | R] - 1) / 2 >= (L/20) * (L/20 - 1) / 2`.
 
-*Proof.* (a) Sum of independent Bernoulli variables with means $p_j in {1/20,19/20}$ and average $q_f$. (b) Chernoff lower tail: $Pr(Z <= (1-delta)E[Z]) <= exp(-delta^2 E[Z]/2)$ with $delta=1/2$, $E[Z]>=L/20$. (c) $W_sparse=binom(Z,2)$ is convex; Jensen gives $E[binom(Z,2)] >= binom(E Z,2)$, and $E Z>=L/20$. The formula for pair enumeration is exact because every pair of marked positions contributes one lag. ∎
+*Proof.* (a) Sum of independent Bernoulli variables with means $p_j in {1/20,59/60}$ and average $q_f$. (b) Chernoff lower tail: $Pr(Z <= (1-delta)E[Z]) <= exp(-delta^2 E[Z]/2)$ with $delta=1/2$, $E[Z]>=L/20$. (c) $W_sparse=binom(Z,2)$ is convex; Jensen gives $E[binom(Z,2)] >= binom(E Z,2)$, and $E Z>=L/20$. The formula for pair enumeration is exact because every pair of marked positions contributes one lag. ∎
 
 **Corollary NF2 (sparsity does not help under the noise model).** [proved] For every $S in H_N(L)$, every fixed defect count $0 <= f <= L/8$, and every read, the observed mark density is at least $1/20$ in expectation; therefore no autocorrelation algorithm whose cost is proportional to the square of the number of marked positions is $o(L^2)$ in expectation on any $H_N$ input. In particular the direct sparse method is $\Theta(L^2)$ in expectation (constant-factor better than dense $L^2$ only by at most $(20)^2$), not $O(L)$.
 
