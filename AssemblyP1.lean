@@ -118,6 +118,7 @@ import AssemblyP1.Issue94OrbitGeneral
 import AssemblyP1.Issue94Step4Prop
 import AssemblyP1.Issue94Step5Heads
 import AssemblyP1.Issue94HeadCollision
+import AssemblyP1.LikelihoodRatioMarkov
 import AssemblyP1.LengthOrderedRule
 import AssemblyP1.LengthOrderedErrorBound
 import AssemblyP1.Issue94Step5NoChord
@@ -2600,3 +2601,5 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardSampleSize.e43_global_runsW_all_general
 #print axioms AssemblyP1.Noisy5BLGuardCapstone.e43_guardSampleSize_general
 
+#print axioms AssemblyP1.LikelihoodRatioMarkov.lr_markov
+#print axioms AssemblyP1.LikelihoodRatioMarkov.lr_markov_pi
