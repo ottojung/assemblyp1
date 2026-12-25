@@ -77,8 +77,8 @@ Thus C>=122880 is sufficient for this guard.  (The note's own looser chain
 ### 3.4  Fine-stage group/size guards
 
 The note sets `g := t+4` and `m := floor(n2/g)`.  Since t>=3, `g <= 7t/3`.
-Also `n2 = ceil(n/2) >= n/2`, and `n >= 24*C` implies `n >= 4g = 4(t+4)`, hence
-`n2 >= 2g` and
+Also `n2 = ceil(n/2) >= n/2`.  From (1), `n >= C*h^4*t/L >= 8*C*t`; since
+`C>=2` and `t>=3`, this gives `8*C*t >= 4t+16 = 4g`, hence `n2 >= 2g` and
 
     m = floor(n2/g) >= n2/(2g) >= n/(4g) >= 3n/(28t).
 
