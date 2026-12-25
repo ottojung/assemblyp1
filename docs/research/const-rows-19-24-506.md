@@ -66,7 +66,7 @@ The source states an absolute constant `C` exists with `n >= C L^3 t` sufficient
 
 Conservative explicit sufficient constant from the stated formulas (for all `L>=2`, `t>=3`):
 
-- selection: `32768 * L^2 * sum_{j=0}^{J-1} (t+j+8) <= 480,598 * L^3 * t` (worst `t=3` since `(t+j+8)/t` decreases in `t`; worst checked `L=2`, `J=8`; verifier checks `L<=199999`, and for larger `L` the ratio `32768*J*(1+J/3)/L` decays as `log^2(L)/L`);
+- selection: `32768 * L^2 * sum_{j=0}^{J-1} (t+j+8) <= 480,598 * L^3 * t` (worst `t=3` since `(t+j+8)/t` decreases in `t`; over checked `L=2..199999` the maximum ratio is `< 356{,}808` at `L=3`, `J=7`; verifier checks `L<=199999`, and for larger `L` the ratio `16384*J*(J+21)/(3*L)` decays as `log^2(L)/L`) [R-C1924-1: corrected wrong worst-case location/formula in prose; the numeric bound remains safe];
 - certification: `(t+4) * 96,010,240 * L^3 <= 224,023,894 * L^3 * t` (max at `t=3`);
 - reconstruction: `131,072 * L^2 * (t+ceil(log2(8L))+8) <= 3,932,160 * L^3 * t` (worst `t=3`; worst checked `L=2`; verifier checks `L<=199999`, and for larger `L` the analogous ratio decays as `log^2(L)/L`).
 
