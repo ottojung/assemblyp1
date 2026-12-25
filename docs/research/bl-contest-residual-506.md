@@ -26,29 +26,30 @@ This settles the whole `B = L` contest residual below `L_cp(C,k)`: below that si
 
 ### 2.2 SEP* cheap vote for `tau_*(L)`-separated truths (imported)
 
-[imported: tournament-bl-logsep-506.md, Lemma S, Corollary, Theorem SEP*-TOUR] If `S` is `tau_*(L)`-separated, then for every length-`L` non-rotation `g` the pair `(S, g)` is SEP* (Lemma S contrapositive: `beta(g,S) > 0.40` would force a non-zero shift of `S` with `D_S(s) < tau_*(L)`). Therefore `SEPTOUR*_L` (the tournament with SEP replaced by SEP*) resolves every `tau_*(L)`-separated truth at `n >= C N*`: no exact contest is run, and the vote phase costs `O(k^2 m_1 L^2) = O(nL)` with probability at least `1 - delta` (Theorem SEP*-TOUR items 1-3). This is a cheap contest in the per-pair sense (majority of `m_1 = ceil(ln(4k/delta)/0.0162)` votes), and it applies at every `L`, including `L > L_cp(C,k)`.
+[imported: tournament-bl-logsep-506.md, Lemma S, Corollary, Theorem SEP*-TOUR] If `S` is `tau_*(L)`-separated, then for every length-`L` non-rotation `g` the pair `(S, g)` is SEP* (Lemma S contrapositive: `beta(g,S) > 0.40` would force a non-zero shift of `S` with `D_S(s) < tau_*(L)`). Therefore `SEPTOUR*_L` (the tournament with SEP replaced by SEP*) resolves every `tau_*(L)`-separated truth with probability at least `1 - delta` at `n >= C N*(L,L,delta)`: no exact contest is run, and the vote phase costs `O(k^2 m_1 L^2) = O(nL)` (Theorem SEP*-TOUR items 1-3). This is a cheap contest in the per-pair sense (majority of `m_1 = ceil(ln(4k/delta)/0.0162)` votes), and it applies at every `L`, including `L > L_cp(C,k)`.
 
 ## 3. The residual (precise obstruction)
 
 Write `U_BL(n, delta; k, C)` for the `B = L` contest residual: listed truths `S in C_506(L) \ U(a)`, `|S| = L`, that are not resolved at family size `k`, read count `n >= C N*(L,L,delta)`, and confidence `delta` by the sufficient conditions recorded in [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md) §4.
 
-**Proposition (B=L residual boundary).** [proved here by composition of imported audited statements] Fix `k <= 128` and an admissible family constant `C`. For every `S in P_L` and every `n, delta` in the LO-F regime:
+**Proposition (B=L residual boundary).** [proved here by composition of imported audited statements] Fix `k <= 128` and an admissible family constant `C`. For every `S in P_L` and every `n, delta` in the LO-F regime with `n >= C N*(L,L,delta)`:
 
 (a) `S notin U_BL(n,delta;k,C)` if `L <= L_cp(C,k)` (LO-CP cheap phase).
 
-(b) `S notin U_BL(n,delta;k,C)` if `S` is `tau_*(L)`-separated (SEP* cheap vote, at `n >= C N*`).
+(b) `S notin U_BL(n,delta;k,C)` if `S` is `tau_*(L)`-separated (SEP* cheap vote, at `n >= C N*(L,L,delta)`).
 
 (c) Consequently, a necessary condition for `S in U_BL(n,delta;k,C)` is the conjunction
 
 * `L > L_cp(C,k)`;
-* `S` is not `tau_*(L)`-separated: some `s != 0` has `D_S(s) < tau_*(L) = ceil((ln(2.5L) + ln(8.7L))/1.255)`; and
-* there exists a length-`L` rival `g in P_L`, not a rotation of `S`, such that the pair `(g,S)` is not SEP* (in particular `beta(g,S) > 0.40`; map v2 records the residual threshold as `beta > 0.405`).
+* `S` is not `tau_*(L)`-separated: some `s != 0` has `D_S(s) < tau_*(L) = ceil((ln(2.5L) + ln(8.7L))/1.255)`;
+* there exists a length-`L` rival `g in P_L`, not a rotation of `S`, such that the pair `(g,S)` is not SEP* (no SEP* certificate: `beta^ > 0.405`, hence `beta(g,S) > 0.40`); and
+* the LO-F table/promise guards do not already resolve it: `4^L (L + 1) > n` and no `B' > L` has `n >= C N*(B', L, delta)` [imported: list-completeness-map-v2-506.md, §4].
 
-(d) (**Log-close obstruction, imported from Lemma S.**) For every rival `g` witnessing (c), both of the following hold:
+(d) (**Log-close obstruction, imported from Lemma S.**) For every rival `g` witnessing the non-SEP* condition in (c) (so `beta(g,S) > 0.40`), both of the following hold:
 * `d(g, S) = min_rho mm(g, rot_rho S) < d_log(L) := ln(L/0.40)/1.255` (the two words agree except at fewer than `d_log(L)` positions, up to the best rotation); and
 * both `S` and `g` have a non-zero shift with self-distance `< tau_*(L)` (each is `O(ln L)`-near-periodic).
 
-*Proof.* (a) is §2.1. (b) is §2.2: under the SEP*-TOUR guarantee the truth is resolved with probability at least $1-delta$ and no exact contest is run; in particular the LO-F sufficient-condition menu resolves it (SEP* is a listed menu item in map v2 §4). (c) is the contrapositive of (a),(b) together with the definition of SEP* failure (`beta^ > 0.405` implies `beta > 0.40`, and conversely non-SEP* in the residual means no SEP* certificate; the obstruction is stated with the explicit `beta > 0.405$ threshold used by map v2 §4). (d) is Lemma S of [tournament-bl-logsep-506.md](tournament-bl-logsep-506.md) applied to a non-rotation pair with `beta(g,S) > 0.40$; the hypothesis is satisfied because `beta^ > 0.405` implies `beta > 0.40`.  QED.
+*Proof.* (a) is §2.1. (b) is §2.2: under the SEP*-TOUR guarantee the truth is resolved with probability at least $1-delta$ and no exact contest is run; in particular the LO-F sufficient-condition menu resolves it (SEP* is a listed menu item in map v2 §4). (c) is the contrapositive of (a),(b) together with the definition of SEP* failure (`beta^ > 0.405` implies `beta > 0.40`, and conversely non-SEP* in the residual means no SEP* certificate) and the two map-v2 §4 guards. (The map records the residual as `beta > 0.405`; the formally sufficient non-SEP* obstruction used here is `beta(g,S) > 0.40$.) (d) is Lemma S of [tournament-bl-logsep-506.md](tournament-bl-logsep-506.md) applied to a non-rotation pair with `beta(g,S) > 0.40$.  QED.
 
 ## 4. Quantified boundary
 
