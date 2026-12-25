@@ -119,6 +119,8 @@ import AssemblyP1.Issue94Step4Prop
 import AssemblyP1.Issue94Step5Heads
 import AssemblyP1.Issue94HeadCollision
 import AssemblyP1.LikelihoodRatioMarkov
+import AssemblyP1.LengthOrderedRule
+import AssemblyP1.LengthOrderedErrorBound
 import AssemblyP1.Issue94Step5NoChord
 import AssemblyP1.Issue94NoCollision
 import AssemblyP1.Issue94CaseSplit
@@ -526,6 +528,7 @@ import AssemblyP1.X10K14Channel
 import AssemblyP1.X10K14Sample
 import AssemblyP1.X10K16Inversion
 import AssemblyP1.X10K16Sample
+import AssemblyP1.SpectrumPower
 -- #217 finite-front integrations: same-length §6.2 tie uniqueness (#211); the
 -- general (non-spelled) §6.2 flow domain at o_min = 1 (#214) and the
 -- full-overlap disconnected flow optimum at o_min = L-1 (#214); the two
