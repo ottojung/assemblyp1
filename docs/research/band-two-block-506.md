@@ -1,10 +1,10 @@
 # Two-block certificates in the band `L < h < 2L`: end regime only, and an explicit end-pattern obstruction (#506, exactly `epsilon = 1/20`)
 
-Status: small exact note; not audited; not Lean-checked. 2026-12-25, written against `origin/optimal-noisy` at `70d9a1f94` (this branch is based on it). It uses the merged/audited two-block note [two-block-certificates-506.md](two-block-certificates-506.md) (Theorem X2, Lemma C2, Proposition REG, Proposition COST, the end-regime/band remarks and the SHADOW witness) and the scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No merged note is edited, no leaf label is changed, and milestone 2 is not claimed. Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Every claim is labelled [proved], [numerical] or [judgement]. Links are relative to `docs/research/`.
+Status: small exact note; independently audited (PASS with repair R-B2B-1, see [band-two-block-506-review.md](band-two-block-506-review.md)); not Lean-checked. 2026-12-25, written against `origin/optimal-noisy` at `70d9a1f94` (this branch is based on it). It uses the merged/audited two-block note [two-block-certificates-506.md](two-block-certificates-506.md) (Theorem X2, Lemma C2, Proposition REG, Proposition COST, the end-regime/band remarks and the SHADOW witness) and the scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No merged note is edited, no leaf label is changed, and milestone 2 is not claimed. Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Every claim is labelled [proved], [numerical] or [judgement]. Links are relative to `docs/research/`.
 
 ## Question
 
-In the band `L < h < 2L` (so `H_0(h) = 2L`), the two-block proposer `XREP-2` of [two-block-certificates-506.md](two-block-certificates-506.md) may use only the end regime: `D(H) = D_end = {lambda}` and the tested family is `{k`-mers of `F`} ∪ {end pattern of `F`}` (one two-block pattern per window). The full all-span family is not affordable there. This note records one precise band obstruction: an explicit band truth whose certified-by-`XREP-2` mechanism fails at end-regime level because a non-run window has no contiguous `k`-mer certificate and its end pattern is not a certificate.
+In the band `L < h < 2L` (so `H_0(h) = 2L`), the two-block proposer `XREP-2` of [two-block-certificates-506.md](two-block-certificates-506.md) is in the end regime at the truth scale: `D(H_0) = D_end = {lambda}` and the tested family is `{k`-mers of `F`} ∪ {end pattern of `F`}` (one two-block pattern per window). The full all-span family is not affordable at that scale (and remains unaffordable until `Full(H)` holds). This note records one precise band obstruction: an explicit band truth whose certified-by-`XREP-2` mechanism fails at end-regime level because a non-run window has no contiguous `k`-mer certificate and its end pattern is not a certificate.
 
 ## 0. Conventions
 
@@ -12,9 +12,9 @@ As in [two-block-certificates-506.md](two-block-certificates-506.md) §0 [import
 
 ## 1. Band means end regime
 
-**Lemma B1 (band forces the end regime).** [proved] Assume `L >= 400` and `L < h < 2L` (the band). Then `H_0(h) = 2L`, `Full(H_0(h))` is false, and `D_S = D_end = {lambda}`. Consequently the only two-block pattern available to `XREP-2` on a band truth is the end pattern.
+**Lemma B1 (band forces the end regime at the truth scale).** [proved] Assume `L >= 400` and `L < h < 2L` (the band). Then `H_0(h) = 2L`, `Full(H_0(h))` is false, and `D_S = D_end = {lambda}`. Consequently at scale `H_0(h)` the tested two-block family is only the end pattern `{(k(H_0), lambda)`-pattern at offset 0`}`; the same holds at every higher scale `H` with `Full(H)` false (an initial interval, by Proposition REG).
 
-*Proof.* Since `L < h <= 2L - 1`, the least scale `2^j L >= h` with `j >= 1` is `2L`, so `H_0(h)=2L`. By [two-block-certificates-506.md](two-block-certificates-506.md) §1 (Proposition REG / the band remark, imported, audited): `Full(2L)` means `rho^{k(2L)} * bitlen(2L^2) <= 64`, which fails at `L=400` because `rho^{29} * 19 = 88.5... > 64`, and for larger `L` both factors are nondecreasing in `L` (`k(2L)` is nondecreasing and `bitlen(2L^2)` is nondecreasing), so the inequality fails for every `L >= 400`. Therefore `D_S = D_end` by definition of `D_S` in §0 of the two-block note. The tested two-block family at scale `H_0(h)` is `{(k(H_0), lambda)`-pattern at offset 0`}`; the monotone lift of Lemma MONO2 uses the same span family `D(H)=D_end` along the scales, so no other span is ever introduced in the band. ∎
+*Proof.* Since `L < h <= 2L - 1`, the least scale `2^j L >= h` with `j >= 1` is `2L`, so `H_0(h)=2L`. By [two-block-certificates-506.md](two-block-certificates-506.md) §1 (Proposition REG / the band remark, imported, audited): `Full(2L)` means `rho^{k(2L)} * bitlen(2L^2) <= 64`, which fails at `L=400` because `rho^{29} * 19 = 88.5... > 64`, and for larger `L` both factors are nondecreasing in `L` (`k(2L)` is nondecreasing and `bitlen(2L^2)` is nondecreasing), so the inequality fails for every `L >= 400`. Therefore `D_S = D_end` by definition of `D_S` in §0 of the two-block note, and `D(H_0)=D_end`. For any scale `H >= H_0(h)` with `Full(H)` false, `D(H)=D_end` as well; by Proposition REG (`Full(2^j L)` implies `Full(2^{j+1} L)`) this is an initial interval of scales. The monotone lift of Lemma MONO2 preserves a span-`lambda` certificate across all scales (`lambda in D(H)` always), but at scales where `Full(H)` becomes true the algorithm tests the full family `D_full(k(H))`, so the end-regime obstruction applies only at scales with `Full(H)` false. ∎
 
 [proved, exact arithmetic in verifier [A]: the `Full(2L)` inequality fails for every `L` in `400..20000` and for sampled larger `L` up to `10^6`; the monotonicity argument is the one above.]
 
@@ -47,7 +47,7 @@ is a non-run `(L-1)`-window with the following properties:
 - that every SHADOW-type word lies in the band obstruction class beyond the exhibited witness;
 - any lower bound for the #506 milestone-2 family, any closure of the band, or milestone-2 completion.
 
-[judgement] The mechanism is the same as the SHADOW obstruction in [two-block-certificates-506.md](two-block-certificates-506.md) §7: a medium run in step shadows the end pattern. The only new point is that the band forces `D_end`, so the full-span repair used by `XREP-2` outside the band is unavailable here.
+[judgement] The mechanism is the same as the SHADOW obstruction in [two-block-certificates-506.md](two-block-certificates-506.md) §7: a medium run in step shadows the end pattern. The only new point is that the band forces `D_S=D_end` at the truth scale `H_0` (and at every scale before `Full(H)` becomes true), so the full-span repair used by `XREP-2` outside the band is unavailable at those scales.
 
 ## 4. Verifier
 
@@ -62,7 +62,7 @@ Blocks:
 
 **Question.** Give one precisely stated lemma/obstruction for two-block certificates in band `L < h < 2L`, where only end patterns are affordable.
 
-**Result.** Lemma B1 [proved]: in the band (`L>=400`, `L<h<2L`), `H_0(h)=2L`, `Full(2L)` fails, so `D_S=D_end` and only the end pattern is available. Witness B2/Corollary B3 [proved by explicit finite check]: the primitive band word `S=A^{1098} C A^{500} C` (`L=1000`, `h=1600`) has a non-run window `F=A^{998}C` with `c(F)=1`, no contiguous `k_S`-mer certificate (minimum count 2), and end-pattern count 2; therefore the end-regime two-block family does not certify `F`.
+**Result.** Lemma B1 [proved]: in the band (`L>=400`, `L<h<2L`), `H_0(h)=2L`, `Full(2L)` fails, so `D_S=D_end` and at scale `H_0` only the end pattern is available (likewise at every higher scale with `Full(H)` false). Witness B2/Corollary B3 [proved by explicit finite check]: the primitive band word `S=A^{1098} C A^{500} C` (`L=1000`, `h=1600`) has a non-run window `F=A^{998}C` with `c(F)=1`, no contiguous `k_S`-mer certificate (minimum count 2), and end-pattern count 2; therefore the end-regime two-block family does not certify `F`.
 
 **Epistemic class.** Lemma B1 is [proved] (imports the audited band/full-regime remark of two-block-certificates-506.md and adds the explicit monotonicity argument). Witness B2 and Corollary B3 are [proved] by explicit finite verification in the verifier (and the proof spells out the counted occurrences). No C_506/BEST-membership claim is made for B2 beyond primitivity and `h>L`; no row-membership claim is made.
 
