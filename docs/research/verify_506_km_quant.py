@@ -89,19 +89,15 @@ def check_P_direct(limit_h: int = 20000) -> list[str]:
     errors = []
     max_x0 = X0(limit_h)
     primes = primes_upto(max_x0)
-    # sanity: prime list reaches X0(limit_h)
-    if not primes or primes[-1] < max_x0 - 1000:
-        # need primes up to X0(limit_h)
-        pass
-    # but X0(20000) is ~3.1e7, sieve is ok as bytearray
+    # prefix sums of floor(log2(p)) = bit_length-1
+    pref = [0]
+    for p in primes:
+        pref.append(pref[-1] + (p.bit_length() - 1))
     worst_ratio = 0.0
     worst_h = 2
     for h in range(2, limit_h + 1):
         x0 = X0(h)
         # count primes <= x0
-        # primes list is up to max_x0
-        # binary-ish count
-        # use bisect manually
         lo, hi = 0, len(primes)
         while lo < hi:
             mid = (lo + hi) // 2
@@ -116,9 +112,9 @@ def check_P_direct(limit_h: int = 20000) -> list[str]:
         if ratio > worst_ratio:
             worst_ratio = ratio
             worst_h = h
-        # also verify stopping rule is satisfiable within X0
-        # compute sum floor(log2 p) up to x0
-    # report worst ratio in output via print side effect? no, keep pure
+        # verify stopping rule is satisfiable within X0(h)
+        if pref[pcount] < need(h):
+            errors.append(f"stopping rule fails within X0 at h={h}: sum={pref[pcount]} need={need(h)}")
     print(f"  [P] checked h<= {limit_h}: worst P(h)/h = {worst_ratio:.4f} at h={worst_h}")
     return errors
 

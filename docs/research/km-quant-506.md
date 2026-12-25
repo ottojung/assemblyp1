@@ -61,8 +61,8 @@ Write `A(h) := h*log2(h) + 2h` and `need(h) := 2h + h*ceil(log2(h)) + 1`.
 
 **Lemma Q1 (prime count).** [proved] For every `h >= 2`, the CRT stopping rule
 `sum_{p <= X} floor(log2 p) >= need(h)` is satisfied at some
-`X <= X0(h) := 8*A(h) + 64`, and the number of primes used is
-`P(h) := pi(X0(h)) <= 16*h`.
+`X <= X0(h) := 8*A(h) + 64`, and the number of primes up to `X0(h)` is
+`P(h) := pi(X0(h)) <= 16*h` (so the stopping rule uses at most `P(h)` primes).
 
 *Proof.* The stopping-rule bound `X0(h)` is as in tournament-bgl-506.md §2 /
 R-BG-1 (Rosser-Schoenfeld: `sum_{p<=x} floor(log2 p) >= theta(x)/ln 2 - pi(x)
@@ -76,10 +76,11 @@ Also `ln(X0(h)) >= ln(8*h*log2(h)) >= ln(h) + 3.46`, and
 `(1.4427*ln(h) + 2)/(ln(h) + 3.46) <= 1.4427`. Therefore
 `P(h) < 1.25506 * 8.67 * 1.4427 * h < 15.7*h <= 16*h`.
 
-For `2 <= h <= 15`, direct computation gives `P(h) <= 53 <= 16*h` (worst ratio
-at small `h`; the bound `16*h` is loose here but uniform). The verifier checks
-`P(h) <= 16*h` for `2 <= h <= 200000` directly and checks the asymptotic
-inequality on a rational grid. ∎
+For `2 <= h <= 15`, direct computation gives `P(h) = pi(X0(h)) <= 136`, hence
+`P(h) <= 16*h` (worst ratio at small `h` is `P(2)/2 = 14.5`; the bound `16*h`
+is loose but uniform). The verifier checks `P(h) <= 16*h` and the stopping-rule
+sum `sum_{p <= X0(h)} floor(log2 p) >= need(h)` for `2 <= h <= 20000` directly,
+and checks the asymptotic inequality on a rational grid. ∎
 
 **Lemma Q2 (per-prime work).** [proved] For a prime `p <= X0(h)` and a
 `V x V` de Bruijn Laplacian minor (`V <= h`), the determinant mod `p` by
