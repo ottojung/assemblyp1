@@ -105,23 +105,17 @@ def block_B(mutate=False):
         if count_pattern(cols) == 1:
             ok = False
     # non-end-anchored pairs (s+d != lam) cannot include offset 998 (the C),
-    # so all their letters are A and count != 1. Check a sample of such pairs.
-    import random
-    random.seed(506)
+    # so all their letters are A. Exhaustive check: every such valid pattern
+    # has count at least 3 (the first A-run has length 1098 > 997).
     bad = 0
-    for _ in range(2000):
-        s = random.randrange(0, lam - k + 1)
-        # choose d not equal to lam-s, valid
-        choices = [d for d in range(k + 1, lam - s + 1) if d != lam - s]
-        if not choices:
-            continue
-        d = random.choice(choices)
-        cols = list(range(s, s + b1)) + list(range(s + d - b2, s + d))
-        if max(cols) >= lam:
-            continue
-        # if offset 998 not in cols, then all A -> count should be >=2
-        if 998 not in cols:
-            if count_pattern(cols) < 2:
+    for ss in range(0, lam - k + 1):
+        for dd in range(k + 1, lam - ss + 1):
+            if ss + dd == lam:
+                continue  # end-anchored: handled above
+            cols = list(range(ss, ss + b1)) + list(range(ss + dd - b2, ss + dd))
+            if max(cols) >= lam:
+                continue
+            if count_pattern(cols) < 3:
                 bad += 1
     if bad > 0:
         ok = False
