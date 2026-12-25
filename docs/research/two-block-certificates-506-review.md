@@ -1,3 +1,9 @@
+<!-- Second independent audit pass, 2026-12-25 (session 51, research/506-s51-twoblockcertaudit-20261225). -->
+<!-- Re-audited from scratch against origin/research/two-block-certificates-506 at 78dcc019 and origin/optimal-noisy at 254ee7d8. -->
+<!-- Reruns: target verifier default `OK: 45 checks passed (10 blocks: A B C D E F G H I L)` (exit 0); --mutate `MUTATION: 10/10 blocks caught` (exit 1); --quick `OK: 42 checks passed` (exit 0). -->
+<!-- Audit checker: default `OK: 48 checks passed (8 blocks: T1..T8)` (exit 0); --mutate `MUTATION: 8/8 blocks caught` (exit 1). check-research-docs.py passes. -->
+<!-- Independent conclusion: no new repairs beyond R-TBC-1..R-TBC-5; Theorem X2, witnesses and obstructions hold as repaired. -->
+
 # Independent audit: two-block-certificates-506.md (two-block certificates, search by inheritance, refutation of false heads, proposer XREP-2; #506, exactly epsilon = 1/20)
 
 **Date:** 2026-12-25
