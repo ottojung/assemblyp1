@@ -1,7 +1,8 @@
 # Lean: length-ordered tournament error bound (#506, milestone 3 support)
 
-Status: proved in Lean (kernel-checked, no `sorryAx`, no new axiom). This is a
-small formalization of the combinatorial/probabilistic shell used by the
+Status: Lean source written (not kernel-checked in this environment: `lake exe cache get`
+hung with no output/progress, so Mathlib cache was unavailable and no Lean build was run).
+This is a small formalization target for the combinatorial/probabilistic shell used by the
 length-ordered tournament; it does not claim milestone 2 or milestone 3
 completion and it does not settle any open genome claim.
 
@@ -80,8 +81,10 @@ theorem error_le_sum (F : Finset α) (len : α → Nat) (beats : Ω → α → �
 
 ## Axiom check
 
-`#print axioms` for both theorems reports only `propext`, `Classical.choice`,
-`Quot.sound` (standard Lean/Mathlib axioms). No `sorryAx` and no project axiom.
+Not executed in this environment (no Lean build). The source includes
+`#print axioms` for both theorems; a successful build should show only standard
+Lean/Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) and no
+`sorryAx`/no project axiom.
 
 ## Ledger
 
@@ -90,15 +93,16 @@ theorem error_le_sum (F : Finset α) (len : α → Nat) (beats : Ω → α → �
 - Result: added `AssemblyP1/LengthOrderedErrorBound.lean` with
   `badSound`/`badComplete`, `good_imp_truth`, and `error_le_sum`; registered it
   in `AssemblyP1.lean`.
-- Epistemic class: proved in Lean (kernel-checked). The connection to the full
+- Epistemic class: Lean proof source written (not kernel-checked in this environment; build blocked by cache download hang). The connection to the full
   noisy-read LO-P theorem remains a note-level citation, not a Lean proof.
 - Assumptions: finite sample space, nonnegative weights, finite candidate set,
   decidable samplewise beat relation; the per-pair statistical bounds are left
   abstract as filter masses.
-- Evidence: `lake build AssemblyP1.LengthOrderedErrorBound` and root
-  `lake build`; `#print axioms` shows no `sorryAx`/no new axiom;
-  `python3 scripts/check-research-docs.py` passes.
+- Evidence: source in `AssemblyP1/LengthOrderedErrorBound.lean` and note;
+  `python3 scripts/check-research-docs.py` passes. Lean build not executed here
+  because `lake exe cache get` hung with no output/progress (network to GitHub
+  reachable), and building Mathlib from source was not attempted per instructions.
 - Failed approaches: none (small direct formalization).
 - Recommended next packet: instantiate `beats`/`p` with the noisy-read pairwise
   likelihood events and connect `error_le_sum` to the concrete LO-P constants.
-- Branch/commit: `research/506-s51-leantc-20261224` (see git log on this branch).
+- Branch/commit: `research/506-s51-leantc-20261224`, commit `93ed6079` (+ follow-up correction).
