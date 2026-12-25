@@ -123,3 +123,37 @@ claims beyond the stated length cap.
 Original audit verdict (pre-repair): **PASS with repairs (R-SNC-1..R-SNC-8; no theorem-breaking flaw found in Theorems SNC/COP, Lemma RC/BIS/NZ/MULT, or QS's chi-quadratic identity; QS universality wording and ratio ceilings need repair; map-v2-dependent claims remain unaudited/in-worktree-unavailable).**
 
 Post-repair status (R-SNCF-1, 2026-12-25): repairs R-SNC-1..R-SNC-8 applied in `64fa1548`; see `docs/research/spread-near-constant-proposer-506-fix-audit.md` for the independent post-repair audit verdict.
+
+---
+
+# Independent audit (S51, 2026-12-25): spread-near-constant-proposer-506
+
+Audit target: `origin/research/spread-near-constant-proposer-506` at `dcd9b4b01ad99b97b6df173ef5411df5f460046e` (original, unaudited); audited artifact on `origin/optimal-noisy`: `docs/research/spread-near-constant-proposer-506.md` (repaired revision, commit `64fa1548`) and `docs/research/verify_506_spread_near_constant_proposer.py`.
+Independent verifier: `docs/research/verify_506_spread_near_constant_proposer_audit.py`.
+Branch: `research/506-s51-spreadnearconstaudit-20261225` (base `origin/optimal-noisy`).
+Scope lock: #506 milestone 2, exactly `epsilon = 1/20`, whole `n = Theta(L (u + ln L))` input reads.
+
+This audit was performed from scratch against the repaired note. The prior repairs R-SNC-1..R-SNC-8 are already applied in the audited revision; I did not author them.
+
+## Per-item verdicts
+
+1. **Statement/proof correct and scoped — PASS.** Theorems SNC and COP, Lemmas U/VB/B/RC/BIS/NZ/MULT/LOGTRADE, and Propositions COP-RUNS/QS are scoped to `H_N(L) ∩ {lambda(L) <= Lambda}` / `H_COP(L) ∩ {lambda(L) <= Lambda}` with `L >= 400`, `u >= 3`, `f <= L/8`, and the stated failure probability `3 * 2^{-u-2}`. Lemma RC is uniform in `f` under UD; Lemma BIS is prime-`L` only and composite collisions are recorded. QS is correctly restricted to the chi-quadratic class, with the fixed-letter counterexample recorded. Map-v2-only family/witness claims are marked unaudited/unmerged in this worktree. No milestone-2 or uniform-`O(nL)`-for-every-`L` claim is made; `U(a)` is stated nonempty and milestone 2 remains open.
+
+2. **Verifier rerun — PASS.** `python3 -I docs/research/verify_506_spread_near_constant_proposer.py` exits 0 with all `[A]`..`[L]` lines `OK` (simulation `f2`/`f3` both recover a rotation). `python3 -I ... --mutate` exits 1 with exactly the two expected failures: `[D] (mutated) gamma >= 4 ln2 K for K1N` and `[E] RC-N fails on AAACC (a=C)`. The independent audit verifier also exits 0.
+
+3. **Arithmetic checked — PASS.** Read/AC-call ceilings are safe: `readsN <= 44.15`, `callsN <= 209.73`, `readsCOP <= 263.95`, `callsCOP <= 3928.24` (exhaustive `L=400..65536` plus `2^k+1` plus analytic tail; safe ceilings `44.16/209.74/263.96/3928.24` hold). Constants `c_N = 2.1 x 10^10 Lambda`, `c_COP = 3.93 x 10^11 Lambda` follow from `X5(3)` and the ceilings. Batch `m1/m2/m0` formulas match Lemma B gammas/s. Background Hoeffding coefficient `0.2421` is safe against the exact `0.245`. QS identity and fixed-letter counterexample totals `19668992/146205` vs `19668992/17405` check out. `c_N/c_COP` unchanged.
+
+4. **No closure/milestone-2 claim — PASS.** The note and handover state the note is unaudited/unmerged, not Lean-checked, and milestone 2 remains open. The uniform `O(nL)` question is explicitly open; raw completeness holds only below the length cap.
+
+## Repairs applied in this packet
+
+None. R-SNC-1..R-SNC-8 were already applied in `64fa1548`; this audit finds no further theorem-breaking flaw and no new math claim requiring repair. The note's status remains unaudited/unmerged and not Lean-checked.
+
+## Checks rerun
+
+- `python3 -I docs/research/verify_506_spread_near_constant_proposer.py` — PASS (exit 0).
+- `python3 -I docs/research/verify_506_spread_near_constant_proposer.py --mutate` — FAIL as expected (exit 1, two named failures).
+- `python3 -I docs/research/verify_506_spread_near_constant_proposer_audit.py` — PASS (exit 0).
+- `python3 scripts/check-research-docs.py` — PASS.
+
+Overall for merge into `optimal-noisy`: **PASS**
