@@ -59,4 +59,4 @@ No mathematical error found. No scope violation found.
 - Recommended next packet: Apply R-RRW-1 wording tightening in the target note (or carry as merge note) and optionally add 1-2 more `--mutate` cases (R-RRW-2). Then proceed with the actual next-step packets named by the source notes (2-mer/pair/weighted multi-run meters or two-block certificates) rather than revisiting this witness.
 - Branch and commit: `research/506-s51-runrichwitnessaudit-20261225` (based on 44a8c88, merge-tree clean into `origin/optimal-noisy`), commit recorded below.
 
-Overall for merge into `optimal-noisy`: **PASS with repairs R-RRW-1..R-RRW-2 (low).**
+Overall for merge into `optimal-noisy`: **PASS with repairs R-RRW-1..R-RRW-2 (low; R-RRW-1 applied in place, R-RRW-2 mutation-coverage note only).**
