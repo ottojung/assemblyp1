@@ -7,6 +7,12 @@ A positive subclass result at exactly 5% noise, plus a general structural
 reduction in the dense regime. Not a uniform minimax theorem, not a
 Lean formalization, and not a milestone completion.
 
+**R-MLC-1 (2026-12-25, repair note):** the read constant `C=C_Q` is now
+explicit: `C_Q(Q)=160000*(8*Q^2*16^Q+2)` is sufficient (derivation and
+verifier in [monotone-lap-cq-506.md](monotone-lap-cq-506.md)). This
+narrows R-V2-5 (row 29 unquantified constant) without changing the
+subclass claim.
+
 ## 1. Statement
 
 Use the exact benchmark of
@@ -52,7 +58,7 @@ distinguish those spectra uniformly at the target budget.
 
 ## 2. Dense coarse estimation with a guarded ceiling
 
-For a sufficiently large fixed integer C=C_Q, define U as the largest
+For a fixed integer C=C_Q (explicit sufficient choice: C_Q(Q):=160000*(8*Q^2*16^Q+2), Q the fixed parameter above; see [monotone-lap-cq-506.md](monotone-lap-cq-506.md), R-MLC-1), define U as the largest
 integer satisfying C U^4 t <= nL. Use saturating binary search over
 [0,n+L+1], and fall back to A^L when t is invalid, t>n, n<4, U<L,
 or the subsequent guards fail. If (1) holds with C_Q=C then U>=h.
@@ -85,8 +91,7 @@ an exponent at least a, since
 
 Thus with probability >=1-2^(-t-7) all estimates obey
 |z_w-p(w)|<u, by a union bound over D and e>=2.
-Call this event E. Under (D) and (1) the guards hold for C sufficiently
-large: D<=h^4/L, and a<=3Lt for L>=2,t>=3; n1>=n/3 and
+Call this event E. Under (D) and (1) the guards hold for C>=C_Q(Q) (R-MLC-1): D<=h^4/L, and a<=3Lt for L>=2,t>=3; n1>=n/3 and
 U>=h imply n1>=C U^4 t/(3L)>= (C/9) U^2 V^L a.
 
 Let A={w:z_w>2u}. On E, A is exactly the true support, with
@@ -255,8 +260,7 @@ round(d/z) if z>0 and the rounded H is eligible, else a failure
 token. On E, conditioning on the training block fixes the
 pattern and d; the certification reads remain independent.
 Chebyshev at error d/(16U^2) gives failure probability <=1/64
-per group if m>=2^14 K_Q U^4/L, which is ensured by C sufficiently
-large in Sec. 2 (g<=7t/3 and m>=n/(4g) when n2>=2g).
+per group if m>=2^14 K_Q U^4/L, which is ensured by C>=C_Q(Q) (Sec. 2, R-MLC-1; g<=7t/3 and m>=n/(4g) when n2>=2g).
 On the good event,
 
     |d/z-h| < (1/16)/(1-1/(16h)) < 1/2.
@@ -278,7 +282,7 @@ Chebyshev at error Delta/(4U^2) gives failure at most
 
     16 V^L U^4/(m Delta^2) <= 16 U^4/(m L) <= 1/64
 
-for the same sufficiently large C. Choose the eligible H with
+for the same C>=C_Q(Q). Choose the eligible H with
 nearest reciprocal to each group mean (exact rational comparison,
 scan the at most U lengths) and take a majority. It is h with
 the same probability as in Sec. 5. Group scans cost O(gU)<=O(nL).
