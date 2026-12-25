@@ -113,11 +113,12 @@ def block_A():
     m = p * ((L - 1) // p)  # 998
     ok(blk, m == 998, "m=998")
     fAA = vals["AA"]
-    # Bpair(AA) = ceil((18*rho^2*h^4/(m*fAA^2) + 18*h^3/m + 2*(R^2+1)*h^2/fAA) * ln(8192))
+    # Bpair(AA) = ceil((54*rho^2*h^4/(m*fAA^2) + 18*h^3/m + 2*(R^2+1)*h^2/fAA) * ln(8192))
+    # 54 = 2 * 3 (variance coefficient from PM(2): 3*rho^2/m) * 9 (from e^2 = f^2/(9*h^4))
     rho2 = RHO * RHO
     R2p1 = R * R + 1
-    bpair = math.ceil((18 * rho2 * (h ** 4) / (m * fAA * fAA) + 18 * (h ** 3) / m + 2 * R2p1 * (h ** 2) / fAA) * math.log(8192))
-    ok(blk, bpair == 688763581569, f"Bpair(AA)={bpair}")
+    bpair = math.ceil((54 * rho2 * (h ** 4) / (m * fAA * fAA) + 18 * (h ** 3) / m + 2 * R2p1 * (h ** 2) / fAA) * math.log(8192))
+    ok(blk, bpair == 2025514118961, f"Bpair(AA)={bpair}")
     # sanity: this is much larger than c_B*h^4/L scale
     cB = 1 / 52500
     budget_scale = cB * (h ** 4) / L
