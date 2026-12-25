@@ -37,7 +37,7 @@ change any proof.
 | [three-block-o3-506.md](three-block-o3-506.md) | three-block certificate (O3-type) | `S`, `m`, `r`, `beta` |
 | [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md) | family/contest map | `D(S)`, `D(S,s)`, `C` (family/tournament constant), `R0..R4`, `R1`, `R2`, `R3`, `S` |
 | [506-proof-hygiene-meters-506.md](506-proof-hygiene-meters-506.md) | cross-link and collision record | all of the above (as recorded strings) |
-| [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) | XREP-RM branches `m`/`s`, Lemma LM, Theorem RM | `S`, `C`, `D_b`, `delta_b`, "branch `m`", "branch `s`", `R1`..`R4` (regimes) |
+| [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) | XREP-RM branches `m`/`s`, Lemma LM, Theorem RM | `S`, `C`, `delta_b`, "branch `m`", "branch `s`", `R1`, `R2` (XREP-RM conditions), `(R3M)`, `(R4)`, `(R5)`, `(R6+)`, `(L*)` |
 
 ## Unified notation table
 
@@ -56,7 +56,7 @@ superscript/qualifier form; it is a *proposal*, not a rename of existing text.
 | `D_S` | [band-two-block-506.md](band-two-block-506.md) §1 | `D(S)`-style span set at scale `H_0` (equals `D_end` in band) | `D_S^{B2B}` |
 | `D_full` | [band-two-block-506.md](band-two-block-506.md) §0 | full span family `D_full(k(H))` | `D_full^{B2B}` |
 | `D(H)` | [band-two-block-506.md](band-two-block-506.md) §0-§1 | span/test family at scale `H` | `D^{B2B}(H)` |
-| `D_b`, `delta_b` | [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) §0, Lemma LM | single-letter meter gap `p f_b - n_b h` and its normalized form | `D_b^{LM}`, `delta_b^{LM}` (already distinct by subscript `b`) |
+| `delta_b` | [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) §0, Lemma LM | single-letter meter gap `p f_b - n_b h` (there is no `D_b` in that note; the related winding integer there is `D'`) | `delta_b^{LM}` (already distinct by subscript `b`) |
 | `delta_q` | [bal-meter-506.md](bal-meter-506.md) §0-§1 | pair meter gap `p f_q - n_q h` for pair `q` | `delta_q^{PM}` (analogous to `delta_b^{LM}`) |
 | `delta_{AA}` etc. | [bal-meter-506.md](bal-meter-506.md) §2 | concrete pair gaps on the BAL witness | keep as `delta_{AA}^{BAL}` in cross-note prose |
 
