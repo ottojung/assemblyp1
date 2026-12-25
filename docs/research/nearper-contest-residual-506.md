@@ -24,7 +24,7 @@ For a pair of distinct rotation classes `g, g' in C_L`, write `beta(g, g') = sum
 
 `D_B(q_g, q_{g'}) >= 4.14 t / (1.5 x 10^6 (t + ln L) - 1)`.
 
-By Lemma S, `D_B(q_g, q_{g'}) >= 0.435555/L^2` for any non-rotation same-length pair, so this holds in particular whenever `L^2 <= 157874 (1 + ln L / t)`. At `t = 3` the exact crossover is `L <= 709` (checked by the verifier). The read budget itself is ample up to `L` of order `6 x 10^5` at `t = 3`.
+By Lemma S, `D_B(q_g, q_{g'}) >= 0.435555/L^2` for any non-rotation same-length pair, so this holds in particular whenever `L^2 <= 157809 (1 + ln L / t)`. At `t = 3` the exact crossover is `L <= 709` (checked by the verifier). The read budget itself is ample up to `L` of order `6 x 10^5` at `t = 3`.
 
 ### 2.4 FFT profile route
 
@@ -38,7 +38,7 @@ Write `U_NP(n, delta; L)` for the near-periodic contest residual at `B = L`: dis
 
 (a) The pair is **not** in `U_NP(n, delta; L)` if `D_B(q_g, q_{g'}) >= 4.14 t / (1.5 x 10^6 (t + ln L) - 1)` (in particular if `L <= 709` at `t = 3`), by the cheap `m'`-read phase of §2.3.
 
-(b) The pair is **not** in `U_NP(n, delta; L)` if it is `SEP*` (`beta(g, g') <= 0.40`), by the cheap vote of [tournament-bl-logsep-506.md](tournament-bl-logsep-506.md) (Theorem SEP*-TOUR).
+(b) The pair is **not** in `U_NP(n, delta; L)` if it is `SEP*` (computed `beta^ <= 0.405`, hence `beta(g, g') <= 0.41`), by the cheap vote of [tournament-bl-logsep-506.md](tournament-bl-logsep-506.md) (Theorem SEP*-TOUR).  (The sufficient condition is `beta^ <= 0.405`, not `beta <= 0.40`; `beta <= 0.40` is only the analytically convenient outer bound.)
 
 (c) Consequently, a necessary condition for the pair to lie in `U_NP(n, delta; L)` is the conjunction:
 
@@ -59,7 +59,7 @@ Write `U_NP(n, delta; L)` for the near-periodic contest residual at `B = L`: dis
 
   * `beta(g, g') > 0.40`;
   * `D_B(q_g, q_{g'}) < 4.14 t / (1.5 x 10^6 (t + ln L) - 1)` (in particular `L > 709` at `t = 3`);
-  * every small-defect near-period shift of `g` or `g'` has `g0 = gcd(shift, L)` that is not `O(1)` (so the coset walk is not `O(L)` per read).
+  * every small-defect near-period shift of `g` or `g'` with `D = O(1)` has `g0 = gcd(shift, L)` that is not `O(1)` (equivalently no such shift has both bounded defect and bounded `gcd` with `L`; shifts with `D = Theta(ln L)` are already outside the `O(L)` coset route).
 
   A worst-case `O(nL)` method for this subcase, or a proof that no such method exists in the word-RAM model, would settle the `B = L` near-periodic contest question. The read budget is ample up to `L` of order `6 x 10^5` at `t = 3`; the obstruction is profile evaluation, not statistical power.
 
