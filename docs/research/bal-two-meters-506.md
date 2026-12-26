@@ -206,6 +206,13 @@ are not claims of this note.
   yields an XREP-RM branch.
 - No claim that Lemma WM closes any `J>=2` case beyond the stated witness
   arithmetic.
+- Lemma WM is stated for a generic affine statistic with coefficients
+  `q0, K-q0`; the #506 5% inverse-channel instantiation (which has
+  `q0 = 0, K-q0 = 1` under Lemma S) and the corresponding variance/range
+  constants are not derived here (see `two-meter-506-review.md`, repair
+  R-2M-1). The winding-invariant identities, the `D_v` values, the
+  lcm/Nbad facts, and the WM(5) spatial condition are model-independent and
+  are not affected by that repair.
 - No Lean proof.
 - No milestone-2 completion claim.
 
