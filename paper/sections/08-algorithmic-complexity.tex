@@ -567,3 +567,19 @@ module formalizes an algorithm, a noisy-read model, a sample-complexity
 bound, an $O(nL)$ runtime claim, or full Lemma~UNIT / milestone~2/3
 closure.
 
+The three-block row-inheritance / O3 narrowing note
+(\texttt{docs/research/three-block-next-506.md}; PASS-audited repair
+audit \texttt{docs/research/three-block-next-506-repair-audit.md};
+verifier \texttt{docs/research/verify\_506\_three\_block\_next.py}) is a
+merged $\varepsilon=1/20$ research note, not a Lean module.  Its
+exact labels record: Lemma~3 (3-block inherited-row count
+$C(N+2,2)=\Theta(L^2)$ new placements per vertex/head), Proposition~3C
+($\mathrm{Full}_3(H)$ affordability obstruction in the XREP-2 relay
+accounting, far above the 2-block $\mathrm{Full}(H)$ regime), Lemma~4
+(affordable $O(L)$ doubly-anchored 3-block subfamily), and Lemma~5
+(obstruction of that doubly-anchored subfamily on O3-type windows whose
+extreme variant columns avoid the fixed end anchors; the O3 witness is
+checked exhaustively over all splits and positions).  It constructs no
+data-chosen $O(L)$ 3-block family and makes no milestone-2 closure, no
+lower-bound claim, and no change to $\mathcal U_a$ or $\mathcal U_b$.
+
