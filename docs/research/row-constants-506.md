@@ -89,7 +89,7 @@ For `L>=2`, `t=u>=3`:
 
 - `S_cert = 96010240 * (u+4) * L^3 <= 224023894 * L^3 * u` (since `(u+4)/u <= 7/3`);
 - `S_rec <= 349526 * L^3 * u` (since `(u + 11 + ceil(log2 L)) / (L*u) <= 8/3`);
-- `S_sel <= 1496406 * L^3 * u` (using `J <= 3L` for the `J*u` term and `J*(J+15)/2 <= 128*L` for the second term, both checked in verifier [C]; note `sum_{j=0}^{J-1}(t+j+8)=J*u + J*(J+15)/2`).
+- `S_sel <= 1496406 * L^3 * u` (using `J <= 3L` for the `J*u` term and `J*(J+15)/2 <= 128*L` for the second term; note `sum_{j=0}^{J-1}(t+j+8)=J*u + J*(J+15)/2`). Verifier [C] checks both inequalities by direct computation for `L=2..20000`. For all `L>=2` they also follow analytically: `J <= 2*log2(L)+6`, `log2(L) <= 2*sqrt(L)`, hence `J*(J+15)/2 <= (4*sqrt(L)+6)(4*sqrt(L)+21)/2 = 8*L + 54*sqrt(L) + 63 <= 128*L`; and `J <= 3L` holds by direct check for `L=2..5` and by `2*log2(L)+6 <= 3L` for `L>=6`.
 
 Therefore a safe explicit total sample budget is
 
@@ -107,17 +107,17 @@ Lemma M states: there is an absolute `K_M` such that the test "`g in C_506(L)`" 
 
 Quantified bounds (from the note's own verifier/argument):
 
-- `X <= 8*(h*log2(h) + 2*h) + 64` and `pi(X) <= 3*h + 20` for every `h = 2..20000` (checked by `verify_506_tournament_bgl.py` block [C]; the Rosser-Schoenfeld asymptotic argument in the note gives the same shape).
+- `X <= 8*(h*log2(h) + 2*h) + 64` and `pi(X) <= 3*h + 20` for every `h = 2..20000` (checked by `verify_506_tournament_bgl.py` block [C]; the Rosser-Schoenfeld asymptotic argument in the note gives the same shape, cited here but not re-proved).
 - For `h <= 20000`, the exact prime count is at most `3*h+20` and the exact `X` is at most the bound above (verifier [D] reproduces this check).
 - Gaussian elimination of a `V x V` matrix mod `p` uses at most `V^3` modular multiplications and at most `V^3` modular additions/subtractions, `V <= h`; the two factorial products cost `<= 2*h` modular multiplications. The sieve is `O(X log log X)`. Thus a conservative modular-operation count is
 
-  `N_mod(h) <= pi(X) * (2*h^3 + 2*h) + 10*X*log2(X+2) + h^3 <= 33*h^4` for every `h >= 2` (verifier [D] checks this for `2 <= h <= 20000`; the checked ratio is `<= 8` for `h >= 5`, `<= 3` for `h >= 100`, and `~2.16` at `h = 20000`).
+  `N_mod(h) <= pi(X) * (2*h^3 + 2*h) + 10*X*log2(X+2) + h^3 <= 33*h^4` for `2 <= h <= 20000` by direct check (verifier [D]); the checked ratio is `<= 8*h^4` for `h >= 5`, `<= 3*h^4` for `h >= 100`, and `~2.16*h^4` at `h = 20000`. The extension to `h > 20000` is finite check to 20000 + cited asymptotic shape from tournament-bgl (Rosser-Schoenfeld), not a standalone new asymptotic proof in this note.
 
 So one may take
 
-`K_M <= 33 * C_word(c0)` as a uniform explicit coefficient in the note's model, where `C_word(c0)` is the constant number of word operations for one modular add/multiply on `O(1/c0)`-word residues (R-BG-1). For `h >= 100` the checked coefficient is `<= 3`.
+`K_M <= 33 * C_word(c0)` as an explicit conservative coefficient name in the note's model (finite-checked to `h=20000`, asymptotic shape cited from tournament-bgl), where `C_word(c0)` is the constant number of word operations for one modular add/multiply on `O(1/c0)`-word residues (R-BG-1). For `h >= 100` the checked coefficient is `<= 3`.
 
-The note does not fix `C_word(c0)`. What is quantified here (and sufficient for the map's hygiene need) is the explicit coefficient `33` (uniform, much smaller for large `h`) in front of `h^4` modular operations and the explicit prime-count / `X` bounds. In particular the placeholder `K_M = 10^9` used in the map is a very loose safe upper bound on `8*C_word(c0)` for any ordinary word-RAM model; the actual modular-operation coefficient is `<= 8`.
+The note does not fix `C_word(c0)`. What is quantified here (and sufficient for the map's hygiene need) is the explicit coefficient `33` (uniform, much smaller for large `h`) in front of `h^4` modular operations and the explicit prime-count / `X` bounds. In particular the placeholder `K_M = 10^9` used in the map is a very loose safe upper bound on `33*C_word(c0)` for any ordinary word-RAM model; the actual modular-operation count is `<= 8*h^4` for `h>=5` (and `<= 3*h^4` for `h>=100`, checked to `h=20000`).
 
 This does **not** change `C_LO(k)`'s formula; it only replaces the "not quantified" status by an explicit quantified bound up to the model's fixed word-arithmetic constant.
 
@@ -127,7 +127,7 @@ This does **not** change `C_LO(k)`'s formula; it only replaces the "not quantifi
 
 - [A] separated-length-certificate guard algebra: `(m+1)g` bound, `(G)` implies second-block guard, and `873814/c_B` conversion.
 - [B] bounded-ambiguity certification constants for `Q=1..6` and the decimal bounds in the table.
-- [C] gap-marker sample budget decomposition and the `225837058` ceiling, including the `J*(8+J) <= 128*L` bound.
+- [C] gap-marker sample budget decomposition and the `225869826` ceiling, including the `J*(J+15)/2 <= 128*L` bound (direct `L=2..20000` plus the analytic `log2(L) <= 2*sqrt(L)` bound).
 - [D] Lemma M prime-count / `X` / modular-operation bound for `h=2..20000` (reproducing bgl [C] and making the `8*h^4` coefficient explicit).
 - [E] sanity: `c_B` value and `X5(2)` conversion identity.
 
@@ -137,7 +137,7 @@ This does **not** change `C_LO(k)`'s formula; it only replaces the "not quantifi
 
 **Question.** Give explicit constants / quantified `K_M` for the session-44/45/46 rows and row 29 where the list-completeness map leaves them judgemental or unquantified.
 
-**Result.** Explicit algorithmic/read-conversion constants extracted from the cited notes: separated length certificate `n >= 873814 L^3 u` and `c_q <= 873814/c_B`; bounded-ambiguity length certificate `n >= 2*(2^28 (Q+1)^2 + 1/8)*(5/3) L^3 u` (`Q<=6`, table); gap-elimination markers `n >= 225869826 L^3 u` and `c_q <= 225869826/c_B`. For Lemma M, quantified `X/pi(X)` bounds reproduced and a conservative modular-operation coefficient `<= 33*h^4` uniformly (`<= 8*h^4` for `h>=5`, `<= 3*h^4` for `h>=100`, checked to `h=20000`; so `K_M <= 33*C_word(c0)`, model-dependent only through fixed word arithmetic); the map's `K_M=10^9` placeholder is safe but loose. No theorem/leaf label changed.
+**Result.** Explicit algorithmic/read-conversion constants extracted from the cited notes: separated length certificate `n >= 873814 L^3 u` and `c_q <= 873814/c_B`; bounded-ambiguity length certificate `n >= 2*(2^28 (Q+1)^2 + 1/8)*(5/3) L^3 u` (`Q<=6`, table); gap-elimination markers `n >= 225869826 L^3 u` and `c_q <= 225869826/c_B`. For Lemma M, quantified `X/pi(X)` bounds reproduced and a conservative modular-operation coefficient `<= 33*h^4` (finite check to `h=20000` by verifier [D], with the `h>20000` extension labeled as finite check to 20000 + cited asymptotic shape from tournament-bgl, not a standalone new asymptotic proof; `<= 8*h^4` for `h>=5`, `<= 3*h^4` for `h>=100` in the checked range; so `K_M <= 33*C_word(c0)` as a conservative coefficient name, model-dependent only through fixed word arithmetic). The map's `K_M=10^9` placeholder is safe but loose. No theorem/leaf label changed.
 
 **Epistemic class.** [proved, arithmetic from cited audited notes] for the guard/budget algebra and the Lemma-M counting bound; [judgement, cited] for the bounded-ambiguity generator-guard domination (source note states it, `C_gen` not re-derived here). Not an independent audit of the source notes.
 

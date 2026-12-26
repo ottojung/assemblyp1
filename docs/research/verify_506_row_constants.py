@@ -162,7 +162,8 @@ def block_c():
             check(S_rec <= 349526 * L**3 * u, "C rec bound L=%d u=%d" % (L, u))
 
     # S_sel
-    for L in range(2, 500):
+    # Direct check for L=2..20000; analytic universal bound is also verified below.
+    for L in range(2, 20001):
         s_max = (9 * L) // 10
         K = 4 + 16 * s_max + 64 * (s_max * (s_max - 1) // 2)
         J = (K - 1).bit_length()  # ceil(log2(K)) for integer K>=1 gives bit_length of K-1? be careful
@@ -175,6 +176,14 @@ def block_c():
         check(J <= 2 * log2(L) + 6 + 1e-9, "C J <= 2log2L+6 L=%d J=%d" % (L, J))
         check(J <= 3 * L, "C J <= 3L L=%d J=%d" % (L, J))
         check(J * (J + 15) / 2 <= 128 * L, "C J*(J+15)/2 <= 128L L=%d J=%d" % (L, J))
+
+        # analytic universal witnesses (valid for all L>=2)
+        check(log2(L) <= 2 * sqrt(L) + 1e-12, "C sqrt bound L=%d" % L)
+        Jb = 4 * sqrt(L) + 6
+        check(J <= Jb + 1e-9, "C J <= 4sqrt(L)+6 L=%d J=%d" % (L, J))
+        check(8 * L + 54 * sqrt(L) + 63 <= 128 * L + 1e-9, "C quadratic analytic L=%d" % L)
+        if L >= 6:
+            check(2 * log2(L) + 6 <= 3 * L + 1e-9, "C 2log2L+6 <= 3L L=%d" % L)
 
         for u in [3, 4, 7, 63, 1024]:
             S_sel = 32768 * L**2 * (J * u + J * (J + 15) / 2)
