@@ -414,7 +414,7 @@ Independent audit of §3.6 and its uses: [lc-k-family-size-506-review.md](lc-k-f
 
 The verifier now prints `OK: 1269382 checks passed`, and `--mutate` still fails all 13 blocks. Audit checker: no change. It tests the arithmetic behind the findings (for example both the old count `30 + 5 x 19 = 125` and the single-branch count `35`), which stays true, and it reads no repository file, so it runs unchanged from `docs/research/`. It prints `OK: 22477 checks passed`, and `--mutate` fails `167` checks in all ten blocks (exit 1). The first audit's checker is unchanged (`OK: 814264`, `14/14`).
 
-## Update: merge/pending record (2026-12-26, merges 577-580)
+## Update: merge/pending record (2026-12-26, merges 577-589)
 
 Factual bookkeeping only (source-fact record; not a new proof, not an audit, not a closure claim). No leaf label is changed. The map's mathematical content remains as written against `6c9c1931`; this section records later repository state on `origin/optimal-noisy`.
 
@@ -422,11 +422,27 @@ Factual bookkeeping only (source-fact record; not a new proof, not an audit, not
 - Merge 577 (four integration commits): `4a64ae25` Integrate Lemma PC merge-prep (042272dd); `5ba6fbdd` Integrate Lemma UNIT Euler half fix merge-prep (31217548); `7e79ee4f` Integrate BAL/TWO meters integration prep (02ce2a24); `f7a105a8` Integrate paper Section 8 part 3 integration prep (890e6976). (Packet summary label: "Lemma PC/UNIT Lean modules, BAL/TWO meters, paper sec8 part3".)
 - Merge 578: `3c5ee40b` Integrate paper Section 8 part 4 + audit (8382f236,b3985eb4) (paper sec8 part4 + audit).
 - Merge 579: `550f8b71` Integrate periodicrunh repair chain integration (89270bb7) (periodicrunh repair chain).
-- Merge 580: `e57703ea` Integrate periodicrunh chain integration audit PASS (8bf443ae) (periodicrunh chain integration audit). Current `origin/optimal-noisy` head at time of this record.
+- Merge 580: `e57703ea` Integrate periodicrunh chain integration audit PASS (8bf443ae) (periodicrunh chain integration audit).
+
+**Merged on `origin/optimal-noisy` (merges 581-585).**
+- Merge 581: `3f84ee47` Integrate gap-map update for merges 577-580 (`0262a5ff`) (gap-map 577-580 record).
+- Merge 582: `c5b8f14a` Integrate gap-map 577-580 update audit PASS (`ce38aaa2`) (audit of the 577-580 gap-map record).
+- Merge 583: `88e7fa3e` Integrate three-block-next repair (`d7f30c6d`) (three-block-next repair).
+- Merge 584: `c134a5a5` Integrate three-block-next repair audit PASS (`e3580620`) (three-block-next repair audit PASS).
+- Merge 585: `a80b2dad` Integrate row-constants repair merge-prep (`882b37a8`) (row-constants repair merge-prep).
+
+**Merged on `origin/optimal-noisy` (merges 586-589).**
+- Merge 586: `39b2a143` Integrate paper Section 8 part 5 three-block-next refs (`1cbf7ebb`) (paper sec8 part5 + three-block-next refs).
+- Merge 587: `dd541aa7` Integrate paper Section 8 part 5 audit PASS (`98be11d5`) (paper sec8 part5 audit PASS).
+- Merge 588: `5fe0b30d` Integrate o2-dominant-next repair (`834e18a6`) (o2-dominant-next repair).
+- Merge 589: `cfaf6662` Integrate o2-dominant-next repair audit PASS (`a738abce`) (o2-dominant-next repair audit PASS). Current `origin/optimal-noisy` head at time of this record.
 
 **Pending (not merged into `origin/optimal-noisy`) — reported audit status, not re-verified here.**
-- `87d92331` (`research/506-s51-row29const-20261226`): "docs: explicit constants for session-44/45/46 rows and K_M (#506)". Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not audited; not Lean-checked`).
-- `1fc2e688` (`research/506-s51-threeblocknext-20261226`): "research: 3-block row-inheritance Full_3 cost and DA obstruction (#506)". Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not independently audited; not Lean-checked`).
+- `0f03741a` (`research/506-s51-gapmapupdate585-20261226`): "research: record merges 581-585 in LC completeness map (#506)". Pending (audits/repairs pending; audit branch `research/506-s51-gapmapupdate585audit-20261226` exists, not merged). Not re-verified here.
+- `87d92331` (`research/506-s51-row29const-20261226`): "docs: explicit constants for session-44/45/46 rows and K_M (#506)". Original branch tip remains unmerged; related repaired/integrated row-constants work merged in 585 (`882b37a8`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not audited; not Lean-checked`).
+- `1fc2e688` (`research/506-s51-threeblocknext-20261226`): "research: 3-block row-inheritance Full_3 cost and DA obstruction (#506)". Original branch tip remains unmerged; related repair/audit merged in 583-584 (`d7f30c6d`, `e3580620`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not independently audited; not Lean-checked`).
+- `55795575` (`research/506-s51-primaryregimenext-20261226`): "Add primary-regime O2/dominant EA single-shadow narrowing (#506)". Pending (audits/repairs pending; audit branch `research/506-s51-primaryregimenextaudit-20261226` exists, not merged). Not re-verified here.
+- `5d11b70f` (`research/506-s51-paperrowconstref-20261226`): "paper: add row-constants/K_M hygiene reference in Section 8 (#506)". Pending (audits/repairs pending). Not re-verified here.
 
 These items are recorded for completeness of the M2 working map; they do not by themselves close LC-O1..LC-O4/FC or milestone 2.
 
