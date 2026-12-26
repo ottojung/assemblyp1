@@ -1008,6 +1008,53 @@ remains open.\par
 \LeanProof{AssemblyMinimax}{iid_binary_risk}\par
 \LeanProof{AssemblyMinimax}{channel_affinity}\\
 
+\addlinespace
+Clean input-linear baseline endpoints used for the noisy contrast
+(Theorems~\ref{thm:linear-clean-recovery} and~\ref{thm:linear-clean-minimax}).
+& \LedgerStatus{thm-clean-linear-baseline}{partial}; clean word-RAM
+program, minimax sample bounds and threshold/boundary values are
+kernel-checked; runtime and rounding details remain paper proofs.\par
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive}\par
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds}\par
+\LeanProof{CleanRAMMinimax}{threshold_eq}\par
+\LeanProof{CleanRAMMinimax}{boundary_one}\par
+\LeanProof{CleanRAMMinimax}{minimax_bounds}\par
+\LeanProof{CleanRAMMinimax}{competitive_minimum}\par
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine}\\
+
+\addlinespace
+Conditional minimax competitiveness at $\varepsilon=1/20$ via the
+length-ordered tournament over $\mathcal F_{\min}$, for truths outside
+$\mathcal U_a\cup\mathcal U_b(n,\delta)$
+(Theorem~\ref{thm:noisy-linear-optimal-conditional}).
+& \LedgerStatus{thm-noisy-linear-optimal-conditional}{conditional};
+combinatorial core and finite likelihood-ratio Markov bound are
+kernel-checked; proposer-family raw completeness, fast-contest
+admissibility and residual nonemptiness are audited research notes,
+not Lean proofs. Does not close milestones 2--4.\par
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth}\par
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal}\par
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth}\par
+\LeanProof{LengthOrderedErrorBound}{error_le_sum}\par
+\LeanProof{LikelihoodRatioMarkov}{lr_markov}\par
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal}\par
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}\\
+
+
+\addlinespace
+Formalized word-RAM guard at $\varepsilon=1/20$ in the case $B=L$
+(Theorem~\ref{thm:noisy-formal-guard}).
+& \LedgerStatus{thm-noisy-formal-guard}{kernel}; the guard program, its
+step bound $803843\,(nL+1)$, the sample-size choice and the
+sample-competitiveness bounds are kernel-checked at $B=L$.  Does not
+cover $B>L$, does not close milestones 2--4, and introduces no general
+lower bound.\par
+\LeanProof{Noisy5BLGuardCapstone}{e43_guardSampleSize_general}\par
+\LeanProof{Noisy5BLGuardSampleSize}{sampleSize_le_const_mul_Nstar5}\par
+\LeanProof{Noisy5BLGuardSampleSize}{guardSample_le_const_mul_Nstar5}\par
+\LeanProof{Noisy5BLGuardSampleSize}{feasible5_sampleSize}\par
+\LeanProof{Noisy5BLGuardSampleSize}{exists_feasible5}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Questions beyond the proved results (Appendix~\ref{app:additional-questions})}}\\
 \addlinespace[2pt]

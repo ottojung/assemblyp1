@@ -306,3 +306,231 @@ We do not treat this as a practical large-$L$ algorithm.
 Our primary results are the separation between
 exact optimization and clean minimax recovery,
 and the input-linear noisy recovery guarantee.
+
+
+\subsection{Input-linear optimal reconstruction at $\varepsilon=1/20$ substitution noise}
+\label{subsec:noisy-linear-optimal}
+
+The clean result of Theorem~\ref{thm:linear-clean-minimax} is the
+$\varepsilon=0$ endpoint.  At the fixed symmetric substitution rate
+$\varepsilon=1/20$, the same benchmark is retained: primitive circular DNA
+genomes of unknown length $G\ge L\ge2$, singleton own-length spectrum fibre,
+branching permitted; $n$ oriented iid uniform-start reads of common length $L$;
+a channel with symmetric substitution at rate $1/20$; an estimator that
+receives neither $G$ nor any size bound $B$; and a worst-case word-RAM target
+of $O(nL)$ for $n\ge1$ (with $O(nL+L)$ including empty inputs).  For
+$B\ge L$ and $0<\delta\le1/8$, let $N^*(B,L,\delta)$ be the unrestricted
+minimax sample requirement over the class with length at most $B$, allowing a
+randomized competitor that knows $B$.  The target is a single length-blind
+algorithm with $N_A\le C\,N^*(B,L,\delta)$ uniformly in $B\ge L$ and
+$0<\delta\le1/8$.
+
+The route is not direct inverse-channel tensor inversion.  It is the
+head-to-head length-ordered tournament (the tournament-composition and
+length-ordered-tournament research notes) whose rule is: output the shortest
+candidate that no longer-or-equal candidate strongly beats.  The
+proposer family is the explicit reduced family $\mathcal F_{\min}$ of $39$
+raw-complete proposers of the audited list-completeness map (the merged
+family has $46$); raw completeness of each proposer and the fast contests
+are the two obligations of the underlying research note.  Length-blindness
+comes from the monotonicity $N^*(|S|)\le N^*(B)$, not from estimating a
+size bound $\widehat B$ or from a fixed read-length-only algorithm.
+The fast contests are the admissible Type~C and Type~M items, with the
+elliptic item in its shifted Type~M form.
+
+\begin{theorem}[Conditional minimax competitiveness at $\varepsilon=1/20$]
+\label{thm:noisy-linear-optimal-conditional}
+Fix $\varepsilon=1/20$.  Let $L\ge2$, $B\ge L$ and $0<\delta\le1/8$.
+For every truth $S$ in the primitive singleton-fibre class with
+$|S|\le B$ and $S\notin\mathcal U_a\cup\mathcal U_b(n,\delta)$, the
+length-ordered tournament over $\mathcal F_{\min}$ outputs a rotation of $S$
+with probability at least $1-\delta$, using worst-case word-RAM time
+$O(nL)$ and receiving only $n$, $L$, $\delta$ and the reads.  The constant
+satisfies $C\ge 18\cdot 2^{4140}+1$ (dominated by the SHORT proposer), with
+$C_{\mathrm{LO}}(39)=6.825\times10^{14}$; exact leading constants are not
+required by the scope lock.
+\end{theorem}
+\begin{proof}
+The combinatorial core is that the shortest unbeaten candidate is the truth
+whenever the truth is in the family and no rival strongly beats it; this is
+kernel-checked in
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth} and
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal}.  The probability
+bound is a union over at most $k=39$ contests, each controlled by the finite
+likelihood-ratio Markov inequality
+\LeanProof{LikelihoodRatioMarkov}{lr_markov}; the resulting error shape is
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth} and
+\LeanProof{LengthOrderedErrorBound}{error_le_sum}.  The proposer family's raw
+completeness and the fast-contest admissibility are audited in the cited
+research notes, not yet kernel-checked.  The residual truths in
+$\mathcal U_a$ and $\mathcal U_b$ are nonempty: for example, SPREAD2 is a
+proved member of $\mathcal U_a$ at $h=L$, and SHADOW, SAMECTX, BAL, TWO,
+O2 and HIGH-P are numerical members at $2L\le h<K$.  Hence the statement is
+conditional and does not close the list-completeness obligation.
+\end{proof}
+\statusline{\ClaimStatus{thm-noisy-linear-optimal-conditional}.}
+
+The finite-sample average maximum-likelihood optimality statements already
+in Lean provide the statistical motivation for the noisy model, not the
+algorithm above: see
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal} and
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}, with
+their Headlines counterparts
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal} and
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal_randomized}.  The clean
+baseline endpoints are
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive} and
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds}, with
+\LeanProof{CleanRAMMinimax}{threshold_eq},
+\LeanProof{CleanRAMMinimax}{boundary_one},
+\LeanProof{CleanRAMMinimax}{minimax_bounds},
+\LeanProof{CleanRAMMinimax}{competitive_minimum} and
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine}.
+
+This subsection does not claim that milestone~2 is closed: the open sets
+$\mathcal U_a$ and $\mathcal U_b$ remain nonempty, with the named members
+above.  It does not claim that milestone~3 is complete: the full noisy
+algorithm, its worst-case word-RAM implementation and its statistical
+guarantee are not yet formalized in Lean; only the combinatorial core and the
+noisy maximum-likelihood optimality statements are.  No general lower bound is
+claimed, and the noisy constant is not asserted to match or improve on the
+clean one.  Exact leading constants are not required by the scope lock.
+
+
+\subsection{Lean endpoints and proof links for the noisy result}
+\label{subsec:noisy-lean-endpoints}
+
+The following declarations are the Lean endpoints currently available for the
+noisy route.  Merged declarations are kernel-checked at the revision used to
+build this manuscript; pending declarations are named only as targets and are
+not linked until their modules merge into \texttt{origin/optimal-noisy}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llp{0.42\textwidth}l@{}}
+\toprule
+Module & Declaration & Role in the noisy route & Status\\
+\midrule
+\texttt{LengthOrderedRule} &
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth} &
+shortest unbeaten candidate is the truth &
+kernel-checked\\
+\texttt{LengthOrderedRule} &
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal} &
+equivalence of unbeaten minimal candidates &
+kernel-checked\\
+\texttt{LengthOrderedErrorBound} &
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth} &
+truth recovery from a good contest outcome &
+kernel-checked\\
+\texttt{LengthOrderedErrorBound} &
+\LeanProof{LengthOrderedErrorBound}{error_le_sum} &
+union-bound error shape over the $k$ contests &
+kernel-checked\\
+\texttt{LikelihoodRatioMarkov} &
+\LeanProof{LikelihoodRatioMarkov}{lr_markov} &
+finite likelihood-ratio Markov bound for one contest &
+kernel-checked\\
+\texttt{MainResults} &
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal} &
+finite-sample average ML optimality, clean/noisy motivation &
+kernel-checked\\
+\texttt{MainResults} &
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized} &
+randomized variant of the same optimality statement &
+kernel-checked\\
+\texttt{Headlines} &
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal} &
+headline form of noisy ML optimality &
+kernel-checked\\
+\texttt{Headlines} &
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal_randomized} &
+headline randomized form &
+kernel-checked\\
+\texttt{CleanRAMResults} &
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive} &
+clean length-blind linear competitive baseline &
+kernel-checked\\
+\texttt{CleanRAMResults} &
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds} &
+clean minimax sample bounds &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{threshold_eq} &
+clean threshold equality &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{boundary_one} &
+clean boundary value &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{minimax_bounds} &
+clean minimax bounds &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{competitive_minimum} &
+clean competitive minimum &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine} &
+uniform clean word-RAM machine &
+kernel-checked\\
+\bottomrule
+\end{tabular}
+\caption{Lean endpoints supporting the noisy result and its clean contrast.}
+\label{tab:noisy-lean-endpoints}
+\end{table}
+
+The pending \texttt{leantc} error-bound module and the \texttt{leanunit}
+spectrum-of-a-power module are not merged into \texttt{origin/optimal-noisy}
+at the base of this branch; they are cited as targets only, and their
+declarations are not linked here.  The proposer family's raw completeness,
+fast-contest admissibility, and the nonemptiness of $\mathcal U_a$ and
+$\mathcal U_b$ remain audited research-note obligations rather than Lean
+proofs, so Theorem~\ref{thm:noisy-linear-optimal-conditional} stays
+conditional.  No claim of closure of milestones~2--4 is made, and no
+general lower bound is claimed.
+
+\subsection{Formalized word-RAM guard at $\varepsilon=1/20$, $B=L$}
+\label{subsec:noisy-formal-guard}
+
+The combinatorial core and the conditional minimax statement above are not
+the whole of milestone~3.  At the same rate $\varepsilon=1/20$ and in the
+special case $B=L$, the noisy guard has now been formalized as an actual
+word-RAM program: the gate, the sample-size choice, and the step bound are
+all kernel-checked.  This is a progress report on milestone~3, not its
+completion, and it does not remove the conditional status of
+Theorem~\ref{thm:noisy-linear-optimal-conditional}.
+
+\begin{theorem}[Formalized word-RAM guard at $\varepsilon=1/20$, $B=L$]
+\label{thm:noisy-formal-guard}
+For every $L\ge2$ and $0<\delta<1/8$, if
+$n\ge 2^{205}\,\mathrm{sampleSize}(L,\delta)$, then the formalized guard
+program runs in at most $803843\,(nL+1)$ word-RAM steps and returns the
+guard's decision bit, whose correctness is expressed by the formal
+$\psi$-OK predicate.  Moreover the design sample size is at most
+$15000\cdot10^{8}\,N^{*}(L,L,\delta)$, and the $u$-indexed design
+$\mathrm{guardSample}(L,u)$ is at most
+$2^{200}\cdot15000\cdot10^{8}\,N^{*}(L,L,2^{-u})$.
+\end{theorem}
+\begin{proof}
+The runtime statement is
+\LeanProof{Noisy5BLGuardCapstone}{e43_guardSampleSize_general}.  The
+sample-competitiveness statements are
+\LeanProof{Noisy5BLGuardSampleSize}{sampleSize_le_const_mul_Nstar5} and
+\LeanProof{Noisy5BLGuardSampleSize}{guardSample_le_const_mul_Nstar5}; the
+existence of a feasible sample size at $B=L$ is
+\LeanProof{Noisy5BLGuardSampleSize}{exists_feasible5}, with the explicit
+choice \LeanProof{Noisy5BLGuardSampleSize}{feasible5_sampleSize}.  The
+capstone still requires $B=L$: for $B>L$ the existence of a feasible
+sample size remains the open milestone-2 upper bound.
+\end{proof}
+\statusline{\ClaimStatus{thm-noisy-formal-guard}.}
+
+The new declarations are linked in the ledger row for this theorem.  They do
+not claim that milestone~3 is complete, that the noisy constant matches or
+improves on the clean one, or any general lower bound.  The open sets
+$\mathcal U_a$ and $\mathcal U_b$ of
+Theorem~\ref{thm:noisy-linear-optimal-conditional} are unaffected.
+
