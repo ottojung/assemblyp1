@@ -1055,6 +1055,29 @@ lower bound.\par
 \LeanProof{Noisy5BLGuardSampleSize}{feasible5_sampleSize}\par
 \LeanProof{Noisy5BLGuardSampleSize}{exists_feasible5}\\
 
+\addlinespace
+Merged BAL pair meter and TWO weighted multi-run meter synthesis for the
+$\varepsilon=1/20$ XREP-RM residual (Section~\ref{subsec:noisy-m2-support-notes}).
+& \LedgerStatus{bal-two-meters-synthesis}{partial}; audited research
+note/verifier only, no XREP-RM closure and no milestone-2 completion.
+Gives exact meter/obstruction statements for BAL and TWO and records the
+HIGH-P high-period case; BAL remains obstructed at the current
+$c_B h^4/L$ budget and TWO remains in $R_{\mathrm{meter}}$.\par
+\texttt{docs/research/bal-two-meters-506.md}\par
+\texttt{docs/research/verify\_506\_bal\_two\_meters.py}\\
+
+\addlinespace
+Merged Lean support modules for Lemma~PC and the Lemma~UNIT Euler-circuit
+half (Section~\ref{subsec:noisy-m2-support-notes}).
+& \LedgerStatus{lean-m3-support-modules}{kernel} for the stated module
+declarations only; no algorithm, noisy-read model, sample-complexity
+bound, $O(nL)$ runtime claim, or full Lemma~UNIT / milestone-2/3 closure.\par
+\texttt{AssemblyP1.leanm3lemma-pc-506}:
+\texttt{positions\_N}, \texttt{positions\_c},
+\texttt{count\_formula}, \texttt{necessity\_no\_gap},
+\texttt{end\_patterns}, \texttt{start\_patterns}\par
+\LeanProof{LeanM3UnitEuler506}{lemma_UNIT_euler_circuit_half}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Questions beyond the proved results (Appendix~\ref{app:additional-questions})}}\\
 \addlinespace[2pt]

@@ -534,3 +534,36 @@ improves on the clean one, or any general lower bound.  The open sets
 $\mathcal U_a$ and $\mathcal U_b$ of
 Theorem~\ref{thm:noisy-linear-optimal-conditional} are unaffected.
 
+\subsection{Merged M2 support notes and Lean support modules}
+\label{subsec:noisy-m2-support-notes}
+
+Two audited research notes and two kernel-checked Lean support modules
+are merged on the working \texttt{optimal-noisy} branch for the
+$\varepsilon=1/20$ route.  They are cited here only as support material;
+they do not close milestones~2--4.
+
+The BAL pair meter and TWO weighted multi-run meter synthesis
+(\texttt{docs/research/bal-two-meters-506.md}, audit PASS with repairs
+R-BT-1/R-BT-2; verifier
+\texttt{docs/research/verify\_506\_bal\_two\_meters.py}) gives exact
+meter/obstruction statements for the BAL and TWO witnesses in XREP-RM and
+records the HIGH-P high-period case.  It proves no XREP-RM closure: BAL
+remains obstructed at the current $c_B h^4/L$ budget, TWO remains in
+$R_{\mathrm{meter}}$ (obstructions O-TWO-LCM/O-TWO-BAL), and the residual
+cases in $R_{\mathrm{struct}}$ and $R_{\mathrm{meter}}$ remain open.
+
+The Lemma~PC Lean module
+(\texttt{AssemblyP1.leanm3lemma-pc-506}, namespace
+\texttt{AssemblyP1.leanm3lemmaPC506}) formalizes the periodic
+window-count identities \texttt{positions\_N}, \texttt{positions\_c},
+\texttt{aClosed\_eq\_aBrute}, \texttt{count\_formula},
+\texttt{necessity\_no\_gap}, \texttt{end\_patterns}, and
+\texttt{start\_patterns} as a self-contained \texttt{Init}-only
+combinatorial support step.  The Lemma~UNIT Euler-circuit half Lean
+module (\texttt{AssemblyP1.LeanM3UnitEuler506}) formalizes
+quotient-word existence for the divided-spelling half of Lemma~UNIT via
+\LeanProof{LeanM3UnitEuler506}{lemma_UNIT_euler_circuit_half}.  Neither
+module formalizes an algorithm, a noisy-read model, a sample-complexity
+bound, an $O(nL)$ runtime claim, or full Lemma~UNIT / milestone~2/3
+closure.
+
