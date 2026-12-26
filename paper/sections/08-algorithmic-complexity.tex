@@ -293,9 +293,116 @@ counts fail graph balance and the fallback is $A^G$.
 Exact ML therefore has zero error on this truth,
 whereas the direct estimator does not.
 
+\subsection{Input-linear optimal reconstruction at $\varepsilon=1/20$ substitution noise}
+\label{subsec:noisy-linear-optimal}
+
+The clean and sparse-noisy algorithms above are not known to attain the
+optimal noise-dependent sample complexity uniformly in $L$.  The following
+is the result of the ongoing \#506 programme at the single rate
+$\varepsilon=1/20$.  It is stated in conditional form: milestone~2 of
+that programme is not closed, and no completion of milestones~3 or~4 is
+claimed here.
+
+\paragraph{Benchmark.}
+Primitive circular DNA genomes of unknown length $h\ge L\ge2$, in the
+singleton own-length spectrum fibre, with branching permitted.  We
+observe $n$ oriented iid uniform-start reads of common length $L$.  The
+estimator receives neither $h$ nor any bound $B\ge h$.  The two channels
+considered are $\varepsilon=0$ and $\varepsilon=1/20$.
+
+For each $B\ge L$ and $0<\delta\le1/8$, let $N^*(B,L,\delta)$ be the
+unrestricted minimax sample requirement over this class with length at
+most $B$, allowing a randomized competitor that knows $B$.  The goal is a
+single length-blind algorithm with
+$N_A\le C\,N^*(B,L,\delta)$ uniformly in $B,L,\delta$, for all
+sufficiently large sample sizes, in worst-case word-RAM time $O(nL)$
+for $n\ge1$ (including preprocessing and output).
+
+\paragraph{Algorithm.}
+Use the length-ordered tournament (see the research notes): a fixed family of fast
+\emph{proposers}, each raw-complete on its home class and running in
+$O(nL)$, suggests genomes from half of the reads; the suggestions compete
+in pairs on the other half; the output is the shortest suggestion that no
+other suggestion strongly beats.  The combinatorial core is that, on a
+good sample, this shortest unbeaten candidate is equivalent to the truth;
+its kernel-checked form is
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth},
+and the union-bound shape of the error is
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth} and
+\LeanProof{LengthOrderedErrorBound}{error_le_sum}.
+
+At $\varepsilon=1/20$ the merged fast family has $46$ branches; by
+proved containments it reduces to $39$ branches (the reduced family
+$F_{\min}$).  The constant is
+$C=\max(18\max_q c_q+1,\,C_{\mathrm{LO}}(39))\ge 18\cdot2^{4140}+1$,
+with $C_{\mathrm{LO}}(39)=6.825\times10^{14}$ and budget
+$0.8279\,\delta$.
+
+\begin{theorem}[Conditional optimal noisy reconstruction at $\varepsilon=1/20$]
+\label{thm:noisy-linear-optimal-conditional}
+Let $F_{\min}$ be the reduced family above.  For every $L\ge2$,
+$B\ge L$, $0<\delta\le1/8$, every truth
+$S\in C_{506}(L)$ with $|S|\le B$, and every
+$n\ge C\,N^*(B,L,\delta)$ with
+$S\notin U(a)\cup U(b)(n,\delta)$, the length-ordered tournament
+outputs a rotation of $S$ with probability at least $1-\delta$.  It uses
+worst-case $O(nL)$ word-RAM work for $n\ge1$ and receives only $n,L,
+\delta$ and the reads.
+\end{theorem}
+\begin{proof}
+The statement is Theorem~M2-C of the list-completeness map: (i) a
+proposer in $F_{\min}$ lists $S$ because $S\notin U(a)$; (ii) resolution
+of the listed truth follows because $S\notin U(b)(n,\delta)$ and
+Theorem~LO-F applies at family size $k=39\le128$; the error budget is
+$0.8279\,\delta$.  The $O(nL)$ bound is Theorem~LO-F(1) together with
+raw completeness (B3) of each branch.  The Lean side currently covers the
+combinatorial core and the union-bound shape; the per-branch raw
+completeness and the probabilistic Markov layer are not yet formalized.
+\end{proof}
+\statusline{\ClaimStatus{thm-noisy-linear-optimal-conditional}}
+
+\paragraph{Lean endpoints.}
+The combinatorial core and its error shape are kernel-checked:
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth} and
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal};
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth} and
+\LeanProof{LengthOrderedErrorBound}{error_le_sum}.
+The Markov layer used by the resolution proof is
+\LeanProof{LikelihoodRatioMarkov}{lr_markov}.
+The noisy ML optimality motivation is
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal} and
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}.
+For contrast, the clean input-linear baseline endpoints are
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive},
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds},
+\LeanProof{CleanRAMMinimax}{threshold_eq},
+\LeanProof{CleanRAMMinimax}{boundary_one},
+\LeanProof{CleanRAMMinimax}{minimax_bounds},
+\LeanProof{CleanRAMMinimax}{competitive_minimum}, and
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine}.
+
+\paragraph{Open sets.}
+$U(a)$ is the set of truths no branch lists.  It is empty for
+$L<400$ and in regime $R4$, and nonempty at $h=L$: the spread family of
+Proposition~SPREAD (a long run of one letter with at least two equal
+defects at a prime read length above $4^9$) lies in $U(a)$.  In the
+long range $2L\le h<K$ six named examples are in $U(a)$:
+\textsc{Shadow}, \textsc{SameCtx}, \textsc{Bal}, \textsc{Two},
+\textsc{O2} and \textsc{High-P}.  Whether $U(a)$ is nonempty in the band
+$L<h<2L$ and in the dense-intermediate regime $R3$ is not known.
+
+$U(b)(n,\delta)$ is the set of listed truths not resolved by the fast
+contests.  It lies beyond $2^{4137.8}$ letters at the family constant
+(beyond $8.6\times10^{12}$ at $C_{\mathrm{LO}}(39)$), and is not
+excluded: no truth is exhibited in it, and failure of every sufficient
+condition does not imply failure of the tournament.  Because it is beyond
+any physical size, it affects only the uniform statement.
+
+Thus milestone~2 holds in this conditional form; closing it requires
+$U(a)=U(b)=\varnothing$, which is open.  Milestones~3 and~4 of the
+programme are likewise not claimed here.
+
 The conclusion is that maximizing likelihood exactly
-is computationally hard, but reliable reconstruction
-need not be. A second, parameterized question is
 whether exact ML admits a useful dependence on $L$.
 A constructive fixed-dimensional integer optimization
 argument gives an FPT upper bound of
@@ -306,3 +413,92 @@ We do not treat this as a practical large-$L$ algorithm.
 Our primary results are the separation between
 exact optimization and clean minimax recovery,
 and the input-linear noisy recovery guarantee.
+
+\subsection{Input-linear optimal reconstruction at $\varepsilon=1/20$ substitution noise}
+\label{subsec:noisy-linear-optimal}
+
+The clean result of Theorem~\ref{thm:linear-clean-minimax} is the
+$\varepsilon=0$ endpoint.  At the fixed symmetric substitution rate
+$\varepsilon=1/20$, the same benchmark is retained: primitive circular DNA
+genomes of unknown length $G\ge L\ge2$, singleton own-length spectrum fibre,
+branching permitted; $n$ oriented iid uniform-start reads of common length $L$;
+a channel with symmetric substitution at rate $1/20$; an estimator that
+receives neither $G$ nor any size bound $B$; and a worst-case word-RAM target
+of $O(nL)$ for $n\ge1$ (with $O(nL+L)$ including empty inputs).  For
+$B\ge L$ and $0<\delta\le1/8$, let $N^*(B,L,\delta)$ be the unrestricted
+minimax sample requirement over the class with length at most $B$, allowing a
+randomized competitor that knows $B$.  The target is a single length-blind
+algorithm with $N_A\le C\,N^*(B,L,\delta)$ uniformly in $B\ge L$ and
+$0<\delta\le1/8$.
+
+The route is not direct inverse-channel tensor inversion.  It is the
+head-to-head length-ordered tournament (the tournament-composition and
+length-ordered-tournament research notes) whose rule is: output the shortest
+candidate that no longer-or-equal candidate strongly beats.  The
+proposer family is the explicit reduced family $\mathcal F_{\min}$ of $39$
+raw-complete proposers of the audited list-completeness map (the merged
+family has $46$); raw completeness of each proposer and the fast contests
+are the two obligations of the underlying research note.  Length-blindness
+comes from the monotonicity $N^*(|S|)\le N^*(B)$, not from estimating a
+size bound $\widehat B$ or from a fixed read-length-only algorithm.
+The fast contests are the admissible Type~C and Type~M items, with the
+elliptic item in its shifted Type~M form.
+
+\begin{theorem}[Conditional minimax competitiveness at $\varepsilon=1/20$]
+\label{thm:noisy-linear-optimal-conditional}
+Fix $\varepsilon=1/20$.  Let $L\ge2$, $B\ge L$ and $0<\delta\le1/8$.
+For every truth $S$ in the primitive singleton-fibre class with
+$|S|\le B$ and $S\notin\mathcal U_a\cup\mathcal U_b(n,\delta)$, the
+length-ordered tournament over $\mathcal F_{\min}$ outputs a rotation of $S$
+with probability at least $1-\delta$, using worst-case word-RAM time
+$O(nL)$ and receiving only $n$, $L$, $\delta$ and the reads.  The constant
+satisfies $C\ge 18\cdot 2^{4140}+1$ (dominated by the SHORT proposer), with
+$C_{\mathrm{LO}}(39)=6.825\times10^{14}$; exact leading constants are not
+required by the scope lock.
+\end{theorem}
+\begin{proof}
+The combinatorial core is that the shortest unbeaten candidate is the truth
+whenever the truth is in the family and no rival strongly beats it; this is
+kernel-checked in
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth} and
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal}.  The probability
+bound is a union over at most $k=39$ contests, each controlled by the finite
+likelihood-ratio Markov inequality
+\LeanProof{LikelihoodRatioMarkov}{lr_markov}; the resulting error shape is
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth} and
+\LeanProof{LengthOrderedErrorBound}{error_le_sum}.  The proposer family's raw
+completeness and the fast-contest admissibility are audited in the cited
+research notes, not yet kernel-checked.  The residual truths in
+$\mathcal U_a$ and $\mathcal U_b$ are nonempty: for example, SPREAD2 is a
+proved member of $\mathcal U_a$ at $h=L$, and SHADOW, SAMECTX, BAL, TWO,
+O2 and HIGH-P are numerical members at $2L\le h<K$.  Hence the statement is
+conditional and does not close the list-completeness obligation.
+\end{proof}
+\statusline{\ClaimStatus{thm-noisy-linear-optimal-conditional}.}
+
+The finite-sample average maximum-likelihood optimality statements already
+in Lean provide the statistical motivation for the noisy model, not the
+algorithm above: see
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal} and
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}, with
+their Headlines counterparts
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal} and
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal_randomized}.  The clean
+baseline endpoints are
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive} and
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds}, with
+\LeanProof{CleanRAMMinimax}{threshold_eq},
+\LeanProof{CleanRAMMinimax}{boundary_one},
+\LeanProof{CleanRAMMinimax}{minimax_bounds},
+\LeanProof{CleanRAMMinimax}{competitive_minimum} and
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine}.
+
+This subsection does not claim that milestone~2 is closed: the open sets
+$\mathcal U_a$ and $\mathcal U_b$ remain nonempty, with the named members
+above.  It does not claim that milestone~3 is complete: the full noisy
+algorithm, its worst-case word-RAM implementation and its statistical
+guarantee are not yet formalized in Lean; only the combinatorial core and the
+noisy maximum-likelihood optimality statements are.  No general lower bound is
+claimed, and the noisy constant is not asserted to match or improve on the
+clean one.  Exact leading constants are not required by the scope lock.
+
