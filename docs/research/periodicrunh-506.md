@@ -29,24 +29,27 @@ This note tries a **different angle**: instead of recovering the full lag profil
 recover the unique-difference lag `d0` by a Chinese-remainder / grouped-lag
 procedure. In one `O(L)` pass per read we can compute, for a fixed modulus `q`,
 the sum of the autocorrelation over every residue class modulo `q`. The class
-containing `d0` has mean `1` above the null; the others have mean `0`. This
-determines `d0 mod q` in principle. Repeating for several small coprime moduli
-and combining by the Chinese remainder theorem localises `d0` to a single residue
-modulo their product, which can exceed `L` with moduli whose sum is only
-`O((log L)^2)`.
+containing `d0` carries the `c_P(d0)=1` excess, but other lags may also contribute
+(UD does not force `c_P(d)=0` for `d != ±d0`), so class means can collide; the
+route is therefore a variance/SNR test for an `O(1)` excess, not a clean
+unique-mean fingerprint. Repeating for several small coprime moduli and combining
+by the Chinese remainder theorem would localise `d0` modulo their product, which
+can exceed `L` with moduli whose sum is only `O((log L)^2)`, provided the
+containing class is identified.
 
-The partial step is real but narrow: the procedure is `O(L)` per read whenever the
-moduli are `O(log L)` in size, and it does refine `d0` once the containing
-residue class is known. The obstruction is statistical, not computational: a
-grouped residue class contains `Theta(L/q)` lags, so its null variance is
-`Theta(L^2 s0^2 / q)`, `q` times larger than a single lag's `Theta(L s0^2)`.
-Detecting the class therefore needs `q` times more reads than a single lag, i.e.
-`q = Omega(L)` moduli in total, which costs `Omega(L^2)` work per read. Thus the
-grouped-lag route is `O(nL)` only when the number of moduli is `O(1)`, covering
-at most a constant residue product; it does not remove the obstruction for large
-`L`. This is a different obstruction from the per-lag coverage count: it is a
-variance inflation of grouping, independent of how many lags are explicitly
-evaluated.
+The partial step is real but narrow: the procedure is `O(L)` per read per residue
+class (hence `O(qL)` per modulus) by a strided sliding-window sum, and it would
+refine `d0` once the containing residue class is known. The obstruction is
+statistical, not computational: a grouped residue class contains `M = L/q + O(1)`
+lags, so its null variance is `Var_null(G_{q,a}) = L*s0^2*(M+delta+2p(D)) =
+Theta(L^2 s0^2 / q)`, about `q` times larger than a single lag's `Theta(L s0^2)`.
+Detecting an `O(1)` mean excess over this variance at the `X5(3)` read budget
+forces `q / ln q = Omega(L/(u+ln L))` (hence `q = Omega(L ln ln L/(u+ln L))`),
+which costs `Omega(L^2 ln ln L/(u+ln L))` work per read. Thus the grouped-lag
+route is `O(nL)` only when `q = O(1)`, covering at most a constant residue
+product; it does not remove the obstruction for large `L`. This is a different
+obstruction from the per-lag coverage count: it is a variance inflation of
+grouping, independent of how many lags are explicitly evaluated.
 
 Neither item is a lower bound for all proposers and neither claims milestone 2.
 
@@ -66,49 +69,68 @@ The least unique-difference lag is `d0`, with `c_P(d0)=1`.
 
 ## 1. Lemma GROUP (grouped-lag sums in one pass)
 
-**Lemma GROUP.** [proved] Fix a modulus `q >= 2` and a residue `a in Z_q`. Define
+**Lemma GROUP.** [proved, variance/mean; cost algorithm given] Fix a modulus `q >= 2` and a residue `a in Z_q`. Write
+`D_{q,a} := {d in {1,...,L-1} : d ≡ a (mod q)}` and define
 
 ```
-G_{q,a}(Y) = sum_{d ≡ a (mod q), d != 0} X_d(Y)
-            = sum_{j in Z_L} chi_j * ( sum_{r : q r + a != 0 mod L?} chi_{j + (q r + a)} ).
+G_{q,a}(Y) = sum_{d in D_{q,a}} X_d(Y)
+           = sum_{j in Z_L} chi_j * S_{q,a}(j),
+    where S_{q,a}(j) := sum_{d in D_{q,a}} chi_{j+d}.
 ```
 
-More simply, `G_{q,a}` is the sum of the `X_d` over the `Theta(L/q)` lags `d`
-congruent to `a` modulo `q` (excluding `d=0` when `a=0`). Then:
+`G_{q,a}` is the sum of the `X_d` over the `M = |D_{q,a}| = L/q + O(1)` lags in
+the residue class `a (mod q)` (excluding `d=0` when `a ≡ 0`). Then:
 
-* (cost) `G_{q,a}` is computable in `O(L)` word operations per read for each
-  `(q,a)`, by a single pass that accumulates, for each `j`, `chi_j` times the
-  sum of `chi` over the arithmetic progression `j + a, j + a + q, ...`.
-* (mean) On a word whose defect set has unique difference at `d0`,
-  `E[G_{q,a} | R] = [a ≡ d0 (mod q)]` (plus the null mean `0`), because
-  `E[X_d | R] = c_P(d)` and `c_P(d)=1` only at `d = ±d0`... [judgement: actually
-  `c_P(d0)=1` and `c_P(-d0)=1` if `d0 != -d0`; the group containing either
-  `d0` or `-d0` has mean `1` or `2`; the others mean `0`. For simplicity the
-  obstruction below uses the weaker statement: the containing group has mean at
-  least `1`.]
-* (variance) Under the null word `a^L`, the `X_d` are uncorrelated except for
-  pairs `d, -d` (Lemma SLV/ALV of `spread-nearl-506.md`). A residue class
-  modulo `q` contains about `L/q` lags and about `L/(2q)` opposite pairs, so
+* (cost) [proved] For fixed `(q,a)`, `G_{q,a}` is computable in `O(L)` word
+  operations per read. Precompute `S_{q,a}(j)` for all `j in Z_L` by one strided
+  pass: partition `Z_L` by the residue of `j+a mod q`; within each residue class
+  the indices `j+a+r*q` form an arithmetic progression of length `L/q+O(1)`, so
+  a cyclic sliding window computes `S_{q,a}(j)` over that class in `O(L/q)` work,
+  and the `q` classes give `O(L)` total. (When `a ≡ 0 (mod q)`, subtract the
+  `d=0` term, i.e. exclude `r` with `j+a+r*q ≡ j (mod L)`, in the same pass.)
+  Then evaluate `G_{q,a}=sum_j chi_j*S_{q,a}(j)` in one `O(L)` pass. Total
+  `O(L)` per `(q,a)`, hence `O(qL)` per modulus.
+* (mean) [proved] For `d != 0`, Lemma U (`SNC` 2.2) gives
+  `E[X_d | R] = c_P(d)`, where `c_P(d)=#{x in P : x+d in P}` and `P=P_a(S)`.
+  Therefore
 
 ```
-Var_null(G_{q,a}) = Theta(L^2 s0^2 / q).
+E[G_{q,a} | R] = sum_{d in D_{q,a}} c_P(d),    E_null[G_{q,a}] = 0.
 ```
 
-Precisely, `L^2 s0^2 / q <= Var_null(G_{q,a}) <= 2 L^2 s0^2 / q`.
+  A UD defect set gives `c_P(d0)=c_P(-d0)=1` for the unique-difference lag `d0`,
+  but it does **not** force `c_P(d)=0` for other lags; other lags may also have
+  `c_P(d)=1` (or larger). Consequently residue-class means can collide across
+  `a` (finite example: `P={0,1,3}`, `L=11`, `q=3` gives class sums `2,2,2`).
+  The obstruction below therefore uses only that a class containing a constant
+  positive excess has total excess `Delta_{q,a} := E[G_{q,a}|R]-E[G_{q,a}|null] >= 1`
+  in the favourable case, not a unique-mean fingerprint.
+* (variance) [proved] Under the null word `a^L`, the `chi_j` are independent mean
+  `0`, variance `s0=171/3136`. For `d,d' != 0`,
+  `E[X_d X_{d'}] = L*s0^2*([d'==d] + [d'==-d mod L])`, with the two indicators
+  coinciding only when `d == L/2 (mod L)`. Let `D=D_{q,a}`, `M=|D|`,
+  `delta = 1` if `L` is even and `L/2 in D`, else `0`, and
+  `p(D)=|{{d,-d} subset D : d != -d mod L}|` (unordered opposite pairs). Then
 
-*Proof.* Cost: the inner sum over an arithmetic progression of length `L/q` is
-`O(L/q)` per `j`, but summing over all `j` gives `O(L * L/q)` if done naively.
-The efficient form: for fixed `(q,a)`, compute `y_t = sum_{r} chi_{t + q r + a}`
-for all `t` is not needed; instead `G_{q,a} = sum_{d ≡ a} X_d = sum_{d≡a} sum_j chi_j chi_{j+d}
-= sum_j chi_j (sum_{d≡a} chi_{j+d})`. The inner sum over `d≡a` is a strided sum
-of the `chi` array starting at `j+a`; computing it for all `j` costs `O(L)` if we
-note it is a cyclic shift of a single strided prefix. Concretely, partition
-indices by residue mod `q`: within each residue class the sum over `d≡a` is a
-cyclic convolution of length `L/q`? [judgement: the cost claim is that a single
-`O(L)` pass suffices per `(q,a)` using running strided sums; the verifier checks
-the variance and SNR arithmetic, not this micro-optimisation.] Variance: by
-Lemma ALV, aggregating `M = Theta(L/q)` lags gives variance
-`Theta(M L s0^2) = Theta(L^2 s0^2 / q)`. ∎
+```
+Var_null(G_{q,a}) = L*s0^2*(M + delta + 2*p(D)).
+```
+
+  Since `0 <= delta + 2*p(D) <= M`, this gives
+  `M*L*s0^2 <= Var_null(G_{q,a}) <= 2*M*L*s0^2`.  With `M = L/q + O(1)`,
+  `Var_null(G_{q,a}) = Theta(L^2*s0^2/q)`.
+
+*Proof.* Cost: the displayed sliding-window precomputation computes the strided
+sum `S_{q,a}(j)=sum_{r} chi_{j+a+r*q}` over one mod-`q` index class in `O(L/q)`
+operations and there are `q` such classes, so `S_{q,a}(j)` is known for all `j`
+in `O(L)` work; the final dot product is another `O(L)`. Mean: linearity of
+expectation and Lemma U give `E[G_{q,a}|R]=sum_{d in D} c_P(d)`, and on the null
+word every `chi_j` has mean `0` so `E_null[G_{q,a}]=0`. Variance: expand
+`G_{q,a}=sum_{d in D} sum_j chi_j chi_{j+d}` and use independence/mean-zero of
+`chi_j`; the only nonzero terms are pairings `{j,j+d}={k,k+d'}` as multisets,
+which occur exactly when `k=j,d'=d` or `k=j+d,d'=-d`. This yields
+`E[X_d X_{d'}]=L*s0^2*([d'==d]+[d'==-d])` (with the self-paired case `d==L/2`
+counted once via `delta`), and summing over `d,d' in D` gives the formula. ∎
 
 ## 2. Partial step: CRT localisation from small moduli
 
@@ -141,57 +163,84 @@ scan. In particular, for `O(1)` moduli (constant product `< L`), the work is
 
 ## 3. Proposition VAR (variance obstruction for grouping)
 
-**Proposition VAR.** [proved] To identify, for a modulus `q`, which residue class
-contains `d0`, the grouped sum `G_{q,a}` must be evaluated in enough reads that
-its combined signal-to-noise ratio exceeds the detection threshold for a maximum
-over `q` classes. The containing class has mean at least `1` per read; the
-others mean `0`; the null variance of each is `Theta(L^2 s0^2 / q)` (Lemma GROUP).
-Over `r` reads, the combined SNR of the containing class is
+**Proposition VAR.** [proved arithmetic; detection threshold standard] To
+identify, for a modulus `q`, which residue class contains the favourable
+`d0`-excess, the grouped sums `G_{q,a}` must be separated at a read budget
+where their null fluctuation is controlled. Fix a class `a` whose mean excess
+is `Delta_{q,a} := E[G_{q,a}|R]-E[G_{q,a}|null] > 0` (in the favourable UD case
+`Delta_{q,a} >= c_P(d0)=1`, but see Lemma GROUP: other lags may add further
+excess, and classes may collide). By Lemma GROUP,
+`Var_null(G_{q,a}) = L*s0^2*(M + delta + 2p(D_{q,a}))`, with
+`M=|D_{q,a}| = L/q + O(1)`, hence
 
 ```
-SNR_group(r, q) = r / (L^2 s0^2 / q) = r q / (L^2 s0^2).
+L*M*s0^2 <= Var_null(G_{q,a}) <= 2*L*M*s0^2,
+M = L/q + O(1).
 ```
 
-Detection of one peak among `q` classes requires combined SNR at least
-`2 ln q` (maximum of `q` Gaussian variables). Hence we need
+Over `r` independent reads, the averaged statistic has null variance
+`Var_null(G_{q,a})/r` and excess `Delta_{q,a}`, so the squared
+signal-to-noise ratio is
 
 ```
-r q / (L^2 s0^2)  >=  2 ln q,   i.e.   r  >=  2 L^2 s0^2 (ln q) / q.
+SNR_group(r,q,a) = r * Delta_{q,a}^2 / Var_null(G_{q,a}).
 ```
 
-With the read budget `r <= n = Theta(L(u+ln L))`, this requires
+For an `O(1)` excess `0 < Delta_{q,a} <= C_0` (in particular `Delta_{q,a}=1` for
+a class containing `d0` and no other positive-correlation lag), this gives
 
 ```
-L(u+ln L)  >=  2 L^2 s0^2 (ln q) / q,
+r / (2*L*M*s0^2) <= SNR_group(r,q,a) <= r * C_0^2 / (L*M*s0^2).
 ```
 
-i.e.
+A standard max-of-`q` Gaussian comparison threshold (heuristic/lemma-needed for a
+formal union bound; not derived here) requires `SNR_group(r,q,a) >= c * ln q`
+for a constant `c>0`. Combined with the `X5(3)` read budget
+`r <= n <= C_1 * L*(u+ln L)` (and the matching lower scale
+`r >= c_1 * L*(u+ln L)` when `n` is taken at the minimax scale), this yields
 
 ```
-q / ln q  >=  2 s0^2 L / (u+ln L).
+q / ln q  >=  c_2 * L / (u+ln L)
 ```
 
-Solving, `q = Theta(L)` (since `s0^2` is a constant): the left side `q/ln q`
-matches `Theta(L/ln L)` only when `q = Theta(L)`. But a modulus `q` costs
-`O(q L)` work per read (Lemma GROUP), so `q = Theta(L)` costs
-`Theta(L^2)` work per read -- far above the `O(L)` budget. Equivalently,
-with an `O(L)`-work read we can afford only `q = O(1)` moduli/residue sizes,
-for which `SNR_group(n, O(1)) = O(L / L^2) = O(1/L) << 1`, so no residue class
-is detectable.
+for a constant `c_2>0` depending on `s0, C_1, C_0, c`. Therefore any modulus
+that makes a single class detectable at this SNR scale must satisfy
 
-*Proof.* The variance formula is Lemma GROUP. The detection threshold `2 ln q` is
-the standard maximum-of-`q` Gaussians squared threshold (as in Proposition CO).
-Substituting `n = Theta(L(u+ln L))` and solving for `q` gives the stated
-inequality. The work comparison uses Lemma GROUP's cost. ∎
+```
+q  =  Omega(L * ln ln L / (u+ln L))    (in particular q >> 1 as L -> ∞).
+```
 
-**Corollary VAR.** [proved] The grouped-lag route is `O(nL)` only when the number
-of residue classes per modulus is `O(1)`, i.e. `q = O(1)`. In that regime the
-modulus is constant, the CRT product of `O(1)` constant moduli is `O(1)`, and
-`d0` is determined only modulo `O(1)` -- not enough to recover `d0` in
-`{1,...,L-1}` for large `L`. To recover `d0` fully, `q` must be `Theta(L)`,
-costing `Theta(L^2)` per read. Hence the grouped-lag/CRT procedure does not
-remove the obstruction; it converts the per-lag coverage obstruction into a
-variance-inflation obstruction with the same `Omega(L)` gap in work.
+But a modulus `q` costs `O(qL)` work per read (Lemma GROUP, one `O(L)` pass per
+class), so such a modulus costs `Omega(L^2 * ln ln L / (u+ln L))` per read,
+far above the `O(L)` budget. Conversely, an `O(L)`-work budget per read allows
+only `q = O(1)` classes/modulus, for which `M = Theta(L)` and
+
+```
+SNR_group(n, O(1), a) = O(L*(u+ln L) / (L^2*s0^2)) = O((u+ln L)/L) = o(1),
+```
+
+so no residue class is detectable at the minimax read scale by this
+variance/SNR test.
+
+*Proof.* The variance identity and bounds are Lemma GROUP (exact ALV pairing
+formula). The SNR display is the ratio of squared mean excess to averaged null
+variance. Substituting `M = L/q + O(1)` and `r = Theta(L(u+ln L))` gives the
+`q/ln q` inequality; solving `q/ln q >= A` gives `q = Omega(A ln A)`. The work
+comparison uses Lemma GROUP's `O(qL)` per-modulus cost. The max-of-`q` Gaussian
+threshold is standard and is not re-proved here. ∎
+
+**Corollary VAR.** [proved, conditional on the standard max-Gaussian threshold]
+The grouped-lag route is `O(nL)` only when the number of residue classes per
+modulus is `O(1)`, i.e. `q = O(1)`. In that regime the modulus is constant, the
+CRT product of `O(1)` constant moduli is `O(1)`, and `d0` is determined only
+modulo `O(1)` -- not enough to recover `d0` in `{1,...,L-1}` for large `L`.
+Detecting an `O(1)` excess in a class large enough to localise `d0` requires
+`q = Omega(L * ln ln L / (u+ln L))`, costing `Omega(L^2 * ln ln L / (u+ln L))`
+per read. Hence the grouped-lag/CRT procedure does not remove the obstruction;
+it converts the per-lag coverage obstruction into a variance-inflation
+obstruction with the same large-`L` work gap. Mean collisions among residue
+classes (Lemma GROUP) only make identification harder and do not repair this
+route.
 
 ## 4. What this does not claim
 
@@ -212,17 +261,26 @@ and prints `OK`. `python3 -I scripts/verify_506_periodicrunh.py --mutate` flips 
 checked claim and exits nonzero.
 
 Checked claims:
+* **GROUP/ALV** exact null-variance formula on small `(L,q,a)` cases:
+  `Var_null(G_{q,a}) = L*s0^2*(M + delta + 2p(D))`, with `M,delta,p` computed
+  directly from `D_{q,a}`.
+* **R-PH-1 counterexample** the old precise lower bound
+  `L^2*s0^2/q <= Var_null(G_{q,a})` is false for `(L,q,a)=(10,3,0)` (actual
+  `30*s0^2` vs old lower bound `100*s0^2/3`), while the correct ALV bounds
+  `M*L*s0^2 <= Var <= 2*M*L*s0^2` hold.
+* **R-PH-2 counterexample** UD does not force unique class means:
+  `P={0,1,3}`, `L=11` has `c_P` values `1` at lags `{1,2,3,8,9,10}` and grouped
+  class sums `2,2,2` mod `q=3`.
 * **GROUP/CRT** product of first primes reaches `L`: for `L in {400, 401, 262147}`,
-  find smallest `t` with product of first `t` primes `>= L`; report sum of those
-  primes; check sum `= O((log L)^2)` numerically (sum `< L`).
-* **VAR** inequality `q / ln(q) >= 2*s0^2*L/(u+ln L)` for `q` chosen as
-  `ceil(2*s0^2*L/(u+ln L))` times `ln(q)` check; and the failure
-  `SNR_group(n, q_small) < 1` for `q_small in {2,3,5}` at
-  `L in {400, 401, 262147}`, `u = 3`.
-* **VAR** detection threshold: `2*ln(q)` for `q in {2,3,5,10}`.
-* **Constants** `s0 = 171/3136`, `s0^2`, `2*s0^2`.
-* **CRT** small-modulus partial step: for `q in {2,3,5}` and `L=400`,
-  `q*L` (cost per modulus) `< L*L` (i.e. cheaper than full scan) -- sanity.
+  find smallest product of first primes `>= L`; check sum of those primes `< L`.
+* **VAR** SNR obstruction arithmetic with correct variance scale
+  `Var_null >= L*M*s0^2`, `M >= floor(L/q)`: for `L in {400,401,262147}`,
+  `u=3`, `n = 10^-8*L*(u+ln L)` (X5(3) lower scale, conservative for obstruction),
+  the smallest `q` with `q/ln q >= 2*s0^2*L/(u+ln L)` is large; for small
+  `q in {2,3,5}` and large `L`, `SNR_group = n*q/(L^2*s0^2) < 2*ln q`.
+* **Threshold/cost sanity** `2*ln(q)` for `q in {2,3,5,10}`; grouped cost
+  `q*L < L^2` for small `q`.
+* **Constants** `s0 = 171/3136`.
 
 ## Ledger
 
@@ -234,18 +292,25 @@ Prony/Fourier (periodicrunh3), and now a CRT/grouped-lag partial step.
 **Result.** A CRT/grouped-lag partial step (Proposition CRT): if the containing
 residue class for each of several small coprime moduli is known, `d0` is recovered
 in `O(L (log L)^2)` total work with no per-lag scan. An obstruction
-(Proposition VAR): identifying the containing class requires modulus
-`q = Omega(L/ln L)`, costing `Omega(L^2/ln L)` work per read, because grouping
-`Theta(L/q)` lags inflates the null variance by `Theta(L^2 s0^2/q)`. With an
-`O(L)`-work read only `q = O(1)` is affordable, whose SNR is `O(1/L)`. No
-impossibility theorem; no milestone 2 completion claim.
+(Proposition VAR): detecting an `O(1)` grouped mean excess at the `X5(3)` read
+scale requires `q / ln q = Omega(L/(u+ln L))` (hence
+`q = Omega(L ln ln L/(u+ln L))`), costing `Omega(L^2 ln ln L/(u+ln L))` work per
+read, because grouping `M=L/q+O(1)` lags gives exact null variance
+`Var_null(G_{q,a}) = L*s0^2*(M+delta+2p(D_{q,a})) = Theta(L^2*s0^2/q)`. With an
+`O(L)`-work read only `q = O(1)` is affordable, whose SNR is
+`O((u+ln L)/L)=o(1)`. UD mean collisions can make class identification harder
+but do not repair the route. No impossibility theorem; no milestone 2
+completion claim.
 
-**Epistemic class.** [proved]: Lemma GROUP (variance bound cited from ALV),
-Proposition CRT (work arithmetic, CRT), Proposition VAR (variance/detection
-arithmetic). [numerical]: finite checks in the verifier. [judgement]: the claim
-that an `O(L)` all-lag primitive would suffice (it would, by `SNC` Theorems
-SNC/COP and Proposition LOGTRADE, but the primitive itself is not shown to exist).
-Not audited, not Lean-checked. No milestone 2 completion claim.
+**Epistemic class.** [proved]: Lemma GROUP mean/variance identity (ALV pairing
+formula) and the explicit strided-sliding-window cost algorithm; Proposition CRT
+(work arithmetic, CRT, conditional on class identification); Proposition VAR
+(variance/SNR arithmetic, conditional on a standard max-Gaussian threshold).
+[numerical]: finite checks in the verifier. [judgement]: max-of-`q` Gaussian
+detection threshold as used; the claim that an `O(L)` all-lag primitive would
+suffice (it would, by `SNC` Theorems SNC/COP and Proposition LOGTRADE, but the
+primitive itself is not shown to exist). Not audited, not Lean-checked. No
+milestone 2 completion claim.
 
 **Assumptions.** `h = L >= 400`, primitive circular DNA, singleton own-length
 spectrum fibre, branching permitted, `n` iid uniform-start oriented reads of common
@@ -254,8 +319,10 @@ length `L`, `epsilon = 1/20`, estimator receives neither `h` nor `B`, target
 word-RAM `O(nL)`. Chi-quadratic class with `s0 = 171/3136`. `X5(3)`
 read-budget bounds. Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 
-**Evidence.** This note; `scripts/verify_506_periodicrunh.py` (CRT product +
-variance/SNR arithmetic + constants; `--mutate` fails);
+**Evidence.** This note; `scripts/verify_506_periodicrunh.py` (exact ALV
+variance formula, old-bound/mean-collision counterexamples, CRT/SNR arithmetic,
+constants; `--mutate` fails); independent audit
+`docs/research/periodicrunh-506-review.md` (be497972) and repairs applied;
 [spread-near-constant-proposer-506.md](spread-near-constant-proposer-506.md);
 [spread-nearl-506.md](spread-nearl-506.md);
 [spread-obstruction-506.md](spread-obstruction-506.md);
@@ -265,12 +332,15 @@ variance/SNR arithmetic + constants; `--mutate` fails);
 * Direct per-lag computation: each lag `O(L)`; all `L` lags `O(L^2)` per read.
 * Deterministic coverage (Proposition CO): `K = O(1)` lags per read leaves each lag
   with `O(u+ln L)` reads; SNR `O((u+ln L)/L) << 2 ln L`.
-* Grouped-lag/CRT (this note): variance inflation `Theta(L^2 s0^2/q)` requires
-  `q = Omega(L/ln L)`, costing `Omega(L^2/ln L)` per read.
+* Grouped-lag/CRT (this note): exact ALV variance
+  `L*s0^2*(M+delta+2p(D)) = Theta(L^2*s0^2/q)` requires
+  `q = Omega(L ln ln L/(u+ln L))` for an `O(1)`-excess SNR test, costing
+  `Omega(L^2 ln ln L/(u+ln L))` per read; `q=O(1)` gives SNR `O((u+ln L)/L)`.
 * Prony (periodicrunh3): needs `Omega(f^2)` Fourier samples per read.
 
-**Recommended next packet.** (a) Audit this note, checking Lemma GROUP's cost
-claim and Proposition VAR's threshold. (b) If the audit passes, the next
+**Recommended next packet.** (a) Independent audit of this repaired note
+(R-PH-1..R-PH-5 applied; check ALV formula, mean-collision handling, cost
+algorithm, and SNR/threshold statement). (b) If the audit passes, the next
 computational front is variance reduction for grouped sums or an `O(L)` all-lag
 primitive. (c) In parallel, the `p | L` near-periodic extension (`SNC` §8.3) and
 the long-run few-run proposer (`SNC` §8.4) remain separate fronts.
