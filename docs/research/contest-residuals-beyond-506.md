@@ -126,4 +126,4 @@ Close the spread case: either prove, for pairs with `gcd < sqrt(L/5.5 x 10^8)` a
 **Recommended next packet:** Close the spread case (Phi-kept inequality or enlarged menu) and the `gcd = 1` single-letter-contrast target for `L < 2.2 x 10^9`.
 
 **Branch:** `research/506-s51-contestresid2-20261225`
-**Commit:** (to be filled after commit)
+**Commit:** d57c471b
