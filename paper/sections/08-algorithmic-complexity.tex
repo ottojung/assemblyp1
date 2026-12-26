@@ -491,3 +491,46 @@ $\mathcal U_b$ remain audited research-note obligations rather than Lean
 proofs, so Theorem~\ref{thm:noisy-linear-optimal-conditional} stays
 conditional.  No claim of closure of milestones~2--4 is made, and no
 general lower bound is claimed.
+
+\subsection{Formalized word-RAM guard at $\varepsilon=1/20$, $B=L$}
+\label{subsec:noisy-formal-guard}
+
+The combinatorial core and the conditional minimax statement above are not
+the whole of milestone~3.  At the same rate $\varepsilon=1/20$ and in the
+special case $B=L$, the noisy guard has now been formalized as an actual
+word-RAM program: the gate, the sample-size choice, and the step bound are
+all kernel-checked.  This is a progress report on milestone~3, not its
+completion, and it does not remove the conditional status of
+Theorem~\ref{thm:noisy-linear-optimal-conditional}.
+
+\begin{theorem}[Formalized word-RAM guard at $\varepsilon=1/20$, $B=L$]
+\label{thm:noisy-formal-guard}
+For every $L\ge2$ and $0<\delta<1/8$, if
+$n\ge 2^{205}\,\mathrm{sampleSize}(L,\delta)$, then the formalized guard
+program runs in at most $803843\,(nL+1)$ word-RAM steps and returns the
+guard's decision bit, whose correctness is expressed by the formal
+$\psi$-OK predicate.  Moreover the design sample size is at most
+$15000\cdot10^{8}\,N^{*}(L,L,\delta)$, and the $u$-indexed design
+$\mathrm{guardSample}(L,u)$ is at most
+$2^{200}\cdot15000\cdot10^{8}\,N^{*}(L,L,2^{-u})$.
+\end{theorem}
+\begin{proof}
+The runtime statement is
+\LeanProof{Noisy5BLGuardCapstone}{e43_guardSampleSize_general}.  The
+sample-competitiveness statements are
+\LeanProof{Noisy5BLGuardSampleSize}{sampleSize_le_const_mul_Nstar5} and
+\LeanProof{Noisy5BLGuardSampleSize}{guardSample_le_const_mul_Nstar5}; the
+existence of a feasible sample size at $B=L$ is
+\LeanProof{Noisy5BLGuardSampleSize}{exists_feasible5}, with the explicit
+choice \LeanProof{Noisy5BLGuardSampleSize}{feasible5_sampleSize}.  The
+capstone still requires $B=L$: for $B>L$ the existence of a feasible
+sample size remains the open milestone-2 upper bound.
+\end{proof}
+\statusline{\ClaimStatus{thm-noisy-formal-guard}.}
+
+The new declarations are linked in the ledger row for this theorem.  They do
+not claim that milestone~3 is complete, that the noisy constant matches or
+improves on the clean one, or any general lower bound.  The open sets
+$\mathcal U_a$ and $\mathcal U_b$ of
+Theorem~\ref{thm:noisy-linear-optimal-conditional} are unaffected.
+

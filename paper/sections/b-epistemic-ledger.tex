@@ -1040,6 +1040,21 @@ not Lean proofs. Does not close milestones 2--4.\par
 \LeanProof{MainResults}{noisy_maximum_likelihood_optimal}\par
 \LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}\\
 
+
+\addlinespace
+Formalized word-RAM guard at $\varepsilon=1/20$ in the case $B=L$
+(Theorem~\ref{thm:noisy-formal-guard}).
+& \LedgerStatus{thm-noisy-formal-guard}{kernel}; the guard program, its
+step bound $803843\,(nL+1)$, the sample-size choice and the
+sample-competitiveness bounds are kernel-checked at $B=L$.  Does not
+cover $B>L$, does not close milestones 2--4, and introduces no general
+lower bound.\par
+\LeanProof{Noisy5BLGuardCapstone}{e43_guardSampleSize_general}\par
+\LeanProof{Noisy5BLGuardSampleSize}{sampleSize_le_const_mul_Nstar5}\par
+\LeanProof{Noisy5BLGuardSampleSize}{guardSample_le_const_mul_Nstar5}\par
+\LeanProof{Noisy5BLGuardSampleSize}{feasible5_sampleSize}\par
+\LeanProof{Noisy5BLGuardSampleSize}{exists_feasible5}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Questions beyond the proved results (Appendix~\ref{app:additional-questions})}}\\
 \addlinespace[2pt]
