@@ -113,5 +113,3 @@ stated as one theorem.
 
 **Branch and commit.** `research/506-s51-papersec8-20261225` (based on
 `origin/optimal-noisy`); commit and push recorded after verification.
-EOF
-echo done
