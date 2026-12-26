@@ -1008,6 +1008,38 @@ remains open.\par
 \LeanProof{AssemblyMinimax}{iid_binary_risk}\par
 \LeanProof{AssemblyMinimax}{channel_affinity}\\
 
+\addlinespace
+Clean input-linear baseline endpoints used for the noisy contrast
+(Theorems~\ref{thm:linear-clean-recovery} and~\ref{thm:linear-clean-minimax}).
+& \LedgerStatus{thm-clean-linear-baseline}{partial}; clean word-RAM
+program, minimax sample bounds and threshold/boundary values are
+kernel-checked; runtime and rounding details remain paper proofs.\par
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive}\par
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds}\par
+\LeanProof{CleanRAMMinimax}{threshold_eq}\par
+\LeanProof{CleanRAMMinimax}{boundary_one}\par
+\LeanProof{CleanRAMMinimax}{minimax_bounds}\par
+\LeanProof{CleanRAMMinimax}{competitive_minimum}\par
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine}\\
+
+\addlinespace
+Conditional minimax competitiveness at $\varepsilon=1/20$ via the
+length-ordered tournament over $\mathcal F_{\min}$, for truths outside
+$\mathcal U_a\cup\mathcal U_b(n,\delta)$
+(Theorem~\ref{thm:noisy-linear-optimal-conditional}).
+& \LedgerStatus{thm-noisy-linear-optimal-conditional}{conditional};
+combinatorial core and finite likelihood-ratio Markov bound are
+kernel-checked; proposer-family raw completeness, fast-contest
+admissibility and residual nonemptiness are audited research notes,
+not Lean proofs. Does not close milestones 2--4.\par
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth}\par
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal}\par
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth}\par
+\LeanProof{LengthOrderedErrorBound}{error_le_sum}\par
+\LeanProof{LikelihoodRatioMarkov}{lr_markov}\par
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal}\par
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Questions beyond the proved results (Appendix~\ref{app:additional-questions})}}\\
 \addlinespace[2pt]
