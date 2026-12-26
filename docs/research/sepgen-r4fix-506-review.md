@@ -104,4 +104,4 @@ Close the remaining analytic gap for `L >= 2001` (prove `exp(-Ec(L,u0*L)) + L*ex
 
 **Target branch / commit:** `origin/research/506-s51-sepgenr4fix-20261225` at `b3f5522c118204c09dae9cc30b18655b9ce25c37`.
 
-**Audit branch / commit:** `research/506-s51-sepgenfixaudit-20261226`; commit below (recorded at audit time).
+**Audit branch / commit:** `research/506-s51-sepgenfixaudit-20261226` at `a84eeb089cd48ac3479f260e829f085c70566f53` (this note).
