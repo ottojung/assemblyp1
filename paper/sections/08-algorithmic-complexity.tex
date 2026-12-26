@@ -395,3 +395,99 @@ guarantee are not yet formalized in Lean; only the combinatorial core and the
 noisy maximum-likelihood optimality statements are.  No general lower bound is
 claimed, and the noisy constant is not asserted to match or improve on the
 clean one.  Exact leading constants are not required by the scope lock.
+
+
+\subsection{Lean endpoints and proof links for the noisy result}
+\label{subsec:noisy-lean-endpoints}
+
+The following declarations are the Lean endpoints currently available for the
+noisy route.  Merged declarations are kernel-checked at the revision used to
+build this manuscript; pending declarations are named only as targets and are
+not linked until their modules merge into \texttt{origin/optimal-noisy}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llp{0.42\textwidth}l@{}}
+\toprule
+Module & Declaration & Role in the noisy route & Status\\
+\midrule
+\texttt{LengthOrderedRule} &
+\LeanProof{LengthOrderedRule}{shortest_unbeaten_eq_truth} &
+shortest unbeaten candidate is the truth &
+kernel-checked\\
+\texttt{LengthOrderedRule} &
+\LeanProof{LengthOrderedRule}{equiv_of_unbeaten_minimal} &
+equivalence of unbeaten minimal candidates &
+kernel-checked\\
+\texttt{LengthOrderedErrorBound} &
+\LeanProof{LengthOrderedErrorBound}{good_imp_truth} &
+truth recovery from a good contest outcome &
+kernel-checked\\
+\texttt{LengthOrderedErrorBound} &
+\LeanProof{LengthOrderedErrorBound}{error_le_sum} &
+union-bound error shape over the $k$ contests &
+kernel-checked\\
+\texttt{LikelihoodRatioMarkov} &
+\LeanProof{LikelihoodRatioMarkov}{lr_markov} &
+finite likelihood-ratio Markov bound for one contest &
+kernel-checked\\
+\texttt{MainResults} &
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal} &
+finite-sample average ML optimality, clean/noisy motivation &
+kernel-checked\\
+\texttt{MainResults} &
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized} &
+randomized variant of the same optimality statement &
+kernel-checked\\
+\texttt{Headlines} &
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal} &
+headline form of noisy ML optimality &
+kernel-checked\\
+\texttt{Headlines} &
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal_randomized} &
+headline randomized form &
+kernel-checked\\
+\texttt{CleanRAMResults} &
+\LeanProof{CleanRAMResults}{clean_length_blind_linear_competitive} &
+clean length-blind linear competitive baseline &
+kernel-checked\\
+\texttt{CleanRAMResults} &
+\LeanProof{CleanRAMResults}{clean_minimax_sample_bounds} &
+clean minimax sample bounds &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{threshold_eq} &
+clean threshold equality &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{boundary_one} &
+clean boundary value &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{minimax_bounds} &
+clean minimax bounds &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{competitive_minimum} &
+clean competitive minimum &
+kernel-checked\\
+\texttt{CleanRAMMinimax} &
+\LeanProof{CleanRAMMinimax}{uniform_clean_machine} &
+uniform clean word-RAM machine &
+kernel-checked\\
+\bottomrule
+\end{tabular}
+\caption{Lean endpoints supporting the noisy result and its clean contrast.}
+\label{tab:noisy-lean-endpoints}
+\end{table}
+
+The pending \texttt{leantc} error-bound module and the \texttt{leanunit}
+spectrum-of-a-power module are not merged into \texttt{origin/optimal-noisy}
+at the base of this branch; they are cited as targets only, and their
+declarations are not linked here.  The proposer family's raw completeness,
+fast-contest admissibility, and the nonemptiness of $\mathcal U_a$ and
+$\mathcal U_b$ remain audited research-note obligations rather than Lean
+proofs, so Theorem~\ref{thm:noisy-linear-optimal-conditional} stays
+conditional.  No claim of closure of milestones~2--4 is made, and no
+general lower bound is claimed.
