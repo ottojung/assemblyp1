@@ -529,6 +529,7 @@ import AssemblyP1.X10K14Sample
 import AssemblyP1.X10K16Inversion
 import AssemblyP1.X10K16Sample
 import AssemblyP1.SpectrumPower
+import AssemblyP1.«leanm3lemma-pc-506»
 -- #217 finite-front integrations: same-length §6.2 tie uniqueness (#211); the
 -- general (non-spelled) §6.2 flow domain at o_min = 1 (#214) and the
 -- full-overlap disconnected flow optimum at o_min = L-1 (#214); the two
