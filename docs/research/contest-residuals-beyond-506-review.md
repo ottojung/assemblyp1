@@ -144,4 +144,4 @@ enlarged menu) and the `gcd=1` single-letter-contrast target for
 follow-up edit packet (not required for correctness).
 
 **Branch:** `research/506-s51-contestbeyondaudit-20261226`
-**Commit:** (to be filled after commit)
+**Commit:** 1449446a56cd6fada139f5a1aea0fe3ae6294178
