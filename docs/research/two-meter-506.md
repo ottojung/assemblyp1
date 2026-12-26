@@ -100,7 +100,7 @@ Assume `h > L >= 2`, `1 <= L' <= L`, and `S` has run classes as above.
  + sum_j w_j (v_0 p_j + sum_b v_b n_{j,b}) = D_v + sum_j A_{v,j} w_j`.
 
 (2) Column by column, `E[M(b,Y[c]) | S[s+c]=x] = q0 + (K-q0)1_{x==b}` by Lemma S
-(same coefficients as Lemma LM: `q0=7/48`, `K-q0=29/48`).  Averaging over the
+(coefficients as defined in Notation: `q0=19/144`, `K-q0=17/36`, `K=29/48`).  Averaging over the
 uniform start gives `E Z_v = q0*sum_b v_b + (K-q0)sum_b v_b f_b/h`.  Under
 `A_{v,j}=0`, (1) gives `sum_b v_b f_b/h = (D_v - v_0 h)/h`.
 
