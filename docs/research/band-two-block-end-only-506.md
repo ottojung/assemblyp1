@@ -29,7 +29,7 @@ As in [two-block-certificates-506.md](two-block-certificates-506.md) §0 [import
 
 [proved by finite enumeration; verifier [B],[C]] The verifier exhaustively enumerates all placements `(s,d)` for representative band parameters and checks:
 
-- for `L=1000, h=1600, H_0=2000`: `Full(2000)` is false, `D(H_0)=D_end`, and among all valid `(s,d)` with `k=k(2000)=34` exactly one has `d in D_end`, namely `(s,d)=(0,999)`; its blocks are `[0,17)` and `[983,999)`.
+- for `L=1000, h=1600, H_0=2000`: `Full(2000)` is false, `D(H_0)=D_end`, and among all valid `(s,d)` with `k=k(2000)=34` exactly one has `d in D_end`, namely `(s,d)=(0,999)`; its blocks are `[0,17)` and `[982,999)`.
 - for `L=1000, h=1001, H_0=2000`: same end-only placement.
 - for a non-band/non-full sanity case where `Full(H)` is true (`L=1000, H=8000`), `D(H)=D_full` and many placements are in the tested family.
 - for every `L` in `400..2000` and sampled larger `L`, `Full(2L)` is false (imported check, same arithmetic as Lemma B1 / verifier [A] of band-two-block-506).
