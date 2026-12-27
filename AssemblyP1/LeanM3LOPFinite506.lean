@@ -21,7 +21,7 @@ namespace AssemblyP1.LeanM3LOPFinite506
 
 open AssemblyP1.LengthOrderedErrorBound
 
-variable {α Ω : Type*} [Fintype Ω]
+variable {α Ω : Type*} [Fintype Ω] [DecidableRel equiv]
 
 /-- LO-P second half (finite, abstract filter-mass form).
 
@@ -61,7 +61,7 @@ theorem lop_second_half_finite
       ∑ g' ∈ sf, ∑ ω ∈ Finset.univ.filter (fun ω => beats ω g' S), p ω
           ≤ ∑ g' ∈ sf, (1 / Q) := Finset.sum_le_sum (fun g' hg' => hpt g' hg')
       _ = (sf.card : ℝ) * (1 / Q) := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ = (sf.card : ℝ) / Q := by ring
+      _ = (sf.card : ℝ) / Q := by rw [mul_one_div]
   -- bound the complete side by (card_complete)*δ/(8*k)
   have hcomplete_side :
       (∑ g ∈ F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S),
@@ -75,7 +75,7 @@ theorem lop_second_half_finite
       ∑ g ∈ cf, ∑ ω ∈ Finset.univ.filter (fun ω => ¬ beats ω S g), p ω
           ≤ ∑ g ∈ cf, (δ / (8 * k)) := Finset.sum_le_sum (fun g hg => hpt g hg)
       _ = (cf.card : ℝ) * (δ / (8 * k)) := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ = (cf.card : ℝ) * δ / (8 * k) := by ring
+      _ = (cf.card : ℝ) * δ / (8 * k) := by rw [mul_div_assoc]
   -- combine
   have htotal :
       (∑ g' ∈ F.filter (fun g' => len S ≤ len g'),

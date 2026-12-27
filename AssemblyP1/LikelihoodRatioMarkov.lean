@@ -1,6 +1,7 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Order.GroupWithZero.Basic
 import Mathlib.Basic.Real.Basic
 
 /-!
@@ -119,19 +120,7 @@ theorem lr_markov_pi_subpmf {Ω : Type*} [Fintype Ω] (p q : Ω → ℝ)
   have hQw1 : ∑ y, Qw y ≤ 1 := by
     have hsum : ∑ y : Fin n → Ω, Qw y = (∑ ω, q ω) ^ n := by
       simpa [Qw] using (sum_prod_pi_eq_pow (Ω := Ω) q n)
-    have hpow : (∑ ω, q ω) ^ n ≤ 1 := by
-      induction n with
-      | zero => simp
-      | succ n ih =>
-          have hstep : (∑ ω, q ω) ^ (n + 1) =
-              (∑ ω, q ω) ^ n * (∑ ω, q ω) := pow_succ _ _
-          rw [hstep]
-          have hmul : (∑ ω, q ω) ^ n * (∑ ω, q ω) ≤
-              (∑ ω, q ω) ^ n * 1 := by
-            exact mul_le_mul_of_nonneg_left hq1 (pow_nonneg hmass n)
-          have hmul2 : (∑ ω, q ω) ^ n * 1 = (∑ ω, q ω) ^ n := mul_one _
-          rw [hmul2] at hmul
-          exact le_trans hmul ih
+    have hpow : (∑ ω, q ω) ^ n ≤ 1 := pow_le_one₀ hmass hq1
     exact le_trans (le_of_eq hsum) hpow
   have hmain := lr_markov (Ω := Fin n → Ω) P Qw hP hQw hQw1 Q hQ
   simpa [P, Qw] using hmain
