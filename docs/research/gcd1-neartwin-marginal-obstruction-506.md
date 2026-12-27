@@ -18,7 +18,7 @@ As in [near-twin-residual-506.md](near-twin-residual-506.md) and [uniform-near-t
    - `lcm = h h' > lambda * B^{3/2} / sqrt(2 kappa L)`.
 5. (*Gamma floor is weaker than the spread obstruction.*) `Gamma(S,g) := D_B(q_S,q_g) * lcm^2 >= 98/225 = 0.43555...`, which is far below `G0 = 0.0111 * C`; the unresolved condition is therefore not the 1-marginal floor but the spread/background condition (R3), while (4) is an independent necessary condition on letter composition and length product.
 
-*Proof.* `g0 = 1` and Lemma K give `k(S,g) <= 1`, and `p_S != p_g` gives `k >= 1`, so `k = 1` and `D_1 != 0`. (1) `K = lambda I + (1-lambda)Pi` and `Pi D_1 = 0` (zero sum) give `K D_1 = lambda D_1`; `q_w^{(1)} = K p_w^{(1)}`. (2) `g0 = 1` gives `lcm = h h'` and the displayed integer numerator; nonzero integer zero-sum vector has L1 norm at least 2. (3) Data processing for the 1-marginal, Le Cam `D_B >= TV^2/2`, and (1)-(2); note `lambda^2/2 = 98/225`. (4) Combine (3) with the near-twin upper bound and solve for `||D_1||_1` and `lcm`. (5) Immediate from (3) and the Theorem R / Theorem G constants.  QED.
+*Proof.* `g0 = 1` and Lemma K give `k(S,g) <= 1`, and `p_S != p_g` (distinct near-twins in the residual class have different read laws, Lemma D of [near-twin-narrow-506.md](near-twin-narrow-506.md) / the imported near-twin setup) gives `k >= 1`, so `k = 1` and `D_1 != 0`. (1) `K = lambda I + (1-lambda)Pi` and `Pi D_1 = 0` (zero sum) give `K D_1 = lambda D_1`; `q_w^{(1)} = K p_w^{(1)}`. (2) `g0 = 1` gives `lcm = h h'` and the displayed integer numerator; nonzero integer zero-sum vector has L1 norm at least 2. (3) Data processing for the 1-marginal, Le Cam `D_B >= TV^2/2`, and (1)-(2); note `lambda^2/2 = 98/225`. (4) Combine (3) with the near-twin upper bound and solve for `||D_1||_1` and `lcm`. (5) Immediate from (3) and the Theorem R / Theorem G constants.  QED.
 
 ## 3. Quantitative reading (exact formulas)
 
@@ -35,8 +35,8 @@ Finite verifier: [verify_506_gcd1_neartwin_marginal.py](verify_506_gcd1_neartwin
 It checks:
 - [A] algebraic identities (`lambda^2/2 = 98/225`, zero-sum K action, integer-difference formula);
 - [B] the 1-marginal Le Cam/data-processing floor on sampled/exhaustive small word pairs (`g0=1`);
-- [C] the obstruction inequalities (4) on sampled near-twin-candidate parameter points and random small pairs;
-- [D] a mutation (`||D_1||_1 >= 1/lcm` instead of `2/lcm`, or dropped lambda) is detected.
+- [C] the obstruction inequalities (4) as algebraic consistency checks on sampled parameter points (hypothetical `(B,L,h,h')` values; not actual near-twin pairs);
+- [D] a mutation (wrongly strengthening the integer floor to `||D_1||_1 == 2/lcm` for every nonzero integer zero-sum difference) is detected.
 
 Run: `python3 -I docs/research/verify_506_gcd1_neartwin_marginal.py` (prints `OK`).
 Mutation: `python3 -I docs/research/verify_506_gcd1_neartwin_marginal.py --mutate` (prints `MUTATION FAIL`, exit 1).
