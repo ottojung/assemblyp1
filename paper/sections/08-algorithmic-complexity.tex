@@ -476,6 +476,26 @@ kernel-checked\\
 \LeanProof{CleanRAMMinimax}{uniform_clean_machine} &
 uniform clean word-RAM machine &
 kernel-checked\\
+\texttt{Noisy5BLGuardCapstone} &
+\LeanProof{Noisy5BLGuardCapstone}{e43_guardSampleSize_general} &
+$\varepsilon=1/20$, $B=L$ whole-guard runtime/correctness at explicit sample size &
+kernel-checked\\
+\texttt{Noisy5BLGuardSampleSize} &
+\LeanProof{Noisy5BLGuardSampleSize}{feasible5_sampleSize} &
+feasible explicit sample size at $B=L$ &
+kernel-checked\\
+\texttt{Noisy5BLGuardSampleSize} &
+\LeanProof{Noisy5BLGuardSampleSize}{exists_feasible5} &
+existence of a feasible $B=L$ sample size &
+kernel-checked\\
+\texttt{Noisy5BLGuardSampleSize} &
+\LeanProof{Noisy5BLGuardSampleSize}{sampleSize_le_const_mul_Nstar5} &
+design sample size bounded by constant times $N^*$ &
+kernel-checked\\
+\texttt{Noisy5BLGuardSampleSize} &
+\LeanProof{Noisy5BLGuardSampleSize}{guardSample_le_const_mul_Nstar5} &
+$u$-indexed guard design bounded by constant times $N^*$ &
+kernel-checked\\
 \bottomrule
 \end{tabular}
 \caption{Lean endpoints supporting the noisy result and its clean contrast.}
