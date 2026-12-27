@@ -7,8 +7,10 @@ mathematical claim, under its explicit hypotheses. A \emph{conditional}
 kernel-checked result additionally uses an external premise.
 A \emph{paper proof} has a mathematical argument in the text but no
 end-to-end Lean proof; a verified computation checks only its stated
-finite instances. Published theorems and open questions are identified
-separately. The linked declaration names lead to the exact source
+finite instances. An \emph{unformalized research note} records supporting
+material without a Lean proof; any associated finite verifier checks only
+its stated finite instances. Published theorems and open questions are
+identified separately. The linked declaration names lead to the exact source
 lines at the revision used to build this manuscript.
 For the central research questions, the first linked declarations in
 \path{AssemblyP1/Headlines.lean} expose the quantifiers, assumptions and
@@ -1058,7 +1060,7 @@ lower bound.\par
 \addlinespace
 Merged BAL pair meter and TWO weighted multi-run meter synthesis for the
 $\varepsilon=1/20$ XREP-RM residual (Section~\ref{subsec:noisy-m2-support-notes}).
-& \LedgerStatus{bal-two-meters-synthesis}{partial}; audited research
+& \LedgerStatus{bal-two-meters-synthesis}{note}; audited research
 note/verifier only, no XREP-RM closure and no milestone-2 completion.
 Gives exact meter/obstruction statements for BAL and TWO and records the
 HIGH-P high-period case; BAL remains obstructed at the current
@@ -1081,7 +1083,7 @@ bound, $O(nL)$ runtime claim, or full Lemma~UNIT / milestone-2/3 closure.\par
 \addlinespace
 Merged three-block row-inheritance / O3 narrowing note for the
 $\varepsilon=1/20$ route (Section~\ref{subsec:noisy-m2-support-notes}).
-& \LedgerStatus{three-block-next-o3-narrowing}{partial}; audited PASS
+& \LedgerStatus{three-block-next-o3-narrowing}{note}; audited PASS
 (repair audit) research note/verifier only, no milestone-2 closure and no
 lower-bound claim.  Records the 3-block inherited-row count
 $C(N+2,2)$, the $\mathrm{Full}_3(H)$ XREP-2 affordability obstruction,
@@ -1097,7 +1099,7 @@ positions).\par
 \addlinespace
 Merged primary-regime O2/dominant single-right-shadow EA narrowing note for the
 $\varepsilon=1/20$ route (Section~\ref{subsec:noisy-m2-support-notes}).
-& \LedgerStatus{primary-regime-next-o2-dominant-ea}{partial}; audited PASS
+& \LedgerStatus{primary-regime-next-o2-dominant-ea}{note}; audited PASS
 research note/verifier only, no milestone-2 closure and no lower-bound claim.
 Records EA cover / single-right-shadow certification (Lemma~PR1), two-separator
 one-break dominant-run EA certification (Corollary~PR2), B2 consistency
@@ -1110,7 +1112,7 @@ collective left-offset cover.\par
 \addlinespace
 Merged band-end-anchor next O2/multi-shadow EA obstruction note for the
 $\varepsilon=1/20$ route (Section~\ref{subsec:noisy-m2-support-notes}).
-& \LedgerStatus{band-end-anchor-next-o2-multi-shadow-ea}{partial}; audited PASS
+& \LedgerStatus{band-end-anchor-next-o2-multi-shadow-ea}{note}; audited PASS
 research note/verifier only, no milestone-2 closure and no lower-bound claim.
 Records Witness BEA-OBS ($S = A^{1000} C A^{300} C A^{200} C$, $L=1000$,
 $h=1503$), Proposition BEA-OBS (multi-shadow EA obstruction: unique run-exit
@@ -1130,7 +1132,7 @@ $\mathcal U_b$.\par
 \addlinespace
 Row-constants / $K_M$ hygiene for merged session-44/45/46 rows
 (Section~\ref{subsec:noisy-m2-support-notes}).
-& \LedgerStatus{row-constants-km-hygiene}{partial}; proof-hygiene
+& \LedgerStatus{row-constants-km-hygiene}{note}; proof-hygiene
 constant extraction from cited audited notes, not an independent audit of
 those notes and not Lean-checked.  Makes explicit the separated-length,
 bounded-ambiguity and gap-marker read budgets and a quantified Lemma~M
@@ -1145,7 +1147,7 @@ lower-bound claim.\par
 \addlinespace
 Gap-map merge/pending bookkeeping
 (Section~\ref{subsec:noisy-m2-support-notes}).
-& \LedgerStatus{gap-map-merge-pending-bookkeeping}{partial}; factual
+& \LedgerStatus{gap-map-merge-pending-bookkeeping}{note}; factual
 bookkeeping only for the list-completeness map's merged updates (merges
 577--585) and pending branches on \texttt{origin/optimal-noisy}.  Records
 merged gap-map updates and row-constants hygiene as documentation; not a

@@ -24,7 +24,7 @@ required_section = [
 
 required_ledger = [
     "row-constants-km-hygiene",
-    r"\LedgerStatus{row-constants-km-hygiene}{partial}",
+    r"\LedgerStatus{row-constants-km-hygiene}{note}",
     r"docs/research/row-constants-506.md",
     r"docs/research/verify\_506\_row\_constants.py",
     "proof-hygiene",

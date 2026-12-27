@@ -79,11 +79,14 @@ class StatusTests(unittest.TestCase):
 
     def test_authoritative_status(self):
         linked = r"\LeanProof{Module}{theorem_name}"
-        text = self.row("one", "kernel", linked) + self.row("two", "open")
+        text = (self.row("one", "kernel", linked) + self.row("two", "open")
+                + self.row("three", "note"))
         self.assertEqual(generator.claim_statuses(text),
-                         {"one": "Kernel-checked", "two": "Open question"})
+                         {"one": "Kernel-checked", "two": "Open question",
+                          "three": "Research note (not Lean-checked)"})
         for invalid in (self.row("one", "kernel"),
                         self.row("one", "paper", linked),
+                        self.row("one", "note", linked),
                         self.row("one", "unknown"),
                         text + self.row("one", "open")):
             with self.assertRaises(ValueError):
