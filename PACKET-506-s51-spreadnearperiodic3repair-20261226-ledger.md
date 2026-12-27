@@ -1,0 +1,15 @@
+Question: Repair the spreadnearperiodic3 tradeoff packet (#506 M2, exactly epsilon = 1/20) per audit `origin/research/506-s51-spreadnearperiodic3audit-20261226` @ `1928b0a1` (verdict: mathematical/proof content PASS with repairs R-SNP3-1..R-SNP3-5, verifier PASS, scope lock PASS, merge-cleanliness FAIL).
+
+Result: Applied R-SNP3-1..R-SNP3-5 to `docs/research/spreadnearperiodic3-tradeoff-506.md` and `docs/research/verify_506_spreadnearperiodic3_tradeoff.py` (source packet `origin/research/506-s51-spreadnearperiodic3-20261226` @ `003042e0` / content `be0946ca`). R-SNP3-1: KB-3 proof uses Moore–Penrose inverse `C^+` (with `mu_d in col(C)`) instead of `C^{-1}`. R-SNP3-2: verifier FOLD-3 now checks the stated denominator `W_r / N(d0)` for every `d0` in the class (min/max over class). R-SNP3-3: FOLD-3 rephrased to "any class r" and uses `W_r` consistently (no `s_r L s0^2 c^2` overclaim when half-lag present). R-SNP3-4: note [C] description aligned with code (explicit small prime list incl. 262147, deterministic trial division; witness/ratio denominator wording corrected). R-SNP3-5: "chip-quadratic" -> "chi-quadratic". No new theorem/closure claim; scope lock intact; proved/conjectured/Gaussian-surrogate/judgement/open labels preserved.
+
+Epistemic class: Repair of an unaudited research note (no Lean); no new theorem or milestone-2 closure. Exact finite rational checks in verifier blocks [A]-[C]; Gaussian-surrogate Fano step remains explicitly labelled.
+
+Assumptions: #506 scope lock; exactly epsilon = 1/20; primitive circular singleton own-length `L`-spectrum fibre truths; `h = L >= 400`; `n` iid uniform-start oriented reads of common length `L`; estimator gets neither `h` nor `B`; target `N_A <= C N*` uniformly in `B >= L`, `0 < delta <= 1/8`; worst-case word-RAM `O(nL)`. No other noise rates; no general lower bound; no milestone completion claimed.
+
+Evidence: `docs/research/spreadnearperiodic3-tradeoff-506.md`; `docs/research/verify_506_spreadnearperiodic3_tradeoff.py` (`python3 -I docs/research/verify_506_spreadnearperiodic3_tradeoff.py` => OK; `--mutate` => EXIT:1); `python3 scripts/check-research-docs.py` => passed. Audit: `docs/research/spreadnearperiodic3-506-audit.md` on `origin/research/506-s51-spreadnearperiodic3audit-20261226` @ `1928b0a1`.
+
+Failed approaches: None in this repair packet (editorial/math-notation repairs only; no new construction attempted).
+
+Recommended next packet: Independent re-audit of this repaired branch against current `origin/optimal-noisy` for R-SNP3-1..R-SNP3-5 and merge-cleanliness; then (per source note) pursue (a) an `O(L)` binary-autocorrelation algorithm or a word-RAM lower bound beyond the restricted Gaussian kernel class, (b) non-quadratic/adaptive sparse-plus-noise methods, or (c) the controlling-plan rigorous-impossibility fallback while preserving Theorem SNC's length-capped rows. No milestone-2 closure.
+
+Branch/commit: `research/506-s51-spreadnearperiodic3repair-20261226` (based on `origin/optimal-noisy` @ `f91c8183`), commit at branch tip (signed).
