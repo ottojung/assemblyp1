@@ -89,5 +89,3 @@ general lower bound, and no milestone completion claim.
   candidate heads in the band, or settle `C_506(L)` membership for BEA-OBS;
   either outcome should be a small audited note with a finite verifier.
 - Branch and commit: `research/506-s51-papersec8part8-20261226` (this commit).
-PYEOF
-echo created
