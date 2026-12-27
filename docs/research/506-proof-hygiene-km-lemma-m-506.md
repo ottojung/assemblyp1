@@ -51,11 +51,11 @@ multiplication/inverse counts as one operation). Then:
 | --- | --- | --- |
 | `need(h)` | `2h + h*ceil(log2 h) + 1 = 2h + h*max(1, bitlen(h-1)) + 1` | definition (Lemma M) |
 | `X(h)` | smallest prime threshold with `sum_{p<=X} floor(log2 p) >= need(h)`; `X(h) <= 8*(h*log2(h) + 2*h) + 64` | [proved: finite] for `2 <= h <= 20000` (verifier); [imported: cited asymptotic] Rosser-Schoenfeld as in Lemma M / audit [P] |
-| `P(h) = pi(X(h))` | `P(h) <= 3*h + 20` for `2 <= h <= 20000`; `P(h) <= 15*h` for all `h >= 2` | [proved: finite] first bound (verifier); [proved: asymptotic envelope, imported RS (3.6)] from `pi(x) < 1.25506*x/ln(x)` (`x>1`) and `X(h) <= h*(8*log2(h)+17)`, giving `P(h)/h <= 1.25506*(8*log2(h)+17)/ln(8*h*log2(h)) < 15` on a checked grid to `10^9` and tending to `1.25506*8/ln(2) ~ 14.485` (verifier) |
+| `P(h) = pi(X(h))` | `P(h) <= 3*h + 20` for `2 <= h <= 20000`; `P(h) <= 15*h` for all `h >= 20000` (hence for all `h >= 2`) | [proved: finite] first bound (verifier); [proved: asymptotic envelope, imported RS (3.6),(3.15)] using `pi(x) < 1.25506*x/ln(x)` (`x>1`), `theta(x) < 1.01624*x` (`x>0`), and the cited envelope `X(h) <= h*(8*log2(h)+17)` (`h>=20000`): `theta` gives `X(h) >= max(X(20000), 0.682*h*(log2(h)+2))`, so `P(h)/h < 1.25506*(8*log2(h)+17)/ln(max(X(20000), 0.682*h*(log2(h)+2))) <= 15` on a checked grid to `10^9`, with analytic limit `1.25506*8/ln(2) ~ 14.485 < 15` (verifier) |
 | sieve | `<= X(h) * bitlen(X(h))` residue-comparable operations (conservative) | [proved: counting] |
 | per prime | `<= h^3 + 3*h^2 + 4*h` mod-`p` operations (Gaussian elimination on `(V-1)x(V-1)`, `V<=h`, plus graph/factorial products) | [proved: counting] conservative; determinant is `O(m^3)` with `m<=h-1` |
 | total `K_M^{res}(h)` | `<= X(h)*bitlen(X(h)) + P(h)*(h^3 + 3*h^2 + 4*h) + h^2 + h` | [proved: counting] |
-| explicit `K_M` | `K_M^{res}(h) <= 20*h^4` for all `h >= 2` | [proved] finite check for `2 <= h <= 20000` (max ratio `11.875` at `h=2`); asymptotic check for `h >= 20000` gives `<= 14*h^4` using `P(h)<=12*h`, `X(h)<=131*h`, `bitlen(X(h))<=21` (verifier) |
+| explicit `K_M` | `K_M^{res}(h) <= 20*h^4` for all `h >= 2` | [proved] finite check for `2 <= h <= 20000` (max ratio `11.875` at `h=2`); asymptotic arithmetic implication for `h >= 20000` gives total `<= 16*h^4 < 20*h^4` using the imported RS envelope `X(h) <= h*(8*log2(h)+17)` and `P(h)/h <= 15` (grid+limit, verifier) |
 
 **Explicit quantified constant.** One may take
 
@@ -90,13 +90,17 @@ present).
 Finite verifier:
 `python3 -I docs/research/verify_506_proof_hygiene_km_lemma_m.py`
 (prints `OK`). Mutation: `python3 -I docs/research/verify_506_proof_hygiene_km_lemma_m.py --mutate`
-(prints `MUTATION FAIL...`, exit 1).
+(prints finite and asymptotic `MUTATION FAIL...` lines, exit 1).
 
 The verifier checks, for `h = 2..20000`: the `need(h)` formula, `X(h)` by the
 prime-sum stopping rule, the `X` bound, the `P(h)` bound, and the explicit
-`20*h^4` total bound. It also checks the asymptotic branch (`h >= 20000`
-parameters: `P(h) <= 12*h`, `X(h) <= 131*h`, total `<= 14*h^4`) as an
-arithmetic implication. It does not re-prove Lemma M correctness (that is
+`20*h^4` total bound. It also checks an asymptotic arithmetic implication for
+`h >= 20000` under the imported RS (3.6),(3.15) bounds and the cited
+`X(h) <= h*(8*log2(h)+17)` envelope: a sound `X(h)` lower bound gives
+`P(h)/h <= 15` on a grid to `10^9` plus the analytic limit
+`1.25506*8/ln(2) ~ 14.485`, and representative large-`h` totals are
+`<= 16*h^4 < 20*h^4`. The `--mutate` mode covers both the finite and
+asymptotic paths. It does not re-prove Lemma M correctness (that is
 covered by `verify_506_tournament_bgl.py` / `verify_506_tournament_bgl_audit.py`).
 
 ## Ledger
