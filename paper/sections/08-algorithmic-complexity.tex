@@ -583,3 +583,15 @@ checked exhaustively over all splits and positions).  It constructs no
 data-chosen $O(L)$ 3-block family and makes no milestone-2 closure, no
 lower-bound claim, and no change to $\mathcal U_a$ or $\mathcal U_b$.
 
+A proof-hygiene constants note
+(\texttt{docs/research/row-constants-506.md}; verifier
+\texttt{docs/research/verify\_506\_row\_constants.py}) extracts explicit
+algorithmic/read-conversion constants for the session-44/45/46 rows and a
+quantified Lemma~M modular-operation bound ($\le 33 h^4$ modular
+operations, finite-checked to $h=20000$; the $h>20000$ extension is the
+cited tournament-bgl asymptotic shape, not a standalone new proof), hence
+$K_M \le 33\,C_{\mathrm{word}}(c_0)$ as a conservative coefficient name.
+It is arithmetic extracted from the cited audited notes, not an
+independent audit of those notes, not Lean-checked, and it changes no
+theorem or leaf label and makes no milestone-2 closure claim.
+
