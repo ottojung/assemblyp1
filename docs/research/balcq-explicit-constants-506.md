@@ -116,7 +116,7 @@ imported generator hypotheses/guards cited in §3.
 arithmetic): Q=2 formula values; the frequency-union and vote inequalities;
 the denominator-separation margin; the threshold-grid spacing/disjointness;
 the A_Q/C'_Q generator values for Q=1..6; and the explicit end-to-end bound
-`2*(C_thresh(2)+1)*L^3*(t+2) >= (m+1)*g` for sample ranges of `L,t`.
+`2*(C_thresh(2)+1)*L^3*(t+2) is sufficient for (m+1)*g <= n/2 (i.e. >= 2*(m+1)*g)` for sample ranges of `L,t`.
 `--mutate` breaks one claimed constant/inequality and must fail.
 
 ## 6. Evidence / non-claims
