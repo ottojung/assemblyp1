@@ -462,6 +462,32 @@ Factual bookkeeping only (source-fact record; not a new proof, not an audit, not
 
 The `0f03741a`, `55795575` and `5d11b70f` pending items are resolved by merges 590, 592 and 594-595 respectively. The gapmapupdate589 record is subsumed by the merged 586-593 record above. The 1cbf7ebb pending item is resolved by merges 586-587. This record does not close LC-O1..LC-O4/FC or milestone 2.
 
+
+## Update: merge/pending record (2026-12-26, merges 600-605)
+
+Factual bookkeeping only (source-fact record; not a new proof, not an audit, not a closure claim). No leaf label is changed. Records repository state on `origin/optimal-noisy` after the 586-593 record above.
+
+**Merged on `origin/optimal-noisy` (merges 600-601).**
+- Merge 600: `107e6e73` Integrate band-end-anchor next (`100d3aea`) (adds [band-end-anchor-next-506.md](band-end-anchor-next-506.md) and verifier; BEA-OBS obstruction note, no closure claim).
+- Merge 601: `bf465a4f` Integrate band-end-anchor next audit PASS (`c77b119b`) (audit for band-end-anchor-next; see [band-end-anchor-next-506-audit.md](band-end-anchor-next-506-audit.md)).
+
+**Merged on `origin/optimal-noisy` (merges 602-603).**
+- Merge 602: `85eb0be5` Integrate gap-map 589 repair (`9f9097e3`) (gap-map 589 repair packet; resolves the `gapmapupdate589` pending item).
+- Merge 603: `3527d346` Integrate gap-map 589 repair audit PASS (`0dd36260`) (audit for gap-map 589 repair; see [gapmap-589-repair-506-audit.md](gapmap-589-repair-506-audit.md)).
+
+**Merged on `origin/optimal-noisy` (merges 604-605).**
+- Merge 604: `5cb8a6f4` Integrate paper Section 8 part 6 merge-prep (`c82eb2f8`) (paper Section 8 part 6 primary-regime-next reference merge-prep; adds [paper-section8-part6-506-audit.md](paper-section8-part6-506-audit.md), [paper-section8-part6-merge-prep.md](paper-section8-part6-merge-prep.md), [paper-section8-part6-primaryregimenext-506.md](paper-section8-part6-primaryregimenext-506.md), verifier; no closure claim).
+- Merge 605: `70272eb1` Integrate paper Section 8 part 6 merge-prep audit PASS (`59a7eeab`) (audit for paper Section 8 part 6 merge-prep; see [paper-section8-part6-mergeprep-506-audit.md](paper-section8-part6-mergeprep-506-audit.md)). Current `origin/optimal-noisy` head at time of this record.
+
+**Pending (not merged into `origin/optimal-noisy`) — reported/in-progress status, not re-verified here.**
+- `75a50ba0` (`o2dominantnext`): "Add order-2 pair meter narrowing for dominant-run truths (#506)". Pending repair (audit PASS with repairs reported; audit note `921051cd` exists but is not merged into `origin/optimal-noisy`). Not re-verified here.
+- `87d92331` (`research/506-s51-row29const-20261226`): "docs: explicit constants for session-44/45/46 rows and K_M (#506)". Original branch tip remains unmerged; related repaired/integrated row-constants work merged in 585 (`882b37a8`) and 594-595 (`b6b253a9`, `c8e18872`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not audited; not Lean-checked`).
+- `1fc2e688` (`research/506-s51-threeblocknext-20261226`): "research: 3-block row-inheritance Full_3 cost and DA obstruction (#506)". Original branch tip remains unmerged; related repair/audit merged in 583-584 (`d7f30c6d`, `e3580620`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not independently audited; not Lean-checked`).
+- `gapmapupdate593` audit: packet `532ea78e` merged in 596; audit reported in progress (not merged into `origin/optimal-noisy`). Not re-verified here.
+
+The `o2dominantnext`/`1cbf7ebb` pending items from earlier records are resolved by merges 586-589. The `gapmapupdate589` pending item is resolved by merges 602-603. The `5d11b70f`/`paperrowconstref` pending item is resolved by merges 594-595. This record does not close LC-O1..LC-O4/FC or milestone 2.
+
+
 ## Ledger
 
 **Question.** Under Theorem TC and the length-ordered rule, what exactly remains of the open leaves O1–O4 as list-completeness obligations? Which certificate obligations drop out? For each regime of the truth, which merged branch is raw-complete there (read count, time, source), and which regimes have none? Can the smallest, nearest open regime be closed?
