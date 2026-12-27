@@ -483,9 +483,8 @@ Factual bookkeeping only (source-fact record; not a new proof, not an audit, not
 - `75a50ba0` (`o2dominantnext`): "Add order-2 pair meter narrowing for dominant-run truths (#506)". Pending repair (audit PASS with repairs reported; audit note `921051cd` exists but is not merged into `origin/optimal-noisy`). Not re-verified here.
 - `87d92331` (`research/506-s51-row29const-20261226`): "docs: explicit constants for session-44/45/46 rows and K_M (#506)". Original branch tip remains unmerged; related repaired/integrated row-constants work merged in 585 (`882b37a8`) and 594-595 (`b6b253a9`, `c8e18872`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not audited; not Lean-checked`).
 - `1fc2e688` (`research/506-s51-threeblocknext-20261226`): "research: 3-block row-inheritance Full_3 cost and DA obstruction (#506)". Original branch tip remains unmerged; related repair/audit merged in 583-584 (`d7f30c6d`, `e3580620`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not independently audited; not Lean-checked`).
-- `gapmapupdate593` audit: packet `532ea78e` merged in 596; audit reported in progress (not merged into `origin/optimal-noisy`). Not re-verified here.
 
-The `o2dominantnext`/`1cbf7ebb` pending items from earlier records are resolved by merges 586-589. The `gapmapupdate589` pending item is resolved by merges 602-603. The `5d11b70f`/`paperrowconstref` pending item is resolved by merges 594-595. This record does not close LC-O1..LC-O4/FC or milestone 2.
+The `o2dominantnext`/`1cbf7ebb` pending items from earlier records are resolved by merges 586-589. The `gapmapupdate589` pending item is resolved by merges 602-603. The `5d11b70f`/`paperrowconstref` pending item is resolved by merges 594-595. The `gapmapupdate593` audit pending item is resolved by merge 597 (`84fa07cd`). This record does not close LC-O1..LC-O4/FC or milestone 2.
 
 
 ## Ledger
