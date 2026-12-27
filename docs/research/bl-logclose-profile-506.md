@@ -28,7 +28,7 @@ Let `e_(1) <= ... <= e_(L)` be the sorted alignment profile and let `n_a(w)` be 
 
 For a balanced same-composition pair (`n_a(S)=n_a(g)=L/4`), (1) gives `sum_rho e_rho = 3L^2/4` (average `3L/4`), while (2)-(3) force two alignments at distance `O(log L)`. Thus the profile is sharply polarized: two log-close alignments and `L-2` alignments carrying average `~3L/4 - O(log L / L)`.
 
-The count bound (4) is useful in the contrapositive direction as well: if a pair has no two alignments within `d2_log(L)`, then `m(d2_log(L)-1) <= 1` and (4) gives `beta <= 1 + (L-1) f^{ceil(d2_log(L))} <= 0.40` in the intended range (the Lemma S threshold); the verifier checks this finite consequence.
+The count bound (4) is useful as a profile-shape constraint (it lower-bounds how many alignments can be within distance `D` once `beta` is large), but its coarse upper endpoint is weak: at `D = floor(d2_log(L))` it gives at most `beta <= m(D) + (L-m(D)) f^{D+1} <= 1 + (L-1) f^{D+1} < 1.115`, not `<= 0.40`. The actual `beta <= 0.40` contrapositive is the direct Lemma-S/(3) argument (using `e_(1) >= 1`, since `S,g` are not rotations): if `e_(2) >= d2_log(L)`, then `beta <= f^{e_(1)} + (L-1) f^{e_(2)} < f + (L-1)*0.115/(L-1) < 0.285 + 0.115 = 0.40`. The verifier checks this direct contrapositive on sampled profiles/pairs.
 
 ## 4. Evidence / verifier
 
@@ -38,7 +38,7 @@ It checks:
 - [B] bounds (2)-(3) on all/exhaustive non-SEP* witnesses found (small `L` exhaustive, larger `L` seeded);
 - [C] count bounds (4) as algebraic inequalities and on sampled profiles;
 - [D] polarization average (5) on sampled witnesses;
-- [E] contrapositive sanity: pairs with `m(d2_log(L)-1) <= 1` satisfy `beta <= 1 + (L-1)*f^{ceil(d2_log(L))}`.
+- [E] direct contrapositive sanity (Lemma S/(3)): on all sampled pairs/profiles, `e_(2) >= d2_log(L)` implies `beta <= 0.40`; plus the algebraic threshold identity `f^{d2_log(L)} = 0.115/(L-1)` and the weaker coarse bound-(4) endpoint as a regression check.
 
 Run: `python3 -I docs/research/verify_506_bl_logclose_profile.py` (prints `OK`).
 Mutation: `python3 -I docs/research/verify_506_bl_logclose_profile.py --mutate` (prints `MUTATION FAIL`, exit 1).

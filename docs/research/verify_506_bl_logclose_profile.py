@@ -7,7 +7,9 @@
 [C] Count bounds m(D) <= beta/f^D and beta <= m(D)+(L-m(D))*f^{D+1}, and
     the derived lower bound on m(D) when beta>0.40.
 [D] Polarization mean-of-rest bound (5).
-[E] Contrapositive sanity: m(d2_log(L)-1) <= 1 implies beta <= 0.40 (via bound 4).
+[E] Direct contrapositive sanity (Lemma S/(3)): if e_(2) >= d2_log(L) then
+    beta <= 0.40, checked on all sampled pairs/profiles; plus the algebraic
+    threshold identity f^{d2_log(L)} = 0.115/(L-1).
 
 Prints OK on success. --mutate flips one boundary and expects failure.
 """
@@ -92,9 +94,13 @@ def check_pair(g, S, tag):
             lb = (b - L * (F ** (D + 1))) / (1 - F ** (D + 1))
             check(mD >= lb - 1e-9, f"C lower m(D) {tag} D={D}")
 
+    es = sorted(e)
+    d2_bound = (d2_log(L) - 1.0) if MUTATE else d2_log(L)
+    # [E] direct contrapositive (Lemma S/(3)): e_(2) >= d2_log(L) => beta <= 0.40
+    if es[1] >= d2_bound - 1e-9:
+        check(b <= 0.40 + 1e-9, f"E contrapositive beta<=0.40 {tag}")
+
     if b > 0.40:
-        es = sorted(e)
-        d2_bound = (d2_log(L) - 1.0) if MUTATE else d2_log(L)
         check(es[0] < d_log(L) + 1e-9, f"B e1 {tag}")
         check(es[1] < d2_bound + 1e-9, f"B e2 {tag}")
         # near periods
@@ -186,18 +192,23 @@ for L in [8, 12, 16, 24, 32, 48, 64, 96, 128]:
             check_pair(w, S, f"L={L}mut")
 
 
-# [E] explicit contrapositive sanity on integer thresholds
-# if m(D) <= 1 for D = floor(d2_log(L)) then beta <= 1 + (L-1)*f^{D+1}
+# [E] algebraic threshold identity supporting the direct contrapositive:
+# f^{d2_log(L)} == 0.115/(L-1), hence f + (L-1)*f^{d2_log(L)} < 0.40.
+# (The direct contrapositive e_(2) >= d2_log(L) => beta <= 0.40 is checked
+# on every sampled pair/profile inside check_pair.)
+check(F < 0.285, "E f < 0.285")
 for L in list(range(3, 200)) + [500, 1000, 10000]:
-    D = int(log((L - 1) / 0.115) / LN1F)  # floor(d2_log(L))
-    # bound on beta when at most 1 alignment <= D
-    bound = 1.0 + (L - 1) * (F ** (D + 1))
-    # this bound should be <= 0.40 for large enough L? Check the arithmetic
-    # D+1 > d2_log(L), so f^{D+1} < 0.115/(L-1), hence bound < 1.115
-    check(F ** (D + 1) < 0.115 / (L - 1) + 1e-9, f"E f^(D+1) {L}")
-    check(bound < 1.116, f"E bound {L}")
-    # also the actual Lemma-S consequence: beta>0.40 => e_(2)<d2_log(L) means m(floor(d2_log-eps))>=2
-    # i.e. you can't have m(D')<=1 when D' is the relevant integer. This is logical; tested via B.
+    d2 = d2_log(L)
+    val = F ** d2
+    check(abs(val - 0.115 / (L - 1)) < 1e-9, f"E algebraic identity L={L}")
+    # direct contrapositive algebraic endpoint (e_(1)>=1, e_(2)>=d2_log(L)):
+    contrapositive_bound = F + (L - 1) * val
+    check(contrapositive_bound < 0.40 + 1e-9, f"E contrapositive bound L={L}")
+    # coarse bound-4 endpoint is weaker (kept as a regression check):
+    D = int(d2)  # floor(d2_log(L))
+    coarse = 1.0 + (L - 1) * (F ** (D + 1))
+    check(F ** (D + 1) < 0.115 / (L - 1) + 1e-9, f"E coarse f^(D+1) L={L}")
+    check(coarse < 1.116, f"E coarse bound L={L}")
 
 if FAILS:
     print("MUTATION FAIL" if MUTATE else "FAIL")
