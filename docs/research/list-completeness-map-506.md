@@ -456,10 +456,11 @@ Factual bookkeeping only (source-fact record; not a new proof, not an audit, not
 - Merge 593: `44be0e00` Integrate primary-regime next audit PASS (`6abff9d7`) (audit for primary-regime-next; see [primary-regime-next-506-audit.md](primary-regime-next-506-audit.md)). Current `origin/optimal-noisy` head at time of this record.
 
 **Pending (not merged into `origin/optimal-noisy`) — reported/in-progress status, not re-verified here.**
-- `5d11b70f` (`paperrowconstref`): "paper: add row-constants/K_M hygiene reference in Section 8 (#506)". Audit in progress (reported; not re-verified here).
-- `gapmapupdate589`: gap-map update for merge 589 in progress (reported; not re-verified here).
+- `75a50ba0` (`o2dominantnext`): "Add order-2 pair meter narrowing for dominant-run truths (#506)". Pending repair (audit PASS with repairs reported; audit note `921051cd` exists but is not merged into `origin/optimal-noisy`). Not re-verified here.
+- `87d92331` (`research/506-s51-row29const-20261226`): "docs: explicit constants for session-44/45/46 rows and K_M (#506)". Original branch tip remains unmerged; related repaired/integrated row-constants work merged in 585 (`882b37a8`) and 594-595 (`b6b253a9`, `c8e18872`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not audited; not Lean-checked`).
+- `1fc2e688` (`research/506-s51-threeblocknext-20261226`): "research: 3-block row-inheritance Full_3 cost and DA obstruction (#506)". Original branch tip remains unmerged; related repair/audit merged in 583-584 (`d7f30c6d`, `e3580620`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not independently audited; not Lean-checked`).
 
-Items 87d92331/1fc2e688 from the 577-585 pending list remain unmerged as original branch tips; their repaired/integrated work is merged as recorded above. The o2dominantnext/1cbf7ebb pending items above are resolved by merges 586-589. This record does not close LC-O1..LC-O4/FC or milestone 2.
+The `0f03741a`, `55795575` and `5d11b70f` pending items are resolved by merges 590, 592 and 594-595 respectively. The gapmapupdate589 record is subsumed by the merged 586-593 record above. The 1cbf7ebb pending item is resolved by merges 586-587. This record does not close LC-O1..LC-O4/FC or milestone 2.
 
 ## Ledger
 
