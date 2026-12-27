@@ -39,7 +39,7 @@ m >= 17 L (u + b + 5),    b = ceil(log2 L),
 
 the CAV rounded statistics equal their means except with probability at most `2^{-u-2}`: `c^(d0)=c_P(d0)=1` and `h^(b,b') = [S_{p0}==b][S_{p0+d0}==b']`. Consequently CAV accepts `d0` and recovers the anchor letters and position up to rotation. If `f==2` (the two-defect subclass, including every two-defect word with `2d0 != 0 mod L`, in particular odd-`L` SPREAD2-style words), this output is a rotation of `S`.
 
-*Proof.* By Lemma U (SNC, [imported/audited]), `E[X_{d0}|R]=c_P(d0)=1` and `E[H_{b,b'}|R]=#{x : S_x=b, S_{x+d0}=b'} = [S_{p0}==b][S_{p0+d0}==b']` because `d0` is a unique difference and the two anchor letters are not `a`. The variance/range bounds are the `B2` row of SNC Lemma B restricted to the 10 statistics `{X_{d0}} union {H_{b,b'} : b,b'!=a}` (a subset of the B2 family); Bernstein's inequality and the same constant `gamma=17`, `s=2` give union bound at most `2^{-u-2}` (as in SNC Lemma B, stated for the full B2 family). For `f==2`, `P={p0,p0+d0}` is the whole defect set, so the anchor letters determine `S` up to rotation (SNC Lemma RC(N), two-defect case). ∎
+*Proof.* By Lemma U (SNC, [imported/audited]), `E[X_{d0}|R]=c_P(d0)=1` and `E[H_{b,b'}|R]=#{x : S_x=b, S_{x+d0}=b'} = [S_{p0}==b][S_{p0+d0}==b']` because `d0` is a unique difference and the two anchor letters are not `a`. The variance/range bounds are the B1/N1 row for `X_{d0}` and the B2/N2 row for the 9 labelled-pair statistics `H_{b,b'}` (`b,b'!=a`) in SNC Lemma B; we use the B2 constant conservatively (`gamma=17`, `s=2`, which dominates B1's `gamma=6`) for the whole 10-statistic family. Bernstein's inequality and the same union bound give failure at most `2^{-u-2}` (as in SNC Lemma B, stated for the full B2 family). For `f==2`, `P={p0,p0+d0}` is the whole defect set, so the anchor letters determine `S` up to rotation (SNC Lemma RC(N), two-defect case). ∎
 
 **Corollary CAV-3 (reduction).** [proved] An `O(L)`-per-read placement-free candidate generator that outputs a set `D(Y)` containing the true UD anchor `d0` of every `S in H_N(L) ∩ H` with probability at least `1-2^{-u-2}`, using `m1` reads and `O(L |D|)` work per read, combines with CAV to give an `O(nL)` proposer on `H` whenever `m1 + m2 <= n` and the generator is `O(L)` per read on average/worst case as required. Conversely, without such a generator, the B1 all-lag problem remains. [judgement: this is a reduction, not a closure.]
 
@@ -68,9 +68,9 @@ E[|F_1(Y)|^2] = (L-2) s0 + 2 (t1 - 1) + 2 + 2 cos(2*pi*d0/L).
 2|cos(2*pi*d0/L) - cos(2*pi*(d0+1)/L)| = Theta(1/L^2)   (L large, d0 not near 0,L/2).
 ```
 
-Therefore resolving `d0` from `|F_1|^2` by averaging needs `at least `m = Omega(L^5)` reads in this naive moment route (variance scale `L^2` against a `1/L^2` signal gap); in particular `m = O(L ln L)` is insufficient by a polynomial factor in `L`. This is an obstruction to this DFT-moment route, not a lower bound on all O(L)-per-read proposers. [judgement for the last sentence]
+Therefore resolving `d0` from `|F_1|^2` by averaging needs at least `m = Omega(L^6)` reads at this naive moment scale (per-read standard deviation `~ L*s0` against a `~ 1/L^2` signal gap gives `m >> (L / L^{-2})^2 = L^6`; the exponent is a scale calculation, not a proved lower bound); in particular `m = O(L ln L)` is insufficient by a polynomial factor in `L`. This is an obstruction to this DFT-moment route, not a lower bound on all O(L)-per-read proposers. [judgement for the last sentence]
 
-*Proof sketch / evidence.* The mean identity is Lemma DFT-1 with `f=0`. The cosine-gap scale is the mean-value theorem (`sin` is `Theta(d0/L)$ away from the endpoints). Verifier [C] checks the exact null mean identity in the rational chi model and the numerical cosine-gap scale for `L=401` (`min_gap < 10^{-3}`, consistent with `4*pi^2/L^2`). A full variance bound is not needed for this note's negative claim beyond the checked scale. ∎
+*Proof sketch / evidence.* The mean identity is Lemma DFT-1 with `f=0`. The cosine-gap scale is the mean-value theorem (`sin` is `Theta(d0/L)$ away from the endpoints). Verifier [C] checks the null mean identity by exact enumeration over background-noise patterns (float trig) and the numerical cosine-gap scale for `L=401` (`min_gap < 10^{-3}`, consistent with `4*pi^2/L^2`). A full variance bound is not needed for this note's negative claim beyond the checked scale. ∎
 
 ## 3. Sparse-pair exact all-lag component (exact, but not O(L) here)
 
@@ -86,9 +86,9 @@ Therefore resolving `d0` from `|F_1|^2` by averaging needs `at least `m = Omega(
 E[Z | R] = (L-f)/20 + 59f/60 = L (1/20 + 14 f / (15L)) in [L/20, L/6].
 ```
 
-For `L>=1600$, `sqrt(L) <= E[Z]/2$, hence by Chernoff `Pr(Z <= sqrt(L) | R) <= exp(-E[Z]/8) <= exp(-L/160)$ (and `Pr(Z <= L/40 | R) <= exp(-L/320)$ for all `L>=400$). In particular the `M^2 <= L$ sparse-pair regime is exponentially unlikely in the #506 noise model; SPARSE-AC is `Theta(L^2)$ in expectation on `H_N(L)$, not `O(L)$.
+For `L>=1600$, `sqrt(L) <= L/40 <= E[Z]/2$, hence by Chernoff `Pr(Z <= sqrt(L) | R) <= exp(-E[Z]/8) <= exp(-L/160)$. In particular the `M^2 <= L$ sparse-pair regime is exponentially unlikely in the #506 noise model for `L>=1600$; SPARSE-AC is `Theta(L^2)$ in expectation on `H_N(L)$, not `O(L)$.
 
-*Proof.* The mean is the sum of Bernoulli mark probabilities (`1/20$ background, `59/60$ defect). The bounds use `0 <= f <= L/8$. The Chernoff lower tail uses the standard form `Pr(Z <= (1-delta)E[Z]) <= exp(-delta^2 E[Z]/2)$ with `delta=1/2$. Verifier [E] checks the arithmetic thresholds. ∎
+*Proof.* The mean is the sum of Bernoulli mark probabilities (`1/20$ background, `59/60$ defect). The bounds use `0 <= f <= L/8$. The Chernoff lower tail uses the standard form `Pr(Z <= (1-delta)E[Z]) <= exp(-delta^2 E[Z]/2)$ with `delta=1/2$, giving `Pr(Z <= E[Z]/2) <= exp(-E[Z]/8) <= exp(-L/160)$. Verifier [E] checks the arithmetic thresholds. ∎
 
 ## 4. What this gives and what remains open
 
@@ -102,7 +102,7 @@ For `L>=1600$, `sqrt(L) <= E[Z]/2$, hence by Chernoff `Pr(Z <= sqrt(L) | R) <= e
 
 - **[A]** DFT-moment identity `E[|F_k|^2]=(L-f)s0+f(t1-1)+G_P(k)$ by exact enumeration over all mark/noise patterns and rotations for small `L,P,k$.
 - **[B]** single-lag CAV mean `E[X_{d0}]=c_P(d0)=1$ by exact enumeration; labelled-pair identity and UD anchor recovery for a two-defect word.
-- **[C]** exact null mean `E[|F_k|^2]=L*s0$ (rational) and numerical cosine-gap scale for `L=401$.
+- **[C]** null mean `E[|F_k|^2]=L*s0$ by exact enumeration over background-noise patterns (float trig) and numerical cosine-gap scale for `L=401$.
 - **[D]** SPARSE-AC exactness/cost identity on all binary vectors of lengths 2--8.
 - **[E]** noise-model mean bounds and the sparse-regime threshold arithmetic.
 

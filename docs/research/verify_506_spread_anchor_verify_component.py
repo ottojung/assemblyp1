@@ -166,42 +166,37 @@ def check_b(mutate_mode: bool) -> None:
 
 
 def check_c(mutate_mode: bool) -> None:
-    # [C] Variance-scale sanity for DFT moment: per-read null variance of
-    # |F_1|^2 is O(L^2), so O(L ln L) reads give precision O(sqrt(L/lnL)),
-    # insufficient to resolve 1/L^2 cosine gaps. Exact/null Monte Carlo is not
-    # used; we check the exact null second/fourth moment identity.
-    # For null (all background), E[|F_k|^2] = L*s0.
+    # [C] Null-mean sanity for DFT moment: on the all-background word,
+    # E[|F_k|^2] = L*s0. Checked by exact enumeration over all background-noise
+    # mark patterns (rational chi values, float trig) for small L, plus the
+    # numerical cosine-gap scale for L=401.
     for L in (5, 7, 11):
         for k in (1, 2):
-            # exact mean over all mark patterns with background prob 1/20
-            total = Fraction(0)
-            total2 = Fraction(0)
+            total = 0.0
             for bits in all_binary(L):
-                prob = Fraction(1)
+                prob = 1.0
                 chis = []
                 for b in bits:
-                    p = P_MARK_BG
-                    prob *= p if b else (1 - p)
-                    chis.append(chi_of_marked(b))
-                re = sum(chis[j] * Fraction(math.cos(2 * math.pi * k * j / L)).limit_denominator() for j in range(L))
-                # use float for the trig but check mean identity exactly via algebra below
-                pass
-            # exact algebraic check: E[|F_k|^2] = L*s0 on null
-            # by identity with f=0
-            expected = L * S0
-            ok = expected == L * Fraction(171, 3136)
+                    p = float(P_MARK_BG)
+                    prob *= p if b else (1.0 - p)
+                    chis.append(float(chi_of_marked(b)))
+                re = sum(chis[j] * math.cos(2 * math.pi * k * j / L) for j in range(L))
+                im = sum(chis[j] * math.sin(2 * math.pi * k * j / L) for j in range(L))
+                total += prob * (re * re + im * im)
+            expected = float(L * S0)
+            ok = abs(total - expected) < 1e-9
             if mutate_mode:
-                ok = expected == L * Fraction(172, 3136)
+                ok = abs(total - (expected + 0.01)) < 1e-9
             if not ok:
-                print(f"MUTATE:C:FAIL")
+                print(f"MUTATE:C:FAIL L={L} k={k} got={total} expected={expected}")
                 raise SystemExit(1)
-    # also check the cosine gap scale numerically
+    # cosine gap scale numerically
     L = 401
     gaps = []
     for d in range(1, (L - 1) // 2):
         gaps.append(abs(math.cos(2 * math.pi * d / L) - math.cos(2 * math.pi * (d + 1) / L)))
     min_gap = min(gaps)
-    ok = min_gap < 0.001  # O(1/L^2) scale: actually ~4*pi^2/L^2 ~ 1e-4
+    ok = min_gap < 0.001  # O(1/L^2) scale: ~4*pi^2/L^2 ~ 2.5e-4
     if mutate_mode:
         ok = min_gap > 1.0
     if not ok:
@@ -239,18 +234,18 @@ def check_d(mutate_mode: bool) -> None:
 
 def check_e(mutate_mode: bool) -> None:
     # [E] Noise-model concentration: E[Z] >= L/20 and the sqrt(L) sparse
-    # regime is far below E[Z] for L>=1600 (and exponentially unlikely by
-    # Chernoff when sqrt(L) <= E[Z]/2).
+    # regime is far below E[Z]/2 for L>=1600 (exponentially unlikely by
+    # Chernoff: Pr(Z <= E[Z]/2) <= exp(-E[Z]/8) <= exp(-L/160)).
     for L in (400, 1000, 262147):
         EZ_min = Fraction(L, 20)  # f=0
         EZ_max = L * (Fraction(1, 20) + Fraction(14, 15) * Fraction(L // 8, L))
         ok = EZ_min == Fraction(L, 20) and EZ_max <= Fraction(L, 6) + Fraction(1)
         B = int(math.isqrt(L))
         if L >= 1600:
-            # sqrt(L) <= L/40, hence <= E[Z]/2.
+            # sqrt(L) <= L/40 <= E[Z]/2 for L>=1600.
             ok = ok and B <= L // 40
-            exponent = L / 320.0
-            ok = ok and exponent >= 5.0
+            exponent = L / 160.0
+            ok = ok and exponent >= 10.0
         else:
             # small-L edge: sqrt(L) can be comparable to E[Z] (L=400 gives 20==20).
             ok = ok and B * B <= L and EZ_min >= B
