@@ -439,6 +439,28 @@ Factual bookkeeping only (source-fact record; not a new proof, not an audit, not
 
 These items are recorded for completeness of the M2 working map; they do not by themselves close LC-O1..LC-O4/FC or milestone 2.
 
+## Update: merge/pending record (2026-12-26, merges 586-593)
+
+Factual bookkeeping only (source-fact record; not a new proof, not an audit, not a closure claim). No leaf label is changed. Records repository state on `origin/optimal-noisy` after the 577-585 record above.
+
+**Merged on `origin/optimal-noisy` (merges 586-589).**
+- Merge 586: `39b2a143` Integrate paper Section 8 part 5 three-block-next refs (`1cbf7ebb`) (paper sec8 part 5 / three-block-next refs; resolves the 1cbf7ebb pending item above).
+- Merge 587: `dd541aa7` Integrate paper Section 8 part 5 audit PASS (`98be11d5`) (paper sec8 part 5 audit).
+- Merge 588: `5fe0b30d` Integrate o2-dominant-next repair (`834e18a6`) (o2-dominant-next repair; relates to the o2dominantnext pending item above).
+- Merge 589: `cfaf6662` Integrate o2-dominant-next repair audit PASS (`a738abce`) (o2-dominant-next repair audit PASS).
+
+**Merged on `origin/optimal-noisy` (merges 590-593).**
+- Merge 590: `57d754a2` Integrate gap-map update for merges 581-585 (`0f03741a`) (the 581-585 gap-map record above).
+- Merge 591: `b55971c0` Integrate gap-map 585 update audit PASS (`93231359`) (audit for the 581-585 gap-map record; see [gapmap-585-506-audit.md](gapmap-585-506-audit.md)).
+- Merge 592: `23bc84a5` Integrate primary-regime O2/dominant EA narrowing (`55795575`) (adds [primary-regime-next-506.md](primary-regime-next-506.md) / verifier; O2/dominant band EA narrowing, no closure claim).
+- Merge 593: `44be0e00` Integrate primary-regime next audit PASS (`6abff9d7`) (audit for primary-regime-next; see [primary-regime-next-506-audit.md](primary-regime-next-506-audit.md)). Current `origin/optimal-noisy` head at time of this record.
+
+**Pending (not merged into `origin/optimal-noisy`) — reported/in-progress status, not re-verified here.**
+- `5d11b70f` (`paperrowconstref`): "paper: add row-constants/K_M hygiene reference in Section 8 (#506)". Audit in progress (reported; not re-verified here).
+- `gapmapupdate589`: gap-map update for merge 589 in progress (reported; not re-verified here).
+
+Items 87d92331/1fc2e688 from the 577-585 pending list remain unmerged as original branch tips; their repaired/integrated work is merged as recorded above. The o2dominantnext/1cbf7ebb pending items above are resolved by merges 586-589. This record does not close LC-O1..LC-O4/FC or milestone 2.
+
 ## Ledger
 
 **Question.** Under Theorem TC and the length-ordered rule, what exactly remains of the open leaves O1–O4 as list-completeness obligations? Which certificate obligations drop out? For each regime of the truth, which merged branch is raw-complete there (read count, time, source), and which regimes have none? Can the smallest, nearest open regime be closed?
