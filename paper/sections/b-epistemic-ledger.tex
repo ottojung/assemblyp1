@@ -1108,6 +1108,26 @@ collective left-offset cover.\par
 \texttt{docs/research/verify\_506\_primary\_regime\_next.py}\\
 
 \addlinespace
+Merged band-end-anchor next O2/multi-shadow EA obstruction note for the
+$\varepsilon=1/20$ route (Section~\ref{subsec:noisy-m2-support-notes}).
+& \LedgerStatus{band-end-anchor-next-o2-multi-shadow-ea}{partial}; audited PASS
+research note/verifier only, no milestone-2 closure and no lower-bound claim.
+Records Witness BEA-OBS ($S = A^{1000} C A^{300} C A^{200} C$, $L=1000$,
+$h=1503$), Proposition BEA-OBS (multi-shadow EA obstruction: unique run-exit
+candidate head $U = A^{998} C$ with $c(U)=1$ and $c(R(U))=3$, and
+$\mathrm{EA}_k(U)$ has zero certificates, all $966$ offsets occurring at
+least twice), and the Corollary (narrowing): single-shadow / two-separator
+dominant-run obstructions eliminated, while three right-end shadows can
+collectively cover every left offset; multi-shadow end anchors with
+$c(R(U))\ge 3$ and a collective left-offset cover.  No completeness theorem
+for $\mathrm{EA}_k$ on all band candidate heads, no closure of band
+$L<h<2L$, no lower-bound claim, and no change to $\mathcal U_a$ or
+$\mathcal U_b$.\par
+\texttt{docs/research/band-end-anchor-next-506.md}\par
+\texttt{docs/research/band-end-anchor-next-506-audit.md}\par
+\texttt{docs/research/verify\_506\_band\_end\_anchor\_next.py}\\
+
+\addlinespace
 Row-constants / $K_M$ hygiene for merged session-44/45/46 rows
 (Section~\ref{subsec:noisy-m2-support-notes}).
 & \LedgerStatus{row-constants-km-hygiene}{partial}; proof-hygiene
