@@ -84,4 +84,4 @@ Commands run on a temporary detached worktree of `origin/optimal-noisy` merged w
 
 **Recommended next packet.** No further repair needed for this part. Continue the M4 publication-readiness sequence: audit any subsequent Section 8 part (e.g., part 6 primary-regime reference at `992e3df0`) independently, keeping the merged-state verification pattern. Preserve the five-agent pool and scope lock.
 
-**Branch and commit.** Branch: `research/506-s51-papersec8part7audit-20261226` (based on `origin/optimal-noisy`). Commit: to be recorded after commit. Push target: `origin/research/506-s51-papersec8part7audit-20261226`.
+**Branch and commit.** Branch: `research/506-s51-papersec8part7audit-20261226` (based on `origin/optimal-noisy`). Commit: `b992b94fccb0068aac9010e9277d66f816177353`. Push target: `origin/research/506-s51-papersec8part7audit-20261226` (verified via `git ls-remote`).
