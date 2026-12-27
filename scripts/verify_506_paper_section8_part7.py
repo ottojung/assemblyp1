@@ -25,7 +25,7 @@ required_section = [
 
 required_ledger = [
     r"gap-map-merge-pending-bookkeeping",
-    r"\LedgerStatus{gap-map-merge-pending-bookkeeping}{partial}",
+    r"\LedgerStatus{gap-map-merge-pending-bookkeeping}{note}",
     r"docs/research/list-completeness-map-506.md",
     r"docs/research/row-constants-506.md",
     r"merged gap-map updates",

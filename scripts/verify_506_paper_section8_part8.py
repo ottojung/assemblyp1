@@ -35,7 +35,7 @@ required_section = [
 
 required_ledger = [
     r"band-end-anchor-next-o2-multi-shadow-ea",
-    r"\LedgerStatus{band-end-anchor-next-o2-multi-shadow-ea}{partial}",
+    r"\LedgerStatus{band-end-anchor-next-o2-multi-shadow-ea}{note}",
     r"docs/research/band-end-anchor-next-506.md",
     r"docs/research/band-end-anchor-next-506-audit.md",
     r"docs/research/verify\_506\_band\_end\_anchor\_next.py",

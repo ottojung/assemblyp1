@@ -114,6 +114,7 @@ STATUS_LABELS = {
     "sketch": "Proof sketch",
     "conjecture": "Conjecture",
     "computation": "Verified computation",
+    "note": "Research note (not Lean-checked)",
 }
 STATUS = re.compile(r"\\LedgerStatus\{([a-zA-Z0-9-]+)\}\{([a-z]+)\}")
 STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
