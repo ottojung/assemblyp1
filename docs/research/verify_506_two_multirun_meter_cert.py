@@ -59,6 +59,63 @@ def nbad_pattern(s: str, Lp: int) -> int:
     return bad
 
 
+def maximal_a_blocks(s: str) -> list[tuple[int, int]]:
+    blocks = []
+    i = 0
+    h = len(s)
+    while i < h:
+        if s[i] == "A":
+            j = i
+            while j < h and s[j] == "A":
+                j += 1
+            blocks.append((i, j - i))
+            i = j
+        else:
+            i += 1
+    return blocks
+
+
+def maximal_cgt_blocks(s: str) -> list[tuple[int, int]]:
+    # Maximal contiguous intervals with constant CGT phase (phi - i) mod 3.
+    h = len(s)
+    phase = []
+    for i, c in enumerate(s):
+        if c == "C":
+            p0 = 0
+        elif c == "G":
+            p0 = 1
+        elif c == "T":
+            p0 = 2
+        else:
+            p0 = None
+        phase.append(None if p0 is None else (p0 - i) % 3)
+    blocks = []
+    i = 0
+    while i < h:
+        if phase[i] is None:
+            i += 1
+            continue
+        j = i
+        while j < h and phase[j] == phase[i]:
+            j += 1
+        blocks.append((i, j - i))
+        i = j
+    return blocks
+
+
+def maximal_run_blocks(s: str, Lp: int) -> list[tuple[int, int, str]]:
+    # (start, length, class) for maximal A/CGT blocks of length >= Lp.
+    out = []
+    for st, l in maximal_a_blocks(s):
+        if l >= Lp:
+            out.append((st, l, "A"))
+    for st, l in maximal_cgt_blocks(s):
+        if l >= Lp:
+            out.append((st, l, "CGT"))
+    out.sort()
+    return out
+
+
 def nbad_geom_blocks(h: int, Lp: int, blocks: list[tuple[int, int]]) -> int:
     # blocks are (start,length) for maximal run blocks, separated.
     good = 0
@@ -136,33 +193,26 @@ def run_checks(mutate: bool = False) -> None:
         fb[1] += 1
     ok(fb == [4561, 471, 491, 477], "TWO f_b")
     ok(h == len(S), "TWO h")
-    # run blocks (interval containment)
-    nbg = nbad_geom_blocks(h, Lp, [(0, 4500), (4650, 1200)])
-    ok(nbg == 2296, f"TWO Nbad_geom {nbg}")
+    # maximal run blocks (not placed strings): the placed CGT word [4650,5850)
+    # extends left by one char to the maximal CGT-periodic block [4649,5850).
+    blocks = maximal_run_blocks(S, Lp)
+    ok(blocks == [(0, 4500, "A"), (4649, 1201, "CGT")], f"TWO maximal blocks {blocks}")
+    nbg = nbad_geom_blocks(h, Lp, [(st, l) for st, l, _ in blocks])
+    ok(nbg == 2295, f"TWO Nbad_geom {nbg}")
     nbp = nbad_pattern(S, Lp)
-    ok(nbp == 2295, f"TWO pattern bad count {nbp}")  # pattern-based differs by 1 accidental? see [B2]
-    # The note states Nbad_geom = 2296 and Nbad=Nbad_geom (no accidental window outside blocks).
-    # Nbad in the geometric sense is 2296. Pattern-based gives 2295 because one window is CGT-periodic
-    # but not inside the CGT run block interval? Let's verify.
-    # find the difference
+    ok(nbp == 2295, f"TWO pattern bad count {nbp}")
+    # With maximal blocks, geometric and pattern bad-window counts agree here.
     ext = S + S[:Lp]
     diff = []
     for st in range(h):
         w = ext[st:st + Lp]
         inA = (st >= 0 and st + Lp <= 4500)
-        inCGT = (st >= 4650 and st + Lp <= 5850)
+        inCGT = (st >= 4649 and st + Lp <= 5850)
         geom_good = inA or inCGT
         pat_good = all(c == "A" for c in w) or is_cgt_periodic_window(w)
         if geom_good != pat_good:
             diff.append((st, geom_good, pat_good))
-    # record the difference explicitly
-    ok(len(diff) == 1, f"exactly one geometric/pattern difference {diff}")
-    ok(diff[0][1] is False and diff[0][2] is True, "difference is accidental periodic outside block")
-    # the accidental one is CGT-periodic but outside the CGT block
-    st = diff[0][0]
-    w = ext[st:st + Lp]
-    ok(is_cgt_periodic_window(w), "accidental window is CGT-periodic")
-    ok(not (st >= 4650 and st + Lp <= 5850), "accidental window not in CGT block")
+    ok(len(diff) == 0, f"no geometric/pattern difference for maximal blocks {diff}")
     # weights (letter coefficients in A,C,G,T order)
     v_cg = [0, 1, -1, 0]   # v^(C-G) = (v0,vA,vC,vG,vT)=(0,0,1,-1,0)
     v_a = [-1, 0, 0, -3]   # v^(A)   = (v0,vA,vC,vG,vT)=(1,-1,0,0,-3)
@@ -191,9 +241,11 @@ def run_checks(mutate: bool = False) -> None:
     # WM(5)
     ok(Lp * Vcg <= (D_cg * D_cg) * 4, "WM(5) C-G")
     ok(Lp * Va <= (D_a * D_a) * 16, "WM(5) A")
-    print(f"[B] TWO witness: {N} checks (accidental pattern window at start {st})")
+    print(f"[B] TWO witness: {N} checks")
 
-    # [C] layout reorderings preserve Nbad_geom.
+    # [C] layout reorderings: same placed periodic strings / f_b / D_v,
+    # but maximal-block boundaries can change when residual letters continue
+    # the periodic word. WMC(2) applies only to fixed maximal-block multisets.
     S2 = "A" * 4500 + S[4500:4650] + S[5850:6000] + "CGT" * 400
     S3 = "A" * 4500 + "CGT" * 400 + S[4500:4650] + S[5850:6000]
     for Sx, name in [(S2, "S2"), (S3, "S3")]:
@@ -202,12 +254,22 @@ def run_checks(mutate: bool = False) -> None:
         D_cg_x = 0 * h + sum(v_cg[i] * letter_counts(Sx)[i] for i in range(4))
         D_a_x = 1 * h + sum(v_a[i] * letter_counts(Sx)[i] for i in range(4))
         ok(D_cg_x == D_cg and D_a_x == D_a, f"{name} same D_v")
-    nbg2 = nbad_geom_blocks(h, Lp, [(0, 4500), (4800, 1200)])
-    nbg3 = nbad_geom_blocks(h, Lp, [(0, 4500), (4500, 1200)])
+    blocks2 = maximal_run_blocks(S2, Lp)
+    blocks3 = maximal_run_blocks(S3, Lp)
+    ok(blocks2 == [(0, 4500, "A"), (4796, 1204, "CGT")], f"S2 maximal blocks {blocks2}")
+    ok(blocks3 == [(0, 4500, "A"), (4500, 1202, "CGT")], f"S3 maximal blocks {blocks3}")
+    nbg2 = nbad_geom_blocks(h, Lp, [(st, l) for st, l, _ in blocks2])
+    nbg3 = nbad_geom_blocks(h, Lp, [(st, l) for st, l, _ in blocks3])
+    ok(nbg2 == 2292, f"S2 Nbad_geom {nbg2}")
+    ok(nbg3 == 2294, f"S3 Nbad_geom {nbg3}")
+    # pattern bad counts equal maximal-block geometric counts here
+    ok(nbad_pattern(S2, Lp) == 2292, f"S2 pattern bad {nbad_pattern(S2, Lp)}")
+    ok(nbad_pattern(S3, Lp) == 2294, f"S3 pattern bad {nbad_pattern(S3, Lp)}")
+    # boundary effect: same placed strings, different maximal multiset
+    ok(nbg2 != nbg3, "boundary-sensitive maximal Nbad_geom differs")
     if mutate:
-        nbg2 = 0
-    ok(nbg2 == 2296 and nbg3 == 2296, f"reorder Nbad_geom {nbg2} {nbg3}")
-    print(f"[C] layout reorderings: {N} checks")
+        ok(False, "mutate C")
+    print(f"[C] layout reorderings/boundary sensitivity: {N} checks")
 
     # [D] layout-sensitivity obstruction.
     sfrag = list(S)
@@ -220,10 +282,14 @@ def run_checks(mutate: bool = False) -> None:
     D_cg_frag = 0 * h + sum(v_cg[i] * letter_counts(Sfrag)[i] for i in range(4))
     D_a_frag = 1 * h + sum(v_a[i] * letter_counts(Sfrag)[i] for i in range(4))
     ok(D_cg_frag == -20 and D_a_frag == 8, "frag same D_v")
-    # fragmented A-run: blocks become [0,500), [501,4500) in A, plus CGT block unchanged
-    nbg_frag = nbad_geom_blocks(h, Lp, [(0, 500), (501, 3999), (4650, 1200)])
-    ok(nbg_frag == 2797, f"frag Nbad_geom {nbg_frag}")
+    # Maximal blocks: A-run fragmented into [0,500) (too short) and [501,4501),
+    # CGT maximal block unchanged as [4649,5850).
+    blocks_frag = maximal_run_blocks(Sfrag, Lp)
+    ok(blocks_frag == [(501, 4000, "A"), (4649, 1201, "CGT")], f"frag maximal blocks {blocks_frag}")
+    nbg_frag = nbad_geom_blocks(h, Lp, [(st, l) for st, l, _ in blocks_frag])
+    ok(nbg_frag == 2795, f"frag Nbad_geom {nbg_frag}")
     ok(nbg_frag > nbg, "frag increases Nbad_geom")
+    ok(nbad_pattern(Sfrag, Lp) == 2795, f"frag pattern bad {nbad_pattern(Sfrag, Lp)}")
     Vcg_frag = vsp(Sfrag, Lp, v_cg)
     ok(Lp * Vcg_frag == Fr(1097443, 29970000), f"frag L'*Vsp {Lp*Vcg_frag}")
     # the condition still passes for this single swap but margin worsened
