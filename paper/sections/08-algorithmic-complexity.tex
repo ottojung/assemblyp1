@@ -601,6 +601,25 @@ $\mathrm{EA}_k$ on all band candidate heads, no closure of band $L<h<2L$, no
 lower-bound claim, and no change to $\mathcal U_a$ or $\mathcal U_b$.
 
 
+The band-end-anchor next O2/multi-shadow EA obstruction note
+(\texttt{docs/research/band-end-anchor-next-506.md}; PASS-audited,
+\texttt{docs/research/band-end-anchor-next-506-audit.md}; verifier
+\texttt{docs/research/verify\_506\_band\_end\_anchor\_next.py}) is a merged
+$\varepsilon=1/20$ research note for the band $L<h<2L$, not a Lean module.
+Its exact labels record: Witness BEA-OBS
+($S = A^{1000} C A^{300} C A^{200} C$, $L=1000$, $h=1503$), Proposition BEA-OBS (multi-shadow EA obstruction: the unique run-exit candidate head
+$U = A^{998} C$ has $c(U)=1$ and $c(R(U))=3$, and $\mathrm{EA}_k(U)$ has
+zero certificates, since all $966$ offsets occur at least twice), and the
+Corollary (narrowing): single-shadow / two-separator dominant-run
+obstructions are eliminated, while three right-end shadows can collectively
+cover every left offset.  It eliminates no obstruction by itself; it exhibits
+a primitive band word and candidate head for which $\mathrm{EA}_k$ gives no
+certificate, and narrows the remaining regime to multi-shadow end anchors
+with $c(R(U))\ge 3$ and a collective left-offset cover.  It gives no
+completeness theorem for $\mathrm{EA}_k$ on all band candidate heads, no
+closure of band $L<h<2L$, no lower-bound claim, and no change to
+$\mathcal U_a$ or $\mathcal U_b$.
+
 A proof-hygiene constants note
 (\texttt{docs/research/row-constants-506.md}; verifier
 \texttt{docs/research/verify\_506\_row\_constants.py}) extracts explicit
