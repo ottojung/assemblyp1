@@ -87,6 +87,58 @@ theorem lop_second_half_finite
     exact add_le_add hsound_side hcomplete_side
   exact le_trans (le_trans her htotal) hbudget
 
+/-- Product-likelihood ratio beat relation on `n` independent reads:
+`g1` beats `g2` when `Q * ∏ qLaw(g2, y_i) ≤ ∏ qLaw(g1, y_i)`. -/
+def prodBeats {Ωread : Type*} (qLaw : α → Ωread → ℝ) (Q : ℝ) (n : ℕ)
+    (y : Fin n → Ωread) (g1 g2 : α) : Prop :=
+  Q * (∏ i : Fin n, qLaw g2 (y i)) ≤ ∏ i : Fin n, qLaw g1 (y i)
+
+/-- Soundness mass bound discharged by the sub-pmf product Markov lemma:
+for a true pmf `qLaw S` and a rival sub-pmf `qLaw g'`, the product mass of
+samples where `g'` beats `S` by ratio `Q` is at most `1/Q`. -/
+theorem soundness_mass_of_subpmf {Ωread : Type*} [Fintype Ωread]
+    (qLaw : α → Ωread → ℝ) (Q : ℝ) (hQ : 0 < Q) (n : ℕ)
+    (hqLaw_nonneg : ∀ g ω, 0 ≤ qLaw g ω)
+    (S : α) (hS_mass : ∑ ω, qLaw S ω = 1)
+    (g' : α) (hg'_mass : ∑ ω, qLaw g' ω ≤ 1) :
+    ∑ y ∈ Finset.univ.filter (fun y : Fin n → Ωread => prodBeats qLaw Q n y g' S),
+        (∏ i : Fin n, qLaw S (y i)) ≤ 1 / Q := by
+  unfold prodBeats
+  exact AssemblyP1.LikelihoodRatioMarkov.lr_markov_pi_subpmf (Ω := Ωread)
+      (p := qLaw S) (q := qLaw g') (hp := hqLaw_nonneg S) (hq := hqLaw_nonneg g')
+      hS_mass hg'_mass n Q hQ
+
+/-- LO-P finite second half with soundness discharged by sub-pmf product Markov.
+This combines `lop_second_half_finite` with `lr_markov_pi_subpmf`: only the
+completeness (Chernoff) hypotheses and the budget remain. -/
+theorem lop_second_half_finite_product_sound
+    {Ωread : Type*} [Fintype Ωread]
+    (F : Finset α) (len : α → Nat) (equiv : α → α → Prop) (S : α)
+    (qLaw : α → Ωread → ℝ)
+    (hqLaw_nonneg : ∀ g ω, 0 ≤ qLaw g ω)
+    (hS_mass : ∑ ω, qLaw S ω = 1)
+    (hqLaw_mass : ∀ g' ∈ F.filter (fun g' => len S ≤ len g'), ∑ ω, qLaw g' ω ≤ 1)
+    (Q δ : ℝ) (hQ : 0 < Q) (k : ℕ) (hk : 0 < k) (n : ℕ)
+    (hcomplete : ∀ g ∈ F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S),
+        ∑ y ∈ Finset.univ.filter (fun y : Fin n → Ωread => ¬ prodBeats qLaw Q n y S g),
+          (∏ i : Fin n, qLaw S (y i)) ≤ δ / (8 * k))
+    (hbudget : ((F.filter (fun g' => len S ≤ len g')).card : ℝ) / Q
+        + ((F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S)).card : ℝ) * δ / (8 * k)
+        ≤ δ / 4) :
+    ∑ y ∈ Finset.univ.filter
+        (fun y : Fin n → Ωread =>
+          badSound F len (prodBeats qLaw Q n) S y ∨
+          badComplete F len (prodBeats qLaw Q n) equiv S y),
+      (∏ i : Fin n, qLaw S (y i)) ≤ δ / 4 := by
+  refine lop_second_half_finite F len (prodBeats qLaw Q n) equiv S
+      (fun y => ∏ i : Fin n, qLaw S (y i)) ?_ Q δ k hk ?_ hcomplete hbudget
+  · intro y
+    exact Finset.prod_nonneg (fun i _ => hqLaw_nonneg S (y i))
+  · intro g' hg'
+    exact soundness_mass_of_subpmf qLaw Q hQ n hqLaw_nonneg S hS_mass g' (hqLaw_mass g' hg')
+
 end AssemblyP1.LeanM3LOPFinite506
 
 #print axioms AssemblyP1.LeanM3LOPFinite506.lop_second_half_finite
+#print axioms AssemblyP1.LeanM3LOPFinite506.soundness_mass_of_subpmf
+#print axioms AssemblyP1.LeanM3LOPFinite506.lop_second_half_finite_product_sound
