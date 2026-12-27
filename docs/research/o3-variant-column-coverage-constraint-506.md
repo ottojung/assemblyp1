@@ -35,7 +35,7 @@ As in [three-block-o3-506.md](three-block-o3-506.md) and [o3-three-block-afforda
 ## 3. O3 finite witness
 
 [proved + numerical] For the O3 witness (`L=1000`, `lambda=999`, `k_S=39`, `N=lambda-k_S=960`, `(a_1,a_2,a_3)=(100,450,800)`, `beta=350`):
-- the boundary condition holds (for `k_S=39` every block length is <=37, while `a_1=100>=36` and `lambda-a_3-1=199>=36`);
+- the boundary condition holds (for `k_S=39` every block length is <=37, while `a_1=100>=36` and `lambda-a_3-1=198>=36`);
 - for a fixed split `(b1,b2,b3)`, total 3-block placements are `C(N+3,3)=C(963,3)=148,379,361` and one-per-column placements are `b1*b2*b3` (for the `P_3` split `(13,13,13)` this is `13^3=2197`);
 - over all `C(38,2)=703` positive splits, one-per-column placements total `C(k_S+2,5)=C(41,5)=749,398` out of `703*C(963,3)=104,310,690,783` total split-placement pairs;
 - `P_3` is one of those one-per-column placements and has `c(P_3)=1` [numerical, imported];
@@ -56,7 +56,7 @@ This does not assert that every one-per-column placement is a certificate: Lemma
 Blocks:
 - **[A]** O3 witness facts: `c(F)=1`, variant columns/spacing, `c(P_3)=1`, `k_S=39`.
 - **[B]** Lemma 1(3) finite normal-form witness: for all splits of 39, one-per-column placements are exactly `b1*b2*b3` and disjointness/order are forced by `beta`; total `C(41,5)`.
-- **[C]** Lemma 1(1)/(2) structural witness on O3: named near-copies differ only at variant columns; deterministic sample of non-covering placements is matched by the corresponding named near-copy (direct match check), and all one-per-column placements exclude the named near-copies while `P_3` has count 1.
+- **[C]** Lemma 1(1)/(2) structural witness on O3: named near-copies differ only at variant columns; deterministic sample of non-covering placements is matched by the corresponding named near-copy (direct match check), and a deterministic corner/center sample of one-per-column placements excludes the named near-copies (general exclusion by Lemma 1(2); `covering_checked` reported by the verifier) while `P_3` has count 1.
 - **[D]** Placement-count arithmetic: `C(N+3,3)` per split, `703` splits, `C(k+2,5)` covering.
 - **[L]** Relative links resolve from `docs/research/`.
 
