@@ -583,6 +583,24 @@ checked exhaustively over all splits and positions).  It constructs no
 data-chosen $O(L)$ 3-block family and makes no milestone-2 closure, no
 lower-bound claim, and no change to $\mathcal U_a$ or $\mathcal U_b$.
 
+
+The primary-regime O2/dominant single-right-shadow EA narrowing note
+(\texttt{docs/research/primary-regime-next-506.md}; PASS-audited,
+\texttt{docs/research/primary-regime-next-506-audit.md}; verifier
+\texttt{docs/research/verify\_506\_primary\_regime\_next.py}) is a merged
+$\varepsilon=1/20$ research note for the band $L<h<2L$, not a Lean module.
+Its exact labels record: Lemma~PR1 (EA cover and single-right-shadow
+certification: for a unique candidate head $c(U)=1$, $c(R(U))\le 2$ implies an
+EA certificate), Corollary~PR2 (every one-break dominant-run exit head in a
+two-separator band word is EA-certified), and Corollary~PR3 (numerical B2
+consistency check, $c(R)=2$, EA certified, SA not).  It eliminates the
+single-right-shadow / two-separator dominant one-break EA obstruction and
+narrows the remaining regime to multi-shadow end anchors with $c(R(U))\ge 3$
+and a collective left-offset cover.  It gives no completeness theorem for
+$\mathrm{EA}_k$ on all band candidate heads, no closure of band $L<h<2L$, no
+lower-bound claim, and no change to $\mathcal U_a$ or $\mathcal U_b$.
+
+
 A proof-hygiene constants note
 (\texttt{docs/research/row-constants-506.md}; verifier
 \texttt{docs/research/verify\_506\_row\_constants.py}) extracts explicit
