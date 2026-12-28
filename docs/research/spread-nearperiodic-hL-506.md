@@ -126,7 +126,8 @@ nonzero `d mod L`.
 ### Corollary C2 (fixed direct lag misses the family). [proved]
 
 For fixed `d != 0` and any `d0 in D_u(L) \ {d, L-d}`,
-`E[X_d(Y) | R, S_{L,d0}] = 0 = E[X_d(Y) | R, a^L]`, while
+`E[X_d(Y) | R, S_{L,d0}] = 0 = E[X_d(Y) | R, a^L]` (same as the null
+expectation for this lag, at expectation level), while
 `E[X_{d0}(Y) | R, S_{L,d0}] = 1`. Therefore no single fixed-lag direct statistic
 `X_d` certifies the family `{S_{L,d0} : d0 in D_u(L)}`. [The equality is an
 expectation-level obstruction; finite-sample separation needs the variance/SNR
@@ -145,15 +146,20 @@ decision rule, and does not close the unrestricted h=L near-periodic case.
 
 ## Explicit finite witness instances (labeled numerical/exact)
 
-The verifier checks the following instances exactly by exhaustive channel
-enumeration / exact arithmetic:
+The verifier checks the following instances (exhaustive small-channel
+enumeration for `L in {7,11}` in the fixed-lag/mean checks; exact
+algebraic/profile checks for the unique-lag family over
+`L in {5,7,11,17,31,401}`; and exact/concrete arithmetic for the
+constant-certificate profile and direct-route cost/SNR formulas):
 
 - `L=11, d0=3` (the correlation-note counterexample instance): profile
   `[0,0,1,0,0,0,0,1,0,0]` over `d=1..10`; `X_1` mean 0, `X_3` mean 1.
 - `L=17, d0 in {1,...,8}`: every member has unique-lag profile and is missed by
-  every fixed lag not equal to `±d0`.
+  every fixed lag not equal to `±d0` (algebraic/profile check; not
+  channel-enumerated).
 - `L=401, d0 in {1,2,200}`: unique-lag profile and cost arithmetic
-  (all-lag direct evaluation `m_u*L = 200*401` per read, while one certified
+  (algebraic/profile and arithmetic checks only, not 2^401 channel enumeration;
+  all-lag direct evaluation `m_u*L = 200*401` per read, while one certified
   lag costs `L=401`; the SNR/coverage obstruction is asymptotic and is not
   active at this small `L` under the stated budget constants).
 
@@ -172,8 +178,10 @@ from reads within the #506 budget. [judgement]
 ## Evidence
 
 - `python3 -I docs/research/verify_506_spread_nearperiodic_hL.py`
-  (stdlib-only, exact `Fraction` arithmetic / exhaustive small-channel
-  enumeration; `--mutate` flips one assertion and exits 1).
+  (stdlib-only; exact `Fraction` arithmetic and exhaustive small-channel
+  enumeration for the channel/mean checks, plus `float`/`log` arithmetic for
+  the SNR-threshold cost comparison; `--mutate` flips one assertion and exits
+  1).
 - `python3 scripts/check-research-docs.py` passes.
 
 ## References

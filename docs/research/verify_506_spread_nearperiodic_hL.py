@@ -94,7 +94,7 @@ def check_fixed_lag_miss_family() -> None:
                 assert mean == 1
             else:
                 assert mean == 0
-                # same as null expectation for this lag
+                # same as null expectation for this lag (expectation level)
                 null_mean = expected_xd(L, null, d)
                 assert null_mean == 0
     # a second concrete case
