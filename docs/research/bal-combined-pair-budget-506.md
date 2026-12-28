@@ -118,20 +118,32 @@ single absent pair, but they remain far above budget.
 
 ## 5. Leading-term obstruction
 
-**Proposition BLB (route-A leading-term budget lower bound).** [proved] Let `Q`
-be any route-A pair set with `f_Q >= 1`, and let `Bpair(Q)` be the Lemma-CMB
-Bernstein sufficient count. Then
-`Bpair(Q) >= 54 * V2(Q) * ln(8192) * h^4 / (L * f_Q^2) >= C0 * h^4/(L*f_Q^2)`,
-where `C0 := 54 * rho^2 * ln(8192) = 541.1016...` and we used `m <= L-1 < L` and
-`V2(Q) >= V2({q}) = rho^2` for a nonempty route-A set containing a realizable
-pair. Consequently a Lemma-CMB route-A certificate can meet the budget
-`c_B*h^4/L` only if
-`f_Q >= sqrt(C0/c_B) = 5,329.90...`.
+**Proposition BLB (route-A leading-term budget lower bound).** [proved
+algebra; numerical for the channel constant] Let `Q` be any route-A pair set
+with `f_Q >= 1`, and let `Bpair(Q)` be the Lemma-CMB Bernstein sufficient
+count. Then
+`Bpair(Q) >= 54 * V2(Q) * ln(8192) * h^4 / (L * f_Q^2)`.
+For a singleton route-A pair, `V2({q}) = rho^2` (finite channel calculation:
+Lemma CMB), so
+`Bpair({q}) >= 54 * rho^2 * ln(8192) * h^4 / (L * f_q^2) = 541.1016... * h^4/(L*f_q^2)`,
+and such a single-pair certificate can meet the budget `c_B*h^4/L` only if
+`f_q >= sqrt(54*rho^2*ln(8192)/c_B) = 5,329.90...`.
+
+For a combined route-A set, `V2(Q)` is the finite channel calculation of
+Lemma CMB and can be smaller than `rho^2` (for example the fourteen absent
+BAL pairs together have `V2 = 1.04034...`). A finite check over the
+nonempty route-A subsets of the BAL absent pairs gives
+`V2(Q) >= 1.03699... >= 1` (verifier block E). Hence, universally for this
+family,
+`Bpair(Q) >= 54 * ln(8192) * h^4 / (L * f_Q^2) = 486.5893... * h^4/(L*f_Q^2)`,
+so any route-A combined-pair certificate can meet the budget only if
+`f_Q >= sqrt(54*ln(8192)/c_B) = 5,054.30...`.
 
 For BAL, the total absent-from-run pair mass is `f_{AA}+f_{CC}=26` (all other
 absent-from-`AC` pairs have count 0 in BAL), so every route-A combined-pair
 certificate of this form misses the leading-term budget by a factor at least
-`C0/(c_B * 26^2) = 42,026.7...` (and the full Bernstein count is larger).
+`54*ln(8192)/(c_B * 26^2) = 37,789.9...` (and the full Bernstein count is
+larger; the single-pair bound gives a factor at least `42,026.7...`).
 
 *Proof.* Drop the nonnegative `18*h^3/m` and range terms from Lemma CMB, use
 `m < L`, and compare to `c_B*h^4/L`. The BAL count `f_{AA}+f_{CC}=26` is the
@@ -173,8 +185,8 @@ exits 1.
   `129,457,430,021`, still `10,874` times `c_B*h^4/L`; single absent pairs need
   `2,025,514,118,961`. A proved leading-term lower bound gives
   `Bpair(Q) >= C0*h^4/(L*f_Q^2)`, `C0=54*rho^2*ln(8192)=541.10...`, so a
-  route-A combined certificate needs `f_Q >= 5330`, while BAL has total
-  absent-from-run pair mass 26.
+  route-A combined certificate needs `f_Q >= 5055` (or `5330` for a single
+  pair), while BAL has total absent-from-run pair mass 26.
 - Epistemic class: proved algebraic bounds/identities and finite numerical
   witness arithmetic.
 - Assumptions: scope lock of #506 M2; imported Lemma PM/BAL witness.

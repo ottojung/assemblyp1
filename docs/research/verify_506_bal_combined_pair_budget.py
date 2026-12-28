@@ -15,6 +15,7 @@ Run: python3 -I docs/research/verify_506_bal_combined_pair_budget.py
 from __future__ import annotations
 
 import math
+from itertools import combinations
 import os
 import random
 import sys
@@ -320,19 +321,53 @@ def main():
     # budget is ~1190 * ? compute
     assert budget > 0
     # leading-term lower bound for route A:
-    # Bpair(q) >= 54*rho^2*h^4/(m*f_q^2)*ln(8192) >= 54*rho^2*ln(8192) * h^4/(L*f_q^2)
-    C0 = 54 * RHO * RHO * lnfac
+    # Bpair(q) >= 54*V2(Q)*h^4/(m*f_q^2)*ln(8192).
+    # Singleton route-A pair: V2({q}) = rho^2.
+    C0_single = 54 * RHO * RHO * lnfac
     for f_q in [13, 26, 1]:
-        lower = C0 * (h ** 4) / (L * f_q * f_q)
-        # this is a lower bound on the leading term (and m<=L makes it smaller denom -> larger)
-        assert 54 * RHO * RHO * (h ** 4) / (m * f_q * f_q) * lnfac >= lower - 1e-6
-        assert lower > budget
+        lower_single = C0_single * (h ** 4) / (L * f_q * f_q)
+        assert 54 * RHO * RHO * (h ** 4) / (m * f_q * f_q) * lnfac >= lower_single - 1e-6
+        assert lower_single > budget
+    # Universal route-A bound: finite channel check gives V2(Q) >= 1 for
+    # nonempty Q (minimum 1.03699... over the BAL absent-pair family).
+    C0_univ = 54 * 1.0 * lnfac
+    for f_q in [13, 26, 1]:
+        lower_univ = C0_univ * (h ** 4) / (L * f_q * f_q)
+        assert lower_univ > budget
     # explicit ratios
     ratio_AA = bAA / budget
     assert ratio_AA > 1000
-    # minimum f_q for leading term to be <= budget: f_q >= sqrt(C0/cB)
-    f_threshold = math.sqrt(C0 / cB)
-    assert f_threshold > 5000
+    # minimum f_q for leading term to be <= budget:
+    f_threshold_single = math.sqrt(C0_single / cB)
+    f_threshold_univ = math.sqrt(C0_univ / cB)
+    assert f_threshold_single > 5000
+    assert f_threshold_univ > 5000
+    assert f_threshold_single > f_threshold_univ
+    # finite channel check: every nonempty route-A subset of the BAL absent
+    # pairs that has f_Q >= 1 has V2(Q) >= 1.03 (min 1.03699...).
+    ALPH_L = "ACGT"
+    def EGQ2_min(true_pair, Qpairs):
+        t1, t2 = true_pair[0], true_pair[1]
+        total = 0.0
+        for y1 in ALPH_L:
+            p1 = (19 / 20) if y1 == t1 else (1 / 60)
+            for y2 in ALPH_L:
+                p2 = (19 / 20) if y2 == t2 else (1 / 60)
+                g = sum(Mmat(q[0], y1) * Mmat(q[1], y2) for q in Qpairs)
+                total += p1 * p2 * g * g
+        return total
+    absent_pairs = [q for q in (a + b for a in ALPH_L for b in ALPH_L)
+                    if q not in ("AC", "CA")]
+    min_v2_route_a = 10.0
+    for size in range(1, len(absent_pairs) + 1):
+        for Q in combinations(absent_pairs, size):
+            Q = list(Q)
+            if "AA" not in Q and "CC" not in Q:
+                continue
+            mx = max(EGQ2_min(a + b, Q) for a in ALPH_L for b in ALPH_L)
+            if mx < min_v2_route_a:
+                min_v2_route_a = mx
+    assert min_v2_route_a >= 1.03
     checks += 12
 
     # [L]

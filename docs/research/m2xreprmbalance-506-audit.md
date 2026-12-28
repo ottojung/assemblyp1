@@ -20,25 +20,40 @@ audited notes it cites:
 
 ## 0. Verdict
 
-**PASS with repairs (R-BCPB-1).** The target note states the BAL combined-pair
-budget obstruction precisely: it evaluates the Lemma-PM pair-meter candidates
-`AA`, `CC`, `AA+CC`, `AC`, `CA`, `AC+CA` on the BAL witness, proves the
-leading-term lower bound `Bpair(Q) >= C0*h^4/(L*f_Q^2)` with
-`C0 = 54*rho^2*ln(8192) = 541.10...`, and shows that a route-A combined
-certificate needs `f_Q >= 5330` while BAL has total absent-from-run pair mass
-26. It adds no new theorem beyond the stated algebraic bounds, no closure claim,
+**PASS with repairs (R-BCPB-1, R-BCPB-2).** The target note states the BAL
+combined-pair budget obstruction precisely: it evaluates the Lemma-PM pair-meter
+candidates `AA`, `CC`, `AA+CC`, `AC`, `CA`, `AC+CA` on the BAL witness, proves
+the leading-term lower bound `Bpair(Q) >= 54*V2(Q)*ln(8192)*h^4/(L*f_Q^2)`,
+and shows that every route-A combined certificate needs `f_Q >= 5055`
+(`5330` for a single pair) while BAL has total absent-from-run pair mass 26.
+It adds no new theorem beyond the stated algebraic bounds, no closure claim,
 no milestone-2 claim, no Lean proof, and no change to `c_RM`. The finite
 verifier passes with `--mutate` catching all 5 blocks, and
 `scripts/check-research-docs.py` passes.
 
-One repair was applied on this audit branch (R-BCPB-1): the target note
-incorrectly called `AC+CA` the "complement" of `{AA,CC}` "equivalently
-`AA+CC` by Lemma CPU". Lemma CPU partitions all 16 pairs; `{AC,CA}` is not
-that complement indicator, even though its cyclic count and `delta` coincide
-with the complement's because the other twelve pairs never occur in BAL. The
-wording, the table type label, and a scope remark in Lemma CPU were corrected.
-No numerical value changed and the verifier is unaffected. The repaired note is
-[balance... placeholder avoided]. See section 3.
+Two repairs were applied on this audit branch:
+
+- R-BCPB-1 (wording, non-numeric): the target note incorrectly called
+  `AC+CA` the "complement" of `{AA,CC}` "equivalently `AA+CC` by Lemma CPU".
+  Lemma CPU partitions all 16 pairs; `{AC,CA}` is not that complement
+  indicator, even though its cyclic count and `delta` coincide with the
+  complement's because the other twelve pairs never occur in BAL. The wording,
+  the table type label, and a scope remark in Lemma CPU were corrected. No
+  numerical value changed.
+- R-BCPB-2 (inequality, numeric): Proposition BLB asserted
+  `V2(Q) >= V2({q}) = rho^2` for any nonempty route-A set, so that
+  `Bpair(Q) >= 54*rho^2*ln(8192)*h^4/(L*f_Q^2)` with `C0 = 541.10...` and
+  threshold `f_Q >= 5330`. This is false for combined sets: the fourteen
+  absent BAL pairs together have `V2 = 1.04034... < rho^2`, and a finite
+  channel check gives minimum `V2(Q) = 1.03699...` over nonempty route-A
+  subsets with `f_Q >= 1`. The universal lower bound was weakened to
+  `54*ln(8192)*h^4/(L*f_Q^2)` (`C0 = 486.59...`, threshold `5055`), while
+  the sharper single-pair bound `54*rho^2*ln(8192)` / `5330` is retained for
+  singleton sets. The conclusion for BAL is unchanged (26 << 5055). The
+  verifier block E was updated to check both constants and the finite
+  `V2(Q) >= 1.03` minimum.
+
+See section 3.
 
 ## 1. Checks
 
@@ -116,15 +131,21 @@ No numerical value changed and the verifier is unaffected. The repaired note is
 
 ### 2.2 Leading-term obstruction (note section 5)
 - Proposition BLB leading term
-  `Bpair(Q) >= 54 V2(Q) ln(8192) h^4/(m f_Q^2) >= C0 h^4/(L f_Q^2)`
-  with `C0 = 54 rho^2 ln(8192) = 541.10...` is valid: the dropped terms
-  are nonnegative, `m <= L-1 < L`, and for route A with `f_Q >= 1` the set
-  contains a pair with `f_q > 0`, giving `V2(Q) >= rho^2`. (check)
-- Threshold `f_Q >= sqrt(C0/c_B) = 5,329.90...` (stated as `5330`) is
-  consistent with `c_B = 1/52500`. (check) (verifier block [E].)
+  `Bpair(Q) >= 54 V2(Q) ln(8192) h^4/(L f_Q^2)` is valid: the dropped terms
+  are nonnegative and `m <= L-1 < L`. (check)
+- The original claim `V2(Q) >= V2({q}) = rho^2` for every nonempty route-A
+  set is not valid for combined sets (R-BCPB-2): the fourteen absent BAL
+  pairs together have `V2 = 1.04034... < rho^2`, and the minimum over
+  nonempty route-A subsets with `f_Q >= 1` is `1.03699...`. The repaired
+  note keeps the sharper singleton bound
+  `Bpair({q}) >= 54 rho^2 ln(8192) h^4/(L f_q^2)` (`C0 = 541.10...`,
+  threshold `5330`) and adds the universal bound
+  `Bpair(Q) >= 54 ln(8192) h^4/(L f_Q^2)` (`C0 = 486.59...`,
+  threshold `5055`), justified by the finite channel check `V2(Q) >= 1.03`.
+  (verifier block [E].)
 - BAL total absent-from-run pair mass `f_AA + f_CC = 26` is correct, and the
-  resulting minimum factor `C0/(c_B * 26^2) = 42,026.7...` is consistent.
-  (check)
+  resulting minimum factor is at least `54*ln(8192)/(c_B * 26^2) = 37,789.9...`
+  (single-pair factor at least `42,026.7...`). (check)
 
 ### 2.3 Scoping and non-closure (note sections 6-8)
 - The note explicitly denies closure of BAL, any new XREP-RM branch, any
@@ -138,7 +159,7 @@ No numerical value changed and the verifier is unaffected. The repaired note is
   leading obstruction) is consistent with
   [xreprm-remaining-506.md](xreprm-remaining-506.md) section 5. (check)
 
-## 3. Repairs applied (R-BCPB-1)
+## 3. Repairs applied (R-BCPB-1, R-BCPB-2)
 
 **R-BCPB-1 (wording, non-numeric).** The target note's section 4 called
 `AC+CA` the "complement" of `{AA,CC}` "equivalently `AA+CC` by Lemma CPU".
@@ -152,6 +173,20 @@ scope caveat, and a remark was added under Lemma CPU recording that the
 `{AC,CA}` channel variance is the directly computed `Q={AC,CA}` value
 (1.113044125), not the complement indicator's (1.040340044). No numerical
 value, formula, or verifier assertion changed.
+
+**R-BCPB-2 (inequality, numeric).** Proposition BLB asserted
+`V2(Q) >= V2({q}) = rho^2` for any nonempty route-A set, hence
+`Bpair(Q) >= 54*rho^2*ln(8192)*h^4/(L*f_Q^2)` with `C0 = 541.10...` and
+threshold `f_Q >= 5330`. This is false for combined sets: the fourteen
+absent BAL pairs together have `V2 = 1.04034... < rho^2`, and a finite
+channel check over nonempty route-A subsets with `f_Q >= 1` gives minimum
+`V2(Q) = 1.03699...`. The repaired note retains the sharper singleton bound
+`Bpair({q}) >= 54*rho^2*ln(8192)*h^4/(L*f_q^2)` (`C0 = 541.10...`,
+threshold `5330`) and adds the universal bound
+`Bpair(Q) >= 54*ln(8192)*h^4/(L*f_Q^2)` (`C0 = 486.59...`, threshold
+`5055`), justified by `V2(Q) >= 1.03`. The conclusion for BAL is unchanged
+(26 << 5055). The verifier block E was updated to check both constants and
+the finite `V2(Q) >= 1.03` minimum; `--mutate` still catches 5/5 blocks.
 
 ## 4. Non-blocking observations
 
@@ -185,7 +220,7 @@ is there any new theorem or closure claim, is the scope lock intact, does the
 verifier pass with `--mutate`, does `scripts/check-research-docs.py` pass,
 and is the target merge-clean against `origin/optimal-noisy`?
 
-Result: PASS with repairs (R-BCPB-1). The note
+Result: PASS with repairs (R-BCPB-1, R-BCPB-2). The note
 [bal-combined-pair-budget-506.md](bal-combined-pair-budget-506.md) evaluates
 the Lemma-PM candidates `AA`, `CC`, `AA+CC`, `AC`, `CA`, `AC+CA` on the BAL
 witness and proves the leading-term lower bound
@@ -201,10 +236,10 @@ passes; the result is merge-clean against `origin/optimal-noisy`
 (additions only). No closure, milestone-2, or Lean claim is made.
 
 Epistemic class: [proved]: Lemma CPU partition of unity; Lemma CMB combined
-bound (same argument as Lemma PM); Proposition BLB leading-term algebra and
-threshold; residual decomposition imported from [xreprm-remaining-506.md](xreprm-remaining-506.md).
+bound (same argument as Lemma PM); Proposition BLB leading-term algebra.
 [numerical]: BAL witness construction and pair/delta counts, exact `V2(Q)`
-finite channel calculations, Bernstein sufficient counts, budget ratios.
+finite channel calculations, Bernstein sufficient counts, budget ratios, and
+the `V2(Q) >= 1.03` minimum used for the universal bound.
 [judgement]: budget interpretation, scope of the obstruction, recommended next
 packet. No closure claim.
 
