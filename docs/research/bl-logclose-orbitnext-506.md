@@ -52,11 +52,11 @@ then `m = 2` (equivalently `gcd(L,delta) = L/2` and `delta = L/2`).
 
 ### Lemma 4 (How many orbit points can be close) [proved]
 
-For an integer threshold `C` with `e1 <= C < L`, the Lipschitz bound forces at most
+For an integer threshold `C` with `e1 <= C < L`, the Lipschitz bound guarantees at least
 
 `N_close(C) := min(m, floor((C - e1)/D) + 1)`
 
-orbit indices `k` to satisfy `e_{rho1+k delta} <= C`. In particular, with `C = tau_*(L)`,
+orbit indices `k` (namely `k = 0, ..., floor((C - e1)/D)`) to satisfy `e_{rho1+k delta} <= C`; more orbit points may also be close. In particular, with `C = tau_*(L)`,
 
 `N_close(tau_*) = min(m, floor((tau_*(L) - e1)/D) + 1)`.
 
@@ -93,8 +93,8 @@ No stronger emptiness conclusion follows: these are necessary conditions, not fa
 
 - Universal floor: `Q` must be at least `2L - tau_*(L) + 1`. For `L = 10^6`, `tau_* = 25`, so `Q >= 2L - 24`. A pair whose letter supports are nearly disjoint (`Q` small) cannot be a non-SEP* B=L rival.
 - `m = 2` regime: if `Q` is below `3L - 4 tau_*(L) + 4`, the only possible near-period is the opposite shift `delta = L/2` (`gcd = L/2`). For `L = 10^6` this threshold is about `3L - 100`.
-- Small-gcd regime: if `gcd(L,delta)` is small, `Q` must be at least `2L + R_full`, where `R_full ~ L^2/(2D)`. For `D = 1` this is about `L^2/2`, i.e. the letter counts must be very close. This is compatible with `Q <= L^2` but restrictive.
-- Close-point count: `N_close(tau_*) <= floor((tau_*-e1)/D)+1 <= tau_*`. At most `O(log L)` orbit points are forced log-close; the rest of the orbit may sit at distance up to `L`.
+- Small-gcd regime: if `gcd(L,delta)` is small, `Q + a` must be at least `2L + R_full`, i.e. `Q >= 2L + R_full - a`, where `R_full ~ L^2/(2D)`. For `D = 1` this is about `L^2/2` (up to the `O(log L)` term `-a`), i.e. the letter counts must be very close. This is compatible with `Q <= L^2` but restrictive.
+- Close-point count: the Lipschitz bound guarantees at least `N_close(tau_*)` log-close orbit points, and `N_close(tau_*) <= floor((tau_*-e1)/D)+1 <= tau_* = O(log L)`. Additional orbit points may also be log-close; the rest of the orbit may sit at distance up to `L`.
 
 ## 5. What this does not claim
 
@@ -125,7 +125,7 @@ Use the `m = 2` and small-gcd constraints above to classify possible `delta`/`gc
 
 **Question:** Use the near-period orbit of the two closest alignments (imported) together with the imported polarization of the far `L-2` alignments to bound how many orbit points can be close, and combine with composition/letter counts to constrain which near-periods `delta` (and which `gcd(L,delta)`) can occur in a non-SEP* B=L rival pair.
 
-**Result:** Lemmas 1-6: every non-SEP* B=L rival pair satisfies `Q >= 2L - tau_*(L) + 1`; if `Q < 3L - 4 tau_*(L) + 4` then `gcd(L,delta)=L/2` and `delta=L/2`; small gcd forces `Q >= 2L + R_full(D,e1)` with `R_full ~ L^2/(2D)`; at most `N_close(tau_*)` orbit points are forced log-close. No emptiness or closure claim.
+**Result:** Lemmas 1-6: every non-SEP* B=L rival pair satisfies `Q >= 2L - tau_*(L) + 1`; if `Q < 3L - 4 tau_*(L) + 4` then `gcd(L,delta)=L/2` and `delta=L/2`; small gcd forces `Q + a >= 2L + R_full(D,e1)` (i.e. `Q >= 2L + R_full(D,e1) - a`) with `R_full ~ L^2/(2D)`; at least `N_close(tau_*)` orbit points are guaranteed log-close. No emptiness or closure claim.
 
 **Epistemic class:** [proved] for Lemmas 1-5 by elementary counting/triangle inequality plus imported Lemma S and the profile/orbit propositions; [numerical] for the small-L/threshold checks; no Lean-checked statement.
 
