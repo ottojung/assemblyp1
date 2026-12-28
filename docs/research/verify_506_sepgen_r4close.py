@@ -156,6 +156,11 @@ def check_analytic_ingredients():
 
     c2 = Fdec(Decimal(1))
 
+    # Monotonicity of c1*L - (3*ln L + ln2) and c2*L - (4*ln L + ln2):
+    # derivatives are c1 - 3/L and c2 - 4/L, increasing in L for L>=31.
+    require(c1 >= Decimal(3) / Decimal(31), "c1 not >= 3/31; c1*L inequality not monotone")
+    require(c2 >= Decimal(4) / Decimal(31), "c2 not >= 4/31; c2*L inequality not monotone")
+
     u0_eff = Decimal("0.5") if MUTATION == "u0_small" else U0d
     # check c1,c2 inequalities for L=31.. (sampled + endpoint) using Decimal
     for L in [31, 32, 35, 100, 1000, 50000]:
@@ -168,8 +173,13 @@ def check_analytic_ingredients():
         require(lhs2 >= rhs2, f"c2*L < 4lnL+ln2 at L={L}")
     count()
 
-    # (ii) D0/L <= u0 sampled
-    for L in list(range(31, 102)) + [500, 1000, 5000, 10000, 50000, 100000, 1000000]:
+    # (ii) D0/L <= u0: exhaustive small range + sparse large
+    for L in range(31, 1001):
+        D0 = tau_0(L)
+        ratio = Decimal(D0) / Decimal(L)
+        require(ratio <= u0_eff + Decimal("1e-12"), f"D0/L > U0 at L={L}: {ratio}")
+    count()
+    for L in [5000, 10000, 50000, 100000, 1000000]:
         D0 = tau_0(L)
         ratio = Decimal(D0) / Decimal(L)
         require(ratio <= u0_eff + Decimal("1e-12"), f"D0/L > U0 at L={L}: {ratio}")
@@ -241,11 +251,12 @@ def check_small_L_vacuous():
         factor = 2
     for L in range(2, 31):
         t = tau_0(L)
-        packing = 3 * L * L / (4 * (L - 1))
-        require(t > factor * packing, f"tau_0(L) > {factor}*3L^2/(4(L-1)) vacuous for L={L}: {t} vs {packing}")
+        # Exact integer form of t > factor * 3 L^2 / (4 (L-1)).
+        require(4 * t * (L - 1) > 3 * factor * L * L,
+                f"tau_0(L) > {factor}*3L^2/(4(L-1)) vacuous for L={L}: {t}")
     if MUTATION != "vacuity_tight":
-        require(tau_0(30) == 24 and 3 * 30 * 30 / (4 * 29) < 24, "L=30 vacuous boundary")
-        require(tau_0(31) == 24 and 3 * 31 * 31 / (4 * 30) > 24, "L=31 not vacuous by this bound")
+        require(tau_0(30) == 24 and 4 * 24 * 29 > 3 * 30 * 30, "L=30 vacuous boundary")
+        require(tau_0(31) == 24 and 4 * 24 * 30 < 3 * 31 * 31, "L=31 not vacuous by this bound")
 
 
 def run():

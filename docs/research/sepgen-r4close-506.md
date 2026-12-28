@@ -82,7 +82,7 @@ python3 -I docs/research/verify_506_sepgen_r4close.py --mutate  # fails (5/5)
 - No new axiom, sorry, or admit.
 - [proved]: Ec monotonicity in D; KL/Bernstein ingredients; linear forms `Ec(L,u0 L)=c1 L`, `Ew(L,L)=c2 L`; vacuity for `L<=30`; the analytic tail for `L>=50000` (Taylor bound + D0 envelope).
 - [numerical]: exhaustive max-at-D0 for `L=31..2000`; `B <= p_cmp(D0)` and binding value for `L=31..50000`; `F' >= 0` on `[0,u0]` and `F' <= 0` on `[u0,1]` (analytic derivative, fine grid); `D0/L <= u0`; exact Decimal spot check of binding value for `L=31..60`.
-- [open]: none new. (The fully closed-form proof of `B <= p_cmp(D0)` for all `L>=31` is reduced to the two linear inequalities above, which are proved; the only finite support is the small/medium range, which is standard.)
+- [open]: none new. (The proof of `B <= p_cmp(D0)` for all `L>=31` combines the two proved linear inequalities with finite verification for `31 <= L <= 50000` and the Taylor/`D0` envelope for `L >= 50000`; a single closed form with no finite support is not claimed.)
 
 ## Ledger
 
@@ -94,7 +94,7 @@ python3 -I docs/research/verify_506_sepgen_r4close.py --mutate  # fails (5/5)
 
 **Assumptions.** Scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); sepgen definitions (`p0, lambda, q1, tau_0, T_th`); `L >= 2`, `t >= 3`.
 
-**Evidence.** This note; [verify_506_sepgen_r4close.py](verify_506_sepgen_r4close.py) (`OK`, 1,830,707 checks, `--mutate` 5/5); [sepgen-506.md](sepgen-506.md); [sepgen-r4-506.md](sepgen-r4-506.md); [sepgen-r4fix-506.md](sepgen-r4fix-506.md).
+**Evidence.** This note; [verify_506_sepgen_r4close.py](verify_506_sepgen_r4close.py) (`OK`, 1,831,607 checks, `--mutate` 5/5); [sepgen-506.md](sepgen-506.md); [sepgen-r4-506.md](sepgen-r4-506.md); [sepgen-r4fix-506.md](sepgen-r4fix-506.md).
 
 **Failed approaches / not-a-proof.** Proving `Ew(L,D)` monotone in `D` (false; maximum near 0.864). Treating adjacent `p_cmp` monotonicity as global (small local increases occur). Claiming `B <= p_cmp(D0)` from exponential decay without the explicit `L^{-3}` reduction.
 
