@@ -53,7 +53,7 @@ For a cyclic word `T` of length `|T|>=L`, define the window-composition drift
 Taking `E_s` and dividing by `L*Phi_f` gives
 `beta_T(f) = E_s[(sum_x f(x)Y_x(s))^2] / (L*Phi_f) <= E_s[||Y(s)||_2^2] / L = Drift_T(L)`.  The identity `E_s||Y(s)||_2^2 = sum_x Var_s(n_{x,T}(s;L))` is by definition. ∎
 
-*Remarks.* (i) `Drift_T(L) <= L` trivially because `|n_{x,T}(s;L)-L*p_T(x)| <= L`. (ii) `Drift_T(L)=0` iff every `L`-window of `T` has exactly the same letter composition as `T` (a strong periodic/balanced condition). (iii) The bound is contrast-independent: it uses only the genome window drift, not which single-letter contrast is tested.
+*Remarks.* (i) `Drift_T(L) <= L` (since `0 <= n_{x,T}(s;L) <= L`, `Var_s(n_{x,T}(s;L)) <= E_s[n_{x,T}(s;L)^2] <= L * E_s[n_{x,T}(s;L)] = L^2 * p_T^{(1)}(x)`, and summing over `x` gives `E_s||Y(s)||_2^2 <= L^2`). (ii) `Drift_T(L)=0` iff every `L`-window of `T` has exactly the same letter composition as `T` (a strong periodic/balanced condition). (iii) The bound is contrast-independent: it uses only the genome window drift, not which single-letter contrast is tested.
 
 ## 5. Sufficient conditions (proved)
 
@@ -79,7 +79,7 @@ Under §1, a counterexample to the two-point target in this subcase would need a
   `Dmax > Q_B * B^4/lcm^2 - 1` (fails B^4 certificate) and `(1+Dmax)*Gamma > Q_LC*L` not ruled out by (c) (i.e. roughly `Dmax` comparable to or above `Q_LC*B^3/(kappa*lcm^2)` when near-twin-tight);
 - singleton-fibre membership `S,g in C_B` and near-twin-ness `D_B(q_S,q_g) < kappa*L/B^3`.
 
-A finite exhaustive search over small coprime binary pairs (lengths `<= 9`, sampled words, all admissible `L`, alphabet `{A,C}` for the search only) found no violation of the B^4 sufficient condition (sanity check only; this range is astronomically below the residual regime and is not evidence about the open case). The verifier records this as a bounded sanity check.
+A small sampled search over coprime binary pairs (lengths `<= 9`, sampled words, all admissible `L`, alphabet `{A,C}` for the search only) found no violation of the B^4 sufficient condition (sanity check only; this range is astronomically below the residual regime and is not evidence about the open case). The verifier records this as a bounded sanity check.
 
 ## 7. What this does not claim
 
@@ -107,7 +107,7 @@ Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g01.py --mutate` (pri
 
 **Question:** In the `g0=1, k=1, L < 2.2e9` single-letter-contrast subcase of the `B>L` near-twin residual, prove `(1+beta_{lcm D_1})*Gamma <= Q_LC*L` under explicit conditions, or give an explicit witness/counterexample satisfying all section-4 necessary conditions.
 
-**Result:** Proved under explicit conditions.  (i) Exact reduction: `J` is a singleton, `N=L`, `f_*=lcm D_1`, `W` is the single-letter composition contrast of an `L`-window. (ii) Proved Cauchy-Schwarz drift bound `beta_T(f_*) <= Drift_T(L) := (1/L)E_s||n_T(s;L)-L p_T^{(1)}||_2^2`. (iii) Proved sufficient conditions: B^4 certificate if `1+Dmax <= Q_B*B^4/lcm^2`; two-point target if `(1+Dmax)*Gamma <= Q_LC*L`; and under near-twin-ness the two-point target if `1+Dmax <= Q_LC*B^3/(kappa*lcm^2)`.  No counterexample/witness satisfying all section-4 necessary conditions was found; a tiny finite sanity search found no B^4 violation in its range (not evidence about the open regime).
+**Result:** Proved explicit sufficient conditions (not the open target in general).  (i) Exact reduction: `J` is a singleton, `N=L`, `f_*=lcm D_1`, `W` is the single-letter composition contrast of an `L`-window. (ii) Proved Cauchy-Schwarz drift bound `beta_T(f_*) <= Drift_T(L) := (1/L)E_s||n_T(s;L)-L p_T^{(1)}||_2^2`. (iii) Proved sufficient conditions: B^4 certificate if `1+Dmax <= Q_B*B^4/lcm^2`; two-point target if `(1+Dmax)*Gamma <= Q_LC*L`; and under near-twin-ness the two-point target if `1+Dmax <= Q_LC*B^3/(kappa*lcm^2)`.  No counterexample/witness satisfying all section-4 necessary conditions was found; a tiny sampled finite sanity search found no B^4 violation in its range (not evidence about the open regime).
 
 **Epistemic class:** proved identities/inequalities (Cauchy-Schwarz drift bound and algebraic sufficient conditions) + finite sanity check. Not a proof of the target in general; not a witness; not Lean-checked.
 
