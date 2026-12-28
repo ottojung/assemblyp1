@@ -36,7 +36,7 @@ theorem lop_second_half_finite
     (F : Finset α) (len : α → Nat) (beats : Ω → α → α → Prop)
     [∀ ω g g', Decidable (beats ω g g')] (equiv : α → α → Prop) (S : α)
     (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω)
-    (Q δ : ℝ) (k : ℕ) (hk : 0 < k)
+    (Q δ : ℝ) (k : ℕ) (_hk : 0 < k)
     (hsound : ∀ g' ∈ F.filter (fun g' => len S ≤ len g'),
         ∑ ω ∈ Finset.univ.filter (fun ω => beats ω g' S), p ω ≤ 1 / Q)
     (hcomplete : ∀ g ∈ F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S),
