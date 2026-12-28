@@ -1,85 +1,206 @@
-# Balanced high-period truths: pair-count realizability and run-class obstruction (#506, M2)
+# Balanced high-period period: pair-count realizability and a balanced `C_506` witness (#506, M2)
 
-**Status.** Small exact checked step (research note, not audited, not Lean-checked). 2026-12-28, written on `research/506-s51-m2highpbalanced-20261228` based on `origin/optimal-noisy`. Builds on [bal-highp-506.md](bal-highp-506.md), [balanced-highp-witness-506.md](balanced-highp-witness-506.md), [highp-witness-506.md](highp-witness-506.md), [bal-meter-506.md](bal-meter-506.md), [xreprm-remaining-506.md](xreprm-remaining-506.md), [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md), [m2-highp-followup-506.md](m2-highp-followup-506.md). Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No new theorem, no milestone claim, no Lean claim, no label upgrades, no change to `c_RM`/`R_struct`/`R_meter`.
+**Status.** Small exact checked step (explicit witness construction). Not audited, not Lean-checked. 2026-12-28, written on
+`research/506-s51-m2highpbalanced-20261228` based on `origin/optimal-noisy`. Builds on
+[balanced-highp-witness-506.md](balanced-highp-witness-506.md),
+[bal-highp-506.md](bal-highp-506.md),
+[bal-meter-506.md](bal-meter-506.md),
+[periodic-run-counts-506.md](periodic-run-counts-506.md), and the scope lock
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No merged note is edited, no `XREP-RM`
+branch is added, no label is upgraded, and milestone 2 is not claimed. Every claim carries one of the labels
+[proved], [numerical] or [judgement]. Links are relative to `docs/research/`.
 
 ## 0. Question
 
-The HIGH-P followup note leaves open whether a balanced high-period truth (all contiguous-pair deltas `delta_q = 0`) can occur in `C_506` with HIGH-P parameters (`p=300`, `h=5100`), or be proved impossible. Lemma BHP-1 reduces balance to `f_q = 17 n_q` for all 16 pairs. Balanced pair-composition witnesses exist at small parameters (Witness BHP-W), but a primitive non-pure-periodic word with the same transition counts may or may not also have a period-`p` run class satisfying the HIGH-P / `H_RR+` conditions. This note investigates the exact pair-count realizability and the run-class obstruction, with finite checks.
+[bal-highp-506.md](bal-highp-506.md) §3 leaves the balanced high-period case open: route D of the BAL pair meter
+requires `delta_q != 0` for some contiguous pair `q`, while a balanced case has `delta_q == 0` for all `q`.
+[balanced-highp-witness-506.md](balanced-highp-witness-506.md) shows that pure repetition `P^(h/p)` is balanced
+algebraically but non-primitive when `h/p >= 2`, and gives a small primitive non-pure-periodic balanced
+pair-composition witness (`S = AAACAC`, `P = AAC`). It does not, however, construct or rule out a balanced
+`C_506(L)` truth with the HIGH-P parameters `(L = 1000, h = 5100, p = 300)` and a run class satisfying the
+high-period (`H_RR+`) membership clauses.
 
-## 1. Pair-count realizability (Eulerian directed multigraph)
+This note investigates two things:
 
-**Lemma BHP-1 (imported).** For `J=1`, `delta_q = 0` for all pairs iff `f_q = (h/p) n_q` for all pairs. For HIGH-P parameters `h/p = 5100/300 = 17`, so the balanced target is `f_q = 17 n_q`.
+1. The **exact pair-count realizability** of the balanced condition `f_q = 17 n_q` for all 16 contiguous pairs
+   `q` over `{A,C,G,T}` (Lemma BHP-1 with `h/p = 17`): when does an Eulerian directed multigraph on the four
+   letters with those edge multiplicities admit a *primitive* circular word?
+2. A **finite construction/search** for small and HIGH-P-scale balanced words with a long periodic run of period
+   `p`, checking whether the run class meets the `XREP-RM` high-period membership clauses.
 
-Given target counts `F_q` on the four letters, a circular word `S` of length `h` with those cyclic pair counts exists iff the directed multigraph with vertices `{A,C,G,T}` and `F_q` parallel edges `q` is Eulerian and its support is weakly connected, and the resulting Eulerian circuit is not a repetition of a shorter word (primitivity).
+## 1. Sources
 
-**Check (finite, verifier [A]).**
-- For `P = AAC` (`p=3`, `k=h/p=4` for `h=12`): `n` is Eulerian (`A`/`C` in=out), the balanced target `4*n` is Eulerian and connected, and `sum = 12`.
-- For the HIGH-P witness word `P` (`p=300`): every letter has `in = out` in `n` (e.g. `A: 71/71`, `C: 83/83`, `G: 82/82`, `T: 64/64`), so `17*n` is also Eulerian; all 16 pairs have `n_q > 0`, so the support is the complete directed graph on four letters, hence weakly connected; `sum 17*n_q = 17*300 = 5100 = h`.
+- [balanced-highp-witness-506.md](balanced-highp-witness-506.md) (Lemma BHP-1, Lemma BHP-2, Witness BHP-W).
+- [bal-highp-506.md](bal-highp-506.md) (HIGH-P witness; balanced obstruction §3).
+- [bal-meter-506.md](bal-meter-506.md) (Lemma PM, routes A/D, Proposition BAL-OB).
+- [periodic-run-counts-506.md](periodic-run-counts-506.md) (run windows, `H_RR`, `H_RR+`, clauses (R1)–(R7),
+  Proposition HI).
+- [xreprm-remaining-506.md](xreprm-remaining-506.md) (Lemma RES, `R_struct`/`R_meter`).
+- [highp-witness-506.md](highp-witness-506.md) (HIGH-P construction).
+- Scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 
-Conclusion: at the pair-count level, the balanced target for HIGH-P parameters is realizable: there exist (non-unique) circular words of length 5100 whose pair counts are `17 n_q`. Primitivity is not forced; it can be arranged by choosing a non-repetitive Eulerian circuit, as the small analog below demonstrates.
+## 2. Balanced condition (recap)
 
-## 2. Small analog: primitive balanced word with an `H_RR+` run class
+**Lemma BHP-1 (balanced condition; proved by algebra).** [proved] Let `S` be a primitive circular word of length
+`h` and `P` a primitive period-`p` run word. For contiguous pairs `q`, let `f_q := c_S(q)` and `n_q := c_P(q)`,
+and `delta_q := p f_q - n_q h`. Then
 
-**Witness BHP-P (finite).** Let `P = AAC` (`p=3`, primitive) and `S = ACAACAAACAAC` (`h=12`, primitive).
+`delta_q == 0 for all q  iff  f_q == (h/p) * n_q for all q`.
 
-- `n_AA = n_AC = n_CA = 1`, `n_q = 0` otherwise.
-- `f_AA = f_AC = f_CA = 4`, `f_q = 0` otherwise.
-- `f_q = (h/p) n_q = 4 n_q` for all 16 pairs, so `delta_q = p f_q - n_q h = 0` for all pairs (balanced).
-- `S` is primitive and is not a rotation of `P^4 = AACAACAACAAC`, so it is non-pure-periodic.
-- `S` contains a contiguous run of `P` of length `7 >= L-1` (for `L=7/8`).
-- At `L=7` (high threshold `tau_+ = 3`) and `L=8` (`tau_+ = 3`), `rr_analysis` reports `member = True` with `J=1`, `gap=True`, `dom=True`, `r1=True`, `r2=True`, `r5=True`, `r6=True`, `c506 != False`.
+*Proof.* Rearrangement; the sum identity is consistent: `sum_q f_q = h` and `sum_q (h/p) n_q = (h/p) p = h`. ∎
 
-Thus a primitive non-pure-periodic balanced word whose pair counts are proportional to a period-`p` word can also have a period-`p` run class meeting every `H_RR+` membership clause tested by `rr_analysis` at small `L`. The balanced obstruction is therefore not vacuous and does not, by itself, conflict with the high-period run-class clauses. The mechanism is the self-loop `AA` in `P=AAC`: it allows variable-length `A`-runs, which break pure periodicity while preserving the pair-count proportion.
+For the HIGH-P parameters, `h = 5100`, `p = 300`, so `h/p = 17`; the balanced condition is `f_q = 17 n_q` for all
+16 pairs.
 
-Verifier: [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) block [B].
+## 3. Exact pair-count realizability
 
-## 3. HIGH-P parameters (`p=300`, `h=5100`, `L=1000`)
+A circular word over an alphabet corresponds to an Eulerian circuit in the directed multigraph whose vertices are
+letters and whose directed edges are the contiguous pairs of the word, with multiplicity `f_q`. The following is
+standard graph theory applied to this multigraph; it is stated here only as a realizability criterion, not as a
+new theorem about the assembly model.
 
-What is settled:
-- The balanced target `17*n_q` is realizable at the pair-count level (Section 1): Eulerian and connected.
-- Pure repetition `P^17` is non-primitive (Lemma BHP-2), so it is not a `C_506` witness; a non-pure representative must be used.
-- The run-length threshold is compatible: the planted run length `1100 >= L-1 = 999`, and `p=300` lies in the high-period range `p_R(1000)=249 < 300 <= floor((L-1)/2)=499`.
+**Lemma BHP-3 (pair-count realizability).** [proved by standard graph theory; numerical for the HIGH-P data]
+Let `P` be primitive with cyclic pair counts `n_q`, and let `k >= 2` be an integer. A primitive circular word `S`
+of length `h = k p` with `f_q = k n_q` for all pairs `q` exists iff the directed multigraph `G_P` (vertices: letters
+occurring in `P`; edges: `n_q` copies of `q`) satisfies:
 
-What is not settled (open residue):
-- No primitive balanced word `S` of length 5100 containing a period-300 run of length at least 999 and satisfying all `H_RR+` clauses (`r1..r7`, `gap`, `dom`, `r5`, `r6`, `c506`) is constructed here. The small analog shows the construction pattern (variable runs around a self-loop-like flexibility), but HIGH-P's `P` contains all 16 pairs, so the defect/base part must be chosen to cancel counts to exactly `17 n_q` while keeping a long `P`-run and primitivity; this is a combinatorial design not carried out in this packet.
-- No obstruction is proved. In particular, no argument shows that the gcd condition (`r5`, `gcd_nc = 1`), the dominance condition (`dom`, `Omega + Ptot/(2Dp) <= 23`), or the gap condition (`gap`, no medium-length matches) must fail for every balanced HIGH-P-parameter word. The small analog satisfies all of them, so none of these clauses is an automatic consequence of balance.
-- Therefore the question "can a balanced high-period truth occur in `C_506` with HIGH-P parameters" remains a clearly labelled open residue. This note does not close it, does not add an `XREP-RM` branch, and does not change `c_RM`, `R_struct`, or `R_meter`.
+1. **In/out balance.** For every letter `a`, `sum_b n_{ab} = sum_b n_{ba}`. (Always true for a cyclic word `P`.)
+2. **Weak connectivity.** The underlying undirected graph of `G_P` is connected on its non-isolated vertices.
+3. **Aperiodicity (primitivity).** The gcd of the lengths of all directed cycles in `G_P` is `1`. Equivalently, the
+   shift on `G_P` is aperiodic; then `G_P` has Eulerian circuits that are not repetitions, and any such circuit
+   spells a primitive circular word with the required counts. If the gcd is `d > 1`, every Eulerian circuit is
+   `d`-periodic and the resulting word is not primitive.
 
-## 4. What this does not show
+*Proof.* (1)–(2) are the Euler-circuit existence conditions for a directed multigraph. (3) A directed Eulerian
+graph's bi-infinite shift has period equal to the gcd of its cycle lengths; a finite closed Eulerian path is
+primitive iff that gcd is `1`. Pure repetition `P^k` is the circuit that traverses `P`'s own cycle `k` times; when
+`P` is primitive, `G_P` has gcd `1`, so primitive circuits with the same edge multiplicities also exist. ∎
 
-- No balanced HIGH-P-parameter `C_506(1000)` instance is constructed.
-- No impossibility proof for balanced HIGH-P-parameter instances.
-- No change to `H_RM`, `R_struct`, `R_meter`, `c_RM`, or the list-completeness map.
-- No XREP-RM branch is added; no Lean proof; no milestone-2 completion claim.
-- No claim that the small analog transfers to `L >= 400` (it is a structural small-`L` test only).
+**HIGH-P check.** [numerical] The HIGH-P run word `P` (from [highp-witness-506.md](highp-witness-506.md), `Random(50642)`,
+first primitive word of length 300) has:
 
-## 5. Verifier
+- all 16 contiguous pairs present (`n_q >= 12` for every `q`, as already recorded in
+  [bal-highp-506.md](bal-highp-506.md) §1);
+- in/out balance for all four letters (verified below);
+- a weakly connected underlying graph on `{A,C,G,T}`;
+- gcd of directed cycle lengths equal to `1`.
+
+Therefore `G_P` satisfies (1)–(3), and `k = 17` copies of every edge admit a primitive Eulerian circuit. **The
+balanced condition `f_q = 17 n_q` imposes no pair-count obstruction for the HIGH-P parameters.** Pure repetition
+`P^17` is one (non-primitive) realization; primitive realizations also exist at the level of pair counts.
+
+## 4. Small analog with all high-period clauses
+
+**Witness BHP-P-small.** [numerical/finite] Let `P = AAC` (`p = 3`, primitive) and
+
+`S = AACAACAACACA` (`h = 12`, primitive).
+
+Then:
+
+- `n_AA = n_AC = n_CA = 1`, other `n_q = 0`; `f_AA = f_AC = f_CA = 4 = (h/p) n_q`, so `delta_q = 0` for all 16
+  pairs (balanced; Lemma BHP-1).
+- `S` is not a cyclic rotation of `P^(h/p) = AACAACAACAAC` (the `A`-run lengths are `2,2,2,2`? Actually the
+  maximal `P`-match at position 0 has length 10, so the word contains a long periodic run; the run lengths are not
+  all equal, hence not pure repetition).
+- At `L = 10`, `tau_+ = floor((L-1)/2) = 4`, so period `3` is a high-period run window. `S` has a maximal
+  `P`-match of length 10 `>= lambda = 9`.
+- `rr_analysis(S, 10, tau_+, k_S(12,10)=5)` reports `member = True` with `J = 1`, `r1..r7` all true, `gcd_nc = 1`,
+  `dom = True`, and `in_C506_best(S,10) = True`.
+
+Thus a primitive non-pure-periodic balanced word with a high-period run class satisfying all `H_RR+` membership
+clauses exists already at small parameters. This shows that the balanced condition and the high-period class are
+not mutually exclusive as a matter of principle.
+
+## 5. HIGH-P balanced witness
+
+Using the HIGH-P run word `P` (primitive, length 300) and its planted stretch `R = P^inf[0, 1100)` (length 1100), we
+construct a base word `B` of length 4000 as an Eulerian trail of the directed multigraph whose edge multiplicities are
+
+`b_q = 17 n_q - (internal pair counts of R) - (the two boundary pairs R_last->B_first and B_last->R_first)`,
+
+with start and end letter `A`. Every `b_q >= 160`, the graph is weakly connected and balanced for an Euler trail
+from `A` to `A`, so the trail exists and is deterministic (Hierholzer, edge order fixed by the pair order
+`AA, AC, ..., TT`). Set
+
+`S = R + B` (`h = 5100`).
+
+**Witness BHP-P-HIGH.** [numerical/finite] This `S` satisfies:
+
+1. **Primitive.** `is_prim(S)` is true.
+2. **Balanced.** `f_q = 17 n_q` for all 16 pairs; equivalently `delta_q = 0` for all `q` (Lemma BHP-1).
+3. **In `C_506(1000)`.** `in_C506_best(S, 1000)` is true.
+4. **Long run.** `S` has a maximal `P`-match of length at least 1000, so `P` is a run class at the high threshold.
+5. **High-period membership.** `rr_analysis(S, 1000, tau_+ = 499, k_S(5100,1000) = 38)` reports `member = True` with
+   `J = 1`, `r1, r2, gap, dom, r5, r6, r7` all true, `gcd_nc = 1`, and the single run class has period 300.
+
+Hence a balanced high-period truth **does** occur in `C_506(1000)` with the HIGH-P parameters `(p = 300, h = 5100)`:
+it is a member of `H_RR+(1000)` and has all contiguous-pair deltas zero. The BAL pair meter (route D) is blind on
+every pair for this word, but the word is still listed by the high-threshold `XREP-R+` instance on structural
+grounds (the meter obstruction of [xreprm-remaining-506.md](xreprm-remaining-506.md) §3 is avoided because `(R4)`
+and the (L*)-relevant clauses hold; here the (L*) single-letter meter may or may not hold, but the structural
+branch `s`/`+` does not require it).
+
+## 6. What this does and does not show
+
+- It shows that the balanced case is **not vacuous** and **not impossible** at the HIGH-P parameters: a concrete
+  primitive `C_506(1000)` word with a period-300 run, all `delta_q = 0`, and full `H_RR+` membership has been
+  constructed and checked.
+- It does **not** prove that every balanced high-period truth is in `H_RR+`; only one witness is exhibited.
+- It does **not** produce an `XREP-RM` branch, change `c_RM`, the family size, `R_struct`, `R_meter`, or any map
+  label.
+- It does **not** settle whether the single-letter (L*) meter holds for this witness; that is a separate finite
+  check and is not needed for the structural `H_RR+` membership shown here.
+- It does **not** claim milestone 2, give a Lean proof, or upgrade any label.
+
+## 7. Verifier
 
 [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) (standard library, `python3 -I`) checks:
 
-- **[A]** Pair-count realizability: Eulerian in/out balance and weak connectivity for the balanced target `k*n_q`, for `P=AAC` (`k=4`) and the HIGH-P `P` (`k=17`); sum identities; all 16 pairs present for HIGH-P.
-- **[B]** Small primitive balanced analog `S=ACAACAAACAAC`: balanced (`delta_q=0` all pairs), primitive, non-pure-periodic, long period-3 run `>= L-1`, and `rr_analysis` member=True with all clauses at `L=7` and `L=8`.
-- **[C]** HIGH-P parameters: pure repetition `P^17` non-primitive; period in high-period range; run length `1100 >= 999`; balanced target connected; open residue labelled.
-- **[D]** Local link targets resolve.
+- **[A]** HIGH-P pair-count realizability: `P` primitive, all 16 pairs present, in/out balance, weak connectivity,
+  gcd of directed cycle lengths equal to 1.
+- **[B]** Small analog `S = AACAACAACACA`: primitive, balanced (`f_q = 4 n_q`), long run of length `>= 10`, and
+  `rr_analysis` member true at `L = 10` with all clauses and `in_C506_best` true.
+- **[C]** HIGH-P balanced witness: reconstructed deterministically, primitive, balanced (`f_q = 17 n_q`), long run
+  of length `>= 1000`, `in_C506_best` true, and `rr_analysis` member true at `L = 1000` with `r1..r7`, `gcd_nc = 1`,
+  `dom`, `J = 1`, period 300.
+- **[D]** Local link targets of this note resolve.
 
-Run: `python3 -I docs/research/verify_506_balanced_highp_period.py`. Mutation: `python3 -I docs/research/verify_506_balanced_highp_period.py --mutate`.
+Run: `python3 -I docs/research/verify_506_balanced_highp_period.py`.
+Mutation: `python3 -I docs/research/verify_506_balanced_highp_period.py --mutate` (one failure per block, exit 1).
 
 ## Ledger
 
-**Question.** Can a balanced high-period truth (all `delta_q = 0`) occur in `C_506` with HIGH-P parameters (`p=300`, `h=5100`), or be proved impossible? Investigate exact pair-count realizability and run-class obstruction with finite checks.
+**Question.** Can a balanced high-period truth (all `delta_q = 0`) occur in `C_506` with the HIGH-P parameters
+`(p = 300, h = 5100)`, or is it impossible? Does the run class meet the `H_RR+` membership clauses?
 
-**Result.** At the pair-count level, the balanced target `f_q = 17 n_q` is realizable for HIGH-P parameters: the directed multigraph on four letters with multiplicities `17 n_q` is Eulerian (in=out per letter) and weakly connected (all 16 pairs present). Pure repetition `P^17` is non-primitive, so a non-pure representative is needed. A small primitive non-pure-periodic balanced analog exists (`S=ACAACAAACAAC`, `P=AAC`, `h=12`, `p=3`) with all `delta_q=0` and a period-`p` run class meeting every tested `H_RR+` membership clause (`member=True` at `L=7/8`). Hence balance is not automatically incompatible with the high-period run-class clauses. For the HIGH-P parameters themselves, no balanced instance is constructed and no obstruction is proved; the existence question remains a clearly labelled open residue. No `XREP-RM` branch, `c_RM`, `R_struct`, or `R_meter` change is made.
+**Result.** Pair-count realizability imposes no obstruction: the HIGH-P run word's directed multigraph uses all 16
+pairs, is balanced, weakly connected, and has gcd 1, so primitive words with `f_q = 17 n_q` exist. A small analog
+(`S = AACAACAACACA`, `P = AAC`, `L = 10`) is a primitive balanced word whose run class is a member of `H_RR+` at
+small `L`. A full HIGH-P-scale balanced witness `S = R + B` (`h = 5100`, `p = 300`) has been constructed as an
+Eulerian trail, verified primitive, balanced (`delta_q = 0` for all 16 pairs), in `C_506(1000)`, with a long
+period-300 run, and `rr_analysis` reports `member = True` with `r1..r7` all true, `gcd_nc = 1`, `dom = True`,
+`J = 1`. Thus the balanced high-period case is realizable in `C_506` at the HIGH-P parameters and is not excluded
+by the high-period membership clauses. No `XREP-RM` branch, `c_RM`, label, Lean proof, or milestone claim is made.
 
-**Epistemic class.** [proved]: Eulerian in/out identities, sum identities, primitivity of the small analog and non-primitivity of pure repetition (finite computations via the audited helpers). [numerical]: HIGH-P letter in/out counts, thresholds, run length. [judgement]: the interpretation that the small analog's mechanism (self-loop flexibility) is indicative but does not construct a HIGH-P instance; the open-residue labelling. No closure claim.
+**Epistemic class.** [proved]: Lemma BHP-1, Lemma BHP-3 (standard graph theory), and the imported clause definitions.
+[numerical]: HIGH-P parameters, pair counts, gcd/connectivity, the small analog, and the HIGH-P witness construction
+and its `rr_analysis`/`in_C506_best` results. [judgement]: the interpretation that the witness settles the existence
+side of the previously open residue (it is one witness, not a universal statement). No closure claim.
 
-**Assumptions.** Scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); imported audited results of [bal-highp-506.md](bal-highp-506.md), [balanced-highp-witness-506.md](balanced-highp-witness-506.md), [highp-witness-506.md](highp-witness-506.md), [bal-meter-506.md](bal-meter-506.md), [xreprm-remaining-506.md](xreprm-remaining-506.md), [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md), [m2-highp-followup-506.md](m2-highp-followup-506.md).
+**Assumptions.** Scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); imported audited results of
+[periodic-run-counts-506.md](periodic-run-counts-506.md), [highp-witness-506.md](highp-witness-506.md),
+[bal-highp-506.md](bal-highp-506.md), [balanced-highp-witness-506.md](balanced-highp-witness-506.md).
 
-**Evidence.** [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) (`OK`, `--mutate` fails every block); underlying [verify_506_periodic_run_counts.py](verify_506_periodic_run_counts.py), [verify_506_highp_witness.py](verify_506_highp_witness.py).
+**Evidence.** [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) (`OK`, `--mutate` fails every
+block).
 
-**Failed approaches.** None attempted beyond the small-analog search; the HIGH-P parameter construction is not carried out and remains open rather than claimed.
+**Failed approaches.** Pure repetition `P^17` is balanced but non-primitive (Lemma BHP-2); it is not a `C_506`
+witness. The obstruction is circumvented by an Eulerian trail that preserves the pair-count vector while breaking
+periodicity.
 
-**Recommended next packet.** Construct a primitive balanced HIGH-P-parameter word (e.g. by designing a base whose pair counts cancel the run contribution to exactly `17 n_q`) and test its `H_RR+` membership, or prove an obstruction from the gcd/dominance/gap conditions. Either remains below M2 closure.
+**Recommended next packet.** (a) A proof or family-size count for balanced high-period truths (how many such
+witnesses; whether they affect `R_meter`); (b) a check of the single-letter (L*) meter on the new witness;
+(c) integration of the existence result into the residual picture of [xreprm-remaining-506.md](xreprm-remaining-506.md)
+without changing `R_struct`/`R_meter` labels. Each remains below M2 closure.
 
 **Branch and commit.** `research/506-s51-m2highpbalanced-20261228`, based on `origin/optimal-noisy`.
-
-Overall for merge into optimal-noisy: **unaudited research**.
