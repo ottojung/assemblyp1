@@ -1,0 +1,89 @@
+# Paper build check: current Section 8 state (#506, M4 support)
+
+Status: operational paper-build check, 2026-12-28, written against
+`origin/optimal-noisy` at `aa7fe065` (branch
+`packet/506-s51-m4paperbuild-20261228`). It is not a theorem claim, not a
+proof, and not a milestone-2/3/4 closure claim. Milestones 2 and 3 remain
+open, so the `epsilon = 1/20` result in Section 8 stays conditional on the
+open sets `U_a` and `U_b`. Scope lock:
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (exactly
+`epsilon = 1/20` symmetric substitution; no other noise rate).
+
+## Scope of this packet
+
+Small support packet only: confirm that the paper builds in the current
+Section 8 state on `origin/optimal-noisy`. No new theorem claim, no Section 8
+text change, no Lean change, and no D29/full Lean check was run.
+
+## Build attempt
+
+- Working directory: `paper/` in this worktree.
+- Exact command:
+  `cd /mnt/slow-drive/workspace/assemblyp1-session51-20261223/m4paperbuild_506/paper && timeout 180 ./build.sh`
+- Toolchain observed on PATH before the attempt: `latexmk` absent,
+  `pdflatex` absent, `biber` absent; `guix` present at
+  `/var/guix/profiles/per-user/root/current-guix/bin/guix`.
+- The build script (`paper/build.sh`) ran `python3 generate-proof-links.py`,
+  then created/used the local Guix profile from `paper/manifest.scm` and ran
+  `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`.
+
+## Outcome
+
+**PASS** (exit code 0).
+
+`latexmk` completed with all targets up to date and produced
+`paper/main.pdf` (129 pages, 1144232 bytes). No LaTeX error was observed in
+the captured output; the tail shows normal completion.
+
+## Log excerpt (tail)
+
+```text
+Output written on main.pdf (129 pages, 1144232 bytes).
+Transcript written on main.log.
+Latexmk: Getting log file 'main.log'
+Latexmk: Examining 'main.fls'
+Latexmk: Examining 'main.log'
+Latexmk: Found input bbl file 'main.bbl'
+Latexmk: Log file says output to 'main.pdf'
+Latexmk: Using biber to make bibliography file(s).
+Latexmk: Bibliography file(s) from .bcf file:
+  references.bib
+Sources for biber
+  references.bib
+  main.bcf
+Latexmk: All targets (main.pdf) are up-to-date
+```
+
+## Notes
+
+- The build was not "missing toolchain" in this environment: Guix supplied the
+  TeX toolchain through `paper/manifest.scm`. If Guix/substitutes were absent,
+  the same command would fail before LaTeX; that would be recorded as a
+  toolchain/environment failure, not as a paper-source failure.
+- Generated build artifacts (`paper/.guix-profile*`, `paper/main.pdf`,
+  LaTeX aux/log files) are gitignored and were not committed.
+
+## Ledger
+
+**Question.** Does the paper build in the current Section 8 state on
+`origin/optimal-noisy`?
+
+**Result.** Yes. `paper/build.sh` completed successfully (exit 0) and produced
+`main.pdf` (129 pages).
+
+**Epistemic class.** [operational]: local build command and captured log
+excerpt. No new mathematical claim.
+
+**Assumptions.** Base `origin/optimal-noisy` `aa7fe065`; Guix available and
+`paper/manifest.scm` resolvable in this environment; no source edits.
+
+**Evidence.** Command and tail log excerpt recorded above; `paper/main.pdf`
+produced by the run.
+
+**Failed approaches.** None. No source fix was needed.
+
+**Recommended next packet.** Continue M2 residual work and M3/M4 obligations
+per the scope lock; treat this only as a build-health check.
+
+**Branch/commit.** `packet/506-s51-m4paperbuild-20261228` (see commit message
+for the signed commit hash).
