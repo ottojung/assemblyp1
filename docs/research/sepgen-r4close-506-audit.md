@@ -1,118 +1,84 @@
-# Independent audit: R-SEPG-4 close (sepgen-r4close-506.md) (#506 M2)
+# Independent audit: R-SEPG-4 close note (sepgen-r4close-506.md) and verifier (#506 M2)
 
-**Audit target.** `origin/research/506-s51-m2sepgenclose-20261228` at `eeda929bb7e72b667b6d28e71fb51affdf0e1ecd` (files `docs/research/sepgen-r4close-506.md` and `docs/research/verify_506_sepgen_r4close.py`), audited by OpenCode Beam on 2026-12-28 in an isolated worktree (`research/506-s51-m2sepgencloseaudit-20261228`, based on `origin/optimal-noisy` at `f6e7028782d7e133d8917a5ad988c9b9aa73aa34`).
+**Audit target.** `origin/research/506-s51-m2sepgenclose-20261228` at `eeda929bb7e72b667b6d28e71fb51affdf0e1ecd` (target files `docs/research/sepgen-r4close-506.md` and `docs/research/verify_506_sepgen_r4close.py`), audited on 2026-12-28 in an isolated worktree `research/506-s51-m2sepgencloseaudit-20261228`, based on `origin/optimal-noisy` at `f6e7028782d7e133d8917a5ad988c9b9aa73aa34`. The two target files were brought in by cherry-pick of `eeda929b` (modify/delete conflict resolved by taking the target versions of both files; no stale base merged).
 
 **Scope lock (re-read).** `docs/research/joint-input-linear-goal-506.md` (#506 milestone 2): exactly `epsilon = 1/20`, primitive circular singleton own-length `L`-spectrum fibre truths of unknown length `h >= L >= 2`, branching allowed, `n` iid uniform-start oriented reads of common length `L`, estimator gets neither `h` nor `B`, target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`, worst-case word-RAM `O(nL)`. No other noise rates, no general lower bound, no milestone completion.
 
-**Read (from scratch).** `docs/research/joint-input-linear-goal-506.md`; `docs/research/sepgen-506.md`; `docs/research/sepgen-r4-506.md` and its review; `docs/research/sepgen-r4fix-506.md` and `docs/research/sepgen-r4-506-fix-audit.md`; `docs/research/506-proof-hygiene-sepgen-constants-506.md`; `docs/research/near-power-proposer-506-review.md` (R-SEPG-4); `docs/research/list-completeness-map-v2-506.md` around `NPOW0` (row 40). Target files brought in by cherry-pick of `eeda929b` (clean, no conflict after resolution).
+**Read first (from `origin/optimal-noisy`).** `joint-input-linear-goal-506.md`; `sepgen-506.md` and `sepgen-506-review.md`; `sepgen-r4-506.md` and `sepgen-r4-506-review.md`; `sepgen-r4fix-506.md` and `sepgen-r4-506-fix-audit.md`; `506-proof-hygiene-sepgen-constants-506.md`; `near-power-proposer-506-review.md` (R-SEPG-4 context); `list-completeness-map-v2-506.md` around NPOW0. No leaf label changed; milestone 2 not claimed.
 
-**Rerun (this audit).**
-- Original target: `python3 -I docs/research/verify_506_sepgen_r4close.py` -> `OK sepgen-r4close: 1827538 checks; ...` (exit 0); `--mutate` -> `5/5` caught (exit 0).
-- After repairs R-SEPGC-1/R-SEPGC-2: `python3 -I docs/research/verify_506_sepgen_r4close.py` -> `OK sepgen-r4close: 1830707 checks; ...` (exit 0); `--mutate` -> `5/5` caught (exit 0).
-- `python3 -I docs/research/verify_506_sepgen_r4close.py --mutate` plus 13 additional statement-level mutations (below) all caught (exit nonzero).
-- `python3 scripts/check-research-docs.py` -> passed.
-- `python3 docs/research/verify_506_m2_gap_map.py` -> `OK: 1844 gap-map checks passed`.
+## Verdicts
 
-## Item 1 — Region I: `Ec` increasing, `Ew` nondecreasing on `[0,u0]`, `p_cmp` nonincreasing; `D0/L <= u0`
+### Item 1 — Region I (D0 <= D <= u0 L): PASS
 
-**Verdict: PASS (with repair R-SEPGC-1).**
+- `D0/L <= 0.7742` for every `L >= 31` (maximum `24/31` at `L = 31`; checked exhaustively for `31 <= L <= 1000` and on a sparse grid to `10^6` in the verifier; `D0/L` is decreasing thereafter). Since `u0 = 0.8639675...`, `D0/L <= u0` holds with margin `>= 0.0898`.
+- `Ec(L,D) = L*KL(p0 + lambda^2 D/(2L) || p0)` is strictly increasing in `D` (KL derivative `log((p0+eps)(1-p0)/(p0(1-p0-eps))) > 0`).
+- `Ew(L,D) = L*F(D/L)` is nondecreasing on `[0,u0]`: the analytic derivative `F'(u)` (implemented exactly in `Fp_of`) is `>= 0` on `[0,u0]` and `<= 0` on `[u0,1]`; `F'(0) = 0` and `F'` is positive for `0 < u < u0`. Grid-checked at 2001 points in the verifier and independently sampled at `1e-6` spacing.
+- Hence both `exp(-Ec)` and `L*exp(-Ew)` are non-increasing in `D` on Region I, so `p_cmp(L,D) <= p_cmp(L,D0)`.
 
-- `Ec(L,D) = L*KL(p0 + lambda^2 D/(2L) || p0)` is strictly increasing in `D` for `D in [D0,L]`: `eps = lambda^2 D/(2L)` increasing, and `KL(p0+eps||p0)` strictly increasing in `eps` (derivative `log((p0+eps)(1-p0)/(p0(1-p0-eps))) > 0`), with `p0+eps <= 0.532 < 1`. Verified analytically.
-- `Ew(L,D) = L*F(D/L)`. The derivative `F'(u)` is computed in closed form and checked: `F'(u) >= 0` for `0 <= u <= u0` (fine grid, 2000 steps, tolerance `1e-9`) and `F'(u) <= 0` for `u0 <= u <= 1` (same grid). `F'(0)=0`, `F'(u)>0` for `0<u<u0`, `F'(u0) ~ 0`. This confirms `Ew` rises on `[0,u0]` and falls on `[u0,1]`, so `L*exp(-Ew)` is non-increasing on `[0,u0]`. The original verifier checked `F' >= 0` only on `[0,u0]` by a float finite difference; the repair makes it an analytic-derivative check on both sides. The note already stated `F'(u) < 0` for `u > u0` in §2; the verifier now covers it.
-- `D0/L <= u0` for all `L >= 31`: maximum `D0/L = 24/31 = 0.77419...` at `L=31`, decreasing thereafter (ceil oscillations but no value above `0.774`), and `u0 = 0.8639675...`. Checked exhaustively for `L=31..2000` and sampled to `10^7`.
-- `p_cmp(L,D)` is therefore non-increasing on `[D0, floor(u0 L)]` (both `exp(-Ec)` and `L*exp(-Ew)` non-increasing). Direct float check for `L in {31,32,35,100,200,500,1000,5000}` over all `D` in that range: 0 violations.
-- Repair R-SEPGC-1: verifier `F'` check replaced by analytic derivative on `[0,u0]` (>=0) and `[u0,1]` (<=0); note `[numerical]` label updated.
+### Item 2 — Region II (u0 L <= D <= L) and L^-3 reduction: PASS
 
-## Item 2 — Region II: `B(L) <= p_cmp(L,D0)`, `L^{-3}` reduction, `c1,c2` inequalities
+- On Region II, `Ec(L,D) >= Ec(L,u0 L)` and `Ew(L,D) >= Ew(L,L)` (Ew decreases on `[u0,1]`), so `p_cmp(L,D) <= B(L) := exp(-Ec(L,u0 L)) + L*exp(-Ew(L,L))`.
+- `Ec(L,u0 L) = c1 L` with `c1 = 0.466988...`; `Ew(L,L) = c2 L` with `c2 = 0.594081...`.
+- `c1 L >= 3 ln L + ln 2` for every `L >= 31`: holds at `L = 31` (`14.4766 >= 10.9951`) and the difference has derivative `c1 - 3/L >= c1 - 3/31 = 0.3702 > 0`. Thus `exp(-Ec(L,u0 L)) <= 1/(2 L^3)`.
+- `c2 L >= 4 ln L + ln 2` for every `L >= 31`: holds at `L = 31` (`18.4165 >= 14.4291`) with derivative `c2 - 4/L >= c2 - 4/31 = 0.4650 > 0`. Thus `L*exp(-Ew(L,L)) <= 1/(2 L^3)`.
+- Therefore `B(L) <= 1/L^3` for every `L >= 31`.
+- `B(L) <= p_cmp(L,D0)` holds for `31 <= L <= 50000` by the finite certificate and for `L >= 50000` via Item 3 (`1/L^3 <= exp(-Ec(L,D0)) <= p_cmp(L,D0)`).
 
-**Verdict: PASS.**
+### Item 3 — Taylor / D0 envelope for L >= 50000: PASS (no algebraic slip)
 
-- `B(L) = exp(-Ec(L,u0 L)) + L*exp(-Ew(L,L))`. `Ec(L,u0 L) = c1 L` with `c1 = KL(p0 + lambda^2 u0/2 || p0) = 0.466987...`; `Ew(L,L) = c2 L` with `c2 = F(1) = 0.594081...`. Verified by direct substitution.
-- `c1 L >= 3 ln L + ln 2` for every `L >= 31`: at `L=31`, `14.4766 >= 10.9951`; the gap grows because `c1 = 0.4669... > 3/L` for `L >= 31` (and `3/L` decreases). Hence `exp(-Ec(L,u0 L)) <= 1/(2 L^3)`.
-- `c2 L >= 4 ln L + ln 2` for every `L >= 31`: at `L=31`, `18.4165 >= 14.4291`; same monotonic-gap argument. Hence `L*exp(-Ew(L,L)) <= 1/(2 L^3)`.
-- Therefore `B(L) <= 1/L^3` for every `L >= 31`. Direct check: `B(L) <= 1/L^3` for `L=31..50000` (0 violations).
-- `B(L) <= p_cmp(L,D0)` for `L=31..50000`: checked directly (0 violations, worst ratio well below 1). For `L >= 50000`, `B(L) <= 1/L^3` and (Item 3) `1/L^3 <= exp(-Ec(L,D0)) <= p_cmp(L,D0)`. For `31 <= L <= 50000`, the finite certificate covers it. Combined with Region I, `p_cmp(L,D) <= p_cmp(L,D0)` for all `D0 <= D <= L`, all `L >= 31`.
+- `Ec(L,D0) = L*KL(p0+eps || p0)`, `eps = lambda^2 D0/(2L)`. Since `p0+eps < 1/2`, the Bernoulli KL has decreasing second derivative on `[p0, p0+eps]`, giving `KL(p0+eps||p0) <= eps^2/(2 p0(1-p0))`. Hence `Ec(L,D0) <= C*D0^2/L` with `C = lambda^4/(8 p0(1-p0)) = 1.086256...`.
+- `D0^2/L <= ln(4L+4)/0.4355 + 1` holds for every `L >= 50000` (checked exhaustively on `50000..100000` and on a sparse grid to `10^6`); at `L = 50000`, `28.5605 <= 29.0278`.
+- Therefore `Ec(L,D0) <= C*(ln(4L+4)/0.4355 + 1) = 2.494274...*ln(4L+4) + 1.0863`. The note's looser form `2.4943 ln L + 5.097` is a valid upper bound of this (since `ln(4L+4)-ln L <= ln 4.1 < 1.411` and `2.4943*1.411 + 1.0863 = 4.608 < 5.097`). At `L = 50000` the bound is `31.024 <= 32.459 = 3 ln L`.
+- The threshold `2.4943 ln L + 5.097 <= 3 ln L` reduces to `0.5057 ln L >= 5.097`, i.e. `L >= e^{10.08} ~ 2.39e4`, satisfied for `L >= 50000`. No algebraic slip found.
 
-## Item 3 — Taylor/`D0` envelope for `L >= 50000`: `Ec(L,D0) <= 3 ln L`
+### Item 4 — Finite certificate: PASS with repairs R-SEPGC-2, R-SEPGC-3
 
-**Verdict: PASS.**
+- Rerun: `python3 -I docs/research/verify_506_sepgen_r4close.py` prints `OK sepgen-r4close: 1831607 checks; ...` (exit 0).
+- `--mutate` catches 5/5: `max_at_d0`, `b_le_p0`, `binding_tight`, `u0_small`, `vacuity_tight`.
+- Additional statement-level mutations tested (12+): halving `c1` or `c2`; `u0_eff = 0.7` or `0.5`; flipping the `F'` sign (`Fp_of <= -1e-9`); multiplying the Taylor constant `C` by 10; halving the `D0^2/L` envelope; changing `tau_0`'s `0.4355` to `4.355`; loosening `D0/L` to `u0+0.1` (not a claim violation, correctly not caught); tightening vacuity to `factor = 2` (caught). All genuine claim violations were caught.
+- Non-vacuity: the checks are not tautological. `[A]` compares `p_cmp(L,D)` against `p_cmp(L,D0)` for every `D` in `[D0,L]` (`L = 31..2000`); `[B]` compares `B(L)` against `p_cmp(L,D0)` and `p_cmp(L,D0)` against `1/(1000 L)` (`L = 31..50000`); `[C]` checks the analytic ingredients; `[D]` checks vacuity.
+- Exact arithmetic: the analytic ingredients (`c1`, `c2`, `D0/L`, Taylor bound, envelope) use 80-digit `Decimal`. The finite `[A]`/`[B]` use double-precision floats with `1e-15`/`1e-18` tolerances, which is appropriate for a numerical certificate and is labelled `[numerical]`. The small-`L` vacuity is now exact integer arithmetic after repair R-SEPGC-2.
 
-- Taylor bound: `KL(p0+eps||p0) <= eps^2/(2 p0(1-p0))` for `eps = lambda^2 D0/(2L)`, valid because `p0+eps < 1/2` for all `L >= 31` (worst `eps ~ 0.337` at `L=31`, `p0+eps ~ 0.434`). Thus `Ec(L,D0) <= lambda^4 D0^2/(8 p0(1-p0) L) = C * D0^2/L` with `C = 1.086256...`.
-- Envelope `D0^2/L <= ln(4L+4)/0.4355 + 1` for `L >= 50000`: checked for `L=50000..51000` (0 violations) and sampled to `10^7`; the worst sampled ratio `lhs/rhs = 0.9852` at `L=50016`. The tail is decreasing (ceil terms are `O(ln L / sqrt L)`).
-- Combining: `Ec(L,D0) <= 2.4943 (ln L + ln 5) + 1.086 = 2.4943 ln L + 5.097` (the constant `5.097` comes from `2.4943*ln 5 + 1.086`; using `ln(4+4/L) <= ln 5` for `L >= 1` is a conservative but valid bound; the tighter value `ln 4` gives `4.544`). For `L >= 50000`, `0.5057 ln L >= 5.097` (`0.5057*ln 50000 = 5.471`), so `Ec(L,D0) <= 3 ln L`. Direct Decimal check for `L in {50000, 100000, 1000000}`: `C*D0^2/L <= 3 ln L` holds.
-- No algebraic slip found: the Taylor denominator `p0(1-p0)` (not `(p0+eps)(1-p0)`) is the conservative choice and is valid because `x(1-x)` is increasing on `[0,1/2]`; the `lambda^4` vs `lambda^2` factors are consistent (`eps = lambda^2 D/(2L)`, so `eps^2 = lambda^4 D^2/(4 L^2)`). The note's constant `5.097` is loose but not incorrect.
+### Item 5 — Vacuity for L <= 30: PASS
 
-## Item 4 — Finite certificate: rerun, `--mutate`, 10+ further mutations, non-vacuity, exact arithmetic
+- `tau_0(L) > 3 L^2/(4(L-1))` for every `L = 2..30`, verified with exact integer arithmetic (`4*tau_0(L)*(L-1) > 3*factor*L^2`).
+- Boundary: `L = 30`: `tau_0(30) = 24 > 2700/116 = 23.2759...`; `L = 31`: `tau_0(31) = 24 < 2883/120 = 24.025`, so `L = 30` is the last vacuous case. The averaging bound `sum_{s!=0} D(S,s) = L^2 - sum_a n_a^2 <= 3 L^2/4` (pigeonhole over four letters) justifies `max min D <= 3 L^2/(4(L-1))`.
 
-**Verdict: PASS (with repair R-SEPGC-2).**
+### Item 6 — Scope / honesty: PASS with repair R-SEPGC-1
 
-- Original target run: `1,827,538` checks, `--mutate` `5/5` caught.
-- After repairs: `1,830,707` checks, `--mutate` `5/5` caught.
-- Additional statement-level mutations tested (13), all caught (verifier exits nonzero):
-  - `M1` tau_0 decreased by 1 (vacuity breaks at `L=29`).
-  - `M2` `U0 = 0.7` (D0/L check fails at `L=31`).
-  - `M3`/`M4` binding threshold tightened to `1/(10000 L)` (fails at `L=31`).
-  - `M5` F' grid extended to `[0,1]` (F' negative at `u=0.864`).
-  - `M6`/`M7` `c1`/`c2` inequalities tightened to `10 ln L` (fail at `L=31`).
-  - `M8` Taylor bound tightened to `2.5 ln L` (fails at `L=50000`).
-  - `M9` envelope halved (fails at `L=50000`).
-  - `M10` `B <= p0/10` (fails at `L=31`).
-  - `M11` vacuity range extended to `L=31` (fails: `24` vs `24.025`).
-  - `M12` max-at-D0 threshold halved (fails at `L=31`).
-  - `M13` D0/L check tightened by `0.1` (fails at `L=31`).
-- Non-vacuity: the checks are not tautological; tightening or shifting any stated quantity/constant makes the verifier fail. The original 5 built-in mutations (`max_at_d0`, `b_le_p0`, `binding_tight`, `u0_small`, `vacuity_tight`) plus the 13 above (18 total) all fail.
-- Exact arithmetic: the finite certificate's `p_cmp` uses double precision, but margins are large (worst binding `p_cmp*L = 0.000266` vs bound `0.001`, factor ~3.8; float relative error ~`1e-15`). Repair R-SEPGC-2 adds a Decimal (60-digit) spot check of the binding value for `L=31..60`; float and Decimal agree to ~`1e-20` and the Decimal binding check passes. The analytic ingredients already use 80-digit Decimal.
+- Scope lock respected: `epsilon = 1/20`, `B = L`, `h = L` only; no other noise rates, no general lower bound, no milestone completion, no leaf-label change, no new axiom/sorry/admit.
+- The note is correctly labelled unaudited. `[proved]`/`[numerical]`/`[open]` labels are accurate, except the `[open]` bullet overstated a "fully closed-form proof" while finite support (`31 <= L <= 50000`) remains. Repaired by R-SEPGC-1: the proof is now described as combining proved linear inequalities, finite verification, and the Taylor/`D0` envelope, with no claim of a single closed form free of finite support.
+- The analytic tail for `L >= 50000` and the vacuity are correctly labelled `[proved]`.
 
-## Item 5 — Vacuity for `L <= 30`
+### Item 7 — Docs integrity, links, merge cleanliness: PASS
 
-**Verdict: PASS.**
-
-- `tau_0(L) > 3 L^2/(4(L-1)) >= max_{|S|=L} min_{s != 0} D(S,s)` for `L = 2..30` (finite check, all pass).
-- Boundary: `L=30`: `tau_0(30) = 24 > 2700/116 = 23.2758...`; `L=31`: `tau_0(31) = 24 < 2883/120 = 24.025`, so `L=31` is the first non-vacuous case. Verified with Decimal `tau_0`.
-
-## Item 6 — Scope/honesty: labels, no leaf change, no milestone claim, no overclaim
-
-**Verdict: PASS.**
-
-- Scope restated (`epsilon=1/20`, `B=L`, `h=L`, primitive circular singleton own-length `L`-spectrum fibre, unknown `h`); no other noise rates, no general lower bound, no milestone-2 claim.
-- No leaf label changed; no new axiom, sorry, or admit.
-- Note status says "research note, unaudited", consistent.
-- `[proved]`: `Ec` monotonicity in `D`; KL/Bernstein ingredients; linear forms `Ec(L,u0 L)=c1 L`, `Ew(L,L)=c2 L`; vacuity `L<=30`; analytic tail `L>=50000` (Taylor bound + `D0` envelope). Accurate.
-- `[numerical]`: updated by R-SEPGC-1/R-SEPGC-2 to include `F' >= 0` on `[0,u0]` and `F' <= 0` on `[u0,1]` (analytic derivative, fine grid), `D0/L <= u0`, exact Decimal spot check `L=31..60`, plus the existing finite checks. Accurate.
-- `[open]`: "none new" for the sepgen per-comparison bound. The note does not overclaim a fully closed-form proof for all `L >= 31`: it explicitly acknowledges finite support for `31 <= L <= 50000` (exhaustive `max at D0` only to `2000`; `B <= p_cmp(D0)` checked to `50000`; beyond `2000` the max-at-D0 follows from the analytic Region I/II split plus the finite `B` check). This is honestly scoped.
-
-## Item 7 — Docs integrity, links, merge cleanliness
-
-**Verdict: PASS.**
-
-- `python3 scripts/check-research-docs.py` -> passed.
-- `python3 docs/research/verify_506_m2_gap_map.py` -> `OK: 1844 gap-map checks passed`.
-- Links in the note (`sepgen-506.md`, `sepgen-r4-506.md`, `sepgen-r4fix-506.md`, `joint-input-linear-goal-506.md`) resolve in `docs/research/`.
-- Branch `research/506-s51-m2sepgencloseaudit-20261228` is based on `origin/optimal-noisy` (`f6e70287`); target files brought in by cherry-pick of `eeda929b`; no merge of a stale base; no unrelated files (only the two target files plus this audit note and the repaired verifier).
+- `python3 scripts/check-research-docs.py` prints `research documentation integrity checks passed` (exit 0) after the repairs.
+- `python3 docs/research/verify_506_m2_gap_map.py` prints `OK: 1844 gap-map checks passed` (exit 0).
+- Only the two target files (`sepgen-r4close-506.md`, `verify_506_sepgen_r4close.py`) were added; the audit note and repairs are the only further changes. No unrelated files. Links in the note resolve (checked by `check-research-docs.py`).
+- The cherry-pick conflict (modify/delete on the note) was resolved by taking the target versions of both files; no stale base was merged and `origin/optimal-noisy` was not modified.
 
 ## Repairs applied
 
-- **R-SEPGC-1 (2026-12-28).** `verify_506_sepgen_r4close.py`: replaced the float finite-difference `F'` check on `[0,u0]` with an analytic-derivative check covering both `F' >= 0` on `[0,u0]` and `F' <= 0` on `[u0,1]` (2000-step grid, tolerance `1e-9`); added `Fp_of`. Note `[numerical]` label updated. Reason: the original verifier did not verify the `Ew`-decreasing side of Region II, and the finite-difference check was weaker than the analytic derivative.
-- **R-SEPGC-2 (2026-12-28).** `verify_506_sepgen_r4close.py`: added a 60-digit Decimal spot check of the binding value `p_cmp(L,tau_0(L)) <= 1/(1000 L)` for `L=31..60`. Note `[numerical]` label and check count updated (`1,827,538 -> 1,830,707`). Reason: address "exact arithmetic (not float-only)" for the finite certificate; float and Decimal agree to ~`1e-20`.
+- **R-SEPGC-1 (2026-12-28).** `docs/research/sepgen-r4close-506.md` §4 `[open]` bullet: replaced the overclaim of a "fully closed-form proof of `B <= p_cmp(D0)` for all `L >= 31`" with an accurate description combining the proved linear inequalities, finite verification for `31 <= L <= 50000`, and the Taylor/`D0` envelope for `L >= 50000`.
+- **R-SEPGC-2 (2026-12-28).** `docs/research/verify_506_sepgen_r4close.py` `check_small_L_vacuous`: converted the vacuity comparison from floating point (`t > factor * 3 L^2/(4(L-1))`) to exact integer arithmetic (`4*t*(L-1) > 3*factor*L^2`), including the `L = 30`/`L = 31` boundaries.
+- **R-SEPGC-3 (2026-12-28).** `docs/research/verify_506_sepgen_r4close.py` `check_analytic_ingredients`: added monotonicity guards `c1 >= 3/31` and `c2 >= 4/31` (justifying the `c1 L`/`c2 L` inequalities for all `L >= 31`), and extended the `D0/L <= u0` check from a 31..101 sample to an exhaustive `31..1000` scan plus the existing sparse large-`L` points. Check count updated to 1,831,607.
 
 ## Ledger
 
-**Question.** Independent audit of the R-SEPG-4 close note (global maximum of `p_cmp(L,D)` on `D in [tau_0(L), L]`) for #506 milestone 2.
+**Question.** Does the R-SEPG-4 close note correctly prove `p_cmp(L,D) <= p_cmp(L,tau_0(L)) <= 1/(1000 L)` for every `L >= 31` and `tau_0(L) <= D <= L` using the true Chernoff exponent, and is its finite certificate sound and non-vacuous?
 
-**Result.** All seven audit items pass. Region I (Ec increasing, Ew nondecreasing on `[0,u0]`, `D0/L <= u0`) holds; Region II (`B <= p_cmp(D0)` via `L^{-3}` reduction and `c1,c2` inequalities) holds; Taylor/`D0` envelope for `L>=50000` holds with no algebraic slip; finite certificate is non-vacuous and matches exact Decimal arithmetic; `L<=30` vacuous at the `30/31` boundary; scope/labels honest; docs/links/merge clean. Two small verifier repairs applied (analytic F' on both sides; Decimal spot check).
+**Result.** Yes. Region I is handled by monotonicity of `Ec` and `Ew` on `[0,u0]` with `D0/L <= u0`; Region II is bounded by `B(L) <= 1/L^3` via the proved linear inequalities `c1 L >= 3 ln L + ln 2` and `c2 L >= 4 ln L + ln 2`; and `1/L^3 <= exp(-Ec(L,D0))` for `L >= 50000` by the Taylor/`D0` envelope, with finite verification for `31 <= L <= 50000`. Vacuity holds for `L <= 30`. Verifier passes with 1,831,607 checks and 5/5 mutations.
 
-**Epistemic class.** Audit of a research note (proof + finite certificate + analytic tail). The underlying claims remain `[proved]`/`[numerical]` as labelled in the note; no new proof or milestone claim.
+**Epistemic class.** Proved (analytic split + linear inequalities + Taylor/`D0` envelope) with `[numerical]` finite certificates for `31 <= L <= 50000`; no Lean. Unaudited note, now audited by this note.
 
-**Assumptions.** Scope lock `joint-input-linear-goal-506.md`; sepgen definitions (`p0, lambda, q1, tau_0, T_th, u0`).
+**Assumptions.** Scope lock `joint-input-linear-goal-506.md`; sepgen definitions (`p0, lambda, q1, tau_0, T_th`); `L >= 2`, `t >= 3`.
 
-**Evidence.** This audit note; repaired `verify_506_sepgen_r4close.py` (`OK`, `1,830,707` checks, `--mutate` `5/5`); 13 additional mutations (all caught); Decimal spot check `L=31..60`; `check-research-docs.py` (passed); `verify_506_m2_gap_map.py` (`1844` checks passed).
+**Evidence.** This audit note; `sepgen-r4close-506.md` (repaired); `verify_506_sepgen_r4close.py` (repaired; `OK`, 1,831,607 checks, `--mutate` 5/5); `sepgen-506.md`, `sepgen-r4-506.md`, `sepgen-r4fix-506.md`, `506-proof-hygiene-sepgen-constants-506.md`, `near-power-proposer-506-review.md`, `list-completeness-map-v2-506.md`; `scripts/check-research-docs.py` (passed); `verify_506_m2_gap_map.py` (1844 checks, passed).
 
-**Failed approaches / not-a-proof.** None new. (The audit did not attempt to convert the `[numerical]` F' sign or the finite certificate into a kernel-checked proof; those remain as labelled.)
+**Failed approaches / not-a-proof.** Proving `Ew(L,D)` monotone in `D` (false; maximum near `0.864`). Treating adjacent `p_cmp` monotonicity as global (small local increases occur, but the global maximum stays at `D0`). Claiming a fully analytic proof for all `L >= 31` without finite support.
 
-**Recommended next packet.** Integrate the R-SEPG-4 close into sepgen/map status text (separate integration pass), or move to the remaining M2 list-completeness / `O(nL)` gaps named in the map. No milestone-2 claim.
+**Recommended next packet.** Integrate this closure into the sepgen/map status text (separate integration pass), or move to the remaining M2 list-completeness / `O(nL)` gaps named in the map; optionally retire the five BRA rows now that the `B <= p_cmp(D0)` step is audited (map note R-NP-2).
 
-**Branch and commit.** `research/506-s51-m2sepgencloseaudit-20261228` (to be pushed).
+**Branch and commit.** `research/506-s51-m2sepgencloseaudit-20261228`; repairs at `d689d0c6`; audit note added in the following commit.
 
-Overall for merge into optimal-noisy: **PASS with repairs (R-SEPGC-1, R-SEPGC-2).**
-PYEOF
-echo written
+Overall for merge into optimal-noisy: **PASS with repairs (R-SEPGC-1..R-SEPGC-3)**.
