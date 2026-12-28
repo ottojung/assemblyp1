@@ -92,23 +92,34 @@ re-prove the noisy statistical recovery.
 
 The bounded-rotation-ambiguity condition (A) of source §1 is: for a fixed
 subgroup `H0 <= Z_L`, `|H0|<=Q`,
-`Hamming(S, rot_s S) >= 5 a_Q` for every `s in Z_L \ H0`.
+`Hamming(S, rot_s S) >= 5a` for every `s in Z_L \ H0`,
+where `a = ceil(sqrt(A_Q L b))` is the source §1 constant.
 It is a separation condition outside `H0`.
 
 **Lift (explicit common-`g` profile class).** Assume (A) for a truth `S`.
-On the source good event `E_align ∩ E_mom` (source §2--§3, probability
-`>= 1 - 1/(32 L^3)` uniformly in latent starts, for the source sample/group
-budget), the inferred subgroup `H <= Z_L` has generator step `g=L/|H|`,
-`|H|<=Q`, `H <= H0`, and every queried empirical orbit statistic equals its
-oracle value and rounds to the correct integer `c_{H,C,p}(S)`. Consequently the
-algorithm has access to the relevant common-`g` profile entries of `S` and, by
-the source reconstruction and Proposition 3, returns a word in
+Let `W := rot_{a_0} S` be the source anchor-frame clean word (anchor start
+`a_0`, source §3). On the source good event `E_align ∩ E_mom` (source §2--§3,
+probability `>= 1 - 1/(32 L^3)` uniformly in latent starts, for the source
+sample/group budget), the inferred subgroup `H <= Z_L` has generator step
+`g=L/|H|`, `|H|<=Q`, `H <= H0`, and every queried empirical orbit statistic
+equals its oracle value and rounds to the correct integer `c_{H,C,p}(W)`.
+Consequently the algorithm has access, on the good event, to the queried
+orbit-count entries needed by the source reconstruction (a subset of profile
+coordinates sufficient to identify `Orb_H(W)`) and, by the source
+reconstruction and Proposition 3, returns a word in
 ``
-[S]_H^prof := {W' : Pi_H(W') = Pi_H(S)} = Orb_H(S) subseteq Orb_{H0}(S).
+[W]_H^prof := {W' : Pi_H(W') = Pi_H(W)} = Orb_H(W) subseteq Orb_{Z_L}(S).
 ``
+Equivalently, the output is an `H`-rotation of the anchor-frame word `W`,
+hence a rotation of `S`. Since `H <= H0` and `W` is some rotation of `S`,
+this is consistent with `H0`-bounded rotation ambiguity up to the anchor
+frame, but it is not in general `Orb_H(S)` or `Orb_{H0}(S)` without an extra
+anchor-alignment condition.
+
 Thus bounded-rotation-ambiguity (A) lifts to an explicit common-`g` profile
-class: the ambiguity permitted by (A) is exactly (and constructively, on the
-good event) the common-`g` orbit-profile class of `S`.
+class on the anchor-frame word: the ambiguity permitted by the source
+reconstruction on the good event is exactly the common-`g` orbit-profile class
+`Orb_H(W)` of `W = rot_{a_0} S` (hence a rotation of `S`).
 
 This is a repackaging of source §2--§5, not a new closure.
 
