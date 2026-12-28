@@ -37,7 +37,7 @@ def check_slv_exact(mutated: bool) -> None:
                             break
             theory = (2 * L * S0 * S0) if (2 * d) % L == 0 else (L * S0 * S0)
             if mutated and L == 5 and d == 1:
-                theory = L * S0 * S0  # flip: claim non-self-paired value at a case where 2d may or may not be 0
+                theory = 2 * L * S0 * S0  # wrong: this odd lag is not self-paired
                 # ensure this particular (L=5,d=1): 2d=2 !=0, so true is L*s0^2; flipping to 2*L*s0^2 would be wrong.
                 # Use a case that is actually self-paired to make the flip fail: L=6 not in list; instead flip L=7,d? 2d=0 needs d= L/2 not integer for odd. 
             # Safer mutate: flip the self-paired case. L even not in odd list except none. Add a self-paired check below.
@@ -65,7 +65,7 @@ def check_slv_exact(mutated: bool) -> None:
 
 def check_alv_exact(mutated: bool) -> None:
     """Lemma ALV: formula and bounds for every subset D of nonzero lags, small L."""
-    for L in (5, 7, 9):
+    for L in (5, 6, 7, 8, 9, 10):
         elems = list(range(1, L))
         n = len(elems)
         for mask in range(1 << n):
@@ -90,8 +90,8 @@ def check_alv_exact(mutated: bool) -> None:
                 continue
             lo = Fraction(M) * L * S0 * S0
             hi = Fraction(2 * M) * L * S0 * S0
-            if mutated and L == 5 and mask == 3:
-                hi = Fraction(M) * L * S0 * S0  # flip: lower > upper impossible
+            if mutated and L == 5 and mask == 9:
+                hi = Fraction(M) * L * S0 * S0  # flip: D={1,4} has p=1, so theory > lo
             assert lo <= theory <= hi, (L, D, theory, lo, hi)
             # direct covariance expansion
             direct = Fraction(0)
@@ -131,11 +131,11 @@ def check_co_factor(mutated: bool) -> None:
 
 
 def check_constants(mutated: bool) -> None:
-    assert abs(float(S0) - 171.0 / 3136.0) < 1e-15
-    assert abs(2.0 / (float(S0) ** 2) - 672.6511405218699) < 1e-9
-    assert abs(1.0 / (float(S0) ** 2) - 336.32557026093497) < 1e-9
+    assert S0 == Fraction(171, 3136)
+    assert 2 / (S0 * S0) == Fraction(19668992, 29241)
+    assert 1 / (S0 * S0) == Fraction(9834496, 29241)
     if mutated:
-        assert abs(float(S0) - 171.0 / 3136.0) < 1e-30  # too tight
+        assert S0 == Fraction(170, 3136)  # wrong constant
 
 
 def check_work_comparison(mutated: bool) -> None:
