@@ -20,13 +20,12 @@ def ok(cond, msg):
 LETTERS = "ACGT"
 IDX = {c:i for i,c in enumerate(LETTERS)}
 
-# --- constants from Lemma S / LM ---
-K = F(29, 48)
-q0 = (1 - K) / 3
-rho = 1 + F(59, 3136)
-ok((1-K) == F(19,48), "1-K")
-ok(q0 == F(19,144), "q0 value")
-ok(K-q0 == F(17,36), "K-q0 value")
+# --- constants for epsilon=1/20 symmetric substitution, raw indicator M(b,Y)=1_{Y==b} ---
+K = F(19, 20)      # P(Y==b | X==b)
+q0 = F(1, 60)      # P(Y==b | X!=b)
+ok((1-K) == F(1,20), "1-K")
+ok(q0 == (1-K)/3, "q0 value")
+ok(K-q0 == F(14,15), "K-q0 value")
 ok(q0 + (K-q0) == K, "q0+(K-q0)=K")
 
 # --- helper functions ---
@@ -92,12 +91,12 @@ for _ in range(200):
 print(f"[A] WM(1) winding identity: {N} checks")
 
 # --- [B] mean identity (Lemma WM(2)) ---
-# E[M(b,Y)|X=x] = q0 + (K-q0)*1_{x==b} from Lemma S coefficients.
+# Raw indicator M(b,Y)=1_{Y==b}.  For epsilon=1/20 symmetric substitution:
+# P(Y=b|X=b)=K=19/20, P(Y=b|X!=b)=q0=1/60, K-q0=14/15.
 # Check the coefficient identity and the mean formula on exact small windows.
-# Lemma S: P(Y=b|X=b)=K=29/48, P(Y=b|X!=b)=(1-K)/3=19/144.
-ok(K == F(29,48), "K")
-ok((1-K)/3 == F(19,144), "q0")
-ok(K - (1-K)/3 == F(17,36), "K-q0")
+ok(K == F(19,20), "K")
+ok(q0 == F(1,60), "q0")
+ok(K-q0 == F(14,15), "K-q0")
 # mean formula
 for _ in range(100):
     h = rng.randint(5,30)
@@ -114,12 +113,33 @@ for _ in range(100):
     EZ = F(0)
     for s0 in range(h):
         for c in range(Lp):
-            x = IDX[s[s0 % h] if False else s[(s0+c)%h]]
+            x = IDX[s[(s0+c)%h]]
             EZ += q0*sum(vb) + (K-q0)*vb[x]
     EZ /= (h*Lp)
     # formula
     EZ2 = q0*sum(vb) + (K-q0)*F(dot(vb,f), h)
     ok(EZ == EZ2, "WM(2) mean")
+
+# explicit channel enumeration on a tiny case (non-vacuous: raw indicator)
+s = "ACGTAC"
+h = len(s); Lp = 3; vb = [1,-2,0,3]
+f = letter_count(s)
+# enumerate all starts and all read outcomes with epsilon=1/20 channel
+EZ_enum = F(0)
+for s0 in range(h):
+    for obs in range(4**Lp):
+        y = obs
+        prob = F(1)
+        val = F(0)
+        for c in range(Lp):
+            yc = y % 4; y //= 4
+            xc = IDX[s[(s0+c)%h]]
+            prob *= K if yc == xc else q0
+            val += vb[yc]
+        EZ_enum += prob * val / Lp
+EZ_enum /= h
+EZ_formula = q0*sum(vb) + (K-q0)*F(dot(vb,f), h)
+ok(EZ_enum == EZ_formula, "WM(2) explicit channel enumeration")
 print(f"[B] WM(2) mean identity: {N} checks")
 
 # --- [C] common-period spatial cancellation (Lemma WM(4)) ---

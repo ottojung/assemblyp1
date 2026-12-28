@@ -38,8 +38,7 @@ multi-class identity `f_b = F_b^{all} + sum_{j=1}^{J} n_{j,b} w_j` and
 `C := H_{nc} + sum_{j=1}^{J} sum_phi Delta_{j,phi}` and
 `F_b^{all} := sum_{non-cycle e} c(e)[e[0]=b] + sum_{j=1}^{J} sum_{phi:P_{j,phi}=b} Delta_{j,phi}`
 are integers determined by `G_S` without windings (Lemma GI′ gives the same
-decomposition summed over all classes).  `rho = 1 + 59/3136`.  `M(b,Y)` is the
-read indicator (Lemma S).  `q0 = (1-K)/3 = 19/144`, `K-q0 = 17/36`.
+decomposition summed over all classes).  `M(b,Y) := 1_{Y==b}` is the observed-letter indicator (raw read indicator, one-hot on the observed base; not Lemma S's inverse-channel estimator).  `K := P(Y==b \\mid X==b) = 19/20`, `q0 := P(Y==b \\mid X!=b) = 1/60`, `K-q0 = 14/15` (epsilon=1/20 symmetric substitution).
 
 A **weight** is an integer vector `v = (v_0, v_A, v_C, v_G, v_T) in Z^5`.
 Define
@@ -99,18 +98,20 @@ Assume `h > L >= 2`, `1 <= L' <= L`, and `S` has run classes as above.
 `v_0 h + sum_b v_b f_b = v_0 C + sum_b v_b F_b^{all}
  + sum_j w_j (v_0 p_j + sum_b v_b n_{j,b}) = D_v + sum_j A_{v,j} w_j`.
 
-(2) Column by column, `E[M(b,Y[c]) | S[s+c]=x] = q0 + (K-q0)1_{x==b}` by Lemma S
-(coefficients as defined in Notation: `q0=19/144`, `K-q0=17/36`, `K=29/48`).  Averaging over the
+(2) Column by column, for the raw indicator `M(b,Y[c]) = 1_{Y[c]==b}` under
+epsilon=1/20 symmetric substitution,
+`E[M(b,Y[c]) | S[s+c]=x] = q0 + (K-q0)1_{x==b}`
+(`q0=1/60`, `K-q0=14/15`, `K=19/20`).  Averaging over the
 uniform start gives `E Z_v = q0*sum_b v_b + (K-q0)sum_b v_b f_b/h`.  Under
 `A_{v,j}=0`, (1) gives `sum_b v_b f_b/h = (D_v - v_0 h)/h`.
 
 (3) Conditioned on start s, the read columns are independent.  Since
-`|sum_b v_b M(b,Y[c])| <= sum_b |v_b|` and M is an indicator vector,
-`Var(sum_b v_b M(b,Y[c]) | X=x) <= E[(sum_b v_b M(b,Y[c]))^2] <= Vsig(v)`.
+`sum_b v_b M(b,Y[c]) = v_{Y[c]}` and `M` is the one-hot observed-letter
+indicator,
+`Var(sum_b v_b M(b,Y[c]) | X=x) <= E[(sum_b v_b M(b,Y[c]))^2] <= max_b v_b^2 <= Vsig(v)`.
 Therefore `Var(Z_v | s) <= Vsig(v)/L'`.  Also
 `E[Z_v | s] = q0*sum_b v_b + (K-q0) S_{v,s}`, so
-`Var(E[Z_v|s]) = (K-q0)^2 Vsp(v,S,L')`.  (A tighter per-letter bound
-`(rho-1)Vsig(v)` holds up to cross terms by Lemma S(b); not needed here.)
+`Var(E[Z_v|s]) = (K-q0)^2 Vsp(v,S,L')`.
 
 (4) If the window is inside a long match of class j and `L' = m p_j`, periodicity
 gives exactly `m n_{j,b}` letters `b` in the window, hence
@@ -148,9 +149,22 @@ concrete numeric instantiations.
 *Proof shape.* As in Proposition LM-cost: substitute `e_v` and the variance
 bound, absorb the range term into the `H^2` term, and use `H>=h`.  ∎
 
+**Cost (observed/read form).** [proved cost shape] The statistic `Z_v(Y)` uses
+only the observed read `Y` (and the fixed weight `v`); it does not use `h` or
+`B`.  For one read of length `L' <= L`, compute
+`S_Y := sum_{c=0}^{L'-1} sum_b v_b M(b,Y[c])` by one pass over positions
+(equivalently add `v_{Y[c]}` in the exact-alphabet indicator implementation),
+then `Z_v(Y)=S_Y/L'`; this is `O(L)` word-RAM time and `O(1)` extra words
+beyond the read.  Averaging `n` iid reads and applying the constant-time
+reciprocal formula for `h^` is `O(nL)` total worst-case word-RAM time for
+`n>=1`, including preprocessing/output of the fixed-weight meter.  This does
+not include any cost of finding/certifying a valid `v` from `G_S`.
+
 ## 3. The TWO obstruction
 
-**Witness TWO** (from [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) §7):
+**Witness TWO** (concrete instance for the TWO obstruction named in
+[medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) §7/ledger;
+parameters constructed and checked here):
 `L=1000`, `S = A^4500 + R1 + (CGT)^400 + R2`, `|R1|=|R2|=150`,
 `R1,R2` drawn by `Random(50657)`, `h=6000`, `J=2`, `p_1=1` (A), `p_2=3` (CGT),
 `Omega=47.9`, no absent letter, (R4) fails, branch `m` has no route and
