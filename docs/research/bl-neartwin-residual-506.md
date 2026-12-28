@@ -2,9 +2,11 @@
 
 Status: **small exact research note (obstruction statement); not Lean-checked; no milestone 2 closure claim.** Session 51, 2026-12-28, branch `research/506-s51-bl-neartwin-residual-20261228`, based on `origin/optimal-noisy`. It makes the `B > L` near-twin contest residual explicit and checkable, combining the audited `B > L` near-twin notes. No leaf label is changed. Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 
+Independent audit: [bl-neartwin-residual-506-audit.md](bl-neartwin-residual-506-audit.md) (PASS with repairs R-BLNTRA-1..R-BLNTRA-3 applied in place).
+
 ## 1. Scope and regime (exact)
 
-Primitive circular DNA genomes `S in C_506(L)` (singleton own-length `L`-spectrum fibre, branching permitted), unknown true length `h = |S|` with `L <= h <= B` and `B > L >= 2`; `n` iid uniform-start oriented reads of common length `L`; the estimator receives neither `h` nor `B`; symmetric substitution channel `epsilon = 1/20`, `lambda = 14/15`, `K = lambda I + (1-lambda)Pi` (`57/60` identity, `1/60` otherwise). Confidence `0 < delta <= 1/8`, `t = log2(1/delta) >= 3`. Promise `n >= C N*(B,L,delta)`, `C = 3 x 10^14` (unless a stated formula names `C`), `c_B = ln 2/(684 v5)`, `v5 = 45472/855` (so `c_B > 1.9 x 10^-5`, `C c_B ~ 5.716 x 10^9`), `kappa = 18.08/(C c_B) ~ 3.163 x 10^-9`. Near-twin of `S`: `g in C_B`, not a rotation of `S`, with `D_B(q_S,q_g) < kappa L/B^3` (Bhattacharyya distance of read laws). `g0 = gcd(|S|,|g|)`, `a=|S|/g0`, `b=|g|/g0`, `lcm = a b g0 = lcm(|S|,|g|)`, `D = p_S-p_g`, `Gamma(S,g)=D_B(q_S,q_g) lcm^2`. Menu/contest objects are as in [uniform-near-twin-contest-506.md](uniform-near-twin-contest-506.md): inclusion-minimal separating set `J`, `m=|J|`, `d_J = max J - min J`, `N = L-d_J`, `f_* = lcm D_J`, `beta_T(f_*) = Var_{X~p_T}(W_{f_*}(X))/(nu Phi_{f_*})`, `beta(f_*) = max(beta_S,beta_g)`, `nu=ceil(N/m)`, `Phi_{f_*}=sum_v f_*(v)^2`.
+Primitive circular DNA genomes `S in C_B` (i.e. `S in C_506(L)`, singleton own-length `L`-spectrum fibre, branching permitted, with unknown true length `h = |S|` satisfying `L <= h <= B`), `B > L >= 2`; `n` iid uniform-start oriented reads of common length `L`; the estimator receives neither `h` nor `B`; symmetric substitution channel `epsilon = 1/20`, `lambda = 14/15`, `K = lambda I + (1-lambda)Pi` (`57/60` identity, `1/60` otherwise). Confidence `0 < delta <= 1/8`, `t = log2(1/delta) >= 3`. Promise `n >= C N*(B,L,delta)`, `C = 3 x 10^14` (unless a stated formula names `C`), `c_B = ln 2/(684 v5)`, `v5 = 45472/855` (so `c_B > 1.9 x 10^-5`, `C c_B ~ 5.716 x 10^9`), `kappa = 18.08/(C c_B) ~ 3.163 x 10^-9`. Near-twin of `S`: `g in C_B`, not a rotation of `S`, with `D_B(q_S,q_g) < kappa L/B^3` (Bhattacharyya distance of read laws). `g0 = gcd(|S|,|g|)`, `a=|S|/g0`, `b=|g|/g0`, `lcm = a b g0 = lcm(|S|,|g|)`, `D = p_S-p_g`, `Gamma(S,g)=D_B(q_S,q_g) lcm^2`. Menu/contest objects are as in [uniform-near-twin-contest-506.md](uniform-near-twin-contest-506.md): inclusion-minimal separating set `J`, `m=|J|`, `d_J = max J - min J`, `N = L-d_J`, `f_* = lcm D_J`, `beta_T(f_*) = Var_{X~p_T}(W_{f_*}(X))/(nu Phi_{f_*})`, `beta(f_*) = max(beta_S,beta_g)`, `nu=ceil(N/m)`, `Phi_{f_*}=sum_v f_*(v)^2`.
 
 This note is only about the `B > L` contest residual after the cheap/guarded phases. It is not a closure claim.
 
@@ -36,14 +38,14 @@ Consequently an unresolved `B>L` near-twin contest instance requires all of: `BL
 
 ## 4. The exact remaining residual condition (open)
 
-**Definition (B>L near-twin contest residual).** [open class] A pair `(S,g)` is in the residual `R_{B>L}` if `S,g in C_B`, `B>L>=2`, `g` is a near-twin of `S` (`D_B(q_S,q_g) < kappa L/B^3`, `|g|!=|S|`), Guard `T` fails for the relevant promise-sized `n` (`4^L(B+1) > n`; under the promise `n >= 3 C c_B B^4 t / L >= 3 C c_B B^4 / L` this implies `4^L L > (9/4) C c_B B^3`, i.e. `L > 1.5 log2 B + 16.8 - 0.5 log2 L`), and no menu contest of `TOUR5_B` is certified.
+**Definition (B>L near-twin contest residual).** [open class] A pair `(S,g)` is in the residual `R_{B>L}` if `S,g in C_B`, `B>L>=2`, `g` is a near-twin of `S` (`D_B(q_S,q_g) < kappa L/B^3`, `|g|!=|S|`), Guard `T` fails (`4^L(B+1) > n`) for a relevant promise-sized `n` (under the promise `n >= 3 C c_B B^4 t / L >= 3 C c_B B^4 / L` and `B>=3`, this forces `4^L L > (9/4) C c_B B^3`, i.e. `L > 1.5 log2 B + 16.8 - 0.5 log2 L`), and no menu contest of `TOUR5_B` is certified.
 
 **Necessary structural conditions (proved, imported from Theorem R).** Every `(S,g) in R_{B>L}` satisfies:
 - (R1) `Gamma = D_B lcm^2 > G0 = 0.0111 C` (`3.33 x 10^12` at `C=3x10^14`);
 - (R2) `L lcm^2/B^4 > 5.5 x 10^8`, equivalently `g0 < sqrt(L/5.5 x 10^8)` and `a,b > sqrt(5.5 x 10^8 L) > 5.5 x 10^8`; in particular `g0 = 1` whenever `L < 2.2 x 10^9`;
 - (R3-wide) `k(S,g) <= g0`, `N = L-k+1 > L(1-2 x 10^-9)` (the separating set does not span nearly the whole read);
 - (R3-spread, for `f_*`) `beta(f_*) > 2.1 x 10^7 g0^2 (1-2 x 10^-9) - 1` (`>= 2.09 x 10^7`);
-- (spread-out difference) `D(x) != 0` for all but at most `g0` distinct `L`-windows of `S` (and of `g`), and windows with `D(x)=0` have counts that are positive multiples of `a > 5.5 x 10^8`.
+- (spread-out difference) `D(x) != 0` for all but at most `g0` distinct `L`-windows of `S` (and of `g`), and windows with `D(x)=0` have counts `c_S(x)` that are positive multiples of `a > 5.5 x 10^8` (and counts `c_g(x)` positive multiples of `b > 5.5 x 10^8`).
 
 No member of `R_{B>L}` is known. The list is a necessary-condition obstruction, not a construction.
 
