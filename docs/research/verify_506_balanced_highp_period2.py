@@ -7,10 +7,12 @@ Checks:
   [A] Exact pair-count realizability: Eulerian in/out balance and weak
       connectivity for the balanced target k*n_q, for the small witness
       P="AAC" (k=4) and the HIGH-P witness P (k=17).
-  [B] Small exact balanced analog with all H_RR+ clauses: p=3, h=12,
-      S="ACAACAAACAAC", delta_q == 0 for all 16 pairs, primitive,
-      non-pure-periodic, long period-3 run >= L-1, and H_RR+ membership
-      (rr_analysis member=True) at L=7 and L=8 (all clauses r1..r7, gap, dom, r5, r6).
+  [B] Small exact balanced analogs with all H_RR+ clauses (p=3,h=12):
+      ACAACAAACAAC/AAC (L=7,8), GCGCCGCCCGCC/CCG (L=7), AATATAATAAAT/AAT (L=7):
+      delta_q == 0 for all 16 pairs, primitive, non-pure-periodic, long
+      period-3 run >= L-1, and rr_analysis member=True with all required
+      clauses (r1,r2,r5,r6,r7,gap,dom,c506,gcd_nc). Also pins a negative
+      sanity case (CTGTGTCTGTCTCTGT not a member at L=7).
   [C] HIGH-P parameters: balanced target realizable at pair-count level;
       pure repetition P^17 non-primitive; run-length/period thresholds
       compatible with a high-period run; no construction or closure claimed.
@@ -136,60 +138,66 @@ if MUT:
     ok(blk, False, "MUT: realizability")
 
 # ---------------------------------------------------------------------------
-# [B] Small primitive balanced analog with all H_RR+ clauses
-# p=3, h=12: S=ACAACAAACAAC (the only small instance verified fully)
+# [B] Small primitive balanced analog(s) with all H_RR+ clauses (p=3,h=12)
 # ---------------------------------------------------------------------------
 blk = "B"
-# Small analog: p=3, h=12, S=ACAACAAACAAC
+
+def max_run_P(S, P):
+    h = len(S); p = len(P); T2 = S + S; maxr = 0
+    for y in range(h):
+        for phi in range(p):
+            r = 0
+            while r < h and T2[y + r] == P[(phi + r) % p]:
+                r += 1
+            if r > maxr:
+                maxr = r
+    return maxr
+
+def check_small(S, P, expect_Ls):
+    h = len(S); p = len(P)
+    ok(blk, VPR.is_prim(S), f"{S}: primitive")
+    ok(blk, VPR.is_prim(P), f"{P}: primitive period word")
+    ok(blk, h % p == 0, f"{S}: h multiple of p")
+    ok(blk, not VPR.is_prim(P * (h // p)), f"{S}: pure repetition P^(h/p) non-primitive")
+    ok(blk, not is_rotation(S, P * (h // p)), f"{S}: not rotation of pure repetition")
+    fs = pair_counts(S); fp = pair_counts(P)
+    for q in PAIRS:
+        dq = p * fs.get(q, 0) - fp.get(q, 0) * h
+        ok(blk, dq == 0, f"{S}: delta_{q} == 0")
+    maxr = max_run_P(S, P)
+    for L in expect_Ls:
+        ok(blk, maxr >= L - 1, f"{S}: max run {maxr} >= L-1={L-1} at L={L}")
+        info = VPR.rr_analysis(S, L, VPR.p_high(L), VPR.kS(h, L), need_c506=True)
+        ok(blk, info.get("member") is True, f"{S}: member True at L={L}")
+        ok(blk, info.get("J") == 1, f"{S}: J==1 at L={L}")
+        ok(blk, info.get("gap") is True, f"{S}: gap True at L={L}")
+        ok(blk, info.get("dom") is True, f"{S}: dom True at L={L}")
+        ok(blk, info.get("r1") is True, f"{S}: r1 True at L={L}")
+        ok(blk, info.get("r2") is True, f"{S}: r2 True at L={L}")
+        ok(blk, info.get("r5") is True, f"{S}: r5 True at L={L}")
+        ok(blk, info.get("r6") is True, f"{S}: r6 True at L={L}")
+        ok(blk, info.get("r7") is True, f"{S}: r7 True at L={L}")
+        ok(blk, info.get("c506") is True, f"{S}: c506 True at L={L}")
+        ok(blk, info.get("gcd_nc") == 1, f"{S}: gcd_nc==1 at L={L}")
+    return maxr
+
+# Pinned small analog (also used in [A] as P_small).
 S_small = "ACAACAAACAAC"
 ok(blk, len(S_small) == 12, "small analog length 12")
-ok(blk, VPR.is_prim(S_small), "small analog primitive")
-ok(blk, not VPR.is_prim(P_small * (len(S_small) // len(P_small))),
-   "pure repetition P^(h/p) non-primitive")
-ok(blk, not is_rotation(S_small, P_small * (len(S_small) // len(P_small))),
-   "small analog not a rotation of pure repetition")
-fs_small = pair_counts(S_small)
-# balanced: delta_q == 0 for all pairs
-all_zero = True
-for q in PAIRS:
-    dq = p_small * fs_small.get(q, 0) - fp_small.get(q, 0) * len(S_small)
-    ok(blk, dq == 0, f"delta_{q} == 0 (small analog)")
-    if dq != 0:
-        all_zero = False
-ok(blk, all_zero, "all deltas zero (small analog balanced)")
-# long period-3 run
-L_small = 7
-lam_small = L_small - 1
-T2 = S_small + S_small
-maxr = 0
-for y in range(len(S_small)):
-    for phi in range(p_small):
-        r = 0
-        while r < len(S_small) and T2[y + r] == P_small[(phi + r) % p_small]:
-            r += 1
-        if r > maxr:
-            maxr = r
-ok(blk, maxr >= lam_small, f"long run length {maxr} >= L-1={lam_small}")
-# H_RR+ membership at high threshold
-thr_high_small = VPR.p_high(L_small)
-kk_small = VPR.kS(len(S_small), L_small)
-info_small = VPR.rr_analysis(S_small, L_small, thr_high_small, kk_small, need_c506=True)
-ok(blk, info_small.get("member") is True, "rr_analysis member=True (small analog L=7)")
-ok(blk, info_small.get("J") == 1, "J==1 (small analog L=7)")
-ok(blk, info_small.get("gap") is True, "gap=True (small analog L=7)")
-ok(blk, info_small.get("dom") is True, "dom=True (small analog L=7)")
-ok(blk, info_small.get("r1") is True, "r1=True (small analog L=7)")
-ok(blk, info_small.get("r2") is True, "r2=True (small analog L=7)")
-ok(blk, info_small.get("r5") is True, "r5=True (small analog L=7)")
-ok(blk, info_small.get("r6") is True, "r6=True (small analog L=7)")
-ok(blk, info_small.get("r7") is True, "r7=True (small analog L=7)")
-ok(blk, info_small.get("c506") is not False, "c506 (small analog L=7)")
-# also L=8
-info8 = VPR.rr_analysis(S_small, 8, VPR.p_high(8), VPR.kS(len(S_small), 8), need_c506=True)
-ok(blk, info8.get("member") is True, "rr_analysis member=True at L=8 (small analog)")
-ok(blk, info8.get("r7") is True, "r7=True at L=8 (small analog)")
+ok(blk, p_small == 3 and k_small == 4 and h_small == 12, "small witness parameters pinned")
+mr_aac = check_small(S_small, P_small, [7, 8])
+ok(blk, mr_aac == 7, "ACAACAAACAAC max run == 7")
+# Audit-recomputed additional p=3,h=12 balanced members (same mechanism).
+mr_ccg = check_small("GCGCCGCCCGCC", "CCG", [7])
+ok(blk, mr_ccg == 7, "GCGCCGCCCGCC max run == 7")
+mr_aat = check_small("AATATAATAAAT", "AAT", [7])
+ok(blk, mr_aat == 7, "AATATAATAAAT max run == 7")
+# Explicit negative sanity: a larger-p candidate from an earlier draft is NOT an H_RR+ member at L=7.
+bad = VPR.rr_analysis("CTGTGTCTGTCTCTGT", 7, VPR.p_high(7), VPR.kS(16, 7), need_c506=True)
+ok(blk, bad.get("member") is False, "CTGTGTCTGTCTCTGT is not an rr_analysis member at L=7")
 if MUT:
     # mutate one block: flip member to False
+    info_small = VPR.rr_analysis(S_small, 7, VPR.p_high(7), VPR.kS(len(S_small), 7), need_c506=True)
     ok(blk, info_small.get("member") is False, "MUT: member")
 
 # ---------------------------------------------------------------------------
