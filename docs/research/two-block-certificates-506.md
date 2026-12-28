@@ -295,3 +295,38 @@ Audited (PASS with repairs R-TBC-1..R-TBC-5; see the review); not Lean-checked.
 2. **Three-block certificates at fixed spans** for `O3`-type truths, with `r`-block costs per Proposition MB, and the question whether `m` spread near-copies at growing `m` are identifiable by another route (they have `dmin = 1`).
 3. **The band.** A cheaper family than all spans for `h <= 2L`: spans from the data, for example spans at which the existence test or the reveal disagrees, or a test anchored at the run's start for `SHADOW`-type heads.
 4. **Meters for `BAL` and `TWO`** (`XREP-RM`'s next packets 2 and 3), which certificates do not touch.
+
+**10. Two-block certificates in the band `L < h < 2L`** [proved, finite check].
+
+**Conventions.** As in §0 of [two-block-certificates-506.md](two-block-certificates-506.md) imported. `L >= 400`, `lambda = L - 1`. `S` is a primitive cyclic word of length `h > L` over `{A,C,G,T}`. `F_x = S[x, x + lambda)` is a cyclic `(L-1)`-window. `k_S = k_S(h) = min(klog(h), floor(L/2))`. `H_0(h)` is the least `2^j L >= h` with `j >= 1`. `Full(H)` holds iff `L * 3307^{k(H)} * bitlen(H*L) <= 32 * H * 3136^{k(H)}` in exact integer arithmetic. `rho = 3307/3136`, `kappa = 32`.
+
+**Lemma B1 (band forces the end regime).** [proved] Assume `L >= 400` and `L < h < 2L` (the band). Then `H_0(h) = 2L`, `Full(2L)` is false, and `D_S = D_end = {lambda}`. Consequently at scale `H_0(h)` the tested two-block family is only the end pattern `{(k(H_0), lambda)-pattern at offset 0`}`; the same holds at every higher scale `H` with `Full(H)` false (an initial interval, by Proposition REG imported).
+
+*Proof.* Since `L < h <= 2L - 1`, the least scale `2^j L >= h` with `j >= 1` is `2L`, so `H_0(h)=2L`. By Proposition REG imported: `Full(2L)` means `rho^{k(2L)} * bitlen(2L^2) <= 64`, which fails at `L=400` because `rho^{29} * 19 = 88.5... > 64`, and for larger `L` both factors are nondecreasing in `L` (`k(2L)` is nondecreasing and `bitlen(2L^2)` is nondecreasing), so the inequality fails for every `L >= 400`. Therefore `D_S = D_end` by definition, and `D(H_0)=D_end`. For any scale `H >= H_0(h)` with `Full(H)` false, `D(H)=D_end` as well; by Proposition REG this is an initial interval of scales. ∎
+
+**Witness B2 (band SHADOW obstruction).** [proved by explicit finite check] Fix `L >= 400`, `lambda = L - 1`, and choose `h = 1600` (band: `L < 1600 < 2L`). Let `S := A^{1098} C A^{500} C` (a cyclic rotation). Then `S` is primitive, `h > L`, `k_S = min(klog(1600), floor(L/2))`, and the window `F := S[100, 100+lambda) = A^{998} C` is a non-run `(L-1)`-window with the following properties:
+
+1. `c(F) = 1` (its only cyclic occurrence starts at 100).
+2. Every contiguous `k_S`-mer of `F` has cyclic count at least 2 (minimum 2, attained at `A^{b_1}C` where `b_1 = ceil(k_S/2)`).
+3. The end pattern `E(F) = F|_{[0,b_1) ∪ [lambda-b_2, lambda)}` (size `k_S`, span `lambda`) has cyclic count 2 (occurrences at positions 100 and 601).
+4. Therefore `min_{P in T_{k_S}^{D_end}(F)} c(P) >= 2 > 1 = c(F)`, and `F` has no certificate in the end-regime family.
+
+*Proof.* (1) `F` contains `C` only at its last position. The two `C`'s of `S` are at positions 1098 and 1599. The occurrence condition `S[y+998]=C` and `S[y..y+997]=A^{998}` holds for `y=100` (inside the `A^{1098}` run) and fails for `y=601` because `S[601..1097]` has only 497 `A`'s followed by `C` at 1098. (2) The contiguous `k_S`-mers of `A^{998}C` are `A^{b_1}` and `A^{b_1-1}C`; both occur again at the second `C` (positions 1600-`b_1` and `1600-(b_1-1)` modulo 1600). (3) The end pattern requires `A^{b_1}` at offset 0 and `A^{b_2}C` at the window end. At `y=601` the first block lies in `S[601..601+b_1-1]=A^{b_1}` and the last block lies in `S[1584..1598]=A^{b_2}` followed by `S[1599]=C`. (4) By (1)-(3) and the sub-pattern certificate property (Lemma C2(1)), the minimum over the end-regime family is at least 2 but `c(F)=1`. ∎
+
+**Corollary B3 (end-pattern two-block certificates are not complete in the band).** [proved] For `L >= 400` there exists a primitive cyclic band truth `S` (`h = 1600`) and a non-run window `F = A^{998}C` of `S` such that no contiguous `k_S`-mer and no end pattern certifies `F`. Hence the end-regime family `T_{k_S}^{D_end}` is not a certificate family for every band truth, and `XREP-2`'s end-regime branch cannot list this window by a certificate (it may still be excluded by other means only if some other mechanism applies; this note makes no such claim).
+
+*Proof.* Immediate from Lemma B1 and Witness B2. ∎
+
+**Scope and non-claims.** [proved] This note establishes only the obstruction above. It does **not** claim:
+- that B2 is outside every merged proposer row (that would require a row-by-row check against the full family and is not done here);
+- that no other affordable band mechanism certifies B2 (a different proposer may list it);
+- that every SHADOW-type word lies in the band obstruction class beyond the exhibited witness;
+- any lower bound for the #506 milestone-2 family, any closure of the band, or milestone-2 completion.
+
+[judgement] The mechanism is the same as the SHADOW obstruction in [two-block-certificates-506.md](two-block-certificates-506.md) §7: a medium run in step shadows the end pattern. The only new point is that the band forces `D_S=D_end` at the truth scale `H_0` (and at every scale before `Full(H)` becomes true), so the full-span repair used by `XREP-2` outside the band is unavailable at those scales.
+
+**Verifier.** [verify_506_band_two_block_in_main.py] (standard library, `python3 -I`) prints `OK` and exits 0. `--mutate` replaces one checked claim by a false variant, prints `MUTATE: FAIL` diagnostics, and exits 1. Blocks:
+- **[A]** Lemma B1 arithmetic: `Full(2L)` fails for `L=400..20000` and sampled `L` up to `10^6`; monotone-factor sanity.
+- **[B]** Witness B2: band/primitive/period, `c(F)=1`, contiguous `k_S`-mer minimum 2, end-pattern count 2, end-regime family minimum >=2.
+- **[L]** Every relative link in this note resolves from `docs/research/`.
+
