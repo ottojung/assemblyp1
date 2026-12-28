@@ -112,27 +112,70 @@ def verify_soundness_parameters(eps: float = EPSILON, Q: float = 2.0) -> bool:
     return True
 
 # Run all verifications
+def verify_lean_source() -> bool:
+    """Pin the Lean source to the expected concrete instantiation statements."""
+    from pathlib import Path
+    src = Path("AssemblyP1/LeanM3LOPFinite506.lean").read_text()
+    required = [
+        "noncomputable abbrev noisyEpsilon506 : ℝ := (1 : ℝ) / 20",
+        "theorem noisyLaw_nonneg_506",
+        "theorem noisyLaw_mass_one_506",
+        "theorem noisy_tupleLikelihood_eq_prod_506",
+        "theorem noisy_soundness_mass_506",
+        "theorem lop_second_half_noisy_product_sound_506",
+        "NoisyReadModel.noisyLaw noisyEpsilon506",
+        "soundness_mass_of_subpmf",
+        "lop_second_half_finite_product_sound",
+    ]
+    for needle in required:
+        assert needle in src, f"missing Lean needle: {needle}"
+    forbidden = ["sorry", "admit", "\naxiom "]
+    # check no axiom/sorry/admit as code tokens (ignore comments mentioning axioms in text)
+    for line in src.splitlines():
+        stripped = line.strip()
+        if stripped.startswith('--'):
+            continue
+        for tok in ["sorry", "admit"]:
+            assert tok not in stripped.split(), f"forbidden token {tok!r} in: {line}"
+        # axiom declarations only
+        if stripped.startswith('axiom '):
+            raise AssertionError(f"forbidden axiom declaration: {line}")
+    return True
+
+
 def main() -> int:
     failures = []
-    
+
+    # Pin epsilon exactly (not just generically in (0,1)).
+    if EPSILON != 1 / 20:
+        failures.append(f"EPSILON must be exactly 1/20, got {EPSILON!r}")
+    if not (EPSILON > 0 and EPSILON < 1):
+        failures.append(f"EPSILON out of range: {EPSILON!r}")
+
     try:
         if not verify_noisy_law_properties(EPSILON):
             failures.append("noisy law properties failed")
     except Exception as e:
         failures.append(f"noisy law properties: {e}")
-    
+
     try:
         if not verify_product_identification(EPSILON, n=5):
             failures.append("product identification failed")
     except Exception as e:
         failures.append(f"product identification: {e}")
-    
+
     try:
         if not verify_soundness_parameters(EPSILON, Q=2.0):
             failures.append("soundness parameters failed")
     except Exception as e:
         failures.append(f"soundness parameters: {e}")
-    
+
+    try:
+        if not verify_lean_source():
+            failures.append("lean source pinning failed")
+    except Exception as e:
+        failures.append(f"lean source pinning: {e}")
+
     if failures:
         print("VERIFICATION FAILED:")
         for f in failures:
@@ -144,6 +187,7 @@ def main() -> int:
         print("  - Noisy read law is a valid pmf (nonnegative, sums to 1)")
         print("  - Product measure identification holds (tupleLikelihood = product)")
         print("  - Soundness sub-pmf hypothesis parameters are valid")
+        print("  - Lean source pins epsilon=1/20, theorem names, and no sorry/admit/axiom")
         return 0
 
 if __name__ == "__main__":
