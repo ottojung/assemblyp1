@@ -125,7 +125,7 @@ for g, s, L in witnesses:
     e2 = prof[1]
     d2 = d2_log(L)
     b = beta_of_profile(prof)
-    check(e2 < d2, f"B C-e2 fails (e2 < d2_log) L={L} e2={e2} d2={d2}")
+    check(e2 < d2, f"B C-e2 premise fails (e2 < d2_log) L={L} e2={e2} d2={d2}")
     if MUTATE and L == 8:
         b = 0.41  # wrong
     check(b <= 0.40, f"B beta <= 0.40 L={L} beta={b}")
@@ -165,6 +165,7 @@ def scan_pairs(reps, L, limit_pairs=None):
     beta_bad = 0
     min_e2 = 10**9
     max_beta = 0.0
+    max_beta_ce2_fail = 0.0
     d2 = d2_log(L)
     for i in range(len(reps)):
         for j in range(i + 1, len(reps)):
@@ -177,6 +178,8 @@ def scan_pairs(reps, L, limit_pairs=None):
             b = beta_of_profile(prof)
             if e2 < d2:
                 ce2_fail += 1
+                if b > max_beta_ce2_fail:
+                    max_beta_ce2_fail = b
             if b > 0.40:
                 beta_bad += 1
             if e2 < min_e2:
@@ -184,31 +187,33 @@ def scan_pairs(reps, L, limit_pairs=None):
             if b > max_beta:
                 max_beta = b
             if limit_pairs is not None and total >= limit_pairs:
-                return total, ce2_fail, beta_bad, min_e2, max_beta
-    return total, ce2_fail, beta_bad, min_e2, max_beta
+                return total, ce2_fail, beta_bad, min_e2, max_beta, max_beta_ce2_fail
+    return total, ce2_fail, beta_bad, min_e2, max_beta, max_beta_ce2_fail
 
 
 # L=4 exhaustive
 reps4 = balanced_canonical_reps(4)
 check(len(reps4) == 6, f"C L=4 canonical primitive balanced reps {len(reps4)}")
-total, ce2_fail, beta_bad, min_e2, max_beta = scan_pairs(reps4, 4)
+total, ce2_fail, beta_bad, min_e2, max_beta, max_beta_ce2_fail = scan_pairs(reps4, 4)
 check(total == 15, f"C L=4 total non-rotation pairs {total}")
-check(ce2_fail > 0, f"C L=4 has C-e2 failures {ce2_fail}")
+check(ce2_fail == 3, f"C L=4 C-e2 premise failures {ce2_fail}")
 if MUTATE:
     beta_bad = 1
 check(beta_bad == 0, f"C L=4 no beta>0.40 {beta_bad}")
 check(min_e2 == 2, f"C L=4 min e2 {min_e2}")
 check(max_beta < 0.40, f"C L=4 max beta {max_beta}")
+check(abs(max_beta_ce2_fail - 0.17563768783325967) < 1e-12, f"C L=4 max beta among C-e2-premise-failing {max_beta_ce2_fail}")
 
 # L=8 exhaustive
 reps8 = balanced_canonical_reps(8)
 check(len(reps8) == 312, f"C L=8 canonical primitive balanced reps {len(reps8)}")
-total8, ce2_fail8, beta_bad8, min_e2_8, max_beta8 = scan_pairs(reps8, 8)
+total8, ce2_fail8, beta_bad8, min_e2_8, max_beta8, max_beta_ce2_fail8 = scan_pairs(reps8, 8)
 check(total8 == 48516, f"C L=8 total pairs {total8}")
-check(ce2_fail8 == 510, f"C L=8 C-e2 failures {ce2_fail8}")
+check(ce2_fail8 == 510, f"C L=8 C-e2 premise failures {ce2_fail8}")
 check(beta_bad8 == 0, f"C L=8 no beta>0.40 {beta_bad8}")
 check(min_e2_8 == 2, f"C L=8 min e2 {min_e2_8}")
 check(max_beta8 < 0.40, f"C L=8 max beta {max_beta8}")
+check(abs(max_beta_ce2_fail8 - 0.16925829957720137) < 1e-12, f"C L=8 max beta among C-e2-premise-failing {max_beta_ce2_fail8}")
 
 # L=12 sampled
 random.seed(506)
@@ -235,10 +240,11 @@ for _ in range(8000):
         seen12.add(c)
         reps12.append(c)
 reps12 = reps12[:200]
-total12, ce2_fail12, beta_bad12, min_e2_12, max_beta12 = scan_pairs(reps12, 12)
+total12, ce2_fail12, beta_bad12, min_e2_12, max_beta12, max_beta_ce2_fail12 = scan_pairs(reps12, 12)
 check(total12 == 19900, f"C L=12 sampled pairs {total12}")
 check(beta_bad12 == 0, f"C L=12 no beta>0.40 {beta_bad12}")
-# d2_log(12)=3.634 so C-e2 failure means e2 <= 3; sampled min was 4
+# d2_log(12)=3.634 so C-e2 premise failure means e2 <= 3; sampled min was 4
+check(ce2_fail12 == 0, f"C L=12 no C-e2 premise failure in sample {ce2_fail12}")
 check(min_e2_12 >= 4, f"C L=12 sampled min e2 {min_e2_12}")
 check(max_beta12 < 0.40, f"C L=12 max beta {max_beta12}")
 
@@ -256,7 +262,8 @@ for L in [8, 12, 16, 20, 24, 40, 100]:
         if L % m != 0:
             continue
         target = m * L - L * L // 4  # S_lip >= target
-        # show satisfiable with some D <= Dmax (necessary condition does not rule out)
+        # Show satisfiable with some D <= Dmax (necessary condition does not rule out).
+        # We fix e1=1 conservatively: larger e1 makes S_lip larger, so satisfiability is easier.
         ok = False
         for D in range(1, Dmax + 1):
             if S_lip(m, 1, D, L) >= target:
