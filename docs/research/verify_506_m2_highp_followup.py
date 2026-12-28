@@ -44,10 +44,18 @@ ok(blk, VPR.p_high(L) == 499, "p_high(1000)=499")
 ok(blk, VPR.p_low(L) < p <= VPR.p_high(L), "period in (p_R, L/2]")
 ok(blk, lo["J"] == 0, "low threshold: J = 0")
 ok(blk, lo["r1"] is False, "low threshold: (R1) fails")
-ok(blk, lo["r2"] and lo["gap"] and lo["r5"] and lo["r6"], "low threshold: (R2),(R3M),(R5),(R6+) hold")
+ok(blk, lo["r2"], "low threshold: (R2) holds")
+ok(blk, lo["gap"], "low threshold: (R3M) holds")
+ok(blk, lo["r5"], "low threshold: (R5) holds")
+ok(blk, lo["r6"], "low threshold: (R6+) holds")
 ok(blk, hi["J"] == 1, "high threshold: J = 1")
 ok(blk, hi["member"], "high threshold: member of H_RR+")
 ok(blk, hi["r5"], "high threshold: (R5) holds")
+ok(blk, hi["r1"] and hi["r2"] and hi["gap"] and hi["r6"], "high threshold: (R1),(R2),(R3M),(R6+) hold")
+ok(blk, hi["dom"], "high threshold: (R4) dominance holds")
+ok(blk, hi["Omega"] == F(1063, 4037), "high threshold: Omega = 1063/4037")
+ok(blk, hi["r7"], "high threshold: (R7) holds")
+ok(blk, hi["gcd_nc"] == 1, "high threshold: gcd_nc = 1")
 
 if MUT:
     ok(blk, False, "MUT: block A")
@@ -71,6 +79,12 @@ def letter_stats(b):
 
 all_letters_in_P = all(P.count(b) > 0 for b in "ACGT")
 ok(blk, all_letters_in_P, "no absent letter in P")
+expected_letters = {"A": (1251, 71, 13200), "C": (1302, 83, -32700),
+                    "G": (1291, 82, -30900), "T": (1256, 64, 50400)}
+for b in "ACGT":
+    fb, nb, delta, V = letter_stats(b)
+    ok(blk, (fb, nb, delta) == expected_letters[b],
+        "letter %s: (f_b,n_b,delta_b) = %s" % (b, expected_letters[b]))
 
 for b in "ACGT":
     fb, nb, delta, V = letter_stats(b)
@@ -119,6 +133,14 @@ fq, nq, dq, Vq = pair_vq("CC")
 cost = math.ceil((54 * float(RHO * RHO) * h ** 4 / (m * dq * dq)
                  + 18 * Vq * h ** 4 / (dq * dq)
                  + 2 * (float(R * R) + 1) * h * h / abs(dq)) * LN8192)
+qs = [a + c for a in "ACGT" for c in "ACGT"]
+costs = {}
+for q in qs:
+    fq2, nq2, dq2, Vq2 = pair_vq(q)
+    costs[q] = math.ceil((54 * float(RHO * RHO) * h ** 4 / (m * dq2 * dq2)
+                         + 18 * Vq2 * h ** 4 / (dq2 * dq2)
+                         + 2 * (float(R * R) + 1) * h * h / abs(dq2)) * LN8192)
+ok(blk, min(costs, key=lambda q: costs[q]) == "CC", "cheapest pair is CC")
 ok(blk, cost == 244896, "B_D(CC) = 244896")
 ok(blk, cost <= 12886097.14, "B_D(CC) <= budget")
 ok(blk, abs(dq) == 43800, "|delta_CC| = 43800")
