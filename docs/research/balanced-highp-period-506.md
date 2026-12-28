@@ -10,7 +10,7 @@ The HIGH-P followup note leaves open whether a balanced high-period truth (all c
 
 **Lemma BHP-1 (imported).** For `J=1`, `delta_q = 0` for all pairs iff `f_q = (h/p) n_q` for all pairs. For HIGH-P parameters `h/p = 5100/300 = 17`, so the balanced target is `f_q = 17 n_q`.
 
-Given target counts `F_q` on the four letters, a circular word `S` of length `h` with those cyclic pair counts exists iff the directed multigraph with vertices `{A,C,G,T}` and `F_q` parallel edges `q` is Eulerian and its support is weakly connected, and the resulting Eulerian circuit is not a repetition of a shorter word (primitivity).
+Given target counts `F_q` on the four letters, a circular word `S` of length `h` with those cyclic pair counts exists iff the directed multigraph with vertices `{A,C,G,T}` and `F_q` parallel edges `q` is Eulerian and its support is weakly connected; the word is primitive iff at least one Eulerian circuit of that multigraph is not a repetition of a shorter word. Primitivity is therefore not determined by the counts alone. It can fail for degenerate multigraphs (for example the two-vertex two-edge-each multigraph, whose only Eulerian circuits are repetitions), and it can be arranged for sufficiently rich multigraphs such as the complete four-letter graph of the HIGH-P target or the small analog below.
 
 **Check (finite, verifier [A]).**
 - For `P = AAC` (`p=3`, `k=h/p=4` for `h=12`): `n` is Eulerian (`A`/`C` in=out), the balanced target `4*n` is Eulerian and connected, and `sum = 12`.
@@ -31,7 +31,7 @@ Conclusion: at the pair-count level, the balanced target for HIGH-P parameters i
 
 Thus a primitive non-pure-periodic balanced word whose pair counts are proportional to a period-`p` word can also have a period-`p` run class meeting every `H_RR+` membership clause tested by `rr_analysis` at small `L`. The balanced obstruction is therefore not vacuous and does not, by itself, conflict with the high-period run-class clauses. The mechanism is the self-loop `AA` in `P=AAC`: it allows variable-length `A`-runs, which break pure periodicity while preserving the pair-count proportion.
 
-Verifier: [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) block [B].
+Verifier: [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) block [B] (also checks `r7` at both `L=7` and `L=8`).
 
 ## 3. HIGH-P parameters (`p=300`, `h=5100`, `L=1000`)
 
@@ -57,8 +57,8 @@ What is not settled (open residue):
 
 [verify_506_balanced_highp_period.py](verify_506_balanced_highp_period.py) (standard library, `python3 -I`) checks:
 
-- **[A]** Pair-count realizability: Eulerian in/out balance and weak connectivity for the balanced target `k*n_q`, for `P=AAC` (`k=4`) and the HIGH-P `P` (`k=17`); sum identities; all 16 pairs present for HIGH-P.
-- **[B]** Small primitive balanced analog `S=ACAACAAACAAC`: balanced (`delta_q=0` all pairs), primitive, non-pure-periodic, long period-3 run `>= L-1`, and `rr_analysis` member=True with all clauses at `L=7` and `L=8`.
+- **[A]** Pair-count realizability: Eulerian in/out balance and weak connectivity for the balanced target `k*n_q`, for `P=AAC` (`k=4`, pinned) and the HIGH-P `P` (`k=17`); sum identities; all 16 pairs present for HIGH-P; `k` and `h` pinned for the small witness.
+- **[B]** Small primitive balanced analog `S=ACAACAAACAAC`: balanced (`delta_q=0` all pairs), primitive, non-pure-periodic, long period-3 run `>= L-1`, and `rr_analysis` member=True with all clauses (including `r7`) at `L=7` and `L=8`.
 - **[C]** HIGH-P parameters: pure repetition `P^17` non-primitive; period in high-period range; run length `1100 >= 999`; balanced target connected; open residue labelled.
 - **[D]** Local link targets resolve.
 

@@ -98,6 +98,8 @@ ok(blk, bal_t, "balanced target k*n (k=4) is Eulerian")
 ok(blk, support_connected(fp_small), "P=AAC pair support connected")
 ok(blk, support_connected(target_small), "balanced target pair support connected")
 ok(blk, sum(target_small.values()) == h_small, "sum target == h=12")
+ok(blk, k_small == 4, "small witness k == 4 (h=12) pinned")
+ok(blk, h_small == 12, "small witness h == 12 pinned")
 # in/out balance per letter explicit
 for c in "AC":
     out = sum(v for q, v in target_small.items() if q[0] == c)
@@ -172,10 +174,12 @@ ok(blk, info_small.get("r1") is True, "r1=True (small analog)")
 ok(blk, info_small.get("r2") is True, "r2=True (small analog)")
 ok(blk, info_small.get("r5") is True, "r5=True (small analog)")
 ok(blk, info_small.get("r6") is True, "r6=True (small analog)")
+ok(blk, info_small.get("r7") is True, "r7=True (small analog)")
 ok(blk, info_small.get("c506") is not False, "c506 (small analog)")
 # also L=8
 info8 = VPR.rr_analysis(S_small, 8, VPR.p_high(8), VPR.kS(len(S_small), 8))
 ok(blk, info8.get("member") is True, "rr_analysis member=True at L=8 (small analog)")
+ok(blk, info8.get("r7") is True, "r7=True at L=8 (small analog)")
 if MUT:
     ok(blk, info_small.get("member") is False, "MUT: member")
 
