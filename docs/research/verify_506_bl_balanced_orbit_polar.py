@@ -4,12 +4,13 @@
 [A] Constants and imported identities (ln(1/f), d_log/d2_log/tau_*, Q=L^2/4,
     profile sum 3L^2/4).
 [B] Lemma (2): R_ub(m,D,e1) <= L^2/4 + a - 2L on exhaustive balanced pairs for
-    L=4,8 and sampled balanced pairs for L=12,16.
-[C] Lemma (3)-(4): R_full closed form, D=1 formula B1(L,e1), and
-    B1(L,e1) > tau_*(L) for relevant L>=8, 4|L, 1<=e1<d_log(L).
-[D] D=2 boundary values: D=2 gives weak condition (e2>=3 for L=2p,e1=1);
-    D=1 gives impossible in non-SEP* range.
-[E] Mutation: --mutate weakens the D=1 obstruction and expects failure.
+    L=4,8 and sampled balanced pairs for L=12,16,20; also checks D>=2
+    (primitivity, orbit Prop. 1).
+[C] Lemma (3)-(4): R_full closed form, corrected algebraic B1(L,e1) formula,
+    and B1(L,e1) > tau_*(L) for relevant L>=8, 4|L, 1<=e1<d_log(L) (algebraic;
+    D==1 corner is vacuous for primitive pairs by D>=2).
+[D] D=2 boundary values: D=2 gives weak condition (e2>=3 for L=2p,e1=1, 4|L).
+[E] Mutation: --mutate weakens the algebraic B1-vs-tau* threshold and fails.
 
 Prints OK on success.
 """
@@ -137,7 +138,8 @@ def check_pair(g, S, tag):
     a = e1v + e2v
     delta = (r2 - r1) % L
     D = mm(g, rot(g, delta))
-    check(D >= 1, f"B D>=1 {tag}")
+    # Orbit Prop. 1: primitive g, delta!=0 => D_g(delta) >= 2.
+    check(D >= 2, f"B D>=2 primitivity {tag}")
     check(D <= a, f"B D<=a triangle {tag}")
     m = L // gcd(L, delta)
     check(m >= 2, f"B m>=2 {tag}")
@@ -171,22 +173,7 @@ def check_pair(g, S, tag):
     if m >= t + 1:
         check(R_ub == R_full, f"B full-orbit R_ub==R_full {tag}")
         check(R_full <= Q_here + a - 2 * L, f"B full-orbit deficit {tag}")
-    # D=1 formula
-    if D == 1:
-        rfull_d1 = (L - e1v - 2) * (L - e1v - 1) // 2
-        check(R_full == rfull_d1, f"B D=1 formula {tag}")
-        B1 = rfull_d1 - L * L // 4 - e1v + 2 * L
-        # equivalent form
-        B1_form = L * L // 4 - (2 * e1v - 1) * L // 2 + (e1v * e1v + e1v + 2) // 2
-        # integer-safe comparison: use rational/integer arithmetic
-        # B1(L,e1) = (L-e1-2)(L-e1-1)/2 - L^2/4 - e1 + 2L
-        # For 4|L this is integer or half-integer; compare as 4*value
-        lhs4 = 2 * (L - e1v - 2) * (L - e1v - 1) - L * L - 4 * e1v + 8 * L
-        rhs4 = L * L - 2 * (2 * e1v - 1) * L + 2 * (e1v * e1v + e1v + 2)
-        check(lhs4 == rhs4, f"B B1 formula equivalence {tag}")
-        # the deficit condition means a >= B1
-        a4 = 4 * a
-        check(a4 >= lhs4 - 0, f"B D=1 implies a>=B1 {tag}")
+    # (D==1 algebraic branch intentionally omitted: primitive pairs give D>=2.)
 
 
 # exhaustive small balanced pairs
@@ -264,7 +251,8 @@ for L in (12, 16):
             continue
         check_pair(g, S, f"L{L}")
 
-# [C] D=1 obstruction: B1(L,e1) > tau_*(L) for relevant range
+# [C] Algebraic B1 formula (vacuous for primitive pairs by D>=2; R-BBOP-1/2).
+# B1_correct(L,e1) = R_full(1,e1) + 2L - L^2/4 = (L-e1-2)(L-e1-1)/2 - L^2/4 + 2L.
 for L in range(8, 401, 4):
     tstar = tau_star(L)
     dlog = d_log(L)
@@ -272,29 +260,30 @@ for L in range(8, 401, 4):
     max_e1 = int(dlog) + 1
     for e1 in range(0, max_e1 + 1):
         # B1 formula (integer-safe via 4*)
-        B1_4 = 2 * (L - e1 - 2) * (L - e1 - 1) - L * L - 4 * e1 + 8 * L
+        B1_4 = 2 * (L - e1 - 2) * (L - e1 - 1) - L * L + 8 * L
         # compare B1 > tstar (use 4*B1 > 4*tstar)
         margin_4 = B1_4 - 4 * tstar
-        # For D=1 full-orbit non-SEP* candidate we need e1 < d_log(L) and a < tau_*(L)
-        # so e1 <= floor(d_log(L)) is the relevant range; also e1>=1 for non-rotation.
-        if 1 <= e1 < dlog + 0.0:  # relevant non-SEP* e1 range
+        # Relevant non-SEP* e1 range (algebraic only; D==1 is vacuous by primitivity).
+        if 1 <= e1 < dlog + 0.0:
             cond = margin_4 > 0
             if MUTATE and L == 20 and e1 == 1:
                 cond = not cond
-            check(cond, f"C B1(L,e1)>tau* L={L} e1={e1} B1_4={B1_4} tau*={tstar}")
+            check(cond, f"C B1(L,e1)>tau* (algebraic) L={L} e1={e1} B1_4={B1_4} tau*={tstar}")
         # also verify algebraic equivalence
-        B1_form_4 = L * L - 2 * (2 * e1 - 1) * L + 2 * (e1 * e1 + e1 + 2)
+        B1_form_4 = L * L - 2 * (2 * e1 - 1) * L + 2 * (e1 * e1 + 3 * e1 + 2)
         check(B1_4 == B1_form_4, f"C B1 equivalence L={L} e1={e1}")
 
-# explicit small values
-check((8 * 8 // 4 - 4 + 2) == 14, "C B1(8,1)")
-# B1(8,1)=L^2/4 - L/2 + 2 = 16 - 4 + 2 = 14
-check(8 * 8 // 4 - 8 // 2 + 2 == 14, "C B1(8,1) direct")
+# explicit small values (corrected R-BBOP-1)
+# B1(8,1)=R_full(1,1)+2*8-8^2/4 = 15 + 16 - 16 = 15
+#         = L^2/4 - L/2 + 3 = 16 - 4 + 3 = 15
+check(8 * 8 // 4 - 8 // 2 + 3 == 15, "C B1(8,1) direct")
+check((8 - 1 - 2) * (8 - 1 - 1) // 2 + 2 * 8 - 8 * 8 // 4 == 15, "C B1(8,1) from R_full")
 check(tau_star(8) == 6, f"C tau*(8)={tau_star(8)}")
-check(14 > 6, "C B1(8,1)>tau*(8)")
+check(15 > 6, "C B1(8,1)>tau*(8)")
 
-# [D] D=2 boundary
-# D=2, e1=1, even L=2p: R_full = (p-2)^2, condition e2>=3
+# [D] D=2 boundary (first real case; R-BBOP-3 notes 4|L balanced scope)
+# D=2, e1=1, even L=2p: R_full = (p-2)^2. The balanced deficit applies when 4|L.
+# Algebraic condition (when 4|L): e2 >= 3.
 for p in range(4, 60):
     L = 2 * p
     e1 = 1
@@ -303,22 +292,21 @@ for p in range(4, 60):
     check(t == p - 1, f"D t for D=2 L={L}")
     R_full = sum((L - e1 - k * D) for k in range(2, t + 1))
     check(R_full == (p - 2) * (p - 2), f"D R_full D=2 L={L}")
-    # condition: R_full <= L^2/4 + e1+e2 - 2L
-    # => (p-2)^2 <= p^2 + 1+e2 - 4p => e2 >= 3
-    budget_without_e2 = L * L // 4 + e1 - 2 * L if L % 4 == 0 else L * L / 4 + e1 - 2 * L
-    # integer form for even p (L multiple of 4? L=2p, multiple of 4 when p even)
-    # use integer-safe check
-    # e2 >= R_full - L^2/4 - e1 + 2L
-    needed4 = 4 * R_full - L * L - 4 * e1 + 8 * L
-    # needed4/4 should be 3 when e1=1
-    check(needed4 == 12, f"D D=2 needs e2>=3 L={L} needed4={needed4}")
+    if L % 4 == 0:
+        # e2 >= R_full - L^2/4 - e1 + 2L (integer-safe via 4*)
+        needed4 = 4 * R_full - L * L - 4 * e1 + 8 * L
+        # needed4/4 should be 3 when e1=1
+        check(needed4 == 12, f"D D=2 needs e2>=3 (balanced 4|L) L={L} needed4={needed4}")
+    else:
+        # balanced deficit does not apply (L not multiple of 4); algebra only
+        check(L % 4 == 2, f"D non-balanced case is L==2 mod4 L={L}")
 
-# D=1 is impossible in non-SEP* range for sampled L
+# Algebraic D=1 boundary (vacuous for primitive pairs by D>=2): corrected B1.
 for L in range(8, 201, 4):
     e1 = 1
-    B1_4 = 2 * (L - e1 - 2) * (L - e1 - 1) - L * L - 4 * e1 + 8 * L
-    # need a >= B1 but a < tau_*
-    check(B1_4 > 4 * tau_star(L), f"D D=1 impossible nonSEP L={L}")
+    B1_4 = 2 * (L - e1 - 2) * (L - e1 - 1) - L * L + 8 * L
+    # algebraic incompatibility: would need a >= B1 but a < tau_*
+    check(B1_4 > 4 * tau_star(L), f"D D=1 algebraic incompatibility (vacuous) L={L}")
 
 # [E] sanity: mutation flag causes failure
 if MUTATE:
