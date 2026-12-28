@@ -24,9 +24,11 @@ Source map: [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md).
 - **Row 29** is `monotone lap` (`(D)+(A)-(E)`, `R3`, `L >= 400`, `c_q` stated as
   `absolute`, `O(nL)`, source
   [monotone-lap-certificate-506.md](monotone-lap-certificate-506.md) §1, E11
-  audited, state M). The map records its constant as judgement/absolute
-  ("sufficiently large fixed integer `C = C_Q`" in the source note; v2 line 312
-  and row 29 / §1.3).
+  audited, state M). The source now gives an explicit sufficient `C = C_Q(Q)`
+  via R-MLC-1 (`C_Q(Q)=160000*(8*Q^2*16^Q+2)`, Q-dependent, not claimed optimal;
+  [monotone-lap-cq-506.md](monotone-lap-cq-506.md)); the v2 map row/§1.3 still
+  carries the "sufficiently large fixed integer `C = C_Q`" / judgement wording
+  (v2 line 312 and row 29 / §1.3).
 - **`K_M`** is the Lemma M constant for the deterministic/exact membership test
   "`g in C_506(L)`" (primitivity + de Bruijn multigraph + CRT/BEST determinant
   test mod primes), source
@@ -40,8 +42,9 @@ Source map: [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md).
   judgement-level constants of rows 17–24 and 29 exceeds `2^4140`, or
   `K_M > 2^4123` (v2 §1.3). v2 line 315 also records: "`K_M` is not quantified;
   `C_LO(k)` is quoted at `K_M = 10^9` (map §3.6)." Row 29 is therefore coupled
-  to the same equality-caveat hygiene family as `K_M`: row 29 contributes an
-  unquantified absolute constant; `K_M` contributes the Lemma-M/Guard-M side.
+  to the same equality-caveat hygiene family as `K_M`: row 29 contributes a
+  source-quantified but Q-dependent constant (R-MLC-1; v2 still records
+  judgement/absolute wording); `K_M` contributes the Lemma-M/Guard-M side.
 
 ## Explicit quantified K_M (cited, no new math)
 
@@ -82,9 +85,11 @@ milestone-2 closure claim.
   `N_A <= C N*(B,L,delta)` uniformly in `B >= L`, not the Lemma-M arithmetic.
 - **B-independence (row 29):** Row 29 (monotone lap) is stated in v2 as
   `absolute` constant, `O(nL)`, `R3`, `L >= 400`; no B dependence is stated or
-  required by the map. Its source still states "sufficiently large absolute"
-  / `C_Q`-style wording (judgement hygiene), so the constant is B-independent in
-  intent but not numerically quantified in the map.
+  required by the map. The monotone-lap source now gives an explicit sufficient
+  `C_Q(Q)=160000*(8*Q^2*16^Q+2)` (R-MLC-1, Q-dependent, not claimed optimal;
+  [monotone-lap-cq-506.md](monotone-lap-cq-506.md)), while v2 still carries
+  "sufficiently large absolute" / `C_Q` judgement wording (map-side hygiene).
+  The constant is B-independent (depends on Q only, not on B).
 - **Word-RAM dependence:** Per R-BG-1, residues are below `X(h)^2 <= poly(nL)`
   under Guard M, so each mod-`p` residue is `O(1/c0)` words in the
   `c0*log2(nL+2)`-bit word-RAM model. The count `K_M^{res}` is in mod-`p`
@@ -102,11 +107,12 @@ milestone-2 closure claim.
 - [x] Make B-independence explicit (K_M / Guard M / row 29).
 - [x] Make word-RAM dependence explicit (R-BG-1, `C_word(c0)`, residue-op vs
       word-op normalization).
-- [ ] **Row 29 constant still unquantified in source/map (judgement).** The
-      monotone-lap note states a sufficiently large fixed integer `C = C_Q`
-      (absolute) but gives no explicit numeric value; v2 keeps this as judgement.
-      Quantifying it would require reading the monotone-lap proof source and is
-      outside this hygiene-only packet.
+- [ ] **Row 29 constant: source explicit via R-MLC-1; v2 map wording still judgement.** The
+      monotone-lap source now gives explicit sufficient `C_Q(Q)=160000*(8*Q^2*16^Q+2)`
+      (Q-dependent, not claimed optimal;
+      [monotone-lap-cq-506.md](monotone-lap-cq-506.md) R-MLC-1). The v2 row/§1.3
+      still carries "sufficiently large fixed integer C=C_Q" / judgement wording;
+      a map-hygiene packet can cite R-MLC-1 (separate map-hygiene packet).
 - [ ] **Rows 17–24 constants still unquantified/absolute in source/map
       (judgement).** Same equality-caveat family as row 29 (v2 §1.3).
 - [ ] **K_M asymptotic branch is imported-RS-envelope evidence.** The

@@ -164,7 +164,10 @@ def check_note() -> None:
     assert note.count("- [x] ") >= 4, "expected completed hygiene checkboxes"
     assert note.count("- [ ] ") >= 3, "expected remaining hygiene checkboxes"
     for s in [
-        "Row 29 constant still unquantified",
+        "Row 29 constant: source explicit via R-MLC-1; v2 map wording still judgement.",
+        "R-MLC-1",
+        "C_Q(Q)=160000*(8*Q^2*16^Q+2)",
+        "monotone-lap-cq-506.md",
         "Rows 17–24 constants still unquantified",
         "K_M asymptotic branch is imported-RS-envelope evidence",
     ]:
