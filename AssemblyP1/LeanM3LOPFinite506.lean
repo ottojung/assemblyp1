@@ -137,6 +137,96 @@ theorem lop_second_half_finite_product_sound
   · intro g' hg'
     exact soundness_mass_of_subpmf qLaw Q hQ n hqLaw_nonneg S hS_mass g' (hqLaw_mass g' hg')
 
+/-- Concrete noisy DNA read law at `ε = 1/20`: a pmf on single reads
+`DNARead L` for every genome. This is the project read law
+`AssemblyP1.NoisyReadModel.noisyLaw` specialised to the milestone-3 rate. -/
+noncomputable abbrev noisyEpsilon506 : ℝ := (1 : ℝ) / 20
+
+-- Nonnegativity of the concrete noisy read law (from `noisyLaw_isPmf`).
+theorem noisyLaw_nonneg_506 (L : ℕ) (g : DNAGenome) (ω : DNARead L) :
+    0 ≤ AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω := by
+  exact (AssemblyP1.NoisyReadModel.noisyLaw_isPmf noisyEpsilon506
+      (by norm_num) (by norm_num) g L).1 ω
+
+-- The concrete noisy read law is a pmf: total mass one.
+theorem noisyLaw_mass_one_506 (L : ℕ) (g : DNAGenome) :
+    ∑ ω : DNARead L, AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω = 1 := by
+  exact (AssemblyP1.NoisyReadModel.noisyLaw_isPmf noisyEpsilon506
+      (by norm_num) (by norm_num) g L).2
+
+-- Product-measure identification: the `n`-read product under the concrete
+noisy law is definitionally the project `tupleLikelihood`.
+theorem noisy_tupleLikelihood_eq_prod_506 (L : ℕ) (S : DNAGenome) (n : ℕ)
+    (y : Fin n → DNARead L) :
+    AssemblyP1.FiniteReadRecovery.tupleLikelihood
+        (AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 S L) n y
+      = ∏ i : Fin n, AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 S L (y i) := by
+  rfl
+
+-- Soundness sub-pmf hypothesis discharged for the concrete noisy read model:
+for a true pmf law `noisyLaw S` and a rival law `noisyLaw g'`, the product
+mass of samples where `g'` beats `S` by ratio `Q` is at most `1/Q`. This
+instantiates `soundness_mass_of_subpmf` with `qLaw = noisyLaw (1/20)`.
+theorem noisy_soundness_mass_506 (L : ℕ) (S g' : DNAGenome) (Q : ℝ) (hQ : 0 < Q)
+    (n : ℕ) :
+    ∑ y ∈ Finset.univ.filter (fun y : Fin n → DNARead L =>
+        prodBeats (fun g ω => AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω)
+          Q n y g' S),
+      (∏ i : Fin n, AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 S L (y i))
+        ≤ 1 / Q := by
+  exact soundness_mass_of_subpmf
+      (fun g ω => AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω)
+      hQ n
+      (fun g ω => noisyLaw_nonneg_506 L g ω)
+      S (noisyLaw_mass_one_506 L S)
+      g' (le_of_eq (noisyLaw_mass_one_506 L g'))
+
+-- Concrete LO-P second half with the noisy DNA read model and soundness
+discharged by sub-pmf product Markov. Only the per-rival completeness
+(Chernoff) hypotheses and the budget remain.
+theorem lop_second_half_noisy_product_sound_506
+    (L : ℕ)
+    (F : Finset DNAGenome) (len : DNAGenome → ℕ) (equiv : DNAGenome → DNAGenome → Prop) (S : DNAGenome)
+    (Q δ : ℝ) (hQ : 0 < Q) (k : ℕ) (hk : 0 < k) (n : ℕ)
+    (hcomplete : ∀ g ∈ F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S),
+        ∑ y ∈ Finset.univ.filter (fun y : Fin n → DNARead L =>
+            ¬ prodBeats (fun g ω => AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω)
+              Q n y S g),
+        AssemblyP1.FiniteReadRecovery.tupleLikelihood
+          (AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 S L) n y
+          ≤ δ / (8 * k))
+    (hbudget : ((F.filter (fun g' => len S ≤ len g')).card : ℝ) / Q
+        + ((F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S)).card : ℝ) * δ / (8 * k)
+        ≤ δ / 4) :
+    ∑ y ∈ Finset.univ.filter
+        (fun y : Fin n → DNARead L =>
+          badSound F len
+            (prodBeats (fun g ω => AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω) Q n)
+            S y ∨
+          badComplete F len
+            (prodBeats (fun g ω => AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω) Q n)
+            equiv S y),
+      AssemblyP1.FiniteReadRecovery.tupleLikelihood
+        (AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 S L) n y
+        ≤ δ / 4 := by
+  let qLaw := fun g ω => AssemblyP1.NoisyReadModel.noisyLaw noisyEpsilon506 g L ω
+  have hqLaw_nonneg : ∀ g ω, 0 ≤ qLaw g ω := by
+    intro g ω
+    exact noisyLaw_nonneg_506 L g ω
+  have hS_mass : ∑ ω, qLaw S ω = 1 := by
+    exact noisyLaw_mass_one_506 L S
+  have hqLaw_mass : ∀ g' ∈ F.filter (fun g' => len S ≤ len g'), ∑ ω, qLaw g' ω ≤ 1 := by
+    intro g' _
+    exact le_of_eq (noisyLaw_mass_one_506 L g')
+  have hcomplete' : ∀ g ∈ F.filter (fun g => len g ≤ len S ∧ ¬ equiv g S),
+      ∑ y ∈ Finset.univ.filter (fun y : Fin n → DNARead L => ¬ prodBeats qLaw Q n y S g),
+        (∏ i : Fin n, qLaw S (y i)) ≤ δ / (8 * k) := by
+    intro g hg
+    have := hcomplete g hg
+    -- rewrite product mass as tupleLikelihood (definitionally equal)
+    simpa [qLaw] using this
+  refine lop_second_half_finite_product_sound F len equiv S qLaw
+      hqLaw_nonneg hS_mass hqLaw_mass Q δ hQ k hk n hcomplete' hbudget
 end AssemblyP1.LeanM3LOPFinite506
 
 #print axioms AssemblyP1.LeanM3LOPFinite506.lop_second_half_finite
