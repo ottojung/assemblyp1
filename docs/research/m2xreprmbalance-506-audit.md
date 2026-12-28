@@ -234,4 +234,4 @@ recommended by the target note and [xreprm-remaining-506.md](xreprm-remaining-50
 keep the five-agent AssemblyP1 pool and do not combine with unrelated fronts.
 
 Branch: `research/506-s51-m2xreprmbalanceaudit-20261226`
-Commit: (to be recorded after commit)
+Commit: ca2314314e45b024db8575bb09669e6b0a929ade
