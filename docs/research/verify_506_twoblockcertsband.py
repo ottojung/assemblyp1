@@ -198,7 +198,7 @@ def check_L(mut: bool) -> None:
         if not target:
             continue
         p = (note.parent / target).resolve()
-        if mut and target.endswith("two-block-certificates-506.md"):
+        if mut and target.endswith("two-block-band-506.md"):
             bad.append(link)
             break
         if not p.exists():

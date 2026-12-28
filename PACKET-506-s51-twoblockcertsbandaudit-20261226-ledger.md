@@ -12,4 +12,4 @@ Failed approaches: None new; the audited note's own obstructions (end pattern al
 
 Recommended next packet: Prove or refute completeness of the sliding family `EA_k` for band candidate heads; or construct an affordable 3-block family for O3-type candidate heads/windows (data-chosen anchors) with an `O(nL)` accounting proof or obstruction.
 
-Branch/commit: `research/506-s51-twoblockcertsbandaudit-20261226` @ (this commit). Signed (Otto Jung key), pushed to origin, verified via ls-remote.
+Branch/commit: `research/506-s51-twoblockcertsbandaudit-20261226` @ `dcc1cf0f7478fb2f009b0a2159577c0ed404e260`. Signed (Otto Jung key), pushed to origin, verified via ls-remote.
