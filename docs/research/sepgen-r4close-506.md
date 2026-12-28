@@ -100,4 +100,4 @@ python3 -I docs/research/verify_506_sepgen_r4close.py --mutate  # fails (5/5)
 
 **Recommended next packet.** Update sepgen/map status text to cite this closure (separate integration pass), or move to remaining M2 list-completeness / `O(nL)` gaps.
 
-**Branch and commit.** `research/506-s51-m2sepgenclose-20261228` (commit recorded after push).
+**Branch and commit.** `research/506-s51-m2sepgenclose-20261228` at `7527d89b979cf40748837e196a0a662c91434b58`.
