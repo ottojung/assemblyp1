@@ -38,7 +38,9 @@ letter `a`, defect set `P = {x : S_x != a}`, `f = |P|`, lag profile
 `X_d(Y) = sum_{j in Z_L} chi_j chi_{j+d}` and `E[X_d(Y) | R] = c_P(d)`.
 [proved: correlation note Lemma 1; verifier [A].]
 
-Let `D_all(L) := {1, ..., L-1}` (all nonzero lags). For a finite read sample
+Let `D_all(L) := {1, ..., L-1}` (all nonzero directed lags modulo `L`; note
+`c_P(d)=c_P(L-d)`, so the undirected candidate set of size `(L-1)/2` used in the
+correlation-note SNR boundary is the corresponding quotient). For a finite read sample
 `Y^(1),...,Y^(n)` define the all-lag empirical mean
 
 ```
@@ -57,7 +59,8 @@ barX_d := (1/n) * sum_{r=1}^{n} X_d(Y^(r)),    d in D_all(L).
   background `a` (or equivalently their defect sets/profiles),
 - a candidate `P` with profile `c_P`,
 - a read sample `Y^(1),...,Y^(n)`,
-- confidence parameter `delta in (0,1/8]`,
+- confidence parameter `delta in (0,1/8]` (intended for the open finite-sample
+  attainment theorem; this pass/fail inequality itself does not use `delta`),
 - separation margin `gamma > 0` (a fixed rational/real threshold).
 
 *Finite computation:*
@@ -101,14 +104,16 @@ The minimizer claim follows since `err(P) < gamma/2`.  ∎
 **Corollary 2a (two-defect unique-lag family).** [proved]
 
 For odd `L >= 5`, let `C_adm(L) := {{0,d0} : d0 in {1,...,(L-1)/2}}` (defect
-sets up to the convention of Corollary C2 in the h=L note; background `a`). For
-`P={0,d0}` and `Q={0,d1}`, `d0!=d1`, Lemma C1 of
-[spread-nearperiodic-hL-506.md](spread-nearperiodic-hL-506.md) gives
+sets up to the convention of Corollary C2 in the h=L note; background `a`). The
+lag profile is rotation-invariant (`c_{rot^k P}=c_P`), so this is identification
+of the rotation/profile class; the representative `{0,d0}` is used (consistent
+with h=L note Corollary C2). For `P={0,d0}` and `Q={0,d1}`, `d0!=d1`, Lemma C1
+of [spread-nearperiodic-hL-506.md](spread-nearperiodic-hL-506.md) gives
 `c_P(d0)=1, c_Q(d0)=0`, hence `sep(P,C_adm) >= 1`. Therefore PASS with
-`gamma = 1` implies exact identification of `d0` (equivalently of `P`) among
-`C_adm(L)` by the all-lag empirical profile. [proved: profile separation is an
-exact finite identity; statistical attainment of `err(P) < 1/2` is not proved
-here.]
+`gamma = 1` implies exact identification of this profile class (equivalently of
+`d0` in this representative family) among `C_adm(L)` by the all-lag empirical
+profile. [proved: profile separation is an exact finite identity; statistical
+attainment of `err(P) < 1/2` is not proved here.]
 
 ## 3. Finite pass/fail witness (exact, small L) [proved / numerical]
 
@@ -138,20 +143,28 @@ implication; they do not certify that real noisy reads satisfy PASS within the
 **Lemma 4 (direct all-lag evaluation cost).** [proved]
 
 Evaluating `barX_d` for every `d in D_all(L)` by the direct formula costs
-`O(L)` word-RAM work per lag per read and therefore `O((L-1) * L) = O(L^2)` per
-read, or `O(n L^2)` for `n` reads. This is a factor `L` above the #506
-`O(nL)` per-sample runtime obligation. [proved by Lemma 1 / Corollary 1a of the
-correlation note.]
+`O(L)` word-RAM work per lag per read (with chi values handled in integer or
+rational scaled form, as in the correlation-note cost model) and therefore
+`O((L-1) * L) = O(L^2)` per read, or `O(n L^2)` for `n` reads. This is a
+factor `L` above the #506 `O(nL)` per-sample runtime obligation. [proved by
+Lemma 1 / Corollary 1a of the correlation note.]
 
 **Obstruction 5 (direct-route SNR/read-budget boundary; inherited).** [proved
 algebra + Gaussian-surrogate threshold; not a word-RAM lower bound]
 
+Let `m_u` be the number of candidate undirected nonzero lags to be certified
+(for the full all-lag profile this is `(L-1)/2` after the `c_P(d)=c_P(L-d)`
+identification; a restricted family may use its own candidate count as in the
+correlation note), let `u` be the log-size parameter of the admitted class
+(`|C_adm(L)| <= e^u`, giving the #506 read-budget form
+`n <= C L (u + ln L)`), and let `T(L,delta)=2 ln(m_u/delta)` be the
+Gaussian-surrogate threshold (parameters as in correlation-note Proposition 3).
 The direct per-lag route under `n <= C L (u + ln L)` reads needs
 `k_avg >= m_u*s0^2*T(L,delta)/(C(u+ln L)) ~ (s0^2/C)L` lag-evaluations per read
-to certify all `m_u` candidate lags at the surrogate threshold
-`T(L,delta)=2 ln(m_u/delta)`; fixed `k=O(1)` fails for all sufficiently large
-`L` (Proposition 3 of the correlation note / §D of the h=L note). This blocks
-the direct fixed-k all-lag certification route, not every possible algorithm.
+to certify all `m_u` candidate undirected lags at that threshold; fixed
+`k=O(1)` fails for all sufficiently large `L` (Proposition 3 of the
+correlation note / §D of the h=L note). This blocks the direct fixed-k
+all-lag certification route, not every possible algorithm.
 
 **Open.** [open]
 - An `O(L)`-per-read all-lag evaluator of `(X_d)_{d!=0}` (or an equivalent
