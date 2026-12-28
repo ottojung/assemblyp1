@@ -34,13 +34,13 @@ This implies `Q(S,g)=L^2/4` and `sum_rho e_rho = L^2 - Q = 3L^2/4` (profile-sum 
 
 **E3 (log-close necessary condition).** Any balanced non-SEP* witness has `beta>0.40`, hence $e_(1)=d(g,S) < d_{log}(L)$, $e_(2) < d2_{log}(L)$, and both words are $O(log L)$-near-periodic. [imported: Lemma S, bl-logclose-profile]
 
-**E4 (direct contrapositive certificate).** For any pair (balanced or not), $e_(2) >= d2_{log}(L)$ implies $\beta <= f^{e_(1)} + (L-1)f^{e_(2)} < 0.285 + 0.115 = 0.40$, hence SEP* / not in the non-SEP* residual. [proved by imported Lemma S argument; finite sanity in verifier]
+**E4 (direct contrapositive certificate).** For any non-rotation pair (so $e_(1)>=1$; balanced or not), $e_(2) >= d2_{log}(L)$ implies $\beta <= f^{e_(1)} + (L-1)f^{e_(2)} <= f + 0.115 < 0.40$, hence SEP* / not in the non-SEP* residual. (For a rotation $e_(1)=0$ the bound becomes $1+0.115$; the balanced residual context excludes rotations.) [proved by imported Lemma S argument; finite sanity in verifier]
 
-**E5 (balanced case is high-Q: Lemma 3 does not force `delta=L/2`).** For balanced pairs, $Q=L^2/4$. The small-Q trigger of orbitnext Lemma 3 is $Q < 3L - 4tau_*(L)+4$; equivalently $L^2/4 - 3L + 4tau_*(L) - 4 < 0$. This is false for every $L >= 8$ (and for $L=4$ the residual is already below the relevant $L_{cp}$ regime in scope). Also the universal floor $Q >= 2L - tau_*(L)+1$ is automatic for $L>=8$. Therefore the orbitnext `m=2` / opposite-shift forced regime does **not** apply to balanced pairs in the relevant range; the balanced case sits in the high-Q regime. [proved by elementary arithmetic; verifier [A]]
+**E5 (balanced case is high-Q: Lemma 3 does not force `delta=L/2`).** For balanced pairs, $Q=L^2/4$. The small-Q trigger of orbitnext Lemma 3 (under its hypothesis $u_2 < L$, $u_2 := e_1+2D$) is $Q < 3L - 4tau_*(L)+4$; equivalently $L^2/4 - 3L + 4tau_*(L) - 4 < 0$. This inequality is false for every $L >= 8$ (and for $L=4$ the residual is already below the relevant $L_{cp}$ regime in scope), so the trigger is unavailable here regardless of $u_2$; the conclusion is therefore safe but the hypothesis is named for citation fidelity. Also the universal floor $Q >= 2L - tau_*(L)+1$ is automatic for $L>=8$. Therefore the orbitnext `m=2` / opposite-shift forced regime does **not** apply to balanced pairs in the relevant range; the balanced case sits in the high-Q regime. [proved by elementary arithmetic; verifier [A]]
 
 **E6 (orbit constraints still apply).** Balanced non-SEP* witnesses still satisfy $2 <= D_g(delta) <= e_(1)+e_(2) < tau_*(L)$, orbit Lipschitz $e_{rho1+k delta} <= e1 + k D_g(delta)$, and the full-reduction bound $Q+a >= 2L + R_{full}(D,e1)$ when $m>=t+1$ (orbit / orbitnext). With $Q=L^2/4$ this is $R_{full}(D,e1) <= L^2/4 + e_(1)+e_(2) - 2L$ (a necessary condition, not a closure). [imported]
 
-**E7 (small finite balanced sanity).** For $L in {4,8,12}$, exhaustive checks over balanced equal-composition pairs find no non-SEP* pair (in fact the non-rotation balanced search is empty or every pair is SEP* by $\beta<=0.40$ / $e_(2)$ bound in the checked range). This is finite evidence only. [numerical/finite; verifier [B]]
+**E7 (small finite balanced sanity).** For small $L$, finite checks over balanced equal-composition pairs find no non-SEP* witness in the checked range: $L=4$ exhaustive over all balanced-word pairs (24 words, all pairs); $L=8$ exhaustive over all 2520 balanced words against 40 representatives plus 5000 random balanced pairs; $L=12$ and $L=20$ sampled random balanced pairs (4000 and 2000 respectively). This is finite evidence only, not an exhaustive claim for $L>=8$. [numerical/finite; verifier [B]]
 
 ### Open
 
@@ -61,7 +61,7 @@ $$
 Equivalent explicit parameter forms (any one sufficient):
 
 - **(C-beta)** $\sum_{\rho=0}^{L-1} f^{mm(rot_\rho g,S)} <= 0.40$, $f=(sqrt(57)+1)/30$.
-- **(C-e2)** $e_(2)(g,S) >= d2_{log}(L)=\ln((L-1)/0.115)/1.255$ (sufficient because then $\beta <= f^{e_(1)} + (L-1) f^{e_(2)} < (sqrt(57)+1)/30 + 0.115 < 0.40$).
+- **(C-e2)** $e_(2)(g,S) >= d2_{log}(L)=\ln((L-1)/0.115)/1.255$ (sufficient for a non-rotation pair, so $e_(1)>=1$: then $\beta <= f^{e_(1)} + (L-1) f^{e_(2)} <= f + 0.115 < 0.40$).
 - **(C-SEP*)** the deterministic SEP* computation certifies $\beta^(g,S) <= 0.405$.
 
 **Why this closes the residual (proved by imported composition).** By bl-contest-residual Proposition (b),(c), a B=L residual member requires a non-SEP* rival with $\beta(g,S)>0.40$. Certificate BAL-BL-SEP rules out such a rival in the balanced equal-composition class; together with E1-E2 this leaves no balanced B=L residual witness at length $L$. Uniform validity for all $L > L_{cp}(C,k)$ would close the balanced B=L residual case. [proved composition; the certificate itself is open]

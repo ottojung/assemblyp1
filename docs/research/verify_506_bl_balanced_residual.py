@@ -205,8 +205,11 @@ def check_balanced_pair(S, g, tag):
             Dg = mm(rot(g, rho2 - rho1), g)
             check(Dg <= es[0] + es[1] + 1e-9, f"B witness Dg triangle {tag}")
             check(Dg < tau_star(L) + 1e-9, f"B witness Dg < tau_* {tag}")
-            # report but do not fail: a real witness is a finding, not a verifier bug
-            print(f"WITNESS: non-SEP* balanced pair {tag} e={es[:4]}... beta={b:.6f}")
+            # A real witness is a finding (certificate false at that L), not a verifier bug,
+            # but it must not pass as OK.
+            msg = f"B FOUND non-SEP* balanced witness {tag} e={es[:4]}... beta={b:.6f}"
+            print(f"WITNESS: {msg}")
+            FAILS.append(msg)
 
 
 # exhaustive small L=4
