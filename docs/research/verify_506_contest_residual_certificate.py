@@ -129,21 +129,22 @@ def check_d_routes(mutate: bool = False) -> None:
     check("D7 pass", route_d7_equal_l1({"A": 1, "C": 2}, {"A": 1, "C": 2}))
     check("D7 fail", not route_d7_equal_l1({"A": 1, "C": 2}, {"A": 2, "C": 1}))
 
-    # D1 arithmetic consequence sanity: for same length h, near-twin threshold is kappa*L/B^3
-    # but Cor1 gives D_B >= (98/225)/h^2 >= (98/225)/B^2; and (98/225)/B^2 > kappa*L/B^3 iff B*L < BL_THRESHOLD
-    # We check the inequality used in Cor1 discharge in general form.
-    for B in [2, 10, 1000, 10**6]:
+    # D1 arithmetic consequence sanity (Cor 1 exact chain): for same length h<=B,
+    # D_B >= (98/225)/h^2 >= (98/225)/B^2 > kappa/B^2 >= kappa*L/B^3.
+    # The middle inequality 98/225 > kappa is a constant fact; the last uses L<=B.
+    # This holds generally (not only in the D2 B*L<=BL_THRESHOLD regime).
+    check("D1 constant 98/225 > kappa", 98.0 / 225.0 > KAPPA)
+    for B in [2, 10, 1000, 10**6, 10**7]:
         for h in range(max(2, B - 3), B + 1):
             for L in range(2, min(h, 50) + 1):
-                lhs = 98.0 / 225.0 / (h * h)
-                rhs = KAPPA * L / (B ** 3)
-                # Cor1 states this holds; verify on sampled range
-                if B * L < BL_THRESHOLD:  # guaranteed regime
-                    check(f"D1 exclusion B={B} h={h} L={L}", lhs > rhs)
-                # also check direct formula
-                direct = 98.0 / 225.0 / (B * B)
-                if B * L < BL_THRESHOLD:
-                    check(f"D1 exclusion direct B={B} L={L}", direct > rhs)
+                h_term = 98.0 / 225.0 / (h * h)
+                b_term = 98.0 / 225.0 / (B * B)
+                kappa_b = KAPPA / (B * B)
+                kappa_l = KAPPA * L / (B ** 3)
+                check(f"D1 chain h>=B B={B} h={h} L={L}", h_term >= b_term)
+                check(f"D1 chain const B={B} h={h} L={L}", b_term > kappa_b)
+                check(f"D1 chain L<=B B={B} h={h} L={L}", kappa_b >= kappa_l)
+                check(f"D1 exclusion B={B} h={h} L={L}", h_term > kappa_l)
 
 
 
@@ -263,7 +264,8 @@ def run(mutate: bool = False) -> None:
     check_spread_logic(mutate=False)
     check_certificate_objects(mutate=False)
     if mutate:
-        # run one mutated check that must fail
+        # Mutation surface (non-vacuousness demo): inflate Q_LC in SPREAD logic only.
+        # Constant identities / D-route implications are not mutation-tested.
         check_spread_logic(mutate=True)
 
 

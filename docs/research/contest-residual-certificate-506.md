@@ -29,7 +29,7 @@ A certificate is a record `Cert(S,g;L,B,delta,n)` containing:
   - `D5`: `Gamma` (or `D_B` and `lcm`) and `G0`.
   - `D6`: `L*lcm^2/B^4` and `5.5e8`.
   - `D7`: explicit level `L-1` laws/witness that `p_S^{(L-1)} == p_g^{(L-1)}`.
-  - `SPREAD`: `J`, `k=k(S,g)`, `N=L-k+1` (or `N=L-d_J`), `f_*` (or `D_J`), `Phi_{f_*}`, `beta(f_*)` (or the variance/range data used), `Gamma` (or `D_B`,`lcm`), and the inequality evaluation.
+  - `SPREAD`: `J`, `k=k(S,g)`, `N=L-k+1` (pinned theory form; Lemma GJ gives `d_J=k-1` for the greedy/minimal separating set, so `N=L-d_J=L-k+1`), `f_*` (or `D_J`), `Phi_{f_*}`, `beta(f_*)` (or the variance/range data used), `Gamma` (or `D_B`,`lcm`), and the inequality evaluation.
 
 All arithmetic is over rationals/integers/reals as given; the verifier below checks the finite arithmetic identities/inequalities.
 
@@ -39,12 +39,12 @@ All arithmetic is over rationals/integers/reals as given; the verifier below che
 
 | ID | Condition | Pass | Fail |
 |---|---|---:|---|
-| P0 | `S,g` are nonempty words over `A,C,G,T`; `B > L >= 2`; `L <= |S| <= B`; `L <= |g| <= B` | in scope | out of scope |
+| P0 | `S,g` are nonempty words over `A,C,G,T`; `B > L >= 2`; `L <= |S| <= B`; `L <= |g| <= B`. `S,g in C_B` membership (singleton own-length `L`-spectrum fibre, primitive/circular class structure as used by the residual class) is an **assumed semantic precondition**, not decided by this finite verifier | in scope (given C_B assumption) | out of scope |
 | P1 | `0 < delta <= 1/8`; `t=log2(1/delta) >= 3` | in scope | out of scope |
-| P2 | `g` is not a rotation of `S` | candidate pair | not a near-twin candidate |
+| P2 | `g` is not a rotation of `S` (assumed/externally checked; not decided by this finite verifier) | candidate pair | not a near-twin candidate |
 | P3 | promise hypothesis recorded: `n >= C*N*(B,L,delta)` (not recomputed here) | assumed | certificate incomplete |
 
-P3 is a hypothesis input (N* is the minimax quantity); the certificate does not recompute N*.
+P3 is a hypothesis input (N* is the minimax quantity); the certificate does not recompute N*. P0/P2 include semantic conditions (`C_B` membership, non-rotation) that are assumed/externally checked rather than arithmetic checks; a passing certificate therefore does not by itself establish residual-class membership.
 
 ### 4.1 Already-proved discharge routes (any one passing discharges the pair)
 
@@ -52,7 +52,7 @@ These are **already proved** by cited notes; the certificate only records the fi
 
 | Route | Finite check | Why it discharges (proved source) |
 |---|---|---|
-| D1 same-length | `|g| == |S|` | same-length members are not near-twins: `D_B >= (98/225)/h^2 >= (98/225)/B^2 > kappa*L/B^3` [near-twin-narrow-506.md Cor 1] |
+| D1 same-length | `|g| == |S|` | same-length members are not near-twins: `D_B >= (98/225)/h^2 >= (98/225)/B^2 > kappa/B^2 >= kappa*L/B^3` (Cor 1 exact chain; last step uses `L<=B`) [near-twin-narrow-506.md Cor 1] |
 | D2 BL-small | `B*L <= (98/225)/kappa` | no near-twins exist in this size regime [near-twin-narrow-506.md Cor 2] |
 | D3 not-near-twin | `D_B(q_S,q_g) >= kappa*L/B^3` | fails near-twin definition [bl-neartwin-residual-506.md Def/§4] |
 | D4 Guard T | `4^L*(B+1) <= n` | `TOUR3_B` is correct and `O(nL)` for every truth [near-twin-narrow-506.md Thm T] |
@@ -68,14 +68,14 @@ This is the **open target formula** turned into a finite certificate format. The
 
 | ID | Condition | Pass | Fail |
 |---|---|---:|---|
-| S0 | D1-D7 do not apply (pair is in the remaining residual candidate class) | remaining subcase | use a D-route instead |
-| S1 | `J` is an inclusion-minimal separating set for `(p_S)_J != (p_g)_J`; `k=k(S,g)` first differing level; `N=L-k+1` (and `N=L-d_J` if diameter form used) | well-formed | ill-formed |
+| S0 | Meta/dispatch (not an arithmetic check): D1-D7 do not apply (pair is in the remaining residual candidate class) | remaining subcase | use a D-route instead |
+| S1 | `J` is an inclusion-minimal separating set for `(p_S)_J != (p_g)_J`; `k=k(S,g)` first differing level; use the pinned theory form `N=L-k+1` (Lemma GJ: for the greedy/minimal separating set `d_J=k-1`, hence `N=L-d_J=L-k+1`; S4 uses this form) | well-formed | ill-formed |
 | S2 | `f_* = lcm * D_J` is integer pure-top on the `J` coordinates; `Phi_{f_*}=sum_v f_*(v)^2 > 0` | well-formed | ill-formed |
 | S3 | `beta(f_*)` computed as `max_{T in {S,g}} Var_{X~p_T}(W_{f_*}(X))/(nu*Phi_{f_*})`, `nu=ceil(N/m)` | well-formed | ill-formed |
 | S4 | **Target inequality (Phi-kept spread certificate):** `(1 + beta(f_*)) * Gamma(S,g) <= Q_LC * (L-k+1)` | **PASS: discharged** | not discharged by this certificate |
 | S5 (equiv. form) | equivalently `(1 + beta(f_*)) * Gamma(S,g) / N <= Q_LC` when `N=L-k+1>0` | same as S4 | same |
 
-Pass condition for SPREAD: P0-P3 and S1-S4 pass. Then Lemma 3.3/Corollary A certifies the `f_*` aggregated contest under the promise (`n_2*e(f_*) >= ln(4k/delta)` in the imported notation), so `(S,g)` is not in `R_{B>L}`.
+Pass condition for SPREAD: P0-P3 hold, S0 applies (D1-D7 do not apply), and S1-S4 pass. Then Lemma 3.3/Corollary A certifies the `f_*` aggregated contest under the promise (`n_2*e(f_*) >= ln(4k/delta)` in the imported notation), so `(S,g)` is not in `R_{B>L}`.
 
 ### 4.3 First-target specialization (g0=1,k=1)
 
@@ -103,7 +103,7 @@ This is a finite certificate for that specialization; no claim that it holds for
 - g0=1,k=1 specialization arithmetic.
 
 Run: `python3 -I docs/research/verify_506_contest_residual_certificate.py` (prints `OK`).
-Mutation: `python3 -I docs/research/verify_506_contest_residual_certificate.py --mutate` (prints `MUTATION FAIL`, exit 1).
+Mutation: `python3 -I docs/research/verify_506_contest_residual_certificate.py --mutate` (prints `MUTATION FAIL`, exit 1). Mutation surface (non-vacuousness demo only): `--mutate` inflates `Q_LC` inside the SPREAD-logic check, so the synthetic residual-like SPREAD case would wrongly pass; it does **not** mutation-test constant identities or D-route implication checks (accepted as a format/arithmetic checker).
 
 ## References
 
