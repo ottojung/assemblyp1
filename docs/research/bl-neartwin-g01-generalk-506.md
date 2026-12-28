@@ -19,7 +19,7 @@ This note assumes the `B>L` near-twin residual regime of [bl-neartwin-residual-5
 
 Let `k := k(S,g) >= 1` be the first differing level and `J={j_1<...<j_m}` the greedy inclusion-minimal separating set (Lemma GJ). Then `J subseteq {L-k+1,...,L}`, `j_1=L-k+1`, `j_m=L`, `d_J=k-1`, `N=L-k+1`, `m=|J| <= k`.
 
-Normalize to `J0 := {j - (L-k) : j in J} subseteq {1,...,k}`, so `min J0=1`, `max J0=k=d_J+1`. Fix `s0 in {0,...,m-1}` and `Sel = {s0 + r*m : r=0,...,nu-1} subset {0,...,N-1}`, `nu=ceil(N/m)`. For a circular word `T` and window start `s in Z/|T|Z`, write `X_{T,s}(i) := T_{s+i}` (1-based in the L-window) and define the selected-shift pattern count
+Normalize to `J0 := {j - (L-k) : j in J} subseteq {1,...,k}`, so `min J0=1`, `max J0=k=d_J+1`. Let `s0=0` and `Sel = {s0 + r*m : r=0,...,nu-1} = {r*m : r=0,...,nu-1}`, `nu=ceil(N/m)`; then `Sel subset {0,...,N-1}` since `(nu-1)*m <= N-1`. For a circular word `T` and window start `s in Z/|T|Z`, write `X_{T,s}(i) := T_{s+i}` (1-based in the L-window) and define the selected-shift pattern count
 `N_{v,T,Sel}(s) := |{r in Sel : (X_{T,s}(j+r))_{j in J0} = v}|`, `v in Sigma^m`.
 Then `sum_v N_{v,T,Sel}(s)=nu` and `E_s N_{v,T,Sel}(s)=nu * p_T^{(J)}(v)` (uniform cyclic shift invariance; the J-marginal is translation-invariant).
 
