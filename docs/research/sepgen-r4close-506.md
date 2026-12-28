@@ -63,7 +63,7 @@ Finally, `p_cmp(L,D0) <= 1/(1000 L)`:
 
 [verify_506_sepgen_r4close.py](verify_506_sepgen_r4close.py) (stdlib only) checks:
 
-- `[A]` exhaustive `max at D0` for `L=31..2000` (all `D`), 1,827,518 checks;
+- `[A]` exhaustive `max at D0` for `L=31..2000` (all `D`);
 - `[B]` `B(L) <= p_cmp(L,D0)` and `p_cmp(L,D0) <= 1/(1000 L)` for `L=31..50000`;
 - `[C]` analytic ingredients: `c1,c2` inequalities (high precision), `D0/L <= u0`, `F' >= 0` on `[0,u0]`, `Ec(tau_0(L)) <= 3 ln L` and `D0^2/L <= ln(4L+4)/0.4355 + 1` for `L>=50000`;
 - `[D]` small-`L` vacuity.
@@ -81,7 +81,7 @@ python3 -I docs/research/verify_506_sepgen_r4close.py --mutate  # fails (5/5)
 - Does not change any leaf label. Does not claim raw completeness at `tau_*` or below `tau_0`.
 - No new axiom, sorry, or admit.
 - [proved]: Ec monotonicity in D; KL/Bernstein ingredients; linear forms `Ec(L,u0 L)=c1 L`, `Ew(L,L)=c2 L`; vacuity for `L<=30`; the analytic tail for `L>=50000` (Taylor bound + D0 envelope).
-- [numerical]: exhaustive max-at-D0 for `L=31..2000`; `B <= p_cmp(D0)` and binding value for `L=31..50000`; `F'` sign and `D0/L <= u0` on sampled grids.
+- [numerical]: exhaustive max-at-D0 for `L=31..2000`; `B <= p_cmp(D0)` and binding value for `L=31..50000`; `F' >= 0` on `[0,u0]` and `F' <= 0` on `[u0,1]` (analytic derivative, fine grid); `D0/L <= u0`; exact Decimal spot check of binding value for `L=31..60`.
 - [open]: none new. (The fully closed-form proof of `B <= p_cmp(D0)` for all `L>=31` is reduced to the two linear inequalities above, which are proved; the only finite support is the small/medium range, which is standard.)
 
 ## Ledger
@@ -94,7 +94,7 @@ python3 -I docs/research/verify_506_sepgen_r4close.py --mutate  # fails (5/5)
 
 **Assumptions.** Scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); sepgen definitions (`p0, lambda, q1, tau_0, T_th`); `L >= 2`, `t >= 3`.
 
-**Evidence.** This note; [verify_506_sepgen_r4close.py](verify_506_sepgen_r4close.py) (`OK`, 1,827,538 checks, `--mutate` 5/5); [sepgen-506.md](sepgen-506.md); [sepgen-r4-506.md](sepgen-r4-506.md); [sepgen-r4fix-506.md](sepgen-r4fix-506.md).
+**Evidence.** This note; [verify_506_sepgen_r4close.py](verify_506_sepgen_r4close.py) (`OK`, 1,830,707 checks, `--mutate` 5/5); [sepgen-506.md](sepgen-506.md); [sepgen-r4-506.md](sepgen-r4-506.md); [sepgen-r4fix-506.md](sepgen-r4fix-506.md).
 
 **Failed approaches / not-a-proof.** Proving `Ew(L,D)` monotone in `D` (false; maximum near 0.864). Treating adjacent `p_cmp` monotonicity as global (small local increases occur). Claiming `B <= p_cmp(D0)` from exponential decay without the explicit `L^{-3}` reduction.
 

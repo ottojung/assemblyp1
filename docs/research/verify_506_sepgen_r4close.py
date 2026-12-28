@@ -83,6 +83,15 @@ def F_of(u: float) -> float:
     t = P0 + LAM2 * u / 2.0
     return -s * t - u * math.log(1.0 - Q1 + Q1 * math.exp(-s)) - (1.0 - u) * math.log(1.0 - P0 + P0 * math.exp(-s))
 
+def Fp_of(u: float) -> float:
+    """Analytic derivative of F (w.r.t. u)."""
+    s = (LAM2 / (2.0 * VAR0)) * u
+    A = 1.0 - Q1 + Q1 * math.exp(-s)
+    B = 1.0 - P0 + P0 * math.exp(-s)
+    return math.log(B / A) + (LAM2 / (2.0 * VAR0)) * (-(P0 + LAM2 * u)
+            + u * Q1 * math.exp(-s) / A
+            + (1.0 - u) * P0 * math.exp(-s) / B)
+
 
 def check_max_at_D0():
     limit = 2000
@@ -166,22 +175,15 @@ def check_analytic_ingredients():
         require(ratio <= u0_eff + Decimal("1e-12"), f"D0/L > U0 at L={L}: {ratio}")
     count()
 
-    # (iii) F'(u) >= 0 on [0,u0] grid
-    h = Decimal("0.001")
-    u = Decimal(0)
-    steps = int(u0_eff / h)
-    for i in range(steps + 1):
-        uu = Decimal(i) * h
-        if uu + h > Decimal(1):
-            break
-        # finite difference of F (float is fine for sign check; but use float F_of)
-        uf = float(uu)
-        hf = 1e-6
-        if uf - hf < 0:
-            dF = (F_of(uf + hf) - F_of(uf)) / hf
-        else:
-            dF = (F_of(uf + hf) - F_of(uf - hf)) / (2 * hf)
-        require(dF >= -1e-7, f"F' negative at u={uf}: {dF}")
+    # (iii) F'(u) >= 0 on [0,u0] and F'(u) <= 0 on [u0,1] (analytic derivative)
+    u0f = float(u0_eff)
+    grid = 2000
+    for i in range(grid + 1):
+        uu = u0f * i / grid
+        require(Fp_of(uu) >= -1e-9, f"F' negative on [0,u0] at u={uu}: {Fp_of(uu)}")
+    for i in range(grid + 1):
+        uu = u0f + (1.0 - u0f) * i / grid
+        require(Fp_of(uu) <= 1e-9, f"F' positive on [u0,1] at u={uu}: {Fp_of(uu)}")
     count()
 
     # (iv) Ec(tau_0(L)) <= 3 ln L for L>=50000 (sampled high precision via Decimal bound)
@@ -203,6 +205,33 @@ def check_analytic_ingredients():
         lhs = Decimal(D0) ** 2 / Ld
         rhs = (Decimal(4) * Ld + Decimal(4)).ln() / Decimal("0.4355") + Decimal(1)
         require(lhs <= rhs, f"D0^2/L > ln(4L+4)/0.4355+1 at L={L}: {lhs} vs {rhs}")
+    count()
+
+    # (vi) Exact-arithmetic (Decimal) spot check of binding value for L=31..60.
+    getcontext().prec = 60
+    P0d = Decimal(29) / Decimal(300)
+    LAM2d = Decimal(196) / Decimal(225)
+    Q1d = Decimal(871) / Decimal(900)
+    VAR0d = P0d * (Decimal(1) - P0d)
+
+    def kl_dec(a, pp):
+        return a * (a / pp).ln() + (Decimal(1) - a) * ((Decimal(1) - a) / (Decimal(1) - pp)).ln()
+
+    def p_cmp_dec(L, D):
+        eps = LAM2d * Decimal(D) / (Decimal(2) * Decimal(L))
+        a = P0d + eps
+        Ec = Decimal(L) * kl_dec(a, P0d)
+        ss = LAM2d * Decimal(D) / (Decimal(2) * Decimal(L) * VAR0d)
+        Ew = (-ss * (Decimal(L) * P0d + LAM2d * Decimal(D) / Decimal(2))
+              - Decimal(D) * (Decimal(1) - Q1d + Q1d * (-ss).exp()).ln()
+              - Decimal(L - D) * (Decimal(1) - P0d + P0d * (-ss).exp()).ln())
+        return (-Ec).exp() + Decimal(L) * (-Ew).exp()
+
+    for L in range(31, 61):
+        D0 = tau_0(L)
+        pdec = p_cmp_dec(L, D0)
+        require(pdec <= Decimal(1) / (Decimal(1000) * Decimal(L)) + Decimal("1e-40"),
+                f"exact binding p(D0) L={L}: {pdec}")
     count()
 
 
