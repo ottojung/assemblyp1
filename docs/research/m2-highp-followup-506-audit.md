@@ -193,4 +193,4 @@ certifiable-`D_v`/Nbad-from-`G_S` criterion for the TWO weighted meter;
 M2 closure.
 
 **Branch and commit.** `research/506-s51-m2highpfollowupaudit-20261228`,
-based on `origin/optimal-noisy`.
+based on `origin/optimal-noisy` (repair commit `3ba8c372`).
