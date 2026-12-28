@@ -148,6 +148,17 @@ concrete numeric instantiations.
 *Proof shape.* As in Proposition LM-cost: substitute `e_v` and the variance
 bound, absorb the range term into the `H^2` term, and use `H>=h`.  ∎
 
+**Cost (observed/read form).** [proved cost shape] The statistic `Z_v(Y)` uses
+only the observed read `Y` (and the fixed weight `v`); it does not use `h` or
+`B`.  For one read of length `L' <= L`, compute
+`S_Y := sum_{c=0}^{L'-1} sum_b v_b M(b,Y[c])` by one pass over positions
+(equivalently add `v_{Y[c]}` in the exact-alphabet indicator implementation),
+then `Z_v(Y)=S_Y/L'`; this is `O(L)` word-RAM time and `O(1)` extra words
+beyond the read.  Averaging `n` iid reads and applying the constant-time
+reciprocal formula for `h^` is `O(nL)` total worst-case word-RAM time for
+`n>=1`, including preprocessing/output of the fixed-weight meter.  This does
+not include any cost of finding/certifying a valid `v` from `G_S`.
+
 ## 3. The TWO obstruction
 
 **Witness TWO** (from [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) §7):
