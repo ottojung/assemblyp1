@@ -67,7 +67,12 @@ As in [bl-balanced-d2next-family-506.md](bl-balanced-d2next-family-506.md),
 `Delta(S_m)={0,2}` relative to `P_m`, and `S_m` is balanced.
 
 Consider a transposition `g := swap(S_m,0,t)` with `S_m[t] != S_m[0]`.
-Since `S_m[0]='C'`, the possible `t` with `S_m[t]='T'` are exactly
+The values `S_m[t]` in `{A,C,G,T}\{C}` occur at `t=2,4k` (`T`),
+`t=4k+1` (`G`), and `t=4k+3` (`A`) for `k>=0` (and `t>=1`). The proof below
+handles the `S_m[t]=='T'` case (the one producing a two-point deviation set
+relative to `P_m`); the `A/G` swaps are not covered.
+
+For `S_m[t]=='T'`, the possible `t` are exactly
 `t=2` and `t=4k` for `k=1,...,m-1` (because `S_m[2]='T'` and, for `t>=4`,
 `S_m[t]=P_m[t]='T'` iff `t mod 4 == 0`).
 
@@ -87,10 +92,12 @@ contributes 0 Hamming distance. The symmetric-difference count gives
 [bl-balanced-d2next-family-506.md](bl-balanced-d2next-family-506.md), with the
 role of the `k=1` shift played by `k=t/4`).
 
-Therefore every primitive transposition of `S_m` at `(0,t)` lies in the
-`(2,2)` 4k-pattern family (it has some 4k-shift at distance 2), not in a
-`(2,4)` family. In particular the natural S_m-transposition construction does
-not produce a `(2,4)` witness. [proved; family-specific obstruction]
+Therefore every primitive transposition of `S_m` at `(0,t)` with
+`S_m[t]=='T'` lies in the `(2,2)` 4k-pattern family (it has some 4k-shift at
+distance 2), not in a `(2,4)` family. In particular this natural
+S_m-transposition branch (the `T`-partner / two-point-deviation case) does
+not produce a `(2,4)` witness. The `A/G` partner cases are not proved here.
+[proved for the T-partner case; family-specific obstruction]
 
 ## 3. Explicit (2,4) witnesses and finite search [numerical]
 
