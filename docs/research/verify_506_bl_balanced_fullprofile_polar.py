@@ -231,6 +231,22 @@ for w in words8:
     if c not in seen:
         seen.add(c)
         reps8.append(w)
+# Balanced equal-composition pairs cannot have a single closest alignment:
+# one Hamming mismatch between equal-composition words is impossible.
+# (R-BBFP-1 / R-BBFP-4.) Exhaustive over canonical reps for L=8:
+bad_e1 = 0
+bad_11 = 0
+for S in reps8:
+    for g in reps8:
+        if canon(S) == canon(g):
+            continue
+        se = sorted(profile(g, S))
+        if se[0] == 1:
+            bad_e1 += 1
+        if se[0] == 1 and se[1] == 1:
+            bad_11 += 1
+check(bad_e1 == 0, "C L=8 no balanced pair has e1=1 (composition)")
+check(bad_11 == 0, "C L=8 no balanced pair has e1=e2=1 (composition)")
 for S in reps8[:25]:
     for g in words8[:60]:
         if canon(S) == canon(g):
@@ -261,7 +277,8 @@ for L in [8, 12, 16, 20, 40]:
     d2 = d2_log(L)
     open_list = []
     forced_list = []
-    for e1 in range(1, int(dl) + 2):
+    # Feasible balanced pairs have e1>=2 (R-BBFP-1); e1=1 is impossible.
+    for e1 in range(2, int(dl) + 2):
         for e2 in range(e1, int(d2) + 2):
             M = 3 * L * L // 4 - e1 - e2
             n = L - 2
@@ -274,9 +291,8 @@ for L in [8, 12, 16, 20, 40]:
             if lb > 0.40:
                 forced_list.append((e1, e2, round(lb, 4)))
     print("    L=" + str(L) + ": open=" + str(open_list) + " forced_nonSEP*=" + str(forced_list))
-    if L >= 8:
-        lb11 = lower_bound(L, 1, 1)
-        check(lb11 > 0.40, "D (1,1) forced non-SEP* L=" + str(L))
+    # No forced non-SEP* feasible profile: lower bound for first feasible
+    # case (2,2) is < 0.40 (R-BBFP-2). e1=1 never occurs.
 
 if MUTATE:
     check(False, "MUTATION forced failure")

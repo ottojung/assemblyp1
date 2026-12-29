@@ -24,6 +24,11 @@ rotations of each other. Balanced equal-composition:
 `beta(g,S) > 0.40`. Thresholds `d_log(L)=ln(L/0.40)/1.255`,
 `d2_log(L)=ln((L-1)/0.115)/1.255`.
 
+Balanced composition implies `e1 >= 2`: a single Hamming mismatch between two
+equal-composition words would force the mismatched letters to be equal, a
+contradiction (R-BBFP-1). Hence no balanced pair has `e1=1` (and in
+particular no `(1,1)` profile occurs).
+
 Imported:
 - profile-sum identity and log-close bounds `e1 < d_log(L)`,
   `e2 < d2_log(L)` for non-SEP* pairs
@@ -100,31 +105,35 @@ of (1) must be able to exceed `0.40`.
 **Certified-SEP* cases.** Whenever
 `f^{e1}+f^{e2}+\Phi(L,e1,e2) <= 0.40`, inequality (1) gives
 `beta(g,S) <= 0.40`, so the pair is SEP* and not a non-SEP* witness. For
-the relevant balanced lengths this certifies SEP* for all `(e1,e2)` in the
-Lemma-S candidate range except the extremely close ones:
-- `L=8`: only `(1,1)` remains uncertified;
-- `L=12,16`: `(1,1),(1,2)` remain;
-- `L=20`: `(1,1),(1,2),(2,2)` remain;
-- larger `L`: a few more small pairs (e.g. `(1,3),(2,3),(3,3)` at `L=100`)
-  remain uncertified, all with `e1,e2 <= 3` in the tested range.
+the relevant balanced lengths this certifies SEP* for all feasible
+`(e1,e2)` (with `e1 >= 2` by the composition argument above) in the
+Lemma-S candidate range except:
+- `L <= 16`: no feasible uncertified pairs (all balanced pairs in the
+  Lemma-S regime are certified SEP* by the full-profile upper bound);
+- `L >= 20`: `(2,2)` remains uncertified;
+- `L >= 60`: `(2,3)` also remains;
+- `L >= 80`: `(3,3)` also remains;
+- very large `L`: further small pairs, e.g. `(2,4)` at `L >= 200`.
+All of these have `e1 >= 2`; the `(1,*)` rows of the earlier table are
+vacuous for balanced equal-composition pairs and are removed (R-BBFP-1).
 
 **Forced non-SEP* case.** By (2), if `(L-2) f^{M/(L-2)} + f^{e1}+f^{e2} > 0.40`
 then every balanced profile with those two closest alignments is non-SEP*.
-This occurs for `(e1,e2) = (1,1)` (lower bound `≈ 0.570 > 0.40` for all
-relevant `L`). Thus any balanced pair whose two closest alignments are both
-at distance `1` is automatically non-SEP* at the profile level.
+The only profile that satisfied this in the old table was `(1,1)`, which is
+infeasible for balanced pairs (R-BBFP-1), so the lower bound forces **no**
+feasible balanced profile to be non-SEP*: the first feasible case `(2,2)`
+has lower bound `≈ 0.162 < 0.40` (R-BBFP-2). The inequality (2) itself
+remains valid.
 
 **Net effect.** The full-profile polarization inequality is a strict
 improvement over the two-term C-e2 bound `beta <= f^{e1}+(L-1)f^{e2}` (which
 ignores the sum identity) and over the orbit-truncation deficit (which
 bounds only the orbit points): it uses all `L` alignments and the balanced
-sum `3L^2/4`. It reduces the possible non-SEP* balanced regime to profiles
-whose two closest alignments are extremely close (`e1,e2 <= 2`, plus a few
-slightly larger values for very large `L`), and forces the `(1,1)` case to
-be non-SEP*. It does **not**, however, exclude `(1,2)` or `(2,2)` (and the
-small large-`L` cases), so it does not close BAL-BL-SEP / O1 by itself:
-those cases still require the orbit/near-period constraints or an explicit
-witness search.
+sum `3L^2/4`. It reduces the possible non-SEP* balanced regime to the
+feasible small pairs listed above, beginning with `(2,2)` at `L >= 20`
+(and `(2,3)`, `(3,3)` for larger `L`). It does **not** close BAL-BL-SEP /
+O1 by itself: those cases still require the orbit/near-period constraints or
+an explicit witness search.
 
 ## 3. What this does not claim
 
@@ -134,8 +143,12 @@ witness search.
 - No Lean-checked statement.
 - The finite checks are exact arithmetic / finite evidence, not a proof of
   non-existence.
-- The `(1,2)` / `(2,2)` (and large-`L` small-pair) cases are not excluded by
-  this inequality; they remain open.
+- The `(1,*)` profiles are infeasible for balanced equal-composition pairs
+  and are not part of the balanced regime (R-BBFP-1); the corrected
+  remaining cases are `(2,2)` (from `L>=20`), `(2,3)` (`L>=60`),
+  `(3,3)` (`L>=80`), and a few larger-`L` small pairs.
+- The `(2,2)` / `(2,3)` / `(3,3)` (and large-`L` small-pair) cases are not
+  excluded by this inequality; they remain open.
 
 ## 4. Evidence / verifier
 
@@ -150,8 +163,12 @@ Verifier: [verify_506_bl_balanced_fullprofile_polar.py](verify_506_bl_balanced_f
 - [C] on sampled balanced equal-composition pairs, the actual `beta` lies
   between the Jensen lower bound and the full-profile upper bound; and
   whenever the upper bound is `<= 0.40`, the pair is SEP*.
-- [D] consequence table listing the `(e1,e2)` pairs not certified SEP* by
-  the upper bound, and the forced non-SEP* `(1,1)` lower bound.
+- [D] consequence table listing the feasible (`e1 >= 2`) `(e1,e2)` pairs
+  not certified SEP* by the upper bound. The infeasible `(1,*)` rows and the
+  forced non-SEP* `(1,1)` claim are removed (R-BBFP-1, R-BBFP-2); no
+  feasible profile is forced non-SEP* by the lower bound.
+- [C]/[D] also include an exhaustive `L=8` check that no balanced pair has
+  `e1=1` or `e1=e2=1` (composition argument, R-BBFP-4).
 - [E] mutation: `--mutate` forces a failure and exits 1.
 
 Run: `python3 -I docs/research/verify_506_bl_balanced_fullprofile_polar.py`
@@ -178,10 +195,12 @@ balanced non-rotation pair, the `L-2` far alignments sum to
 `beta(g,S) <= f^{e1}+f^{e2}+Phi(L,e1,e2)` (polarized maximum) and
 `beta(g,S) >= f^{e1}+f^{e2}+(L-2) f^{M/(L-2)}` (Jensen minimum), with
 `Phi` given in closed form by `k=floor((L^2/4-2L+e1+e2)/(L-e2))`,
-`rem=...`. This certifies SEP* for all Lemma-S candidate `(e1,e2)` except
-the extremely close pairs (e.g. `(1,1)` always; `(1,2),(2,2)` for larger
-`L`), and forces `(1,1)` to be non-SEP*. It does not close BAL-BL-SEP
-because `(1,2)` and `(2,2)` remain profile-compatible.
+`rem=...`. Balanced composition forces `e1 >= 2`, so the `(1,*)` rows are
+vacuous; the sandwich certifies SEP* for all feasible Lemma-S candidate
+`(e1,e2)` except `(2,2)` (from `L>=20`), `(2,3)` (`L>=60`), `(3,3)`
+(`L>=80`), and a few larger-`L` small pairs. No feasible profile is forced
+non-SEP* by the lower bound. It does not close BAL-BL-SEP because those
+small feasible pairs remain profile-compatible.
 
 **Epistemic class:** proved elementary convexity/counting (Jensen + extreme
 point of a bounded-sum polytope) + finite exact checks. Not Lean-checked.
@@ -195,8 +214,9 @@ imported profile/orbit facts cited above.
 
 **Failed approaches:** the two-term C-e2 bound and the orbit-truncation
 deficit are strictly weaker (they do not use the full sum `3L^2/4`); the
-full-profile upper bound still leaves `(1,2)`/`(2,2)` uncertified, and the
-lower bound forces `(1,1)` non-SEP* rather than excluding it.
+full-profile upper bound still leaves `(2,2)` (and `(2,3)`, `(3,3)` for
+larger `L`) uncertified, and the lower bound does not force any feasible
+balanced profile to be non-SEP*.
 
 **Recommended next packet:** combine the full-profile bound with the orbit
 near-period constraints (primitivity `D>=2`, `D_g(delta) <= e1+e2`) to
