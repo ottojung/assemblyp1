@@ -71,7 +71,7 @@ Verifier: [verify_506_bl_balanced_residual_map.py](verify_506_bl_balanced_residu
 - [E] note-table presence: the note contains the required case IDs and the "No open-set labels change" statement.
 
 Run: `python3 -I docs/research/verify_506_bl_balanced_residual_map.py` prints `OK`.
-Mutation: `python3 -I docs/research/verify_506_bl_balanced_residual_map.py --mutate` prints `MUTATION FAIL` and exits 1.
+Mutation: `python3 -I docs/research/verify_506_bl_balanced_residual_map.py --mutate` flips one boundary check and exits 1 (reports `FAIL`).
 
 ## References
 
