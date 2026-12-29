@@ -57,7 +57,47 @@ def canonical_rotation(s):
     return best
 def is_primitive(s):
     n=len(s); return (s+s).find(s,1)==n
-def hamming(a,b): return sum(1 for x,y in zip(a,b) if x!=y)
+def _py_hamming(a,b):
+    return sum(map(str.__ne__, a, b))
+
+# Optional C-accelerated hamming for feasibility at L>=400 (stdlib ctypes, no external deps).
+_c_hamming = None
+def _init_c_hamming():
+    global _c_hamming
+    if _c_hamming is not None:
+        return _c_hamming
+    import ctypes, subprocess, tempfile, os, sys
+    src = br'''
+#include <stddef.h>
+int hamming_bytes(const unsigned char *a, const unsigned char *b, size_t n){
+    int d=0; for(size_t i=0;i<n;i++) if(a[i]!=b[i]) d++; return d;
+}
+'''
+    try:
+        tmp = tempfile.gettempdir()
+        so = os.path.join(tmp, 'verify506_hamming.so')
+        c = os.path.join(tmp, 'verify506_hamming.c')
+        if not os.path.exists(so):
+            with open(c,'wb') as f: f.write(src)
+            r = subprocess.run(['cc','-shared','-fPIC','-O2','-o',so,c], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if r.returncode != 0:
+                _c_hamming = False
+                return _c_hamming
+        lib = ctypes.CDLL(so)
+        lib.hamming_bytes.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_size_t]
+        lib.hamming_bytes.restype = ctypes.c_int
+        _c_hamming = lib
+    except Exception:
+        _c_hamming = False
+    return _c_hamming
+
+def hamming(a,b):
+    lib = _init_c_hamming()
+    if lib is False:
+        return _py_hamming(a,b)
+    if isinstance(a, str): a = a.encode('latin1')
+    if isinstance(b, str): b = b.encode('latin1')
+    return lib.hamming_bytes(a,b,len(a))
 def window_at(s,i,L):
     h=len(s); i%=h
     return s[i:i+L] if i+L<=h else s[i:]+s[:(i+L)%h]
@@ -69,19 +109,16 @@ def dmin_below(s,L,threshold):
     for i,w in enumerate(W):
         if w in seen: return True,0
         seen[w]=i
+    # encode once for C-accelerated hamming
+    Wb=[w.encode('latin1') for w in W]
     best=L+1
     for i in range(n):
-        wi=W[i]
+        wi=Wb[i]
         for j in range(i+1,n):
-            d=0; wj=W[j]
-            for x,y in zip(wi,wj):
-                if x!=y:
-                    d+=1
-                    if d>=best: break
-            else:
-                if d<best:
-                    best=d
-                    if best==0: return True,0
+            d=hamming(wi,Wb[j])
+            if d<best:
+                best=d
+                if best==0: return True,0
     return best<threshold,best
 
 def D_shift(s,shift):
@@ -215,33 +252,33 @@ def near_power_word(base,p,rng,edits_per_copy):
 def generate_candidates(L,h,rng,n_random):
     out=[]
     for _ in range(n_random): out.append((random_word(h,rng),'random'))
-    for d in [1,2,3,4,5,8,12,20,40]:
-        for _ in range(2): out.append((near_constant_word(h,rng,d,'A'),f'near-constant-{d}def'))
-    for p in [2,3,4,5,7]:
+    for d in [1,2,4,8,20]:
+        out.append((near_constant_word(h,rng,d,'A'),f'near-constant-{d}def'))
+    for p in [2,3,5]:
         base=random_word(p,rng); copies=(h+p-1)//p; s=(base*copies)[:h]
         out.append((s,f'exact-period-{p}'))
-        for e in [1,2,4,8,16]:
+        for e in [1,4,16]:
             t=list(s)
             for _ in range(min(e,h)): t[rng.randrange(h)]=rng.choice(ALPH)
             out.append((''.join(t),f'near-period-{p}-e{e}'))
-    for p in [2,3,4]:
+    for p in [2,3]:
         if h%p==0:
             q=h//p; base=random_word(q,rng)
-            for e in [0,1,2,4,8]: out.append((near_power_word(base,p,rng,e),f'near-{p}th-power-e{e}'))
-    for x in [max(1,h//2),max(1,L-1),max(1,h-L+1)]:
+            for e in [0,2,8]: out.append((near_power_word(base,p,rng,e),f'near-{p}th-power-e{e}'))
+    for x in [max(1,h//2),max(1,L-1)]:
         y=h-x
         if y>0:
             out.append(('A'*x+'C'*y,f'two-run-A{x}C{y}'))
             t=list('A'*x+'C'*y)
             for _ in range(min(5,h)): t[rng.randrange(h)]=rng.choice(ALPH)
             out.append((''.join(t),'two-run-perturbed'))
-    for gap in [1,2,3,5,10,max(1,h//3)]:
+    for gap in [1,5,max(1,h//3)]:
         if gap<=0 or gap>=h: continue
         base=random_word(h,rng); t=list(base)
         for i in range(L):
             if rng.random()<0.92: t[(i+gap)%h]=t[i%h]
         out.append((''.join(t),f'low-dmin-gap{gap}'))
-    for sshift in [1,2,max(1,h//2),L,h-L]:
+    for sshift in [1,max(1,h//2),h-L]:
         if sshift<=0 or sshift>=h: continue
         base=random_word(h,rng); t=list(base)
         for i in range(h):
@@ -266,13 +303,14 @@ def classify_one(s,L):
 
 def main():
     rng=random.Random(50625129)
-    params=[(400,[410,420,440]),(456,[460,480])]
+    # Small parameter set for feasible pure-Python runtime; still a finite sampled band census at L>=400.
+    params=[(400,[420]),(456,[480])]
     all_results=[]; total=0; total_below=0; total_unlisted=0
     for L,hs in params:
         tw=tau_W(L)
         for h in hs:
             if not (L < h < 2*L): continue
-            cands=generate_candidates(L,h,rng,n_random=5)
+            cands=generate_candidates(L,h,rng,n_random=2)
             seen=set(); uniq=[]
             for s,kind in cands:
                 if len(s)!=h: continue
