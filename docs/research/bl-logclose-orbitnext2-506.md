@@ -27,7 +27,7 @@ Equivalently, `Q >= m L - sum_{k=0}^{m-1} min(L, e1 + k D)`.
 
 *Proof.* The orbit has `m` points, each at most `min(L, e1+kD)`; the remaining `L-m` profile positions are at most `L`. Hence `L^2 - Q = sum_rho e_rho <= (L-m)L + sum_{k=0}^{m-1} min(L, e1+kD)`. Rearranging yields the claim. QED.
 
-*Scope note.* This is the full-orbit analogue of the `k=2..m-1` reduction `R_ub` in [bl-logclose-orbitnext](bl-logclose-orbitnext-506.md) Lemma 2, but it keeps the first two orbit points under their Lipschitz caps rather than replacing them by the exact values `e1,e2s`. It is therefore weaker than `Q + a >= 2L + R_ub` (Lemma 2 of orbitnext) but self-contained and monotone in `D`.
+*Scope note.* This is the full-orbit analogue of the `k=2..m-1` reduction `R_ub` in [bl-logclose-orbitnext](bl-logclose-orbitnext-506.md) Lemma 2, but it keeps the first two orbit points under their Lipschitz caps rather than replacing them by the exact values `e1,e2s`. It is not uniformly comparable to the orbitnext Lemma 2 bound `Q + a >= 2L + R_ub`: it keeps the first two orbit points under their Lipschitz caps instead of replacing them by the exact values `e1, e2s`; Lemma N2 takes the maximum of the two lower bounds. It is self-contained and monotone in `D`.
 
 ### Lemma N2 (Combined Q lower bound) [proved]
 
@@ -61,7 +61,7 @@ Since `e2s` is the second-smallest profile value overall, any such orbit point m
 
 `N_flat := min( m, floor((e2s - 1 - e1)/D) + 1 )`
 
-orbit points have profile value exactly `e1`. If `e2s = e1` (a tie at the minimum), then `N_flat >= 1` trivially (and in fact the flat count is at least the multiplicity of `e1`, which is `>= 2`).
+orbit points have profile value exactly `e1`. If `e2s = e1` (a tie at the minimum), then `N_flat >= 1` trivially (rho1 is a minimizer on the orbit); the global multiplicity of `e1` is at least 2, but those minimizers need not lie on the orbit.
 
 *Proof.* For `k <= floor((e2s-1-e1)/D)`, we have `e1 + kD <= e2s - 1 < e2s`. By the orbit Lipschitz (imported), `e_{rho1+k delta} <= e1 + kD < e2s`. Since `e2s` is the second smallest value in the whole profile, no value can lie strictly between `e1` and `e2s`; therefore the orbit point's value equals `e1`. Counting `k = 0, ..., floor((e2s-1-e1)/D)` but capped by the orbit size `m` gives `N_flat`. QED.
 
