@@ -743,21 +743,40 @@ cross-length pairs.  None of these four notes changes a leaf label or
 claims milestone~2/3/4 closure.
 
 
-A pending (not yet merged) full-profile polarization note for the balanced
-$B=L$ case: the proposed note
-\texttt{docs/research/bl-balanced-fullprofile-polar-506.md} (branch
-\texttt{packet-506-bl-balanced-fullprofile-polar-s51}; repair branch
-\texttt{packet-506-bl-balanced-fullprofile-polar-repair-s51}) proposes a
+Two further merged $\varepsilon=1/20$ research notes (pointers only; no
+milestone closure, no lower-bound claim, no change to $\mathcal U_a$ or
+$\mathcal U_b$).
+
+A merged (repaired and re-audited) full-profile polarization note for the
+balanced $B=L$ case: \texttt{docs/research/bl-balanced-fullprofile-polar-506.md}
+(branch \texttt{packet-506-bl-balanced-fullprofile-polar-s51}; repair branch
+\texttt{packet-506-bl-balanced-fullprofile-polar-repair-s51}; re-audit
+\texttt{docs/research/bl-balanced-fullprofile-polar-506-reaudit.md}, PASS
+R-BBFP-1--R-BBFP-5; verifier
+\texttt{verify\_506\_bl\_balanced\_fullprofile\_polar.py}) gives a
 full-profile polarization sandwich for balanced equal-composition pairs
 (upper bound via a polarized maximum $\Phi(L,e_1,e_2)$, lower bound via
-Jensen) using the balanced sum identity $\sum_\rho e_\rho=3L^2/4$.  Its
-audit (R-BBFP-1--R-BBFP-5) found that the $e_1=1$ regime is infeasible
-for balanced equal-composition pairs (a single Hamming mismatch cannot
-preserve character counts), that the consequence table overcounts, and that
-the $(1,1)$ ``forced non-SEP*'' claim is vacuous; repair is pending and the
-note is not merged into \texttt{origin/optimal-noisy}.  It proves no
+Jensen) using the balanced sum identity
+$\sum_\rho e_\rho=3L^2/4$.  It records R-BBFP-1 ($e_1\ge2$ for balanced
+pairs, so the $(1,*)$ profiles are infeasible), R-BBFP-2 (no feasible
+balanced profile is forced non-SEP* by the lower bound), and the corrected
+feasible consequence table ($(2,2)$ from $L\ge20$, $(2,3)$ from $L\ge60$,
+$(3,3)$ from $L\ge80$, and a few larger-$L$ small pairs).  It proves no
 C-e2, no BAL-BL-SEP, and no closure; no change to $\mathcal U_a$ or
-$\mathcal U_b$.  Its verifier
-\texttt{verify\_506\_bl\_balanced\_fullprofile\_polar.py} exists only
-on the pending branch, not on \texttt{origin/optimal-noisy}.
+$\mathcal U_b$.
 
+A merged (repaired and re-audited) balanced orbit-polarization deficit note:
+\texttt{docs/research/bl-balanced-orbit-polar-506.md} (branch
+\texttt{packet-506-bl-balanced-orbit-polar-s51}; audit
+\texttt{docs/research/bl-balanced-orbit-polar-506-audit.md} on prior branch
+\texttt{research/506-s51-audit-bl-balanced-orbit-polar}; re-audit
+\texttt{docs/research/bl-balanced-orbit-polar-506-reaudit.md}, PASS
+R-BBOP-1--R-BBOP-4; verifier
+\texttt{verify\_506\_bl\_balanced\_orbit\_polar.py}) gives the balanced
+orbit-Lipschitz/polarization deficit
+$R_{\mathrm{ub}}(m,D,e_1)\le L^2/4+a-2L$ and its full-orbit
+specialization $R_{\mathrm{full}}(D,e_1)$, with $D\ge2$ as the first real
+case.  The algebraic $D=1$ corner is vacuous for primitive pairs (primitivity
+already forces $D\ge2$) and does not add a C-e2 exclusion; the real
+$D\ge2$ regime remains open.  It proves no C-e2 and no closure; no change
+to $\mathcal U_a$ or $\mathcal U_b$.
