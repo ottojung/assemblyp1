@@ -50,7 +50,7 @@ where `LB_A(S,g)` is any A-count (or other projection) lower bound. In particula
 
 For the family `S=A^(B/2+1)C^(B/2-3)`, `g=A^(B/2-1)C^(B/2-5)`, `h=B-2`, `h'=B-6`, `g0=2`, `L>=2`, `p,q,p',q' >= L` (from [bl-neartwin-g02-largeB-506.md](bl-neartwin-g02-largeB-506.md)):
 - `p_S^{(A)}` has mass `(p-L+1)/h` at `r=L`, `(q-L+1)/h` at `r=0`, and mass `2/h` at each `r in {1,...,L-1}` (the two boundary windows of A-count `r`).
-- The clean difference coefficients are `(4L-12)/prod` at `r=L`, `(4L+4)/prod` at `r=0`, `-8/prod` total at each middle `r` (`2(L-1)` boundary positions, each coefficient `-4/prod` in the signed window difference, and the two boundary orientations at the same A-count have the same noisy A-count law).
+- The clean difference coefficients are `(4L-12)/prod` at `r=L`, `(4L+4)/prod` at `r=0`, and `-8/prod` at each middle `r in {1,...,L-1}` (two boundary windows per middle r, one of type `A^r C^{L-r}` and one of type `C^{L-r}A^r`, each contributing clean mass difference `1/h - 1/h' = -4/prod`; same A-count, different strings).
 
 Using `E_A={N_A >= 0.9L}` and Hoeffding bounds `P_L(E_A) >= 1-exp(-0.005*L)`, `P_0(E_A) <= exp(-L/90)`, `P_r(E_A) <= exp(-0.000072*L)` for `r <= 0.94L`, else `<=1` (at most `0.06L` such `r`), gives
 > `q_S^{(A)}(E_A)-q_g^{(A)}(E_A) >= (3.52L-29)/prod`,
