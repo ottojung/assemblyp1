@@ -246,12 +246,13 @@ def check_beta_and_sep(m_max: int = 60) -> int:
         n += 1
         # threshold
         if m <= 38:
-            # lower bound below 0.40? m==38 gives <0.40, smaller also
-            # exact beta may still be <0.40 in checked range; check directly
-            pass
+            # exact beta is below 0.40 in the checked range (m=2..38)
+            assert b < Decimal('0.40')
+            n += 1
         if m >= 39:
-            assert lb > Decimal('0.40')
-            assert b > Decimal('0.40')
+            # proved lower bound and exact beta both clear 0.405 for m>=39
+            assert lb > Decimal('0.405')
+            assert b > Decimal('0.405')
             n += 2
     # pinned m=38,39
     S38, g38 = family_S(38), family_g(38)
