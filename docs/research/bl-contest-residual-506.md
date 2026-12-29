@@ -62,13 +62,29 @@ The boundary is explicit:
 
 For reference, at `L=10^6`, `tau_*(L)=25` and `d_log(L) < 12`; at `L=2^4138` the cheap-phase size threshold is already passed at the family constant, but the obstruction still requires the two log-closeness / log-near-periodicity conditions. The obstruction is therefore a **log-close, log-near-periodic** same-length rival condition, not merely a large-`L` condition.
 
+## 3.3 B>L near-twin residual
+
+As a necessary obstruction condition beyond the cheap phase and SEP*/near-twin sufficient conditions, a truth `S` with `|S| = L` can remain unresolved only if it has a near-twin `g` of length `|g| > L` satisfying the following:
+
+1. **Length-gcd bound:** `g0 = gcd(L, |g|) < sqrt(L / 5.5 × 10^8)`, and both quotients `a = L / g0`, `b = |g| / g0 > sqrt(5.5 × 10^8 L) > 5.5 × 10^8`. In particular `g0 = 1` whenever `L < 2.2 × 10^9`.
+
+2. **Short first difference:** the two genomes have different level-`g0` laws, with the first differing window at level `k <= g0`.
+
+3. **Wide shifts:** the menu separating set `J` has diameter `k-1`, `N = L - k + 1 > L(1 - 2 × 10^-9)`; and `beta(f_*) > 2.09 × 10^7` (more precisely `> 2.1 × 10^7 g0^2 (1 - 2 × 10^-9) - 1`), with every product contrast failing its certificate.
+
+4. **Spread-out difference:** all but at most `g0` of the distinct `L`-windows of `S` (and of `g`) carry non-zero `D`; windows with `D = 0` have counts positive multiples of `a > 5.5 × 10^8`.
+
+5. **Low short-range complexity** (if `k >= 2`): at most `g0` distinct `(k-1)`-windows, with counts multiples of `L/|d| >= a`.
+
+So Family II is a **tiny-gcd, short-first-difference, huge-spread** cross-length pair condition. This is a necessary-condition obstruction, not a failure certificate. No member of this residual family is known beyond the fixed sizes settled by the cheap phase.
+
 ## 5. What this does not claim
 
 - No claim that `U_BL` is empty.
 - No claim that any `tau_*`-non-separated truth is unresolved in the full tournament (a non-SEP* pair may still be resolved by another LO-F menu item or by an exact contest; the proposition gives a necessary obstruction, not a failure certificate).
-- No claim about `B > L` near-twin residuals (separate item: near-twin-narrow / near-twin-residual / tournament-bgl notes).
+- No claim about the existence of `B > L` near-twin residual pairs; the above conditions describe a necessary obstruction shape that has not been exhibited for the given model. No member of the residual family is known beyond the fixed sizes settled by the cheap phase.
 - No claim of milestone 2 completion.
-- No new probabilistic or combinatorial closure argument; (c)-(d) are just the contrapositive/composition of audited imported statements plus arithmetic.
+- No new probabilistic or combinatorial closure argument; the above are necessary-condition obstructions derived from imported audited statements plus arithmetic.
 
 ## 6. Evidence / verifier
 
