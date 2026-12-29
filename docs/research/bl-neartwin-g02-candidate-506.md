@@ -72,14 +72,14 @@ This is the opposite outcome from the g0=1, `B=2^20000` spreadnext candidate: he
 ## 6. Remaining menu/target items
 
 - R2: satisfied (`g0 < sqrt(L/5.5e8)`). [arithmetic]
-- R3-spread (two-block formula, as in witness4): `beta_T(f_*) = 2 Var_s(n_A(s;L))/L >= L/4 - L^2/h - ...`; for this candidate `beta_S, beta_g ~ 3.74e8 > 2.1e7`. [proved formula + arithmetic]
+- R3-spread (two-block formula, as in witness4): `beta_T(f_*) = 2 Var_s(n_A(s;L))/L >= L/4 - L^2/h - ...`; for this candidate `beta_S, beta_g >= ~1.492e9 > 2.1e7` (formula: `L/2 - 2L^2/h`, up to the negligible `(p-q)^2/h^2` term). [proved formula + arithmetic]
 - R1: satisfied (`Gamma >= 1.39e19`). [proved]
 - spread-out difference: automatic for `k=1` (Lemma in [bl-neartwin-g01-witness4-506.md](bl-neartwin-g01-witness4-506.md) / §3 logic). [proved]
 - near-twin: **refuted** for this candidate (§5). [proved]
 - singleton fibre / `C_B` membership: two-block Eulerian uniqueness argument. [proved argument + mechanical small-B check]
 - Guard T fails (`4^L*L` has log2 ~ `6e9`, far above the promise scale) and promise `n` is astronomically large. [arithmetic]
-- two-point target formula: `(1+beta)*Gamma >= (1+3.7e8)*1.39e19 = 5.14e27` while `Q_LC*L = 3.78e20`; violated. [arithmetic]
-- B^4 sufficient condition: `(1+beta)*(lcm_lengths/B^2)^2 ~ (3.74e8)*(1/4) = 9.35e7 > Q_B = 2.1e7`; violated. [arithmetic]
+- two-point target formula: `(1+beta)*Gamma >= (1+1.492e9)*1.39e19 = 2.07e28` while `Q_LC*L = 3.78e20`; violated. [arithmetic]
+- B^4 sufficient condition: `(1+beta)*(lcm_lengths/B^2)^2 ~ (1.492e9)*(1/4) = 3.73e8 > Q_B = 2.1e7`; violated. [arithmetic]
 
 This candidate is therefore **not** a residual near-twin (it fails near-twin-ness by a proved lower bound) and also fails the target/B^4 certificates by the proved beta/Gamma bounds. It is an actual constructed singleton-fibre pair with the requested checks completed.
 
@@ -93,7 +93,7 @@ This candidate is therefore **not** a residual near-twin (it fails near-twin-nes
 
 ## 8. Verifier
 
-[verify_506_bl_neartwin_g02_candidate.py](verify_506_bl_neartwin_g02_candidate.py) (stdlib only, deterministic, `--mutate`). It checks: constants; the concrete pair's structural identities (`g0`, `a`,`b`, `lcm_lengths`, primitivity, lengths, k=1); the explicit D coefficient identities and TV numerator; the A-count Hoeffding tail bounds and R1 lower bound; the near-twin refutation (`D_B lower > kappa*L/B^3` and log2 gap >= 20 bits); clean D_B/TV asymptotic by exact Decimal arithmetic for small-B same-family instances; g0>=2 parameter-row/R2/drift/B-marker checks; Guard-T/promise arithmetic; beta lower bound and target/B^4 violations; and a mechanical small-B actual-pair check (window multiset, D formula on actual windows, figure-8 Eulerian uniqueness). Mutation (`--mutate`) perturbs kappa and is caught.
+[verify_506_bl_neartwin_g02_candidate.py](verify_506_bl_neartwin_g02_candidate.py) (stdlib only, deterministic, `--mutate`). It checks: constants; the concrete pair's structural identities (`g0`, `a`,`b`, `lcm_lengths`, primitivity, lengths, k=1); the explicit D coefficient identities and TV numerator; the A-count Hoeffding tail bounds and R1 lower bound; the near-twin refutation (`D_B lower > kappa*L/B^3` and log2 gap >= 20 bits); clean D_B/TV asymptotic by exact Decimal arithmetic for small-B same-family instances; g0>=2 parameter-row/R2/drift/B-marker checks; Guard-T/promise arithmetic; beta lower bound and target/B^4 violations; and a mechanical small-B actual-pair check (window multiset, D formula on actual windows, figure-8 Eulerian uniqueness). Mutation (`--mutate`) perturbs the A-count gamma lower bound and is caught by the semantic R1 assertion.
 
 Run: `python3 -I docs/research/verify_506_bl_neartwin_g02_candidate.py` (prints `OK`).
 Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g02_candidate.py --mutate` (prints `MUTATION FAIL`, exit 1).
