@@ -742,3 +742,22 @@ near-twin.  It is a pairwise separation bound only and does not extend to
 cross-length pairs.  None of these four notes changes a leaf label or
 claims milestone~2/3/4 closure.
 
+
+A pending (not yet merged) full-profile polarization note for the balanced
+$B=L$ case: the proposed note
+\texttt{docs/research/bl-balanced-fullprofile-polar-506.md} (branch
+\texttt{packet-506-bl-balanced-fullprofile-polar-s51}; repair branch
+\texttt{packet-506-bl-balanced-fullprofile-polar-repair-s51}) proposes a
+full-profile polarization sandwich for balanced equal-composition pairs
+(upper bound via a polarized maximum $\Phi(L,e_1,e_2)$, lower bound via
+Jensen) using the balanced sum identity $\sum_\rho e_\rho=3L^2/4$.  Its
+audit (R-BBFP-1--R-BBFP-5) found that the $e_1=1$ regime is infeasible
+for balanced equal-composition pairs (a single Hamming mismatch cannot
+preserve character counts), that the consequence table overcounts, and that
+the $(1,1)$ ``forced non-SEP*'' claim is vacuous; repair is pending and the
+note is not merged into \texttt{origin/optimal-noisy}.  It proves no
+C-e2, no BAL-BL-SEP, and no closure; no change to $\mathcal U_a$ or
+$\mathcal U_b$.  Its verifier
+\texttt{verify\_506\_bl\_balanced\_fullprofile\_polar.py} exists only
+on the pending branch, not on \texttt{origin/optimal-noisy}.
+
