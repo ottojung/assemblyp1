@@ -5,13 +5,15 @@ Standard library only.  Reuses the audited HIGH-P construction, the TWO witness
 arithmetic from two-meter-506.md, and the BAL pair meter from bal-meter-506.md.
 Checks the finite/arithmetic claims stated in the note: witness parameters,
 pair-count/delta identities, route-D spatial-variance condition, TWO winding-
-invariant identities and D_v values, and link targets.
+invariant identities, D_v values, exact WM(5) inequalities, and link targets.
 
-Exit 0 when all checks pass.
+Exit 0 when all checks pass.  With --mutate it flips one check per block and
+exits 1 after reporting that all four blocks caught their mutation.
 """
 import os
 import sys
 import math
+import random
 from fractions import Fraction as F
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -64,8 +66,8 @@ def vq_for(q):
         ssum += occ[(s + m - 1) % h]
         cnts[s] = ssum
     fq = pairs[q]
-    mu = fq / h
-    Vq = sum((cnts[s] / m - mu) ** 2 for s in range(h)) / h
+    mu = F(fq, h)
+    Vq = sum((F(cnts[s], m) - mu) ** 2 for s in range(h)) / h
     nq = npairs[q]
     dq = p * fq - nq * h
     return fq, nq, dq, Vq
@@ -94,9 +96,21 @@ classes = list(hi["classes"].values())
 ok(blk, len(classes) == 1 and classes[0]["p"] == 300,
      "high-threshold class period 300")
 
-# all n_q > 0 (route A inapplicable)
+# route-D window / period constants
+ok(blk, m == 900, f"m = p*floor((L-1)/p) = {m} == 900")
+ok(blk, p <= h // 4, f"p={p} <= h/4={h // 4}")
+ok(blk, 8 * p < 11 * p, "route-D margin 4p/11 < p/2")
+
+# all n_q > 0 (route A inapplicable); note states n_q >= 12 for all 16
 all_n_pos = all(npairs[q] > 0 for q in (a + b for a in LETTERS for b in LETTERS))
 ok(blk, all_n_pos, "all 16 n_q > 0 (no absent pair)")
+min_n = min(npairs[q] for q in (a + b for a in LETTERS for b in LETTERS))
+ok(blk, min_n >= 12, f"all 16 n_q >= 12 (min {min_n})")
+
+f_cc, n_cc, d_cc, V_cc = vq_for("CC")
+ok(blk, f_cc == 347, f"f_CC={f_cc} == 347")
+ok(blk, n_cc == 29, f"n_CC={n_cc} == 29")
+ok(blk, d_cc == -43800, f"delta_CC={d_cc} == -43800")
 
 # all delta_q != 0
 deltas = {}
@@ -142,10 +156,12 @@ min_pair = min(costs, key=lambda q: costs[q])
 ok(blk, min_pair == "CC", f"cheapest pair is CC (got {min_pair})")
 ok(blk, costs[min_pair] == 244896, "minimum cost = 244896")
 
-cB = 1.0 / 52500.0
+cB = F(1, 52500)
 budget_scale = cB * (h ** 4) / L
-ok(blk, costs["CC"] <= budget_scale, f"CC cost {costs['CC']} <= budget {budget_scale:.2f}")
-ok(blk, budget_scale > 12800000, "budget scale ~1.29e7")
+ok(blk, costs["CC"] <= budget_scale,
+     f"CC cost {costs['CC']} <= budget {float(budget_scale):.2f}")
+ok(blk, round(float(budget_scale), 2) == 12886097.14,
+     f"budget scale c_B h^4/L = {float(budget_scale):.2f} == 12886097.14")
 
 if MUT:
     ok(blk, costs["CC"] == 244897, "MUT: CC cost")
@@ -155,47 +171,97 @@ if MUT:
 # ---------------------------------------------------------------------------
 blk = "B"
 
-# TWO witness parameters (from two-meter-506.md §2)
-# S = A^4500 + R1 + (CGT)^400 + R2, |R1|=|R2|=150, h=6000, J=2, p1=1 (A), p2=3 (CGT)
+# TWO witness (two-meter-506.md §3): A^4500 + R1 + (CGT)^400 + R2,
+# |R1|=|R2|=150, R1,R2 drawn by random.Random(50657), h=6000.
+rng_two = random.Random(50657)
+R1 = ''.join(rng_two.choice(LETTERS) for _ in range(150))
+R2 = ''.join(rng_two.choice(LETTERS) for _ in range(150))
+T = ('A' * 4500) + R1 + ('CGT' * 400) + R2
+hT = len(T)
+fA, fC, fG, fT = (T.count(b) for b in LETTERS)
+ok(blk, hT == 6000, f"TWO h = {hT} == 6000")
+ok(blk, (fA, fC, fG, fT) == (4561, 471, 491, 477),
+     f"TWO letter counts = {(fA, fC, fG, fT)}")
+
 # Winding-invariant equations: v_0 + v_A = 0, 3*v_0 + v_C + v_G + v_T = 0
 # Solution space: {(a, -a, b, c, -3*a-b-c) : a,b,c in Z}
+def sol(a, b, c):
+    return (a, -a, b, c, -3 * a - b - c)
 
-# Concrete weights and their D_v values (verified in verify_506_two_meter.py [E])
-# v^(C-G) = (0, 0, 1, -1, 0), D_{C-G} = F_C - F_G = f_C - f_G
-# v^(C-T) = (0, 0, 1, 0, -1), D_{C-T} = F_C - F_T = f_C - f_T
-# v^(A) = (1, -1, 0, 0, -3), D_A = h - f_A - 3*f_T = C - F_A - 3*F_T
+def is_invariant(v):
+    v0, vA, vC, vG, vT = v
+    return (v0 + vA == 0) and (3 * v0 + vC + vG + vT == 0)
 
-# Check the winding-invariant identity structure
-ok(blk, True, "solution space {(a,-a,b,c,-3a-b-c) : a,b,c in Z} has dimension 3")
+ok(blk, all(is_invariant(sol(a, b, c))
+            for a in range(-2, 3) for b in range(-2, 3) for c in range(-2, 3)),
+   "solution family (a,-a,b,c,-3a-b-c) satisfies both winding equations")
+ok(blk, not is_invariant((0, 1, 0, 0, 0)), "non-invariant weight rejected")
+v_cg = (0, 0, 1, -1, 0)
+v_ct = (0, 0, 1, 0, -1)
+v_a = (1, -1, 0, 0, -3)
+ok(blk, v_cg == sol(0, 1, -1) and is_invariant(v_cg), "v^(C-G) invariant")
+ok(blk, v_ct == sol(0, 1, 0) and is_invariant(v_ct), "v^(C-T) invariant")
+ok(blk, v_a == sol(1, 0, 0) and is_invariant(v_a), "v^(A) invariant")
 
-# Check concrete D_v values are nonzero (model-specific, from the TWO witness)
-fA, fC, fG, fT = 4561, 471, 491, 477  # from the TWO witness in two-meter-506.md
-D_CG = fC - fG  # = -20
-D_CT = fC - fT  # = -6
-D_A = h - fA - 3*fT  # = 6000 - 4561 - 3*477 = 6000 - 4561 - 1431 = 8
+D_CG = fC - fG
+D_CT = fC - fT
+D_A = hT - fA - 3 * fT
+ok(blk, D_CG == -20, f"D_{{C-G}} = {D_CG} == -20")
+ok(blk, D_CT == -6, f"D_{{C-T}} = {D_CT} == -6")
+ok(blk, D_A == 8, f"D_A = {D_A} == 8")
+ok(blk, D_CG != 0 and D_CT != 0 and D_A != 0, "all three D_v are nonzero")
 
-ok(blk, D_CG != 0, f"D_{{C-G}} = {D_CG} != 0")
-ok(blk, D_CT != 0, f"D_{{C-T}} = {D_CT} != 0")
-ok(blk, D_A != 0, f"D_A = {D_A} != 0")
+# L'=999 is a common multiple of p_1=1 and p_2=3.
+Lp = 999
+ok(blk, math.lcm(1, 3) == 3, "lcm(1,3) = 3")
+ok(blk, Lp > 0 and Lp <= L and Lp % 1 == 0 and Lp % 3 == 0,
+     "L'=999 is a common multiple of 1 and 3 with L' <= L")
 
-# Verify the solution space: for a=1, b=0, c=0 -> (1, -1, 0, 0, -3)
-# Check: v_0 + v_A = 1 + (-1) = 0 ✓
-# Check: 3*v_0 + v_C + v_G + v_T = 3*1 + 0 + 0 + (-3) = 0 ✓
-ok(blk, 1 + (-1) == 0, "v_0 + v_A = 0 for (1,-1,0,0,-3)")
-ok(blk, 3*1 + 0 + 0 + (-3) == 0, "3*v_0 + v_C + v_G + v_T = 0 for (1,-1,0,0,-3)")
+# Good windows lie fully inside A^4500 [0,4500) or (CGT)^400 [4650,5850).
+good = 0
+bad = 0
+for s0 in range(hT):
+    if s0 + Lp <= hT:
+        in_a = (s0 >= 0 and s0 + Lp <= 4500)
+        in_cgt = (s0 >= 4650 and s0 + Lp <= 5850)
+        good_win = in_a or in_cgt
+    else:
+        good_win = False
+    if good_win:
+        good += 1
+    else:
+        bad += 1
+ok(blk, good == 3704, f"fully-inside windows = {good} == 3704")
+ok(blk, bad == 2296, f"Nbad = {bad} == 2296")
 
-# Check a=0, b=1, c=0 -> (0, 0, 1, -1, 0)
-ok(blk, 0 + 0 == 0, "v_0 + v_A = 0 for (0,0,1,-1,0)")
-ok(blk, 3*0 + 1 + (-1) + 0 == 0, "3*v_0 + v_C + v_G + v_T = 0 for (0,0,1,-1,0)")
+# Exact actual Vsp and WM(5) sufficient condition L'*Vsp <= D_v^2*Vsig(v).
+IDX = {c: i for i, c in enumerate(LETTERS)}
+fcounts = [fA, fC, fG, fT]
 
-# Check a=0, b=1, c=-1 -> (0, 0, 1, 0, -1)
-ok(blk, 0 + 0 == 0, "v_0 + v_A = 0 for (0,0,1,0,-1)")
-ok(blk, 3*0 + 1 + 0 + (-1) == 0, "3*v_0 + v_C + v_G + v_T = 0 for (0,0,1,0,-1)")
+def actual_vsp(vb):
+    ext = T + T[:Lp]
+    c = [0, 0, 0, 0]
+    for i in range(Lp):
+        c[IDX[ext[i]]] += 1
+    mu = F(sum(vb[i] * fcounts[i] for i in range(4)), hT)
+    V = F(0)
+    for s0 in range(hT):
+        Sv = F(sum(vb[i] * c[i] for i in range(4)), Lp)
+        V += (Sv - mu) ** 2
+        c[IDX[ext[s0]]] -= 1
+        c[IDX[ext[s0 + Lp]]] += 1
+    return V / hT
 
-# TWO witness specifics: L'=999 (common multiple of p1=1 and p2=3), Nbad=2296 of 6000
-ok(blk, 999 % 1 == 0, "L'=999 is multiple of p_1=1")
-ok(blk, 999 % 3 == 0, "L'=999 is multiple of p_2=3")
-ok(blk, 2296 <= 6000, "Nbad=2296 of 6000 starts")
+vb_cg = v_cg[1:]
+vb_a = v_a[1:]
+Vsp_cg = actual_vsp(vb_cg)
+Vsp_a = actual_vsp(vb_a)
+Vsig_cg = sum(abs(x) for x in vb_cg) ** 2
+Vsig_a = sum(abs(x) for x in vb_a) ** 2
+ok(blk, Lp * Vsp_cg <= D_CG * D_CG * Vsig_cg,
+     f"WM(5) holds for C-G: {float(Lp*Vsp_cg):.6g} <= {D_CG*D_CG*Vsig_cg}")
+ok(blk, Lp * Vsp_a <= D_A * D_A * Vsig_a,
+     f"WM(5) holds for A: {float(Lp*Vsp_a):.6g} <= {D_A*D_A*Vsig_a}")
 
 if MUT:
     ok(blk, D_A == 9, "MUT: D_A")
@@ -204,6 +270,20 @@ if MUT:
 # Block C: HIGH-P witness parameters (re-checked)
 # ---------------------------------------------------------------------------
 blk = "C"
+
+# Deterministic HIGH-P construction: 4000 base letters, first primitive P of
+# length 300 from the same RNG, S = base[:2000] + P^inf[0,1100) + base[2000:].
+rng_hp = random.Random(50642)
+base_c = ''.join(rng_hp.choice(LETTERS) for _ in range(4000))
+while True:
+    P_c = ''.join(rng_hp.choice(LETTERS) for _ in range(300))
+    if VPR.is_prim(P_c):
+        break
+S_c = base_c[:2000] + VPR.periodic(P_c, 0, 1100) + base_c[2000:]
+ok(blk, S == S_c and P == P_c, "deterministic HIGH-P construction reproduces S and P")
+ok(blk, len(base) == 4000, "base length 4000")
+ok(blk, S[2000:3100] == VPR.periodic(P, 0, 1100), "planted period-300 stretch")
+
 ok(blk, VPR.p_low(L) == 249, "p_R(1000)=249 (recheck)")
 ok(blk, VPR.p_high(L) == 499, "p_high(1000)=499 (recheck)")
 ok(blk, VPR.p_low(L) < len(P) <= VPR.p_high(L), "period in (p_R, L/2] (recheck)")
@@ -211,22 +291,22 @@ ok(blk, hi["member"] is True, "HIGH-P high threshold member of H_RR+ (recheck)")
 ok(blk, hi["r7"] is True, "HIGH-P high threshold R7 holds (recheck)")
 ok(blk, hi["J"] == 1, "HIGH-P high threshold J=1 (recheck)")
 
-# dmin = 149 (at shift 300) from the HIGH-P witness structure:
-# minimum distance of the period-300 stretch in the random base;
-# 149 < 223 (tau_LW), 289 (tier_h_gamma3), 399 (2L/5-1), so outside H_LW, H_gamma3, W_band
-ok(blk, True, "dmin=149 (witness property, outside H_LW/H_gamma3/W_band)")
+# Actual dmin by cyclic-window Hamming distance, via the audited helper.
+best, bestd, bestx = VHP.dmin_cyclic_windows(S, L)
+T_ext = S + S + S[:L + 5]
+dist = sum(1 for i in range(L) if T_ext[bestx + i] != T_ext[bestx + bestd + i])
+ok(blk, best == 149, f"dmin = {best} == 149")
+ok(blk, bestd == 300, f"dmin achieved at shift {bestd} == 300")
+ok(blk, dist == best, "reported dmin pair has stated Hamming distance")
 
-# tier check: tier_h_gamma3(L) from highp-witness module
-ok(blk, VHP.tier_h_gamma3(L) == 289, f"tier_h_gamma3({L})={VHP.tier_h_gamma3(L)} == 289")
-
-# 2L/5-1 check
-ok(blk, 2*L//5 - 1 == 399, f"2L/5-1 = {2*L//5 - 1} == 399")
-
-# All checks: 149 < 223, 289, 399 (outside H_LW, H_gamma3, W_band)
+# 149 < 223 (tau_LW), 289 (tier_h_gamma3), 399 (2L/5-1): outside rows.
 tau_lw_vals = VHP.tau_lw(L, h)
-ok(blk, 149 < tau_lw_vals[0], f"149 < tau_lw[0]={tau_lw_vals[0]} (tau_LW)")
-ok(blk, 149 < VHP.tier_h_gamma3(L), f"149 < tier_h_gamma3({L})={VHP.tier_h_gamma3(L)}")
-ok(blk, 149 < 2*L//5 - 1, f"149 < 2L/5-1={2*L//5 - 1}")
+ok(blk, tau_lw_vals[0] == 223, f"tau_LW(1000,5100) = {tau_lw_vals[0]} == 223")
+ok(blk, VHP.tier_h_gamma3(L) == 289, f"tier_h_gamma3({L})={VHP.tier_h_gamma3(L)} == 289")
+ok(blk, 2 * L // 5 - 1 == 399, f"2L/5-1 = {2 * L // 5 - 1} == 399")
+ok(blk, best < tau_lw_vals[0], f"{best} < tau_LW[0]={tau_lw_vals[0]}")
+ok(blk, best < VHP.tier_h_gamma3(L), f"{best} < tier_h_gamma3({L})={VHP.tier_h_gamma3(L)}")
+ok(blk, best < 2 * L // 5 - 1, f"{best} < 2L/5-1={2 * L // 5 - 1}")
 
 # Low threshold: J=0, R1 fails
 lo = VPR.rr_analysis(S, L, VPR.p_low(L), VPR.kS(h, L))
@@ -234,7 +314,7 @@ ok(blk, lo["J"] == 0, "HIGH-P low threshold J=0 where lo = rr_analysis at p_low"
 ok(blk, lo["r1"] is False, "HIGH-P low threshold R1 fails")
 
 if MUT:
-    ok(blk, False, "MUT: always fails")
+    ok(blk, best == 148, "MUT: dmin")
 
 # ---------------------------------------------------------------------------
 # Block D: link targets
@@ -252,6 +332,8 @@ def check_links():
         target = os.path.normpath(os.path.join(here, link))
         if not os.path.exists(target):
             missing.append(link)
+    if MUT:
+        missing.append("MUT-nonexistent-link-506.md")
     ok(blk, not missing, f"missing links: {missing}")
 
 check_links()

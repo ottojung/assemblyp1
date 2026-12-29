@@ -1,6 +1,6 @@
 # BAL pair meter and TWO weighted multi-run meter in XREP-RM with HIGH-P instances (#506, M2, epsilon=1/20)
 
-**Status.** Exact synthesis note (meter constructions + HIGH-P instances). No closure claim for milestone 2.
+**Status.** Exact synthesis note (meter constructions + HIGH-P instances). No closure claim for milestone 2. Independently audited: [bl-twometer-balTWO-506-audit.md](bl-twometer-balTWO-506-audit.md) (PASS with repairs R-BTWA-1..R-BTWA-8).
 
 **Scope lock.** Exactly epsilon = 1/20 symmetric substitution, primitive circular
 singleton own-length L-spectrum fibre truths of unknown length `h >= L >= 2`,
@@ -8,7 +8,8 @@ branching permitted, n iid uniform-start oriented reads of common length L, the
 estimator receives neither h nor B, target `N_A <= C N*(B,L,delta)` uniformly in
 `B >= L` and `0 < delta <= 1/8`, worst-case word-RAM `O(nL)` for `n >= 1`
 including preprocessing and output. Only the M2 residual question stated below
-is in scope.
+is in scope. Every claim carries one of the labels [proved], [numerical] or
+[judgement].
 
 ## 0. Question
 
@@ -44,6 +45,8 @@ No closure claim.
   audited verifier verify_506_bal_highp.py).
 - [bal-two-meters-506.md](bal-two-meters-506.md) (synthesis of BAL and TWO
   meters with HIGH-P).
+- [list-completeness-map-v2-506.md](list-completeness-map-v2-506.md) (merged
+  fast-family size `k = 46` at `9b85b6e`, §1.3).
 - [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (scope lock).
 
 ## 2. BAL pair meter: HIGH-P case
@@ -52,46 +55,56 @@ The BAL pair meter uses contiguous dinucleotide pairs as its statistic. For a
 run word `P` of period `p` in a primitive circular genome `S` of length `h`,
 Lemma PM gives the winding identity `delta_q = p f_q - n_q h` for each pair `q`,
 where `f_q` is the cyclic count in `S` and `n_q` is the count in one period of
-`P`. Route D applies when `J=1`, `delta_q != 0`, and the spatial-variance
-condition `m V_q <= delta_q^2` holds.
+`P`; Lemma PM(3) also determines `delta_q` from `G_S` without the windings
+[proved, [bal-meter-506.md](bal-meter-506.md)]. Route D applies when `J=1`,
+`p <= h/4`, `delta_q != 0`, and the spatial-variance condition
+`m V_q <= delta_q^2` holds [proved from Lemma PM(6)].
 
 **HIGH-P witness** (fixed parameters, verified in [highp-witness-506.md](highp-witness-506.md)
 and [verify_506_bal_highp.py](verify_506_bal_highp.py)): `L = 1000`, `h = 5100`,
 `rng = random.Random(50642)`, 4000 base letters, `P` the first primitive word
 of length 300, `S = base[:2000] + P^inf[0,1100) + base[2000]`. At the high
 threshold `floor((L-1)/2) = 499` this witness is a member of `H_RR+` with `J = 1`
-and one run class of period `p = 300`.
+and one run class of period `p = 300` [numerical; verify_506_highp_witness.py,
+verify_506_periodic_run_counts.py, verifier [C]].
 
 All 16 contiguous pairs occur in `P` (`n_q >= 12` for every `q`), so Lemma PM
 route A (pair absent from every run word) never applies. However, every pair has
 a nonzero winding-free signal `delta_q != 0`, and Lemma PM route D applies to
 every pair subject to `p <= h/4` (300 <= 1275, holds) and the spatial-variance
-condition.
+condition [numerical; verifier [A]].
 
 The concrete pair `CC` has `f_CC = 347`, `n_CC = 29`, `delta_CC = -43800`, and
-the spatial-variance condition `m V_CC <= delta_CC^2` holds for all 16 pairs
-(`m = 900`, `V_CC` bounded such that `m V_CC <= delta_CC^2`). The Bernstein
-read count at failure probability `2^{-12}` for `CC` is `B_D(CC) = 244896`,
-which is below the budget scale `c_B h^4/L` with `c_B >= 1/52500`:
-`c_B h^4/L = 12886097.14`. Hence the BAL pair meter certifies the length of
+the spatial-variance condition `m V_q <= delta_q^2` holds for all 16 pairs
+(`m = 900`) [numerical; verifier [A]]. The Bernstein read count at failure
+probability `2^{-12}` for `CC` is `B_D(CC) = 244896`, which is below the budget
+scale `c_B h^4/L` with `c_B >= 1/52500`: `c_B h^4/L = 12886097.14`
+[numerical; verifier [A]]. Hence the BAL pair meter certifies the length of
 this `HIGH-P` instance at the current budget, in the high-threshold picture, by
 route D on the `CC` pair (or any pair with large `|delta_q|` computable from
-`G_S`).
+`G_S`) [judgement].
 
-**Consequence.** In the high-threshold picture, `HIGH-P` is not an obstruction
-for the BAL pair meter: its length is recoverable with `O(nL)` reads at the
-current budget, by route D on a pair with large `|delta_q|`. The residual
-obstruction is the balanced case (all `delta_q = 0`), which Proposition BAL-OB
-rules out only for `p=2` two-letter genomes; for `p=300` over four letters it
-remains open, and no example is constructed here.
+**Consequence.** [judgement] In the high-threshold picture, `HIGH-P` is not an
+obstruction for the BAL pair meter: its length is recoverable with `O(nL)`
+reads at the current budget, by route D on a pair with large `|delta_q|`. The
+residual obstruction is the balanced case (all `delta_q = 0`), which
+Proposition BAL-OB rules out only for `p=2` two-letter genomes; for `p=300`
+over four letters it remains open, and no example is constructed here.
 
 ## 3. TWO weighted multi-run meter: HIGH-P case
 
 The TWO weighted multi-run meter uses integer weights `v = (v_0, v_A, v_C, v_G, v_T) in Z^5`.
 For a read `Y` of length `L'` and weight `v`, define `Z_v(Y) := (1/L') sum_{c=0}^{L'-1} sum_{b in {A,C,G,T}} v_b M(b, Y[c])`
-where `M(b,Y[c]) = 1_{Y[c]==b}` is the observed-letter indicator.
+where `M(b,Y[c]) = 1_{Y[c]==b}` is the observed-letter indicator. For a start
+`s`, define the deterministic window sum
+`S_{v,s} := (1/L') sum_{c=0}^{L'-1} sum_b v_b 1_{S[s+c]=b}`. Write `f_b` for
+the cyclic count of letter `b` in `S`; `C`, `F_b^{all}` and `w_j` are the
+winding/graph integers of [two-meter-506.md](two-meter-506.md) §1. Under
+epsilon=1/20 symmetric substitution, `K = 19/20`, `q0 = 1/60`,
+`K-q0 = 14/15`.
 
-**Lemma WM (weighted multi-run meter).** Assume `h > L >= 2`, `1 <= L' <= L`,
+**Lemma WM (weighted multi-run meter).** [proved algebra; imported from
+[two-meter-506.md](two-meter-506.md) §2] Assume `h > L >= 2`, `1 <= L' <= L`,
 and `S` has run classes `P_1,...,P_J` at threshold `tau = p_R(L)`, periods
 `p_j = |P_j|`, and `n_{j,b}` copies of letter `b` in `P_j`.
 
@@ -115,13 +128,13 @@ and `S` has run classes `P_1,...,P_J` at threshold `tau = p_R(L)`, periods
    multiple of all `p_j`, and `L' * Vsp(v,S,L') <= D_v^2 * Vsig(v)`. If
    `|Z_v^ - E Z_v| <= |K-q0|*|D_v|/(3 h^2)`, then
    `h^ := D_v / ((Z_v^ - q0*sum_b v_b)/(K-q0) + v_0)`
-   satisfies `|h^ - h| <= 2|v_0|p_max/(5h) < 1/2` whenever `|v_0|p_max < h/4`.
+   satisfies `|h^ - h| <= (1/3)/(1 - 1/(3h)) <= 2/5 < 1/2` for `h >= 2`.
 
-Under epsilon=1/20 symmetric substitution: `K = 19/20`, `q0 = 1/60`, `K-q0 = 14/15`.
-
-**TWO witness in XREP-RM** (from [two-meter-506.md](two-meter-506.md) §2):
-`L=1000`, `S = A^4500 + R1 + (CGT)^400 + R2`, `|R1|=|R2|=150`, `h=6000`,
-`J=2`, `p_1=1` (A), `p_2=3` (CGT), `Omega=47.9`, no absent letter, (R4) fails.
+**TWO witness in XREP-RM** (from [two-meter-506.md](two-meter-506.md) §3):
+`L=1000`, `S = A^4500 + R1 + (CGT)^400 + R2`, `|R1|=|R2|=150`, `R1,R2`
+drawn by `random.Random(50657)`, `h=6000`, `J=2`, `p_1=1` (A), `p_2=3` (CGT),
+`Omega=47.9`, no absent letter, (R4) fails [numerical; verifier [B],
+verify_506_two_meter.py [E]].
 
 The winding-invariant weight equations `A_{v,1}=A_{v,2}=0` for TWO's two
 classes are `v_0 + v_A = 0`, `3 v_0 + v_C + v_G + v_T = 0`. They have integer
@@ -132,29 +145,38 @@ Concrete integer weights and their `D_v` values:
 - `v^(C-T) = (0, 0, 1, 0, -1)` with `D_{C-T} = F_C - F_T = f_C - f_T` (nonzero)
 - `v^(A) = (1, -1, 0, 0, -3)` with `D_A = h - f_A - 3 f_T = C - F_A - 3F_T` (nonzero)
 
-For the TWO witness, `L' = 999` (a common multiple of 1 and 3), 2296 of 6000
-starts have windows fully inside a single run class (`Nbad = 2296`). The actual
-spatial variances satisfy the WM(5) sufficient condition for `v^(C-G)` and
-`v^(A)` (`L'*Vsp <= D_v^2*Vsig` verified in [verify_506_two_meter.py](verify_506_two_meter.py) [E]).
+For the TWO witness, `L' = 999` (a common multiple of 1 and 3), 3704 of 6000
+starts have windows fully inside a single run class (`Nbad = 2296`) [numerical;
+verifier [B]]. The actual spatial variances satisfy the WM(5) sufficient
+condition for `v^(C-G)` and `v^(A)` (`L'*Vsp <= D_v^2*Vsig` verified in
+[verify_506_bl_twometer_balTWO.py](verify_506_bl_twometer_balTWO.py) [B] and
+[verify_506_two_meter.py](verify_506_two_meter.py) [E]).
 
-**HIGH-P extension.** The HIGH-P witness (`L=1000`, `h=5100`, period-300 stretch
-in a random base) has `J=1` at the high threshold, so the TWO meter with
-`J>=2` does not directly apply to a single-period HIGH-P instance. However, the
-winding-invariant identity structure of Lemma WM is model-independent: if a HIGH-P
-instance had two or more run classes (branching permitted), the same weight
-equations and `D_v` calculus would apply. The key point is that `D_v` is
-winding-invariant (depends only on `G_S` and the weight vector `v`, not on the
-unknown windings), so in principle the algorithm could select `v` from data
-available before knowing windings. Certification of `D_v != 0` and the
-spatial-variance/`Nbad` condition from `G_S` alone remains open for the
-HIGH-P case with `J>=2`, but the algebraic structure is established.
+**HIGH-P extension.** [judgement / open] The HIGH-P witness (`L=1000`,
+`h=5100`, period-300 stretch in a random base) has `J=1` at the high threshold,
+so the TWO meter with `J>=2` does not directly apply to that witness. However,
+the winding-invariant identity structure of Lemma WM is algebraic: if a HIGH-P
+instance had two or more run classes (periods `p_j`, letter counts `n_{j,b}`),
+the same form of weight equations `A_{v,j}=0` and `D_v` calculus would apply.
+In particular `D_v` is winding-invariant (determined by `G_S` and the weight
+vector `v`, not by the unknown windings), so in principle an algorithm could
+select `v` from data available before knowing the windings. No nonzero `D_v`
+existence for a general HIGH-P `J>=2` instance is proved here; the concrete
+nonzero `D_v` values above are exhibited for the TWO witness only.
+Certification of `D_v != 0` and the spatial-variance/Nbad/lcm conditions from
+`G_S` alone remains open for the HIGH-P case with `J>=2`, and no milestone-2
+closure is claimed.
 
-**Consequence.** The TWO weighted meter is algebraically available for HIGH-P
-instances with `J>=2` run classes (the winding-invariant identities hold, and
-concrete `D_v != 0` weights exist in the model). Certification from `G_S` alone
-and the lcm/Nbad conditions are not proved here, and no milestone-2 closure is
-claimed. The explicit witness arithmetic (solution space, `D_v` values, lcm,
-Nbad) is verified in [verify_506_two_meter.py](verify_506_two_meter.py).
+**Consequence.** [judgement] The winding-invariant TWO-meter algebra is
+available in principle for any `J>=2` instance, including a hypothetical HIGH-P
+instance with `J>=2` run classes; for the TWO witness the explicit nonzero
+`D_v` values and WM(5) inequalities are verified. For HIGH-P with `J>=2`,
+existence/certification of nonzero `D_v` and the lcm/Nbad conditions from `G_S`
+alone are not proved here. The explicit witness arithmetic (solution space,
+`D_v` values, lcm, Nbad, WM(5) inequalities) is verified in
+[verify_506_bl_twometer_balTWO.py](verify_506_bl_twometer_balTWO.py) [B] and
+[verify_506_two_meter.py](verify_506_two_meter.py) [E]. No milestone-2 closure
+is claimed.
 
 ## 4. HIGH-P high-period case: settled and obstructed
 
@@ -176,14 +198,19 @@ Proposition HI.
   window and (R1) fails at its first window.
 - At the high threshold `floor((L-1)/2)=499`, the same witness lies in
   `H_RR+(1000)` and is returned by the high-threshold XREP-R instance
-  (Proposition HI).
+  (Proposition HI; in the two-branch XREP-RM form, both `XREP-RMs+` and
+  `XREP-RMm+` satisfy Proposition HI′).
 
 **Obstructed / not closed (within XREP-RM).**
 
 - Periods in `(p_R(L), L/2]` are not run windows at the low threshold and (R1)
   fails; they form part of `R_struct` for XREP-RM (low threshold). They are
-  covered by XREP-R+ (high-threshold) at the price of one extra branch
-  (`k=45` instead of `k=44`) and clause (R7).
+  covered at the high threshold by the unadded `XREP-RMs+` and `XREP-RMm+`
+  instances (Proposition HI′(R7); cf. XREP-R+ in Proposition HI). Relative to
+  the merged fast family of `k = 46` branches at `9b85b6e`, adding both is two
+  extra branches (`k = 48` if both are added; optional additions to the reduced
+  `k = 39` family give `k = 41`) [imported: list-completeness-map-v2 §1.2–1.3,
+  §2.3; periodic-run-counts §8].
 - HIGH-P does not by itself close any residual class; it is a concrete witness,
   not a proof that all high-period truths are handled.
 
@@ -200,8 +227,8 @@ where
   Named witnesses in this class: `SHADOW` fails (R3M) (and also R1) with a
   shadowed medium run; `SAMECTX` fails (R1) by identical outer context;
   `HIGH-P` fails (R1) at the low threshold (period in `(p_R(L), L/2]`); covered
-  by the unadded high-threshold instance (Proposition HI) but remains in
-  `R_struct` for the low-threshold XREP-RM family.
+  by the unadded high-threshold instances `XREP-RMs+`/`XREP-RMm+` (Proposition
+  HI′) but remains in `R_struct` for the low-threshold XREP-RM family.
 - `R_meter(L) := {S in D_RM(L) : Common, J>=1, not (R4), not (L*)}`. This
   splits into
   - `R_BAL(L)`: `J==1`, no absent letter, and every letter is either balanced
@@ -218,8 +245,8 @@ where
 
 Outside `D_RM(L)` but relevant to the same M2 frontier (not XREP-RM internal):
 `h==L` cases, and periods above `L/2` (handled only by the unadded `+`
-instances under (R7) / Proposition HI, and by XREP's exact-repeat case). These
-are not claims of this note.
+instances under (R7) / Propositions HI and HI′, and by XREP's exact-repeat
+case). These are not claims of this note.
 
 ## 6. What this note does not claim
 
@@ -242,16 +269,29 @@ library, `python3 -I`). Run:
 python3 -I docs/research/verify_506_bl_twometer_balTWO.py
 ```
 
-- **[A]** BAL HIGH-P witness parameters and pair counts/deltas (h=5100, |P|=300,
-  all 16 n_q > 0, all 16 delta_q != 0, m V_q <= delta_q^2 for all 16, route D
-  applicable).
-- **[B]** TWO witness winding-invariant equations, solution space, D_v values,
-  lcm/999, Nbad count, WM(5) condition on the stated two weights.
-- **[C]** HIGH-P witness parameters (construction, h, |P|, p_R/p_high, period
-  range, dmin, low/high classification).
+- **[A]** BAL HIGH-P witness parameters and pair counts/deltas: h=5100,
+  |P|=300, primitive `P`, `m=900`, `p <= h/4`, route-D margin
+  `4p/11 < p/2`, low/high threshold classification, all 16 `n_q >= 12` and
+  `delta_q != 0`, explicit `f_CC=347`, `n_CC=29`, `delta_CC=-43800`, exact
+  Fraction spatial-variance inequalities `m V_q <= delta_q^2` for all 16 pairs,
+  cheapest pair `CC`, `B_D(CC)=244896`, and exact budget comparison
+  `B_D(CC) <= c_B h^4/L = 12886097.14` at `c_B=1/52500`.
+- **[B]** Reconstructs the TWO witness from `random.Random(50657)`, checks
+  h=6000 and letter counts `(4561,471,491,477)`, the winding-invariant
+  equations and solution family `{(a,-a,b,c,-3a-b-c)}`, the three concrete
+  weights and `D_v` values `(-20,-6,8)`, `lcm(1,3)=3`, `L'=999`, good=3704 and
+  `Nbad=2296` windows, and exact Fraction spatial variances satisfying WM(5)
+  for `v^(C-G)` and `v^(A)`.
+- **[C]** Deterministically reconstructs the HIGH-P witness from
+  `random.Random(50642)` (base, first primitive `P`, `S`), computes
+  `dmin=149` at shift 300 by cyclic-window Hamming distance, checks
+  `tau_LW=223`, tier `289`, `2L/5-1=399`, and the low/high threshold
+  classification.
 - **[D]** Link targets resolve in docs/research/.
 
-It prints `OK: ... checks passed` and exits 0.
+It prints `OK: 66 checks passed (4 blocks: A B C D)` and exits 0.
+`--mutate` flips one substantive check per block and prints
+`MUTATION: 4/4 blocks caught` (exit 1).
 
 ## 8. Ledger
 
@@ -271,8 +311,10 @@ nonzero `D_v` values for the TWO witness (`D_{C-G}=-20`, `D_{C-T}=-6`,
 shows the algebraic structure carries over to `J>=2` cases but certification
 from `G_S` alone is not proved. (c) HIGH-P is a verified witness that is `J=0`
 with (R1) failing at the low threshold and a member of `H_RR+` at the high
-threshold, covered by XREP-R+ at the price of an extra branch. The exact
-residual is `D_RM \ H_RM = R_struct union R_meter` (Lemma RES), with
+threshold, covered by the two unadded high-threshold instances
+`XREP-RMs+`/`XREP-RMm+` (Proposition HI′) at the price of two extra branches
+beyond the merged `k=46` family.
+The exact residual is `D_RM \ H_RM = R_struct union R_meter` (Lemma RES), with
 `R_struct` containing HIGH-P (low threshold) and open side conditions
 (R5)/(R6+), and `R_meter = R_BAL union R_TWO`. No milestone-2 completion
 claim.
@@ -291,7 +333,10 @@ audited results of [medium-and-dominant-runs-506.md](medium-and-dominant-runs-50
 [bal-highp-506.md](bal-highp-506.md), [bal-two-meters-506.md](bal-two-meters-506.md).
 
 **Evidence.** [verify_506_bl_twometer_balTWO.py](verify_506_bl_twometer_balTWO.py)
-(`OK`, exits 0); the note's internal calculations.
+(`OK: 66 checks passed (4 blocks: A B C D)`, exits 0; `--mutate`:
+`MUTATION: 4/4 blocks caught`, exit 1); `python3 scripts/check-research-docs.py`
+passes; independent audit arithmetic in
+[bl-twometer-balTWO-506-audit.md](bl-twometer-balTWO-506-audit.md).
 
 **Failed approaches.** No new construction attempted; the note records
 obstructions rather than claiming closure.
@@ -301,8 +346,9 @@ statistic with explicit certifiability (or a proof that the rare-pair route
 cannot meet `c_B h^4/L`); (b) a certifiable-`D_v` / Nbad-from-`G_S` criterion
 for the TWO weighted meter under explicit hypotheses, including the HIGH-P
 extension; (c) prove or construct a balanced high-period truth (all `delta_q=0`)
-or prove it impossible, settling the residual obstruction of §3. Each remains
+or prove it impossible, settling the residual obstruction of §2. Each remains
 below M2 closure.
 
-**Branch and commit.** `research/506-s51-bltwometer-20261229`, based on
-`origin/optimal-noisy`.
+**Branch and commit.** `research/506-s51-btwometer-balTWO-audit-20261229`,
+audit repairs on target `packet-m2-balTWO-506` commit `bf0b2ebb` (base
+`d49a4613`).
