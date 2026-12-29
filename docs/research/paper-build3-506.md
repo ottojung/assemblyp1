@@ -86,5 +86,4 @@ produced by the run.
 **Recommended next packet.** Continue M2 residual work and M3/M4 obligations
 per the scope lock; treat this only as a build-health check.
 
-**Branch/commit.** `research/506-s51-m4buildcheck3-20261229` (commit hash to be
-filled after the signed commit).
+**Branch/commit.** `research/506-s51-m4buildcheck3-20261229` at `82236308a183` (signed commit adding this note).
