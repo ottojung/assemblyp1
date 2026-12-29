@@ -6,7 +6,7 @@ Status: **small exact/numerical research note (channel-contraction attempt; expl
 
 Exactly `epsilon = 1/20`, `lambda = 14/15`, `K = lambda I + (1-lambda) Pi` (57/60 identity, 1/60 otherwise), `C = 3 x 10^14`, `c_B = ln 2/(684 v5)`, `v5 = 45472/855`, `kappa = 18.08/(C c_B) ~ 3.163 x 10^-9`. Near-twin threshold for a cross-length pair: `D_B(q_S,q_g) < kappa * L / B^3`.
 
-The g0=2 two-block family (from [bl-neartwin-g02-largeB-506.md](bl-neartwin-g02-largeB-506.md)): `L >= 3` fixed, `B` even, `B/2-5 >= L`,
+The g0=2 two-block family (from [bl-neartwin-g02-largeB-506.md](bl-neartwin-g02-largeB-506.md)): `L >= 3` fixed, `B` a positive multiple of 4 (so `g0=gcd(B-2,B-6)=2`), `B/2-5 >= L`,
 `S = A^p C^q`, `p=B/2+1`, `q=B/2-3`, `h=p+q=B-2`;
 `g = A^{p'} C^{q'}`, `p'=B/2-1`, `q'=B/2-5`, `h'=p'+q'=B-6`;
 `g0=gcd(h,h')=2`, `prod=h*h'=2*lcm_lengths`.
