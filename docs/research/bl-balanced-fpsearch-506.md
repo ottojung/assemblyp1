@@ -78,7 +78,7 @@ seeds/ranges.
   [bl-balanced-d2next-506.md](bl-balanced-d2next-506.md)).
 
 **(2,3), `D in {4,5}`.**
-- `L=8` exhaustive: 72 (`D=4`) + 96 (`D=5`) pairs, max beta 0.105451, no
+- `L=8` exhaustive: 96 (`D=4`) + 96 (`D=5`) pairs, max beta 0.105451, no
   non-`SEP*`.
 - `L=12` exhaustive: 96 + 144 pairs, max beta 0.105067, no non-`SEP*`.
 - `L=16,20,24,60,80` sampled D-construction (800/500/300/120/80 sampled `g`,
