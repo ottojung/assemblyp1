@@ -7,7 +7,8 @@ conditions, the explicit clean window-law difference, the A-count TV
 lower bound (Hoeffding-tailed) giving R1, the near-twin/clean-law gap,
 menu/target violations, and a small-B mechanical actual-pair check
 (window multiset, D formula, Eulerian uniqueness). Stdlib only,
-deterministic. --mutate changes kappa and is caught.
+deterministic. --mutate perturbs the R1/gamma lower bound and is caught
+by a semantic assertion.
 """
 from __future__ import annotations
 
@@ -31,8 +32,10 @@ def constants(mutate: bool = False):
     Q_LC = 4.2e-4 * C
     Q_B = 2.1e7
     lam = 14 / 15
-    if mutate:
-        kappa = kappa * 1.01
+    # Mutation is applied at the semantic R1/gamma check (not here) so that
+    # --mutate is caught by a claim-bearing assertion, not only by constant
+    # range checks.
+    _ = mutate
     return C, c_B, kappa, G0, Q_LC, Q_B, lam
 
 
@@ -197,6 +200,10 @@ def run(mutate: bool = False) -> None:
     # lcm_lengths = prod/2, so Gamma >= (tv_proj_prod_lower^2/(2*prod^2)) * (prod^2/4)
     # = tv_proj_prod_lower^2 / 8
     gamma_lower = (tv_proj_prod_lower ** 2) / 8
+    if mutate:
+        # Semantic mutation: destroy the A-count R1 lower bound; must be caught
+        # by the R1/near-twin semantic assertions below (not by constant ranges).
+        gamma_lower = gamma_lower / 10**30
     check("R1 via A-count: Gamma lower > 1.39e19", gamma_lower > 1.39e19)
     check("R1 margin", gamma_lower > G0)
 
