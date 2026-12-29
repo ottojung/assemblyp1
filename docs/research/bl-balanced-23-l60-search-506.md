@@ -50,8 +50,9 @@ Balanced `D=5` partitions into parts `>=2` are `(5)` and `(3,2)`.
   values and can lie in the remaining 2-letter set. A 3-change cycle requires
   3 distinct run values (cyclic boundary condition `v1!=v2!=v3!=v1`), but
   balance forbids using `la` or `lb`, leaving only a 2-letter set:
-  contradiction. [proved by the run-value/balance argument; exhaustive
-  parameter search found 0 realizations.]
+  contradiction. [proved by the general run-value/balance argument;
+  canonical-run-start parameter enumeration found 0 realizations, consistent
+  with the proof.]
 
 Therefore for balanced `g` at `L=60, delta=4`, `D_g(4) in {4,5}` reduces to
 `D_g(4)=4` only. [proved/check]
@@ -87,9 +88,12 @@ delta with `D_g(delta)=D in {4,5}`:
    `(2,2)`-family `g_m`, and small balanced perturbations). For every
    `(g,delta)` with `D_g(delta) in {4,5}` (132 hits total), all balanced
    2-swaps were checked.
-3. **Other-delta D=4 constructions.** Sampled/built `D_g(delta)=4` balanced
-   primitive `g`'s for `delta in {1,2,3,5,6,10,15}` (403 g's total), then
-   the same all-`D in {4,5}`-delta / all-2-swap `(2,3)` check.
+3. **Other-delta D=4 constructions (attempted).** Attempted/sampled
+   `D_g(delta)=4` balanced primitive `g` construction for
+   `delta in {1,2,3,5,6,10,15}` (the script's built-in constructor yielded
+   `403` `g`'s total: `delta=2` gave 3, `delta=6` gave 400, and
+   `delta=1,3,5,10,15` yielded 0 under this constructor), then the same
+   all-`D in {4,5}`-delta / all-2-swap `(2,3)` check.
 
 ## 3. Result
 
@@ -105,8 +109,8 @@ found in this range.** The best beta over empty candidate sets is undefined;
 no candidate exists to compare.
 
 The search did find abundant `(2,2)` candidates in the same mechanism
-(sanity check: 504 found among the first 500 canonical D=4 delta=4 g's),
-confirming the search is not vacuously broken.
+(manual sanity check during development; not asserted by the committed
+verifier), confirming the search is not vacuously broken.
 
 ## 4. What this does not claim
 
@@ -129,8 +133,9 @@ Verifier:
 It checks:
 - [A] constants, Phi(56/60,2,3) threshold, and (2,3) feasible `(k,s,D)` table.
 - [B] D=5 impossibility for balanced delta=4,d=4 at L=60: 96 forced-constant
-  `(5)` assignments all give `D_g(4)=0`; exhaustive `(3,2)` parameter search
-  finds 0 balanced realizations.
+  `(5)` assignments all give `D_g(4)=0`; canonical-run-start `(3,2)` parameter
+  enumeration finds 0 balanced realizations (the note gives the general
+  run-value/balance proof).
 - [C] explicit canonical D=4 delta=4 (2,2)-cycle construction (4032 g's) and
   full all-`D in {4,5}`-delta / all-balanced-2-swap (2,3) search.
 - [D] random/structured balanced-g D-filter search (1212 g's).
