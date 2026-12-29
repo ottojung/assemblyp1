@@ -487,6 +487,39 @@ Factual bookkeeping only (source-fact record; not a new proof, not an audit, not
 The `o2dominantnext`/`1cbf7ebb` pending items from earlier records are resolved by merges 586-589. The `gapmapupdate589` pending item is resolved by merges 602-603. The `5d11b70f`/`paperrowconstref` pending item is resolved by merges 594-595. The `gapmapupdate593` audit pending item is resolved by merge 597 (`84fa07cd`). This record does not close LC-O1..LC-O4/FC or milestone 2.
 
 
+## Update: merge/pending record (2026-12-29, merges 673-687)
+
+Factual bookkeeping only (source-fact record; not a new proof, not an audit, not a closure claim). No leaf label is changed. Records repository state on `origin/optimal-noisy` after the 600-605 record above (intermediate merge records 606-672 are covered by the merged notes and integration commits already on `origin/optimal-noisy`; this packet records the 673-687 integration cycle only).
+
+**Merged on `origin/optimal-noisy` (merges 673-677).**
+- Merge 673: `d574a9ad` Integrate B=L balanced D>=2 orbit audit PASS (`f3312de`) (audit for the B=L balanced D>=2 orbit-deficit real-case note; see [bl-balanced-d2-orbit-506.md](bl-balanced-d2-orbit-506.md), [bl-balanced-d2-orbit-506-audit.md](bl-balanced-d2-orbit-506-audit.md), verifier [verify_506_bl_balanced_d2_orbit.py](verify_506_bl_balanced_d2_orbit.py)).
+- Merge 674: `0ee06682` Integrate cross-length log-det audit PASS R-LDCL-1..R-LDCL-2 (`21f86b1`) (audit for the cross-length log-det geometric obstruction note; see [logdet-crosslength-506.md](logdet-crosslength-506.md), [logdet-crosslength-506-audit.md](logdet-crosslength-506-audit.md), verifier [verify_506_logdet_crosslength.py](verify_506_logdet_crosslength.py)).
+- Merge 675: `55e056c0` Integrate equal-length log-det repair+re-audit PASS (`517489a`) (re-verification of the repaired B=L logdet-equalL note R-LDEQ-1..R-LDEQ-2; see [logdet-equalL-506.md](logdet-equalL-506.md), [logdet-equalL-506-reaudit.md](logdet-equalL-506-reaudit.md)).
+- Merge 676: `0bcc7b88` Integrate orbit-polar repair+re-audit PASS R-BBOP-1..R-BBOP-4 (`61a093c`) (re-audit of the repaired balanced B=L orbit-polarization note; see [bl-balanced-orbit-polar-506.md](bl-balanced-orbit-polar-506.md), [bl-balanced-orbit-polar-506-reaudit.md](bl-balanced-orbit-polar-506-reaudit.md), verifier [verify_506_bl_balanced_orbit_polar.py](verify_506_bl_balanced_orbit_polar.py)).
+- Merge 677: `b25eae21` Integrate neartwin g0=1 general-k audit PASS R-BLNTGK-1 (`f3b9d3a`) (independent audit of the g0=1 general-k near-twin drift note; see [bl-neartwin-g01-generalk-506.md](bl-neartwin-g01-generalk-506.md), [bl-neartwin-g01-generalk-506-audit.md](bl-neartwin-g01-generalk-506-audit.md)). Current `origin/optimal-noisy` tree stabilizes here.
+
+**Merged on `origin/optimal-noisy` (merges 678-682).**
+- Merge 678: `237b354b` Integrate B=L balanced D>=2 orbit audit PASS (`f3312de`) (re-integration of the B=L balanced D>=2 orbit-deficit audit).
+- Merge 679: `a75e88d7` Integrate cross-length log-det audit PASS R-LDCL-1..R-LDCL-2 (`21f86b1`) (re-integration of the cross-length log-det audit).
+- Merge 680: `13a8e043` Integrate equal-length log-det repair+re-audit PASS (`517489a`) (re-integration of the equal-length log-det repair+re-audit; commit present on integration branch `s51-integrate-680`, same tree as 677).
+- Merge 681: `04eecb18` Integrate orbit-polar repair+re-audit PASS R-BBOP-1..R-BBOP-4 (`61a093c`) (re-integration of the orbit-polar repair+re-audit; commit present on integration branch `s51-integrate-681`, same tree as 677).
+- Merge 682: `b9808b34` Integrate neartwin g0=1 general-k audit PASS R-BLNTGK-1 (`f3b9d3a`) (re-integration of the neartwin g0=1 general-k audit).
+
+**Merged on `origin/optimal-noisy` (merges 683-687).**
+- Merge 683: `df109ac1` Integrate B=L balanced D>=2 orbit audit PASS (`f3312de`) (re-integration of the B=L balanced D>=2 orbit-deficit audit).
+- Merge 684: `832678ae` Integrate cross-length log-det audit PASS R-LDCL-1..R-LDCL-2 (`21f86b1`) (re-integration of the cross-length log-det audit; commit present on integration branch `s51-integrate-684`, same tree as 677).
+- Merge 685: `e7348c00` Integrate equal-length log-det repair+re-audit PASS (`517489a`) (re-integration of the equal-length log-det repair+re-audit; commit present on integration branch `s51-integrate-685`, same tree as 677).
+- Merge 686: `2451b86e` Integrate orbit-polar repair+re-audit PASS R-BBOP-1..R-BBOP-4 (`61a093c`) (re-integration of the orbit-polar repair+re-audit; commit present on integration branch `s51-integrate-686`, same tree as 677).
+- Merge 687: `a7ec73d3` Integrate neartwin g0=1 general-k audit PASS R-BLNTGK-1 (`f3b9d3a`) (re-integration of the neartwin g0=1 general-k audit). Current `origin/optimal-noisy` head at time of this record.
+
+**Pending (not merged into `origin/optimal-noisy`) — reported/in-progress status, not re-verified here.**
+- `75a50ba0` (`o2dominantnext`): "Add order-2 pair meter narrowing for dominant-run truths (#506)". Pending repair (audit PASS with repairs reported; audit note `921051cd` exists but is not merged into `origin/optimal-noisy`). Not re-verified here.
+- `87d92331` (`research/506-s51-row29const-20261226`): "docs: explicit constants for session-44/45/46 rows and K_M (#506)". Original branch tip remains unmerged; related repaired/integrated row-constants work merged in 585 (`882b37a8`) and 594-595 (`b6b253a9`, `c8e18872`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not audited; not Lean-checked`).
+- `1fc2e688` (`research/506-s51-threeblocknext-20261226`): "research: 3-block row-inheritance Full_3 cost and DA obstruction (#506)". Original branch tip remains unmerged; related repair/audit merged in 583-584 (`d7f30c6d`, `e3580620`). Packet-reported status: PASS with minor repairs. Source note status remains as in note (`not independently audited; not Lean-checked`).
+
+No new pending items are introduced by merges 673-687. The re-integration commits 680, 681, 684, 685 and 686 are not ancestors of `origin/optimal-noisy` (they live on `s51-integrate-680`..`s51-integrate-686`) but carry the same tree as merge 677; they are recorded here as part of the 673-687 integration cycle, not as new content. This record does not close LC-O1..LC-O4/FC or milestone 2.
+
+
 ## Ledger
 
 **Question.** Under Theorem TC and the length-ordered rule, what exactly remains of the open leaves O1–O4 as list-completeness obligations? Which certificate obligations drop out? For each regime of the truth, which merged branch is raw-complete there (read count, time, source), and which regimes have none? Can the smallest, nearest open regime be closed?
