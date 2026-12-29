@@ -143,7 +143,7 @@ Run:
 prints `OK (7510 checks)` and exits 0.
 Mutation:
 `python3 -I docs/research/verify_506_bl_balanced_33_l72_search.py --mutate`
-prints `MUTATION FAIL (1 bad cases): MUT: forced failure` and exits 1.
+prints `MUTATION FAIL (2 bad cases): MUT: forced failure; mutation sentinel: expected under --mutate` and exits 1.
 
 ## References
 
@@ -179,7 +179,7 @@ own-length `L`-spectrum fibre truths of unknown length `h>=L>=2`;
 balanced equal-composition pairs.
 
 **Evidence:** [verify_506_bl_balanced_33_l72_search.py](verify_506_bl_balanced_33_l72_search.py)
-(`OK (7510 checks)`); `--mutate` fails (`MUTATION FAIL (1 bad cases): MUT: forced failure`).
+(`OK (7510 checks)`); `--mutate` fails (`MUTATION FAIL (2 bad cases): MUT: forced failure; mutation sentinel: expected under --mutate`).
 
 **Failed approaches / limitations:** random and local-search bases produced
 no `D_a(delta)<=6` at `L=72` (expected given mean self-distance `~54`);
