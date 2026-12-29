@@ -120,9 +120,12 @@ Every found pair is balanced, primitive, non-rotation, has `D >= 4`,
 A deterministic balance-preserving sampled search (2-swaps and 3-cycles from
 random balanced primitive `g`, lengths
 `L in {20,40,60,72,80,100,120,160,200}`, 200 base words per length, 60
-candidates per mutation type) found no non-`SEP*` `(2,3)` or `(3,3)` pair and
-recorded no `(2,3)/(3,3)` candidate above `0.40`. This search is small and
-not exhaustive; it is **not** evidence of nonexistence.
+candidates per mutation type) found no non-`SEP*` `(2,3)` or `(3,3)` pair.
+In this narrow perturbation search (identity-alignment 2/3-mismatch
+mutations only) no candidate with sorted profile starting `(2,3)` or `(3,3)`
+was encountered at all (so no above-`0.40` candidate was recorded either).
+This search is small and not exhaustive; it is **not** evidence of
+nonexistence.
 
 ## 4. What this does not claim
 
