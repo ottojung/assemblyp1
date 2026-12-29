@@ -15,7 +15,7 @@ Checks:
   [A] constants / identities (f, ln(1/f), profile sum, Q, d_log/d2_log, D floor).
   [B] (2,2) D=4: exhaustive L=8,12 confirm no non-SEP*; sampled L=16,20,24 confirm
       no non-SEP* in range (explicit seeds/ranges).  Pins the known L=156 witness.
-  [C] (2,3) D in {4,5}: exhaustive L=8,12; sampled L=16,20,24,60,64,80.
+  [C] (2,3) D in {4,5}: exhaustive L=8,12; sampled L=16,20,24,60,80.
   [D] (3,3) D in {4,5,6}: exhaustive L=8,12; sampled L=16,20,24,80.
   [E] (2,4) D in {4,5,6}: exhaustive L=8,12; sampled L=16,20,24,200.
   [F] mutation: --mutate flips the SEP* threshold and exits non-zero.
