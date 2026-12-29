@@ -323,6 +323,8 @@ def swap_profile_min(S: str):
                 prof = profile(g, S)
                 b = beta_from_profile(prof)
                 found_24.append((b, p, q, prof[0], prof[1], Counter(prof)))
+                if b > BETA_THRESH:
+                    fail(f"non-SEP* (2,4) witness: L={L} p={p} q={q} beta={b} profile={Counter(prof)}")
     return n_swaps, best_by_e2, found_24
 
 
@@ -398,6 +400,8 @@ def check_E() -> int:
     # no non-SEP* (2,4) witness
     nonsep = [(b, p, q, e1, e2, c) for (b, p, q, e1, e2, c) in found_24_total if b > BETA_THRESH]
     print(f"    random S checked={checked} total (2,4) swaps={len(found_24_total)} non-SEP*={len(nonsep)}")
+    if nonsep:
+        fail(f"random-S non-SEP* (2,4) witness: {nonsep[0][:5]}")
     n += 1
     # structured attempt: modify (2,2) family by one extra position change pair
     # to break shift 4 from distance 2 to 4 while keeping shift 0 at distance 2.
@@ -443,6 +447,8 @@ def check_E() -> int:
         if (sp[0], sp[1]) == (2, 4):
             b = beta_from_profile(prof)
             found_24_construct.append((b, p, q, Counter(sp)))
+            if b > BETA_THRESH:
+                fail(f"(2,2)+second-swap non-SEP* (2,4) witness: p={p} q={q} beta={b}")
     print(f"    (2,2)+second-swap construction tries=200 found(2,4)={len(found_24_construct)}")
     n += 1
     ok("E", n)
@@ -479,6 +485,7 @@ def check_F() -> int:
                 if b > BETA_THRESH:
                     found_24_nonsep += 1
                     print(f"    WITNESS L={L} beta={b} profile={Counter(prof)}")
+                    fail(f"random-pair non-SEP* (2,4) witness: L={L} beta={b}")
         print(f"    L={L} samples={samples} (2,4)-pairs={found_24} (2,4)-nonSEP*={found_24_nonsep}")
         n += 1
     ok("F", n)
@@ -490,7 +497,12 @@ def run_mutation() -> None:
     bad = phi_upper(196, 2, 4) <= BETA_THRESH
     if bad:
         fail("mutation did not detect bad claim")
-    print("MUTATION FAIL (1 bad case): Phi(196,2,4) was treated as certified")
+    # A wrong guard: would miss a non-SEP* (2,4) witness
+    fake_beta = Decimal("0.41")
+    missed = not (fake_beta > BETA_THRESH)
+    if missed:
+        fail("mutation did not detect missed witness guard")
+    print("MUTATION FAIL (2 bad cases): Phi(196,2,4) treated as certified; witness guard would miss beta=0.41")
     sys.exit(1)
 
 
