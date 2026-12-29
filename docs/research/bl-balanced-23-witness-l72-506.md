@@ -52,9 +52,11 @@ can exist only when `S` has some shift with `D_S(delta) in {4,5}`. This
 note uses that structure constructively: it enumerates deterministic
 balanced primitive single-cycle `S` families with `D_S(1)=4` (4-run,
 balanced => one letter per run, run length `m=L/4`) and `D_S(1)=5` (5-run,
-balanced => one repeated letter with run split `r,m-r`, others length `m`),
-plus sampled two-cycle `(2,2)`-decomposition `S` with `D_S(2)=4`, and then
-runs the `D_S`-screened transposition search.
+balanced => one repeated letter with run split `r,m-r`, others length `m`;
+the generator enumerates this family, while the B search caps it as recorded
+by the verifier), plus RNG-sampled (deterministic seed) two-cycle
+`(2,2)`-decomposition `S` with `D_S(2)=4`, and then runs the `D_S`-screened
+transposition search.
 
 The screen is the 23followup necessary condition: reject transpositions that
 create any `e_delta<=2` or create no `e_delta==3` among shifts with
@@ -105,10 +107,12 @@ Deterministic structured + sampled screened search
 | 80 | 107 | 272 | `(0,0,5),(1,1,4)` | `< 0.40` | none |
 | 96 | 96 | 272 | `(0,0,5),(1,1,4)` | `< 0.40` | none |
 
-The `L=72` structured B search (deterministic D4/D5 families, capped as
-recorded by the verifier) gives 432 hits with structure counts
-`(0,0,5):417`, `(1,1,4):15`, max beta `0.1050627322810186853...`.
-No hit in any searched `L in {60,72,80,96}` has `beta > 0.40`.
+The `L=72` structured B search (deterministic D4/D5 single-cycle families,
+with the 5-run family capped as recorded by the verifier, plus
+deterministic-seed sampled `(2,2)` `D_S(2)=4` family) gives 432 hits with
+structure counts `(0,0,5):417`, `(1,1,4):15`, max beta
+`0.1050627322810186853...`. No hit in any searched
+`L in {60,72,80,96}` has `beta > 0.40`.
 
 This is **negative evidence only** for a non-`SEP*` `(2,3)` witness. It
 does not prove absence of a balanced `(2,3)` non-`SEP*` transposition pair
@@ -158,7 +162,7 @@ Run:
 prints `OK (1692 checks)` and exits 0.
 Mutation:
 `python3 -I docs/research/verify_506_bl_balanced_23_witness_l72.py --mutate`
-prints `MUTATION FAIL (1 bad cases): wrong D_S<=6 screen admitted` and
+prints `MUTATION FAIL (1 bad cases): wrong D_S<=4 screen rejected a real D_S==5 (2,3) witness (W72-14 S)` and
 exits 1.
 
 ## References
@@ -195,7 +199,7 @@ own-length `L`-spectrum fibre truths of unknown length `h>=L>=2`;
 branching allowed; balanced equal-composition pairs.
 
 **Evidence:** [verify_506_bl_balanced_23_witness_l72.py](verify_506_bl_balanced_23_witness_l72.py)
-(`OK (1692 checks)`); `--mutate` fails (`MUTATION FAIL (1 bad cases): wrong D_S<=6 screen admitted`).
+(`OK (1692 checks)`); `--mutate` fails (`MUTATION FAIL (1 bad cases): wrong D_S<=4 screen rejected a real D_S==5 (2,3) witness (W72-14 S)`).
 
 **Failed approaches:** Random balanced primitive `S` sampling is ineffective
 for this shape because `D_S(delta) in {4,5}` is extremely rare at `L>=60`;

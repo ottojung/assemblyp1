@@ -290,18 +290,22 @@ def gen_5run_balanced(L: int, rng: random.Random, max_tries: int = 20000) -> lis
     return list(dict.fromkeys(out))
 
 
-def screened_23_hits_for_S(S: str, limit_hits: int = 20) -> list[dict[str, object]]:
+def screened_23_hits_for_S(S: str, limit_hits: int = 20, ds_guard: int = 5) -> list[dict[str, object]]:
     """Screen transpositions of S for (2,3) profile using D_S adjustment structure.
 
     Necessary condition (from 23followup): some delta!=0 has e_delta==3
     and none has e_delta==2. Since e_delta = D_S(delta) + d(p_i)+d(p_j) >= D_S(delta)-2,
     e_delta==2 implies D_S(delta)<=4, e_delta==3 implies D_S(delta)<=5.
     Also D_S(delta) is always >=0 integer; for primitive balanced S, D_S(delta)>=4.
+
+    ds_guard is the maximum D_S(delta) considered as a possible e==3 source;
+    the proved value is 5. The --mutate mode perturbs this to verify the real
+    screen rejects/admits incorrectly under the mutation.
     """
     L = len(S)
     Dlist = [mm(S, rot(S, delta)) for delta in range(L)]
-    # quick prefilter: need some delta with D_S in {4,5}
-    if not any(Dlist[delta] in (4, 5) for delta in range(1, L)):
+    # quick prefilter: need some delta with D_S in {4, ..., ds_guard}
+    if not any(4 <= Dlist[delta] <= ds_guard for delta in range(1, L)):
         return []
     Slist = list(S)
     out: list[dict[str, object]] = []
@@ -315,7 +319,7 @@ def screened_23_hits_for_S(S: str, limit_hits: int = 20) -> list[dict[str, objec
             bad = False
             for delta in range(1, L):
                 DS = Dlist[delta]
-                if DS > 5:
+                if DS > ds_guard:
                     continue
                 pi = (i - delta) % L
                 pj = (j - delta) % L
@@ -578,15 +582,26 @@ def check_E_pinned_m39() -> int:
 
 def main() -> None:
     if MUTATE:
-        # Mutation: accept D_S=6 as producing e_delta==3 (wrong; needs D_S<=5)
-        DS, d1, d2 = 6, -1, -2  # impossible d2 but simulates wrong screen
-        # actual mutation: treat DS=6 as admissible
-        admitted = (DS <= 6)  # mutated condition
-        real = (DS <= 5)
-        if admitted and not real:
-            print("MUTATION FAIL (1 bad cases): wrong D_S<=6 screen admitted")
+        # Mutation: tighten D_S guard to <=4 (wrong; drops D_S==5 e==3 witnesses).
+        # This exercises the real screened_23_hits_for_S path (R-001 repair).
+        # W72-14: S is a 5-run balanced primitive word with D_S(1)==5 and a real
+        # (2,3) transposition witness at delta=71 (DS==5). The mutated guard wrongly
+        # rejects it because it skips the DS==5 delta that supplies e==3.
+        S = "A" + "C" * 18 + "A" * 17 + "G" * 18 + "T" * 18  # W72-14 S
+        if D_w(S, 1) != 5:
+            print("MUTATION FAIL: setup broken (expected D_S(1)==5)")
             sys.exit(1)
-        print("MUTATION FAIL (1 bad cases): wrong D_S<=6 screen admitted")
+        real_hits = screened_23_hits_for_S(S, ds_guard=5)
+        mutated_hits = screened_23_hits_for_S(S, ds_guard=4)
+        real_23 = [h for h in real_hits if h["e1"] == 2 and h["e2"] == 3]
+        mut_23 = [h for h in mutated_hits if h["e1"] == 2 and h["e2"] == 3]
+        if real_23 and not mut_23:
+            print(
+                "MUTATION FAIL (1 bad cases): wrong D_S<=4 screen rejected a real "
+                "D_S==5 (2,3) witness (W72-14 S)"
+            )
+            sys.exit(1)
+        print("MUTATION FAIL: mutation not detected (unexpected)")
         sys.exit(1)
 
     total = 0
