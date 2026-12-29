@@ -62,8 +62,9 @@ Indeed `P_m[0]='T', S_m[0]='C', g_m[0]='T'`;
 from the same periodic `TGCA` pattern in `P_m`, `S_m`, `g_m`. [proved]
 
 Primitivity and non-rotation are not proved here for all `m`; they are
-checked numerically for `m=2..200` by the verifier and for `m=2..45` by
-the earlier verifier (recorded as [numerical]).
+checked numerically for `m=2..45` by this verifier (and by the earlier
+verifier over the same range) (recorded as [numerical]). The
+term-pattern/balance/deviation sanity checks run to `m=200`.
 
 ## 2. The `rho=4k` term pattern [proved]
 
@@ -130,7 +131,8 @@ with `sum e_rho = 3L^2/4 = 18252` and `D_g(4)=4`. The `m=38` witness has
 ## 4. What this does not claim
 
 - No claim that `S_m,g_m` are primitive or non-rotations for all `m>=2`
-  (checked numerically for `m=2..200` / `m=2..45`; not proved here).
+  (checked numerically for `m=2..45` by this verifier and the earlier
+  verifier; not proved here).
 - No claim that any `S_m,g_m` is a resolved `B=L` contest-residual member.
   Non-`SEP*` alone is not residual membership.
 - No O1 resolution: O1 requires a pair with `L > L_cp(C,k)` and the
@@ -188,8 +190,9 @@ the deviation sets are `{0,2}` and `{2,4}` relative to `("TGCA")^m`, and
 [proved] Consequently `beta(g_m,S_m) >= 2*f^2 + (m-2)*f^4`, strictly
 increasing in `m`, with threshold `m=38` below / `m=39` above `0.40`;
 hence the lower bound is `>0.40` for every integer `m>=39`. [numerical]
-Primitivity/non-rotation of `S_m,g_m` remain checked for `m=2..200`
-(verifier) / `m=2..45` (prior note), not proved here.
+Primitivity/non-rotation of `S_m,g_m` remain checked for `m=2..45`
+(this verifier and prior note), not proved here. Term-pattern sanity was
+checked to `m=200`.
 
 **Epistemic class:** [proved] term pattern and algebraic beta lower-bound
 threshold; [numerical] primitivity/non-rotation sanity range and pinned
