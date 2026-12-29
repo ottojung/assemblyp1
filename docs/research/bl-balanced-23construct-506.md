@@ -84,18 +84,30 @@ rho=4k mechanism (consistent with their smaller leading terms
 
 Let `S_m,g_m` be the `(2,2)` family (`e_0=e_4=2`, `e_{4k}=4`, `k>=2`).
 Consider `S'` obtained by swapping positions `0` and `j` in `S_m`, where
-`j != 0` and `S_m[j]='T'` (the condition needed to keep
-`e_0' := mm(g_m,S') = 2`, since `g_m[0]='T'`).
+`j != 0` and `j != 4`. Since `g_m` differs from `S_m` only at `{0,4}`,
+one has `e_0' := mm(g_m,S') = 1_{j!=4} + 1_{S_m[j] != 'T'} + 1_{S_m[j] != 'C'}`
+(for `j!=4`), hence `e_0'=2` exactly when `S_m[j] in {'C','T'}`.
 
-The original e_4 differences between `rot_4(g_m)` and `S_m` are exactly at
-`{2, 4*(m-1)+2}` (size 2). After the swap, position `0` always becomes a new
-difference because `rot_4(g_m)[0]=g_m[4]='C'` but `S'[0]=S_m[j]='T'`; and
-position `j` (when `j notin {2,4*(m-1)+2}`) also becomes a new difference
-because `rot_4(g_m)[j]==S_m[j]=='T'` but `S'[j]=S_m[0]='C'`. If instead
-`j in {2,4*(m-1)+2}`, that original difference is removed while position `0`
-is added. Therefore
-`e_4' = mm(rot_4(g_m), S') in {2,4}` for this swap family, never `3`.
-[proved by case split]
+The original e_4 differences between `rot_4(g_m)` and `S_m` are exactly
+`B triangle A_1 = {2, 4*(m-1)+2}` (size 2), by the family-note proof.
+For a swap with `e_0'=2`:
+
+- `S_m[j]=='T'` (`j=2` or `j=4p`, `p>=2`): position `0` becomes a new
+  difference (`rot_4(g_m)[0]=g_m[4]='C'` but `S'[0]='T'`). If `j==2`
+  (an original difference), then `rot_4(g_m)[2]=g_m[6 mod L]='C'` and
+  `S'[2]='C'`, so position `2` is removed (net `e_4'=2`); if `j==4p`,
+  `p>=2` (not an original difference), then `rot_4(g_m)[j]==S_m[j]=='T'`
+  but `S'[j]='C'`, so position `j` is added (net `e_4'=4`).
+- `S_m[j]=='C'` (`j=4p+2`, `p>=1`): position `0` stays a match
+  (`S'[0]='C'`). If `j==4*(m-1)+2` (an original difference), then
+  `rot_4(g_m)[j]=g_m[2]='T'` and `S'[j]='C'`, so position `j` remains a
+  difference (net `e_4'=2`); if `j==4*p+2`, `p=1,...,m-2`, then
+  `rot_4(g_m)[j]==S_m[j]=='C'` and `S'[j]='C'`, so position `j` stays a
+  match (net `e_4'=2`).
+
+Therefore `e_4' = mm(rot_4(g_m), S') in {2,4}` for every position-0/`j`
+swap of `S_m` that preserves `e_0'=2`, never `3`. [proved by case split;
+covers `S_m[j] in {'C','T'}`, the full `e_0'=2` condition for `j!=4`]
 
 This rules out the simplest position-0/4 one-swap extension of the explicit
 `(2,2)` family from producing a `(2,3)` rho=4k witness; it does **not** rule
