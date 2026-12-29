@@ -50,8 +50,7 @@ hence `c_W = d/4` must be an integer. For the letter `X`, its total count
 is `m*c_X + r = d*m/4`, so `r = m*(d/4 - c_X)` is a multiple of `m`,
 contradicting `0 < r < m`.
 
-For `D=3`, apply the same argument to the letter outside
-`{X,Y,Z}`. The contradiction is unchanged. Hence no `D=2,3` occurs.
+For `D=3`, apply the same count argument to any run letter of the nonconstant cycle (one of `X,Y,Z`): `r_i + m*c = d*m/4`, so `r_i` is a multiple of `m`, contradicting `0 < r_i < m`. Hence no `D=2,3` occurs.
 Primitive `w` additionally excludes `D=0`, which would mean
 `rot_h w = w`, a nontrivial period. QED. ∎
 
