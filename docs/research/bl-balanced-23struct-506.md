@@ -189,7 +189,7 @@ Run:
 prints `OK (101264 checks)` and exits 0.
 Mutation:
 `python3 -I docs/research/verify_506_bl_balanced_23struct.py --mutate`
-prints `MUTATION FAIL (1 bad cases): D<4 allowed for balanced (2,3)` and
+prints `MUTATION FAIL (2 bad cases): D<4 allowed for balanced (2,3)` and
 exits 1.
 
 ## References
