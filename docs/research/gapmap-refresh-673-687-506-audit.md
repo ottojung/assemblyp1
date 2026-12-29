@@ -68,4 +68,4 @@ Optional cosmetic clarifications (not required for correctness; not applied):
 **Recommended next packet.** None required for this audit; the three pending items (o2dominantnext, row29const, threeblocknext) remain open and should be handled by their own repair/audit/integration cycles. No milestone-2 closure claim.
 
 **Branch.** `research/506-gapmaprefresh-673-687-audit`
-**Commit.** (this commit)
+**Commit.** 2a6a75f4
