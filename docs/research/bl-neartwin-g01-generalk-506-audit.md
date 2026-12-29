@@ -1,6 +1,6 @@
-# Independent audit: g0=1 general-k drift-certificate extension (506)
+# Independent audit: g0=1 general-k near-twin drift-certificate extension (506)
 
-Status: independent audit note (not Lean-checked). Session 51, 2026-12-28.
+Status: independent audit note (not Lean-checked). Session 51, 2026-12-29.
 Audited target: `origin/research/506-s51-bl-neartwin-g01-generalk-20261228` @ `9eb7f49a`.
 Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
 (exactly `epsilon = 1/20`, `B > L >= 2`, near-twin residual regime, no
@@ -21,7 +21,7 @@ Reference notes checked for consistency:
 
 1. **g0=1 general-k extension mathematically correct and consistent with
    bl-neartwin-g01-506 / bl-neartwin-residual-506?** PASS (with R-BLNTGK-1
-   repair applied).
+   repair applied; no further repair found in this independent pass).
 2. **Sufficient conditions/obstructions clearly labeled?** PASS.
 3. **Verifier run and non-vacuous?** PASS (`python3 -I
    docs/research/verify_506_bl_neartwin_g01_generalk.py` prints `OK`;
@@ -61,7 +61,7 @@ has mean zero, `W-EW = sum_v f(v)Y_v(s)`, pointwise Cauchy-Schwarz gives
 `(sum_v f(v)Y_v(s))^2 <= Phi_f * sum_v Y_v(s)^2`, and averaging/dividing by
 `nu*Phi_f` yields `beta_T(f) <= Drift_{T,J,Sel}(L)`. The variance identity
 `E_s sum_v Y_v(s)^2 = sum_v Var_s(N_{v,T,Sel}(s))` is by definition. The
-remark `Drift <= nu(1-sum_v p_v^2) <= nu <= L` is also correct.
+remark `Drift <= nu(1-sum_v p_v^2) <= nu` is also correct.
 
 This is the direct general-k analogue of the k=1 letter-drift bound in
 [bl-neartwin-g01-506.md](bl-neartwin-g01-506.md) §4.
@@ -105,6 +105,8 @@ obstruction" answer for the requested g0=1/general-k packet.
 Command:
 `python3 -I docs/research/verify_506_bl_neartwin_g01_generalk.py` -> `OK`.
 Mutation: `--mutate` -> `MUTATION FAIL` (exit 1).
+Independent re-run (2026-12-29): `OK`; `--mutate` -> `MUTATION FAIL` (exit 1);
+`python3 scripts/check-research-docs.py` -> passed.
 
 Coverage/non-vacuity (read from source):
 - checks pinned constants;
@@ -139,6 +141,11 @@ the B>L near-twin residual scope lock.
   though `s0=0` is always valid (`(nu-1)*m <= N-1`). Repaired by fixing
   `s0=0` (and stating the validity inequality). The proof does not depend on
   `s0`, and the verifier already uses `s0=0`.
+- **No further repairs (R-BLNTGK-2..) found in this independent pass.** The
+  general-k Cauchy-Schwarz drift bound, the g0=1=>k=1 obstruction, the
+  sufficient-condition algebra, and the k=1 specialization were re-checked
+  against bl-neartwin-g01-506 and bl-neartwin-residual-506 and found
+  consistent. The verifier is non-vacuous (mutation mode fails).
 
 ## Verdict
 
@@ -146,3 +153,38 @@ the B>L near-twin residual scope lock.
 as a proved CS drift bound + proved g0=1=>k=1 obstruction, consistent with the
 g01/residual notes, correctly labeled as non-closing, and supported by a
 passing non-vacuous finite verifier.
+
+## Ledger
+
+**Question:** independent audit of the g0=1 general-k near-twin drift-certificate
+extension (B>L residual, epsilon=1/20): is the general-k extension
+mathematically correct and consistent with bl-neartwin-g01-506 /
+bl-neartwin-residual-506; are sufficient conditions/obstructions labeled;
+is the verifier non-vacuous; any closure/scope drift?
+
+**Result:** PASS. The general-k Cauchy-Schwarz drift bound
+`beta_T(f_*) <= Drift_{T,J,Sel}(L)` is correct; the B^4/two-point/near-twin
+sufficient conditions follow by substitution; the obstruction `g0=1 => k=1`
+is correct from imported Lemma K, so no g0=1,k>=2 residual pair exists. The
+g0=1 subcase is exhausted by the existing k=1 note. Verifier `OK`;
+`--mutate` -> `MUTATION FAIL`; `scripts/check-research-docs.py` passed.
+
+**Epistemic class:** audit of imported/proved statements and finite verifier;
+no new theorem; no closure claim.
+
+**Assumptions:** scope lock joint-input-linear-goal-506.md; epsilon=1/20;
+B>L>=2; near-twin residual regime; imported audited lemmas cited in the note.
+
+**Evidence:** verifier `OK` (independent re-run 2026-12-29); `--mutate` exit 1;
+`scripts/check-research-docs.py` passed.
+
+**Failed approaches:** none new; the only repair remains R-BLNTGK-1
+(Sel start fixed to s0=0).
+
+**Recommended next packet:** attack the actual g0=1,k=1 target by bounding
+`Drift_T(L)` / `beta_{lcm D_1}` under singleton-fibre + near-twin constraints;
+for g0>=2 (only possible when L >= 2.2e9), use the general-k drift formula
+here with k<=g0.
+
+**Branch:** `research/506-s51-bl-neartwin-g01-generalk-audit-20261228`
+**Commit:** (this audit commit)
