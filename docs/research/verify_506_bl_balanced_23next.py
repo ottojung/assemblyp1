@@ -7,7 +7,7 @@ Checks:
   [A] constants and high-precision f-algebra;
   [B] balanced floor D_w(h) not in {1,2,3} on exhaustive small balanced words;
   [C] full-profile Phi upper bound: (2,3) is uncertified only from L>=60,
-      (3,3) only from L>=80 (balanced e1>=2);
+      (3,3) only from L>=72 (balanced e1>=2);
   [D] exhaustive L=8 balanced primitive canonical pairs: all (2,3)/(3,3)
       have D in the triangle/floor window and beta < 0.40;
   [E] exhaustive L=12 balanced primitive (2,3)/(3,3) pairs via the
