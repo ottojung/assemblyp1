@@ -15,7 +15,8 @@ written against `origin/optimal-noisy`. It uses
 ([bl-balanced-fullprofile-polar-506-reaudit.md](bl-balanced-fullprofile-polar-506-reaudit.md)),
 [bl-balanced-orbit-polar-506.md](bl-balanced-orbit-polar-506.md)
 ([bl-balanced-orbit-polar-506-reaudit.md](bl-balanced-orbit-polar-506-reaudit.md);
-audit on prior branch),
+audit `bl-balanced-orbit-polar-506-audit.md` on prior branch
+`research/506-s51-audit-bl-balanced-orbit-polar` @ `93771a11`),
 [paper-section8-part9-506.md](paper-section8-part9-506.md),
 [paper-section8-part10-506.md](paper-section8-part10-506.md), and the scope lock
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No theorem
