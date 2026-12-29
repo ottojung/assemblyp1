@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Finite verifier for bl-neartwin-g01-witness3-506.md.
+"""Finite verifier for bl-neartwin-g01-witness3-506.md (after audit correction).
 
 Checks arithmetic/finite identities for the g0=1, k=1, L<2.2e9 single-letter
-contrast subcase of the B>L near-twin residual, including the concrete
-constant-bound obstruction B <= G0/(kappa*5.5e8). Stdlib only, deterministic.
+contrast subcase of the B>L near-twin residual: constants, the prior witness
+and witness2 obstructions, the corrected inequality direction (no new
+constant-bound obstruction), an explicit arithmetic countermodel showing R1,
+R2 and the near-twin upper bound can coexist inside the retracted band, and a
+bounded small-range sanity search. Stdlib only, deterministic.
 Does not prove any theorem.
 """
 from __future__ import annotations
@@ -57,7 +60,7 @@ def run(mutate: bool = False) -> None:
     Q_LC = 4.2e-4 * C
     Q_B = 2.1e7
     if mutate:
-        Q_LC = Q_LC / 2  # wrong: breaks obstruction arithmetic
+        Q_LC = Q_LC / 2  # wrong constant, caught below
 
     check("Q_LC", abs(Q_LC - 1.26e11) < 1.0)
     check("Q_B", Q_B == 2.1e7)
@@ -72,7 +75,7 @@ def run(mutate: bool = False) -> None:
     for L in [2, 10, 10**6, 2_199_999_999]:
         check(f"N=L when k=1 L={L}", (L - 1 + 1) == L)
 
-    # trivial bound lcm^2 <= B^4
+    # trivial bound lcm^2 <= B^4 (used in both prior and corrected chains)
     rng = random.Random(5060129)
     for _ in range(200):
         B = rng.randint(2, 50)
@@ -124,31 +127,71 @@ def run(mutate: bool = False) -> None:
     ratio = Q_LC / kappa
     check("Q_LC/kappa ~ 3.984e19", 3.98e19 < ratio < 3.99e19)
 
-    # Obstruction sub-regime arithmetic:
-    # (OBSTR) B <= G0/(kappa*5.5e8). From R1 (Gamma>G0), R2 (lcm^2 > 5.5e8*B^4/L),
-    # and near-twin (D_B < kappa*L/B^3), Gamma = D_B*lcm^2 gives:
-    # G0 < kappa*5.5e8*B, so B > G0/(kappa*5.5e8) is necessary.
-    # Verify the chain on finite samples.
+    # Prior witness obstruction (SUB): under B <= Q_LC/(kappa*(L+1)),
+    # B^4 <= Q_LC*B^3/(kappa*(L+1)); with lcm^2 <= B^4, failure (F) needs
+    # lcm^2 > Q_LC*B^3/(kappa*(L+1)), so (F) is impossible.
     for _ in range(200):
         L = rng.randint(550_000_001, 2_199_999_999)
-        # pick B in obstructed regime: B <= G0/(kappa*5.5e8)
-        B_max = G0 / (kappa * 5.5e8)
-        if B_max <= 0:
+        B0 = Q_LC / (kappa * (L + 1))
+        if B0 <= L + 1:
             continue
-        B = rng.randint(L + 1, min(int(B_max), L + 10**6))
+        B = rng.randint(L + 1, min(int(B0), L + 10**6))
         if B <= L:
             continue
-        # (OBSTR) holds: B <= B_max
-        check("OBSTR regime B <= G0/(kappa*5.5e8)", B <= B_max + 1e-6)
-        # Under (OBSTR), the chain G0 < kappa*5.5e8*B is violated:
-        # i.e. G0 >= kappa*5.5e8*B
-        check("OBSTR implies G0 >= kappa*5.5e8*B", G0 >= kappa * 5.5e8 * B - 1e-6 * kappa * 5.5e8 * B)
-
-    # Also check the boundary: B0 = G0/(kappa*5.5e8) > L for L in range
-    # (the obstructed regime is nonempty only when B0 > L)
+        check("SUB holds", B <= B0 + 1e-6)
+        check(
+            "B^4 <= Q_LC B^3/(kappa(L+1)) under SUB",
+            B**4 <= Q_LC * B**3 / (kappa * (L + 1)) + 1e-6 * B**4,
+        )
     for L in [550_000_001, 1_000_000_000, 2_199_999_999]:
-        B0 = G0 / (kappa * 5.5e8)
-        check(f"obstructed-regime boundary L={L}", B0 > L)
+        check(f"witness SUB nonempty L={L}", Q_LC / (kappa * (L + 1)) > L)
+
+    # Prior witness2 obstruction B > G0/(kappa*L): if B <= G0/(kappa*L),
+    # near-twin + lcm^2 <= B^4 gives Gamma < kappa*L*B <= G0, contradicting R1.
+    for _ in range(300):
+        L = rng.randint(550_000_001, 2_199_999_999)
+        Bw2 = G0 / (kappa * L)
+        if Bw2 <= L + 1:
+            continue
+        B = rng.uniform(L + 1, Bw2)
+        frac = rng.random()
+        upper = kappa * L / B**3
+        DB = upper * (1 - 1e-12)
+        lcm2 = frac * (B**4)
+        gamma = DB * lcm2
+        check(
+            f"witness2 obstruction L={L} B={B}",
+            gamma <= G0 * (1 + 1e-12),
+        )
+
+    # Corrected direction: from R1 + near-twin + lcm^2 <= B^4 one only gets
+    # B > G0/(kappa*L), not a constant bound.  Explicit arithmetic countermodel
+    # inside the retracted band B <= G0/(kappa*5.5e8) shows R1, R2 and the
+    # near-twin bound are compatible (not a genomic witness).
+    B0c = G0 / (kappa * 5.5e8)
+    L = 1_000_000_000
+    B = 1_500_000_000_000
+    h = B
+    hp = B - 1
+    check("countermodel B <= B0c", B <= B0c)
+    check("countermodel B > L >= 2", B > L >= 2)
+    check("countermodel L < 2.2e9", L < 2.2e9)
+    check("countermodel coprime lengths", math.gcd(h, hp) == 1)
+    check("countermodel lengths in [L,B]", L <= hp <= B and L <= h <= B)
+    lcm = h * hp  # gcd = 1
+    r2 = L * lcm * lcm / (B**4)
+    check("countermodel R2 holds", r2 > 5.5e8)
+    upper = kappa * L / B**3
+    low = G0 / (lcm * lcm)
+    check("countermodel D_B interval nonempty", low < upper)
+    DB = (low + upper) / 2
+    gamma = DB * lcm * lcm
+    check("countermodel R1 Gamma > G0", gamma > G0)
+    check("countermodel near-twin D_B < upper", DB < upper)
+
+    # Retracted threshold is above L throughout the g0=1 range
+    for L in [550_000_001, 1_000_000_000, 2_199_999_999]:
+        check(f"retracted boundary B0c>L L={L}", G0 / (kappa * 5.5e8) > L)
 
     # g0=1 => k=1 obstruction arithmetic: sqrt(L/5.5e8) < 2 for L<2.2e9
     for L in [550_000_001, 2_199_999_999]:
@@ -157,7 +200,7 @@ def run(mutate: bool = False) -> None:
     # R2 arithmetic: g0 < sqrt(L/5.5e8)
     check("R2 g0 bound at L=5.5e8", math.sqrt(5.5e8 / 5.5e8) == 1.0)
 
-    # Sanity search: no B^4 violation in tiny range
+    # Sanity search (tiny words, sanity only): no B^4 violation
     found = 0
     for h in range(3, 9):
         for hp in range(h + 1, 10):
@@ -178,9 +221,6 @@ def run(mutate: bool = False) -> None:
                     if (1 + max(bS, bG)) * (lcm / B**2) ** 2 > Q_B:
                         found += 1
     check("no small-range B4 violation", found == 0)
-
-    # Mutation guard: obstruction should fail if Q_LC is too small.
-    # (Covered by the mutate path.)
 
     print("OK")
 

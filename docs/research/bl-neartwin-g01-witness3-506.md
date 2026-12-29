@@ -1,11 +1,11 @@
 # `B > L` near-twin g0=1, k=1 witness search 3 (#506, exactly `epsilon = 1/20`)
 
-Status: **small exact research note (concrete obstruction in a sub-regime; no witness found for full regime; not Lean-checked; no milestone 2 closure claim).** Session 51, 2026-12-29, branch `research/506-s51-bl-neartwin-g01-witness3-20261229`, based on `origin/optimal-noisy`. Extends [bl-neartwin-g01-witness-506.md](bl-neartwin-g01-witness-506.md) and [bl-neartwin-g01-witness2-506-audit.md](bl-neartwin-g01-witness2-506-audit.md).
+Status: **small exact research note (constant-bound obstruction retracted after independent audit; no new obstruction, no witness found; not Lean-checked; no milestone 2 closure claim).** Session 51, 2026-12-29, originally branch `research/506-s51-bl-neartwin-g01-witness3-20261229` @ `d278f3667647428ad7fc9caca4bedd2d578f5619`; corrected on the audit branch `research/506-s51-bl-neartwin-g01-witness3-audit-20261229` (see [bl-neartwin-g01-witness3-506-audit.md](bl-neartwin-g01-witness3-506-audit.md)). Extends [bl-neartwin-g01-witness-506.md](bl-neartwin-g01-witness-506.md) and [bl-neartwin-g01-witness2-506-audit.md](bl-neartwin-g01-witness2-506-audit.md).
 
 ## 1. Scope and fixed regime
 
 Exactly `epsilon = 1/20`, the standard constants, and the g0=1,k=1 near-twin subcase of [bl-neartwin-residual-506.md](bl-neartwin-residual-506.md) §5 / [bl-neartwin-g01-506.md](bl-neartwin-g01-506.md) §6:
-- `B > L >= 2`, `L < 2.2 x 10^9` (so R2 forces `g0 = gcd(|S|,|g|) = 1`);
+- `B > L >= 2`, `L < 2.2 x 10^9` (so R2 forces `g0 = gcd(|S|,|g|) = 1`; R2 also forces `L > 5.5 x 10^8`);
 - `S,g in C_B` (primitive circular DNA genomes, singleton own-length `L`-spectrum fibre, unknown true lengths `h=|S|`, `h'=|g|` with `L <= h,h' <= B`);
 - `g` is a near-twin of `S` (`D_B(q_S,q_g) < kappa L/B^3`, not a rotation, `|g| != |S|`);
 - `k := k(S,g) = 1` (different letter compositions; forced by `g0=1` and Lemma K), so `N = L`, `J` is a singleton, `f_* = lcm D_1`.
@@ -15,42 +15,72 @@ Exactly `epsilon = 1/20`, the standard constants, and the g0=1,k=1 near-twin sub
 - [bl-neartwin-g01-witness-506.md](bl-neartwin-g01-witness-506.md): proved obstruction in sub-regime `B <= Q_LC/(kappa*(L+1))`; every such pair is discharged by near-twin sufficient condition (C).
 - [bl-neartwin-g01-witness2-506-audit.md](bl-neartwin-g01-witness2-506-audit.md): proved new obstruction `B > G0/(kappa*L)` derived from R1 + near-twin upper bound; this discharges the band `Q_LC/(kappa*(L+1)) < B <= G0/(kappa*L)`, leaving only `B > G0/(kappa*L)` as the possible residual regime.
 
-## 3. New obstruction (proved)
+## 3. Correction: no constant-bound obstruction (retraction of the original §3)
 
-**Proposition (constant-bound obstruction).** [proved] In the g0=1,k=1 subcase, if
+The original version of this note claimed a proposition (OBSTR):
+if `B <= G0/(kappa*5.5*10^8)` then R1, R2 and the near-twin upper bound
+cannot be simultaneously satisfied, so no witness exists in that band.
+That proposition is **false** and its proof used a reversed inequality.
 
-> `B <= G0 / (kappa * 5.5 * 10^8)`   (OBSTR)
+The original argument combined
+`D_B < kappa L/B^3` (near-twin), `lcm^2 > 5.5*10^8*B^4/L` (R2),
+claiming
+`Gamma = D_B * lcm^2 < (kappa*L/B^3) * (5.5*10^8*B^4/L)`.
+This is invalid: R2 gives a **lower** bound on `lcm^2`, while upper-bounding
+the product `D_B * lcm^2` requires an **upper** bound on `lcm^2`.
+Using the correct trivial upper bound `lcm^2 <= B^4` gives only
 
-then no near-twin witness satisfying all §4 necessary conditions (R1, R2, near-twin upper bound) can exist.
+> `Gamma = D_B * lcm^2 < (kappa*L/B^3) * B^4 = kappa*L*B`,
 
-*Proof.* Suppose (OBSTR) holds. From R1 we have `Gamma > G0`, where `Gamma = D_B * lcm^2`. From the near-twin hypothesis we have `D_B < kappa * L / B^3`. From R2 we have `L * lcm^2 / B^4 > 5.5 * 10^8`, i.e. `lcm^2 > 5.5 * 10^8 * B^4 / L`. Therefore
+so R1 (`Gamma > G0`) yields only `B > G0/(kappa*L)`, which is exactly the
+prior [witness2 obstruction](bl-neartwin-g01-witness2-506-audit.md), not a
+constant-bound strengthening.
 
-> `G0 < Gamma = D_B * lcm^2 < (kappa * L / B^3) * (5.5 * 10^8 * B^4 / L) = kappa * 5.5 * 10^8 * B`.
+Moreover, the three conditions R1, R2 and the near-twin upper bound are
+**not** incompatible in the originally claimed band. Explicit arithmetic
+parameters (not a genomic or read-law witness) are:
 
-Thus `G0 < kappa * 5.5 * 10^8 * B`, which is equivalent to `B > G0 / (kappa * 5.5 * 10^8)`. This contradicts (OBSTR). Hence (OBSTR) cannot hold, so the three conditions R1, R2, near-twin cannot be simultaneously satisfied; no such witness exists. ∎
+- `L = 10^9`, `B = 1.5*10^12` (so `L < 2.2*10^9` and `B <= G0/(kappa*5.5*10^8) ~ 1.914*10^12`);
+- `h = B`, `h' = B-1`, so `g0 = gcd(h,h') = 1` and `lcm = B(B-1)`;
+- `D_B = 7.9746698212*10^-37`, which lies between
+  `G0/lcm^2 ~ 6.578*10^-37` and `kappa*L/B^3 ~ 9.372*10^-37`.
 
-**Consequences.**
-- The regime `B <= G0/(kappa*5.5*10^8)` (which is approximately `B <= 1.914 x 10^12`) is discharged; no witnesses exist there.
-- This obstruction is a constant (L-independent) bound that strengthens the prior witness2 obstruction `B > G0/(kappa*L)` for all `L in (5.5 x 10^8, 2.2 x 10^9)`, since `G0/(kappa*L) <= G0/(kappa*5.5*10^8)` throughout the g0=1 range, with equality at `L = 5.5 x 10^8`.
-- The only remaining possible witness regime after this obstruction is `B > G0/(kappa*5.5*10^8)` (combined with the prior `B > G0/(kappa*L)` leaving `B > max(G0/(kappa*L), G0/(kappa*5.5*10^8)) = G0/(kappa*5.5*10^8)` since the latter is larger for all L in our range).
+Then `L*lcm^2/B^4 ~ 10^9 > 5.5*10^8` (R2),
+`Gamma = D_B*lcm^2 ~ 4.037*10^12 > G0 = 3.33*10^12` (R1), and
+`D_B < kappa*L/B^3` (near-twin). This refutes the claimed implication;
+it does not claim a genuine DNA witness satisfying all of §4 of
+[bl-neartwin-residual-506.md](bl-neartwin-residual-506.md), including (R3-spread)
+and the singleton-fibre constraints. The repaired verifier checks this
+countermodel directly.
+
+**Corrected consequence.** There is no new constant-bound reduction from
+this packet. The only possible `g0=1,k=1` residual regime after the prior
+notes remains
+
+> `B > G0/(kappa*L)`, `5.5*10^8 < L < 2.2*10^9`,
+
+as already recorded in [bl-neartwin-g01-witness2-506-audit.md](bl-neartwin-g01-witness2-506-audit.md).
 
 ## 4. What remains open
 
-- No proof of witness existence for `B > G0/(kappa*5.5*10^8)`.
-- No explicit witness/counterexample satisfying all §4 necessary conditions in the full residual regime.
+- No proof of witness existence for the remaining `g0=1,k=1` regime `B > G0/(kappa*L)`.
+- No explicit witness/counterexample satisfying all §4 necessary conditions of [bl-neartwin-residual-506.md](bl-neartwin-residual-506.md) in that regime (or any `B>L` residual regime).
 - No closure of the `B > L` residual, no closure of milestone 2, no general lower bound.
 - No Lean-checked statement.
 
-A finite sampled search over coprime length pairs with `L in {5.5e8, 1e9, 2.2e9}` and `B` in the respective regimes found no violation of the sufficient conditions (sanity check; not evidence of completeness).
+The verifier's sanity search only samples tiny coprime binary length pairs (`h,h' <= 9`) and finds no B^4 sufficient-condition violation; this is a bounded sanity check only, astronomically below the residual regime, and is not evidence of completeness.
 
 ## 5. Verifier
 
 [verify_506_bl_neartwin_g01_witness3.py](verify_506_bl_neartwin_g01_witness3.py) (stdlib only, deterministic) checks:
 - Constants (`C`, `kappa`, `Q_LC`, `Q_B`, `G0`);
-- The prior obstructions (sub-regime from witness, witness2 obstruction);
-- The new obstruction algebra: `G0 < kappa * 5.5*10^8 * B` is equivalent to `B > G0/(kappa*5.5*10^8)`; the contrapositive verifies (OBSTR) => contradiction;
-- the small-range sanity search (no B^4 violation);
-- mutation: `--mutate` breaks a constant and is caught.
+- The g0=1 forcing for `L < 2.2*10^9` and the `k=1` instantiation `N=L`;
+- The prior witness sub-regime obstruction arithmetic and the prior witness2 obstruction `B > G0/(kappa*L)` on sampled cases;
+- The corrected chain from R1 + near-twin + `lcm^2 <= B^4` (and the arithmetic countermodel showing R1+R2+near-twin are compatible inside the retracted band `B <= G0/(kappa*5.5*10^8)`);
+- The trivial bounds `lcm^2 <= B^4`, `Drift_T(L) <= L`, and the Cauchy-Schwarz drift bound `beta_T(f) <= Drift_T(L)` on sampled finite words/contrasts;
+- The B^4/two-point sufficient-condition algebra and `Q_LC/kappa` threshold;
+- The small-range B^4 sanity search (no violation);
+- Mutation: `--mutate` breaks a constant and is caught.
 
 Run: `python3 -I docs/research/verify_506_bl_neartwin_g01_witness3.py` (prints `OK`).
 Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g01_witness3.py --mutate` (prints `MUTATION FAIL`, exit 1).
@@ -60,6 +90,7 @@ Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g01_witness3.py --mut
 - [bl-neartwin-g01-506.md](bl-neartwin-g01-506.md)
 - [bl-neartwin-g01-witness-506.md](bl-neartwin-g01-witness-506.md)
 - [bl-neartwin-g01-witness2-506-audit.md](bl-neartwin-g01-witness2-506-audit.md)
+- [bl-neartwin-g01-witness3-506-audit.md](bl-neartwin-g01-witness3-506-audit.md)
 - [bl-neartwin-residual-506.md](bl-neartwin-residual-506.md)
 - [gcd1-neartwin-marginal-obstruction-506.md](gcd1-neartwin-marginal-obstruction-506.md)
 - [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
@@ -68,17 +99,17 @@ Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g01_witness3.py --mut
 
 **Question:** In the g0=1,k=1 subcase after prior witness searches (witness and witness2), prove a concrete obstruction ruling out witnesses in a sub-regime.
 
-**Result:** Proved a constant-bound obstruction: if `B <= G0/(kappa*5.5*10^8)`, then R1 + R2 + near-twin conditions cannot be simultaneously satisfied, so no near-twin witness exists. This strengthens the prior witness2 obstruction for the g0=1 range `5.5e8 < L < 2.2e9`. Pairs with `B > G0/(kappa*5.5*10^8)` remain open. No closure claim.
+**Result:** The originally claimed constant-bound obstruction `B <= G0/(kappa*5.5*10^8)` is false (reversed inequality using the R2 lower bound on `lcm^2`); an explicit arithmetic parameter triple in that band satisfies R1, R2 and the near-twin upper bound. Correcting the argument recovers only the prior witness2 bound `B > G0/(kappa*L)`. No new obstruction. The remaining `g0=1,k=1` residual regime is unchanged; no closure claim.
 
-**Epistemic class:** proved obstruction (inequality chain using R1, R2, near-twin upper bound, and trivial `lcm^2 > 5.5e8*B^4/L` from R2) + finite sanity check. Not a proof of the target in general; not a witness for the full regime; not Lean-checked.
+**Epistemic class:** corrected note = refutation by elementary inequality direction and explicit finite arithmetic countermodel + bounded sanity check. Not a proof of the target; not a witness; not Lean-checked.
 
-**Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); `epsilon=1/20`; `B>L>=2`; `5.5e8 < L < 2.2e9`; g0=1,k=1; near-twin hypothesis where used; R1, R2, near-twin conditions from residual-506.md.
+**Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); `epsilon=1/20`; `B>L>=2`; `5.5e8 < L < 2.2e9`; g0=1,k=1; near-twin hypothesis where used; R1, R2, near-twin conditions from [bl-neartwin-residual-506.md](bl-neartwin-residual-506.md). Original saved target branch was audited FAIL; corrected on audit branch.
 
-**Evidence:** [verify_506_bl_neartwin_g01_witness3.py](verify_506_bl_neartwin_g01_witness3.py) (`OK`, `--mutate` gives `MUTATION FAIL`); `python3 scripts/check-research-docs.py` passes (to be run).
+**Evidence:** [verify_506_bl_neartwin_g01_witness3.py](verify_506_bl_neartwin_g01_witness3.py) (`OK`, `--mutate` gives `MUTATION FAIL`); `python3 scripts/check-research-docs.py` passes; audit countermodel in §3.
 
-**Failed approaches:** no explicit witness satisfying all §4 necessary conditions constructed for the full regime; the obstruction is an inequality chain, not a constructive witness.
+**Failed approaches:** the original R2-lower-bound argument cannot upper-bound `Gamma`; no explicit witness satisfying all §4 necessary conditions was constructed; no constant bound follows from the three stated necessary conditions.
 
-**Recommended next packet:** attack the remaining g0=1,k=1 pairs with `B > G0/(kappa*5.5*10^8)` (construct a witness or prove a stronger obstruction using spread-out difference condition, singleton-fibre constraints, or R2); separately handle `g0 >= 2` (requires `L >= 2.2e9`) using the general-k drift formula.
+**Recommended next packet:** attack the remaining g0=1,k=1 pairs with `B > G0/(kappa*L)` (construct a witness or prove a stronger obstruction using (R3-spread), the spread-out difference condition, or singleton-fibre constraints); separately handle `g0 >= 2` (requires `L >= 2.2e9`) using the general-k drift formula.
 
-**Branch:** `research/506-s51-bl-neartwin-g01-witness3-20261229`
+**Branch:** `research/506-s51-bl-neartwin-g01-witness3-audit-20261229` (repair on audit branch; original target `research/506-s51-bl-neartwin-g01-witness3-20261229` @ `d278f366`)
 **Commit:** (this commit)
