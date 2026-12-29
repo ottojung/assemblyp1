@@ -35,10 +35,10 @@ Choose `L = 10^9` and `B = 2^{20000}` (even), with
 Structural checks (verifier):
 - `g0=1`, `k=1`: letter counts `c_S = (p, q, 0,0)`, `c_g = (p-1, q-1, 0,0)` differ, so `p_S != p_g`.
 - `f_* = h' c_S - h c_g = (-1, +1, 0, 0)`, so `f_* = e_C - e_A` up to sign; `Phi = 2`.
-- Count gcd: the L-mer counts of S are (at most) `p-L+1` copies of `A^L`, `q-L+1` copies of `C^L`, and `2(L-1)` mixed windows of count 1; hence `gcd(p-L+1, q-L+1) = 1` (the two numbers differ by 1). So Lemma UNIT holds for S (and similarly for g).
-- S,g are two-block words with block lengths at least L. Such a word has a unique Eulerian circuit in its order-(L-1) de Bruijn multigraph (two forced mixed paths plus forced loops at `A^L` and `C^L`), so S,g lie in `C_506(L)` (singleton own-length L-spectrum fibre).
+- Count gcd/primitivity: the L-mer counts of S are exactly `p-L+1` copies of `A^L`, `q-L+1` copies of `C^L`, and `2(L-1)` mixed windows of count 1 (since `p,q >= L`); hence `gcd(p-L+1, q-L+1) = 1` (the two numbers differ by 1). In particular S is not a nontrivial repetition (and similarly for g).
+- S,g are two-block words with block lengths at least L. Such a word has a unique Eulerian circuit in its order-(L-1) de Bruijn multigraph (two forced mixed paths plus forced loops at `A^{L-1}` and `C^{L-1}`), so S,g lie in `C_506(L)` (singleton own-length L-spectrum fibre).
 - R3-spread: for the `f_* = e_C - e_A` contrast on either two-block word, `beta_T(f_*) = 2 Var_s(n_A(s;L))/L`. For a two-block word `A^p C^q` with `p,q >= L`, `Var_s(n_A) >= (p-L+1)L^2/h - (L p/h)^2`; with the chosen numbers this gives `beta(f_*) > 2.1 x 10^7` (checked numerically in the verifier). [numerical]
-- R2: `lcm = (B-1)(B-3)`, so `L*lcm^2/B^4 = L ((B-1)(B-3)/B^2)^2 > L > 5.5 x 10^8` for `L = 10^9`. [proved]
+- R2: `lcm = (B-1)(B-3)`, so `L*lcm^2/B^4 = L ((B-1)(B-3)/B^2)^2 = L (1 - 4/B + 3/B^2)^2 > 5.5 x 10^8` for `L = 10^9` (since `B = 2^{20000}`, the factor is extremely close to 1). [proved]
 - R1 and the near-twin inequality are NOT claimed here (they remain open; see §7).
 
 ## 5. `g0 >= 2` analysis (general-k drift formula)
@@ -78,7 +78,7 @@ This is weaker than R2 (`L > 5.5 x 10^8 g0^2`) for small `g0`, and gives no coll
 
 **Question:** In the remaining `g0=1,k=1` regime `B > G0/(kappa*L)`, attack it with R3-spread / spread-out difference / singleton-fibre constraints or construct a genuine genomic witness in that regime; separately analyze `g0 >= 2`.
 
-**Result:** Proved that in the `g0=1,k=1` case the spread-out difference condition is automatic; identified a parametric two-block witness candidate (L=1e9, B=2^{1e8}) meeting `g0=1,k=1`, singleton fibre, R2 and the R3-spread lower bound; analyzed `g0 >= 2` (R2 forces L>2.2e9; general-k drift algebra gives `L > m(Q_B g0^2 - 4)`). R1 and near-twin-ness for the candidate are not claimed.
+**Result:** Proved that in the `g0=1,k=1` case the spread-out difference condition is automatic; identified a parametric two-block witness candidate (L=1e9, B=2^{20000}) meeting `g0=1,k=1`, singleton fibre, R2 and the R3-spread lower bound; analyzed `g0 >= 2` (R2 forces L>2.2e9; general-k drift algebra gives `L > m(Q_B g0^2 - 4)`). R1 and near-twin-ness for the candidate are not claimed.
 
 **Epistemic class:** proved (spread-out difference automation, witness-family structural identities, general-k drift algebra) + numerical (chosen-parameter R3 beta bound). Not a proof of the target formula, not full residual membership, not Lean-checked.
 
