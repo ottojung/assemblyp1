@@ -69,4 +69,4 @@ No remaining repair from R-LDEQ-1/2.
 
 **Recommended next packet.** Treat this note as a cited equal-length separation lemma only. The real obstruction remains cross-length near-twins (per near-twin-narrow/near-twin-residual), not B=L.
 
-**Branch and commit.** Branch `research/506-logdet-equalL-reaudit-20261228` (based on `origin/research/506-logdet-equalL-repair-20261228` @ `2d17a75e`), commit recorded below.
+**Branch and commit.** Branch `research/506-logdet-equalL-reaudit-20261228` (based on `origin/research/506-logdet-equalL-repair-20261228` @ `2d17a75e`). Original re-audit commit `19494c13`; independent re-verification in this session confirms `python3 -I docs/research/verify_506_logdet_equalL.py` gives `fails=0` (`cases=119`, `checked_pairs=119`, 3 mutations caught) and `python3 scripts/check-research-docs.py` passes; no remaining R-* repairs.
