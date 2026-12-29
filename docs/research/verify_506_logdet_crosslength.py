@@ -246,9 +246,12 @@ def check_witness_family():
             Dfull = diff_vector(cs, h, ct, hp, alphabet, L)
             # exact differences
             aL = 'A' * L
-            aLc = 'A' * (L - 1) + 'C'
             assert Dfull[aL] == Fraction(-L, h * hp)
-            assert Dfull[aLc] == Fraction(1, h * hp)
+            # all L windows containing the single C carry +1/lcm
+            for j in range(L):
+                key = 'A' * (L - 1 - j) + 'C' + 'A' * j
+                assert Dfull.get(key, Fraction(0)) == Fraction(1, h * hp), (L, h, j, key)
+            assert sum(1 for v in Dfull.values() if v != 0) == L + 1
             checks += 1
             # minimum nonzero mass exactly 1/lcm
             nonzero = [abs(v) for v in Dfull.values() if v != 0]

@@ -55,7 +55,7 @@ Equivalently, in the log-separation (Bhattacharyya / information-volume) scale,
 D_B(q_S,q_g) >= lambda^{2m} / (2 lcm(h,h')^2),    TV(q_S,q_g) >= lambda^m / lcm(h,h'),
 ```
 
-and for `m>=1` this is at most the equal-length form with `h` replaced by `lcm(h,h')`.
+and for every `m>=1` this is the equal-length form with `h` replaced by `lcm(h,h')`.
 
 *Proof.* Data processing to the `J`-marginal (`|J|=m`, `D_J!=0`), Lemma 2 of nstar6 (marginal collapse, which uses only zero lower marginals and zero total mass): `(q_S)_J-(q_g)_J = K^{tensor m}D_J = lambda^m D_J`. Pinsker gives `KL >= (1/2)||lambda^m D_J||_1^2`, and Lemma Q gives the `l1` bound. The `D_B`/`TV` form is the same calculation with `TV >= (1/2)||.||_1` and `D_B >= TV^2/2` (Le Cam), as in Lemma S of [near-twin-narrow-506.md](near-twin-narrow-506.md). ∎
 
@@ -69,7 +69,7 @@ and for `m>=1` this is at most the equal-length form with `h` replaced by `lcm(h
 KL(q_S || q_g) >= (1/2) (4 lambda^2)^m / (h h')^2 >= (1/2) (4 lambda^2)^m / B^4.
 ```
 
-This is weaker than the equal-length bound by the factor `(h'/h)^2` when compared at the shorter length `h` (and by `(h h'/h0^2)^2` in general): cross-length comparison inflates the denominator from `h` to `h h'`.
+This is weaker than the equal-length bound at length `h` by the factor `(h'/gcd(h,h'))^2` (and by `(lcm(h,h')/h0)^2` for a reference length `h0` in general): cross-length comparison inflates the denominator from `h` to `lcm(h,h') = h h'/gcd(h,h')`.
 
 *Explicit witness family.* Let `L>=2`, `h>=L`, `h'=h+1`, `S_h := A^{h-1}C`, `g_{h+1}:=A^h C`. Then `gcd(h,h+1)=1`, `lcm=h(h+1)`, `D = p_S-p_g` is nonzero at the `L`-windows containing `C` and at `A^L`, and
 
