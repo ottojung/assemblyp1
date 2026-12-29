@@ -180,7 +180,7 @@ It checks:
 - parameter-dependent promise guards recorded as structural only.
 
 Run: `python3 -I docs/research/verify_506_bl_balanced_22family_menu.py`
-(`OK (checks=10625, m_max=60)`).
+(`OK (checks=10662, m_max=60)`).
 Mutation: `python3 -I docs/research/verify_506_bl_balanced_22family_menu.py --mutate`
 (`MUTATION FAIL (8 mutations caught)`, exit 1).
 
@@ -225,7 +225,7 @@ singleton `L`-spectrum fibre convention from the cited notes; O1 caveat
 `L > L_cp(C,k)` kept explicit.
 
 **Evidence:** [verify_506_bl_balanced_22family_menu.py](verify_506_bl_balanced_22family_menu.py)
-(`python3 -I ...` => `OK (checks=10625, m_max=60)`; `--mutate` =>
+(`python3 -I ...` => `OK (checks=10662, m_max=60)`; `--mutate` =>
 `MUTATION FAIL (8 mutations caught)`, exit 1).
 
 **Failed approaches:** none (bounded guard-check packet; no closure
