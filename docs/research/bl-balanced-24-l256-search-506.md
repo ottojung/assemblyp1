@@ -210,4 +210,4 @@ unrealized `(1,1,5)`/`(2,2,4)` rows via direct constructions; keep the
 `D=4/5/6` constraints and scope lock unchanged. Do not claim closure.
 
 **Branch:** `research/506-s51-bl-balanced-24-l256-search-20261229`
-**Commit:** (to be filled after commit)
+**Commit:** (this commit)
