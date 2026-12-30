@@ -96,3 +96,29 @@ remains appropriate.
 
 **Branch:** `research/506-s51-bl-balanced-23-witness-l128-audit-20261229`
 **Commit:** (this audit commit)
+
+## Independent re-audit (2026-12-30)
+
+Re-run of the full audit procedure on the same target commit
+`c65537c7329da0d9ce4a233aaf0e57311368d3ae`:
+
+- `git fetch origin research/506-s51-bl-balanced-23-witness-l128-20261229`;
+  `FETCH_HEAD` = `c65537c7329da0d9ce4a233aaf0e57311368d3ae` (confirmed).
+- `python3 -I docs/research/verify_506_bl_balanced_23_witness_l128.py`
+  -> `OK (321 checks)`, exit 0.
+- `python3 -I docs/research/verify_506_bl_balanced_23_witness_l128.py --mutate`
+  -> `FAIL: mutated sentinel (forced failure)`, exit 1.
+- `python3 scripts/check-research-docs.py` -> `research documentation integrity checks passed`.
+- Scope lock re-verified: `epsilon=1/20`, `B=L=128`, balanced primitive
+  pairs, no other noise rates, no general lower bound, no milestone-2
+  completion claim.
+- O1/`L_cp` caveat present in §4 of the target note.
+- No false nonexistence/closure claim; only scoped sampled search plus the
+  proved `m=2` even-D obstruction.
+- Search ranges/counts re-confirmed against verifier output:
+  `delta=32 (2,2)`: 369 realizations, 0 `(2,3)`;
+  `delta=16 (2,2)`: 148; `delta=48 (2,2)`: 144; random 2000 g's:
+  D4hits=0 D5hits=0; `delta=64 (m=2)`: D=5 impossible, 400 sampled D=4
+  realizations, 0 `(2,3)`.
+
+Verdict unchanged: **PASS** (no repairs, no R-IDs).
