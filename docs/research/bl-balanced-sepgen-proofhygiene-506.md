@@ -30,10 +30,13 @@ This note has three parts:
    bounded-ambiguity certification, gap-elimination markers, and the K_M
    equality caveat.
 
-All arithmetic claims below are checked by the accompanying verifier
+Arithmetic claims below are checked by the accompanying verifiers
 [verify_506_bl_balanced_sepgen_proofhygiene.py](verify_506_bl_balanced_sepgen_proofhygiene.py)
-(`python3 -I`). No mathematical claim is changed; this is a hygiene-only
-extraction and recombination of already-audited constants.
+(original, substring/constant-table checks) and
+[verify_506_bl_balanced_sepgen_proofhygiene_audit.py](verify_506_bl_balanced_sepgen_proofhygiene_audit.py)
+(independent semantic audit: recomputes channel/Chernoff/K_M/row arithmetic and
+includes semantic mutations).  No mathematical claim is changed; this is a
+proof-hygiene extraction and recombination of already-audited constants.
 
 ---
 
@@ -48,13 +51,16 @@ extraction and recombination of already-audited constants.
 ### 1.2 Separation threshold `tau_0(L)`
 
 `tau_0(L) = ceil(sqrt(L * ln(4L+4) / 0.4355)) + ceil(ln(8L) / 1.255) = Theta(sqrt(L ln L))`
+(Decimal-verified: the two ceil arguments have no near-integer ambiguity on `31 <= L <= 50000`,
+minimum distance `> 10^-7`.)
 
 For `L <= 30`: `tau_0(L) > 3L^2/(4(L-1)) >= max_{|S|=L} min_{s!=0} D(S,s)`, so the
 `tau_0`-separated class is empty and the sepgen theorem is vacuously satisfied.
+`L = 30` is the last vacuous case (`tau_0(30) = 24 > 3*30^2/(4*29) = 675/29 = 23.275...`).
 
-For `L >= 31`: `tau_0(31) = 25 < 3*31^2/(4*30) = 24.025...` is false; actually
-`tau_0(31) = 24` and `3*31^2/(4*30) = 24.025...`, so `L=31` is not vacuous by this
-bound (the actual sepgen theorem uses a different vacuity criterion).
+For `L >= 31`: `tau_0(31) = 24 < 3*31^2/(4*30) = 2883/120 = 24.025...`, so `L = 31`
+is not vacuous by this averaging bound (the actual sepgen theorem uses the tau_0
+separation condition, not this averaging vacuity).
 
 ### 1.3 Per-comparison Chernoff bound
 
@@ -69,40 +75,66 @@ midpoint threshold is `T_th = p0*L + lambda^2*D/2`.
 **Wrong tail (Chernoff):** With parameter `s0 = lambda^2*D / (2*L*p0*(1-p0)) > 0`,
 `Pr[Sc(s) <= T_th] <= exp(-s0*T_th - D*log(1-q1+q1*exp(-s0)) - (L-D)*log(1-p0+p0*exp(-s0))) =: exp(-Ew)`.
 
-**Per-comparison bound:** For every `L >= 31` and `D = tau_0(L)`,
+**Per-comparison bound (exact Chernoff, binding case):** For every `L >= 31` and `D = tau_0(L)`,
 `p_cmp(L,D) := exp(-Ec) + L*exp(-Ew) <= 1/(1000 L)`.
 
-The finite verifier checks this on `L = 31..2000` and a sparse grid to `10^12`,
-with worst observed `p_cmp*L = 0.000266...` at `L = 35, D = 25` (matching sepgen).
+This is checked exhaustively for every integer `L = 31..50000` (true Chernoff exponents,
+not the Bernstein upper bound) in the accompanying audit verifier, with worst observed
+`p_cmp*L = 0.0002659447321...` at `L = 35, D = 25` (matching sepgen).  The analytic tail
+for `L >= 50000` is recorded in §1.5.
 
-### 1.4 D-monotonicity (closes R-SEPG-4 gap)
+### 1.4 D-monotonicity and the Bernstein limitation (R-SEPG-4 context)
 
 For every `D >= D0 := tau_0(L)`:
 - `Ec(L,D)` is strictly increasing in `D` (KL is increasing in the epsilon gap).
-- The Bernstein upper bound `Ew_B(L,D) = Cc * D^2 / (A*L + Bcoeff*D)` with
-  `Cc = 9604/50625`, `A = 7859/45000`, `Bcoeff = 196/675 - 5684/50625` is also
-  strictly increasing in `D`.
-- Therefore `p_cmp(L,D) <= exp(-Ec(L,D0)) + L*exp(-Ew_B(L,D0))` for all `D >= D0`.
+- The Bernstein exponent `Ew_B(L,D) = Cc * D^2 / (A*L + Bcoeff*D)` with
+  `Cc = 9604/50625`, `A = 7859/45000`, `Bcoeff = 196/675 - 5684/50625 = 9016/50625`
+  is strictly increasing in `D` (derivative numerator `D(2A*L + Bcoeff*D) > 0`).
+- The Bernstein probability bound is valid: `Pr[Sc(s) <= T_th] <= exp(-Ew_B(L,D))`.
+  Since `Ew_B` is increasing in `D`, this gives the monotone envelope
+  `Pr[Sc(s) <= T_th] <= exp(-Ew_B(L,D0))` for all `D >= D0`.
 
-It suffices to prove the binding case at `D0 = tau_0(L)`.
+**Bernstein is not sufficient at the binding point.**  The Bernstein bound
+`exp(-Ec(L,D0)) + L*exp(-Ew_B(L,D0))` is `> 1/(1000 L)` for 2638 values of
+`L` in `31..2865` (first `L=31`, last `L=2865`, worst ratio `16.716252...` at
+`L=38, D0=26`).  Therefore one cannot close the R-SEPG-4 binding case by
+substituting Bernstein at `D0`; the exact Chernoff exponent `Ew` is needed.
+
+**Actual closure route (cited).**  The audited note
+[sepgen-r4close-506.md](sepgen-r4close-506.md) /
+[sepgen-r4close-506-audit.md](sepgen-r4close-506-audit.md) closes the binding
+case using the true Chernoff exponent `Ew` exhaustively over `L = 31..50000`
+(worst `p_cmp*L = 0.0002659447321...` at `L=35, D0=25`) together with the
+analytic tail for `L >= 50000`.  This note's §1.3/§1.6 record that same
+exhaustive true-Chernoff certificate.
 
 ### 1.5 Analytic tail for `L >= 50000`
 
-Writing `D = tau_0(L)` and `eps = lambda^2*D/(2L)`:
+Writing `D = tau_0(L)` and `eps = lambda^2*D/(2L)` (and using the Bernstein
+probability upper bound `Pr[Sc(s) <= T_th] <= exp(-Ew_B)`; note `Ew_B <= Ew`
+in checked ranges, so Bernstein is a valid but weaker probability bound):
 
 - `D/L <= 0.024` for `L >= 50000` (from the explicit envelope `D/L <= g(L)`,
-  where `g` is decreasing on `[20000, \infty)`).
+  where `g` is decreasing on `[20000, \infty)`, checked at representative points
+  by the audit verifier; `tau_0(50000)/50000 = 0.0239`).
 - `Ec >= lambda^4/(8*(p0+eps)*(1-p0)) * (D^2/L) >= 2.14 * ln(4L+4)`,
-  giving `exp(-Ec) <= 1/(2000*L)` for `L >= 50000`.
-- `Ew_B >= ln(4L+4) * 0.435611/(0.174644 + 0.178094*D/L) >= 2.434*ln L + 3.374`,
-  giving `L*exp(-Ew_B) <= 1/(2000*L)` for `L >= 50000`.
-- Combined: `p_cmp(L,tau_0(L)) <= 1/(2000*L) + 1/(2000*L) = 1/(1000*L)` for `L >= 50000`.
+  giving `exp(-Ec) <= 1/(2000*L)` for `L >= 50000` (since `(4L+4)^2.14 > 16L^2 >= 2000L`).
+- `Ew_B >= 2.434*ln L + 3.374` for `L >= 50000` (from the `Cc/(0.4355*(A+Bcoeff*0.024))`
+  coefficient, which is `2.4346875... >= 2.434`), giving `L*exp(-Ew_B) <= 1/(2000*L)`
+  for `L >= 50000`.
+- Combined (Bernstein sufficient in this tail range): `exp(-Ec) + L*exp(-Ew_B) <= 1/(1000*L)`
+  for `L >= 50000`.  Direct samples `L=50000,100000,...,10^6` pass with margin
+  (audit verifier).  For `31 <= L <= 50000` the exact Chernoff certificate §1.6 is used
+  instead, because Bernstein at `D0` is insufficient there (see §1.4).
 
 ### 1.6 Exhaustive finite certificate `31 <= L <= 50000`
 
-For every integer `L` in `31..50000`, the exact Chernoff exponents `Ec = L*KL(p0+lambda^2*tau_0(L)/(2L)||p0)`,
-`Ew` as in sepgen §4.3 are evaluated at `D = tau_0(L)` and `p_cmp(L,tau_0(L)) <= 1/(1000*L)` is checked.
-Result: 49970 values checked, worst `p_cmp*L = 0.000266...` at `L = 35, D = 25`.
+For every integer `L` in `31..50000`, the exact Chernoff exponents `Ec = L*KL(p0+lambda^2*tau_0(L)/(2L)||p0)`
+and `Ew` (mgf/Chernoff, as in sepgen §4.3) are evaluated at `D = tau_0(L)` and
+`p_cmp(L,tau_0(L)) = exp(-Ec) + L*exp(-Ew) <= 1/(1000*L)` is checked.
+Result: 49970 values checked, worst `p_cmp*L = 0.0002659447321...` at `L = 35, D = 25`.
+The audit verifier also records the Bernstein-D0 failure count (2638, `L=31..2865`,
+worst ratio `16.716252...` at `L=38`) to prevent regression to the Bernstein-only route.
 
 ### 1.7 Vacuity for `L <= 30`
 
@@ -136,17 +168,20 @@ word operations. The algorithm:
   (finite check; asymptotic RS envelope gives `X(h) <= h*(8*log2(h)+17)` for `h >= 20000`).
 - **Prime count:** `P(h) = pi(X(h)) <= 3*h + 20` for `2 <= h <= 20000` (finite check),
   and `P(h) <= 15*h` for all `h >= 20000` (imported RS envelope).
-- **Modular operations per prime:** Gaussian elimination on `m x m` matrix (`m <= h-1`)
-  costs `<= 4*h^3 + 6*h^2 + 6*h` mod‑arithmetic operations (`+,-,*,inverse mod p`);
-  plus degree/factorial products cost `<= 3*h^2 + 4*h`. Total per prime `<= 4*h^3 + 9*h^2 + 10*h`.
+- **Modular operations per prime:** Gaussian elimination on an `m x m` matrix (`m = V-1 <= h-1`)
+  costs `<= h^3` residue-arithmetic operations (`+,-,*,inverse mod p`) by the conservative
+  cubic bound `m(m+1)(4m-1)/6 <= m^3` (checked for `1 <= m <= 19999`); plus degree/factorial
+  products and comparisons cost `<= 3*h^2 + 4*h`.  Total per prime `<= h^3 + 3*h^2 + 4*h`,
+  matching [km-quantified-506.md](km-quantified-506.md) D4.
 
 ### 2.3 Total modular-op count
 
 `K_M^{res}(h) <= X(h)*bitlen(X(h)) + P(h)*(h^3 + 3*h^2 + 4*h) + h^2 + h`
 
 Finite check: for `2 <= h <= 20000`, `K_M^{res}(h) <= 20*h^4` (max ratio `T/h^4 = 11.875`
-at `h = 2`; ratio decreases thereafter). Asymptotic check using `P(h) <= 15*h` and
-`X(h) <= h*(8*log2(h)+17)` gives `T/h^4 <= 16 < 20` at large `h`.
+at `h = 2`; the ratio has 14 local increases in this range, so it is not monotone, but the
+absolute bound holds). Asymptotic check using `P(h) <= 15*h` and `X(h) <= h*(8*log2(h)+17)`
+gives a crude `T/h^4 <= 16 < 20` for large `h` (audit verifier).
 
 **Explicit quantified bound:** For all `h >= 2`,
 
@@ -164,8 +199,11 @@ so one may take the absolute-in-`h` constant (for fixed `c0`) as
 
 **Conservative coefficient form:** `K_M <= 33 * C_word(c0)` as an explicit conservative
 coefficient name (finite-checked to `h = 20000`, asymptotic shape cited from
-tournament-bgl/RS). For `h >= 100` the checked coefficient is `<= 3*h^4`; for `h >= 5`
-it is `<= 8*h^4`.
+tournament-bgl/RS / km-quantified-506.md).  The tighter `N_mod(h) <= 33*h^4` modular-op
+bound (max `N_mod/h^4 = 32.1905` at `h=2`; `<= 6.6587` for `h>=5`, `<= 2.6285` for `h>=100`;
+finite-checked to `h=20000` by the audit verifier) is the one quoted by
+[row-constants-506.md](row-constants-506.md) §B2; `K_M^{res} <= 20*h^4` above is the
+coarser sieve+per-prime formula from §2.3.
 
 ### 2.4 Guard term consequence
 
@@ -272,9 +310,13 @@ The sample budget components (all disjoint fresh reads) are:
 For `L >= 2`, `t = u >= 3`:
 
 - `S_cert = 96010240 * (u+4) * L^3 <= 224023894 * L^3 * u` (since `(u+4)/u <= 7/3`);
-- `S_rec <= 349526 * L^3 * u` (since `(u + 11 + ceil(log2 L)) / (L*u) <= 8/3`);
-- `S_sel <= 1496406 * L^3 * u` (using `J <= 3L` for the `J*u` term and `J*(J+15)/2 <= 128*L`
-  for the second term; `sum_{j=0}^{J-1}(t+j+8)=J*u + J*(J+15)/2`).
+- `S_rec <= 349526 * L^3 * u` (since `(u + 11 + ceil(log2 L)) / (L*u) <= 8/3`, using
+  `ceil(log2(8L)) = ceil(log2(L)) + 3`);
+- `S_sel <= 1496406 * L^3 * u` (using `J <= 3L` and `J*(J+15)/2 <= 128*L` for `L>=2`;
+  checked by the audit verifier for `L=2..20000`. Note: the coarse bound `K <= 33*L^2`
+  alone gives only `J <= ceil(log2(33*L^2))` which equals `8 > 6` at `L=2`; the exact
+  `L=2` count is `K = 20`, `J = 5 <= 6`. The `J*u + J*(J+15)/2` identity is used with
+  `sum_{j=0}^{J-1}(t+j+8)=J*u + J*(J+15)/2`).
 
 Therefore a safe explicit total sample budget is:
 
@@ -284,34 +326,40 @@ Raw-completeness constant for the marker class (`B > L`): `c_q <= 225869826 / c_
 
 #### 3.2.4 Row 29 and K_M equality caveat
 
-The list-completeness map review R-V2-5 records the equality condition
-`K_M > 2^4123` in the judgement caveats for rows 17–24 and 29. The quantified
-`K_M` from §6 above (`K_M <= 33*C_word(c0)` or `K_M^(1) <= 64` under one-word
-modular arithmetic) satisfies `K_M <= 64 << 2^4123`, so the equality caveat
-`K_M > 2^4123` is **not satisfied** by the quantified bound — the map's caveat
-therefore reads as a conditional "or `K_M > 2^4123`" where the quantified
-`K_M` makes the `K_M > 2^4123` clause disprovable under the one-word modular
-arithmetic model.
+The list-completeness map review R-V2-5 records the equality caveat for rows
+17-24 and 29 as: "or row 29's read constant is unquantified / judgement-like
+(and the row 29/`...-F` theorem-equality clause is also gated by the same
+`K_M <= 2^4123` / judgement caveat as rows 17-24; ...)" (map lines 38/100/297/313/315).
 
-In the map's R-V2-5 caveat: "read constants of rows 17–24 and 29 are [judgement],
-as in map §2.1 'Conversions'." The inclusion of row 29 and the `K_M <= 2^4123`
-equality caveat means that if a quantified `K_M` is available (as in §6 of this note),
-the caveat effectively becomes "rows 17–24 and 29 are [judgement] or `K_M > 2^4123`",
-and since `K_M <= 64` under the project's word-RAM model, the `K_M > 2^4123` clause
-does not hold, leaving rows 17–24 and 29 as genuinely judgemental read-constant
-entries that need separate quantification or retirement.
+The quantified `K_M` from §2 above (`K_M^(1) <= 64` one-word modular ops per `h^4`
+normalization, and conservative `K_M <= 33*C_word(c0)`) satisfies `K_M <= 64 <= 2^4123`
+(and `33 <= 2^4123`) under the project's word-RAM convention.  Therefore the
+`K_M > 2^4123` disjunct is **false** for this quantified bound; it cannot be used to
+justify an equality clause.  This is the opposite direction from "satisfied".
+
+Row 29's read constant is no longer merely judgemental: [monotone-lap-cq-506.md](monotone-lap-cq-506.md)
+gives the explicit sufficient formula `C_Q(Q) = 160000 * (8*Q^2*16^Q + 2)`
+(e.g. `Q=1: 20,800,000`; `Q=2: 844,800,000`; `Q=6: 295,142,400,000`), audited by
+its verifier.  Rows 17-24 remain judgemental read-constant entries unless
+separately quantified or retired (this note does not change them).
 
 ---
 
-## 4. Finite verifier
+## 4. Finite verifiers
 
 [verify_506_bl_balanced_sepgen_proofhygiene.py](verify_506_bl_balanced_sepgen_proofhygiene.py)
-(`python3 -I`, `--mutate` if possible) checks the explicit arithmetic claims
-summarized in this note. All claims are checked by exact rational arithmetic or
-finite computation; no probabilistic simulation is required.
+(`python3 -I`, `--mutate`) is the original note-local constant-table checker
+(substring/identity checks plus 5 string mutations).
 
-The verifier prints `OK` on success and exits 0. With `--mutate` it catches
-5 semantic mutations and exits 1.
+[verify_506_bl_balanced_sepgen_proofhygiene_audit.py](verify_506_bl_balanced_sepgen_proofhygiene_audit.py)
+(`python3 -I`, `--mutate`) is the independent semantic audit verifier.  It
+recomputes channel identities, tau_0/vacuity boundaries, exhaustive true-Chernoff
+`p_cmp(L,tau_0(L))` for `L=31..50000`, Bernstein-D0 failure facts, Bernstein/Ec
+coefficients and tail samples, K_M prime-sieve stopping/bounds (`h<=20000`), row
+constants, and guard/caveat arithmetic.  With `--mutate` it catches 13 semantic
+mutations (bound/formula/constant corruptions) and exits 1.
+
+Neither verifier is a Lean proof and neither closes milestone 2.
 
 ---
 
@@ -320,35 +368,47 @@ The verifier prints `OK` on success and exits 0. With `--mutate` it catches
 **Question:** Combine sepgen's per-comparison bound with K_M quantification and
 session-44/45/46 row constants, epsilon=1/20, for proof-hygiene documentation.
 
-**Result:** Note produced with three linked sections (sepgen per-comparison bound,
-K_M quantification, session-44/45/46 row constants) and a finite verifier.
-No theorem/leaf label changed; no milestone-2 closure claimed.
+**Result:** Note repaired after independent audit (R-BLB1..R-BLB8: tau_0(31)
+boundary prose, exhaustive-range claim, Bernstein-vs-exact-Chernoff closure route,
+per-prime K_M formula consistency, T/h^4 non-monotonicity wording, J<=3L justification,
+row-29/K_M caveat direction, verifier description).  Three linked sections
+(sepgen per-comparison bound, K_M quantification, session-44/45/46 row constants)
+and two finite verifiers.  No theorem/leaf label changed; no milestone-2 closure claimed.
 
-**Epistemic class:** [proved]: arithmetic identities/inequalities in the table
-rows, as checked by the verifier. The underlying probabilistic statements
-remain those of [sepgen-506.md](sepgen-506.md) (audited, CLEAN/PASS as recorded
-there) and the K_M / row-constants material from [row-constants-506.md],
-[km-quantified-506.md], [km-quant-506.md] (all audited). No global
-impossibility claim.
+**Epistemic class:** [proved]: arithmetic identities/inequalities and finite
+exhaustive checks as stated and as checked by the audit verifier (true-Chernoff
+`L=31..50000`, K_M sieve `h<=20000`, row-constant algebra).  The underlying
+probabilistic statements remain those of [sepgen-506.md](sepgen-506.md) and the
+cited r4close audit; K_M / row-constants material remains as in
+[row-constants-506.md](row-constants-506.md), [km-quantified-506.md](km-quantified-506.md),
+[km-quant-506.md](km-quant-506.md) (all audited).  No global impossibility claim.
 
 **Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md);
 exactly `epsilon = 1/20`; `B = L` (sepgen part) / `B >= L` (map rows); sepgen
 `p0, lambda, q1, tau_0` definitions; tournament-bgl Lemma M / Guard M algorithm;
 X5(2) conversion as in the map; word-RAM model as in tournament-bgl.
 
-**Evidence:** this note; [verify_506_bl_balanced_sepgen_proofhygiene.py]
-(`python3 -I` OK, `--mutate 5/5`); cited [separated-alignment-506.md](separated-alignment-506.md),
-[sepgen-506.md](sepgen-506.md), [R-SEPG-4: sepgen-r4-506.md], [tournament-bgl-506.md],
-[list-completeness-map-v2-506.md], [row-constants-506.md], [km-quantified-506.md],
-[km-quant-506.md].
+**Evidence:** this note;
+[verify_506_bl_balanced_sepgen_proofhygiene.py](verify_506_bl_balanced_sepgen_proofhygiene.py)
+(`python3 -I` OK, `--mutate 5/5`);
+[verify_506_bl_balanced_sepgen_proofhygiene_audit.py](verify_506_bl_balanced_sepgen_proofhygiene_audit.py)
+(`python3 -I` OK, `--mutate 13/13`);
+[bl-balanced-sepgen-proofhygiene-audit-506.md](bl-balanced-sepgen-proofhygiene-audit-506.md).
+Cited: [separated-alignment-506.md](separated-alignment-506.md),
+[sepgen-506.md](sepgen-506.md), [sepgen-r4close-506.md](sepgen-r4close-506.md),
+[sepgen-r4close-506-audit.md](sepgen-r4close-506-audit.md),
+[tournament-bgl-506.md](tournament-bgl-506.md),
+[list-completeness-map-v2-506.md](list-completeness-map-v2-506.md),
+[row-constants-506.md](row-constants-506.md),
+[km-quantified-506.md](km-quantified-506.md),
+[km-quant-506.md](km-quant-506.md),
+[monotone-lap-cq-506.md](monotone-lap-cq-506.md).
 
-**Failed approaches:** Not applicable (hygiene-only packet; all existing proofs
-preserved unchanged).
+**Failed approaches:** Not applicable (hygiene-only packet; no closure claim).
 
-**Recommended next packet:** Return to a substantive #506 M2 frontier (e.g. BAL/TWO
-meter closure attempts or the spread-case obstruction) per HANDOVER priorities, or
-if desired, quantify `C_word(c0)` under the project's word-RAM convention to make
-`K_M` a single number.
+**Recommended next packet:** Return to a substantive #506 M2 frontier per HANDOVER
+priorities (BAL/TWO meter or spread-case obstruction), or quantify `C_word(c0)` under
+the project's word-RAM convention to make `K_M` a single number.
 
-**Branch / commit.** `research/506-s51-bl-balanced-proofhygiene-20261229`,
+**Branch / commit.** `research/506-s51-bl-balanced-sepgen-proofhygiene-audit-20261230`,
 based on `origin/optimal-noisy`.
