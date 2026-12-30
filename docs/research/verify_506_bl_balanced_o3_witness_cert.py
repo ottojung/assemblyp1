@@ -132,17 +132,16 @@ def build_instance(seed: int) -> dict:
     F = S[:lam]
     C = Counts(S, lam)
     cF = C.string(F)
-    # explicit witness
+    # explicit witness (sub-pattern of F at absolute window offsets)
     starts = [a - b3 // 2 for a in cols]
-    base = starts[0]
-    P = [(st - base, F[st : st + b3]) for st in starts]
+    P = [(st, F[st : st + b3]) for st in starts]
     cP = C.pat(P)
     # near copies
     near = []
     for pos, col in zip(anchors, cols):
         W = ext(S, pos + lam)[pos : pos + lam]
-        # check whether anchor pos matches pattern P (P uses window offsets 94,444,794)
-        has_P = all(ext(S, pos + lam)[pos + 94 + o] == u for o, u in P)
+        # check whether anchor pos matches pattern P (P uses absolute window offsets)
+        has_P = all(ext(S, pos + lam)[pos + o] == u for o, u in P)
         near.append({
             "pos": pos,
             "col": col,
@@ -196,16 +195,27 @@ def block_witness() -> tuple[bool, str]:
         starts = [a - b3 // 2 for a in I["cols"]]
         if starts != [94, 444, 794]:
             return False, f"seed {seed}: unexpected starts {starts}"
-        base = starts[0]
-        expected = [(0, I["F"][94:107]), (350, I["F"][444:457]), (700, I["F"][794:807])]
+        expected = [(94, I["F"][94:107]), (444, I["F"][444:457]), (794, I["F"][794:807])]
         if I["P"] != expected:
             return False, f"seed {seed}: P does not match explicit witness"
         for a, st in zip(I["cols"], starts):
             if not (st <= a < st + b3):
                 return False, f"seed {seed}: variant col {a} not in block starting {st}"
         for off, u in I["P"]:
-            if I["F"][base + off : base + off + len(u)] != u:
+            if I["F"][off : off + len(u)] != u:
                 return False, f"seed {seed}: P block not from F"
+        # certificate anchor identity (not just count equality)
+        extS = ext(S, L - 1)
+        Fanchors = [y for y in range(h) if extS[y : y + L - 1] == I["F"]]
+        Panchors = []
+        full = (1 << h) - 1
+        # recompute anchor via mask
+        acc = full
+        for off, u in I["P"]:
+            acc &= I["C"].rot(I["C"].m(u), off)
+        Panchors = [y for y in range(h) if (acc >> y) & 1]
+        if Fanchors != [0] or Panchors != [0]:
+            return False, f"seed {seed}: anchor identity mismatch F={Fanchors} P={Panchors}"
     return True, "W: 2 instances primitive, c(F)=1, one-col near-copies, min k-mer>=3, c(P)=1"
 
 

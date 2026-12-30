@@ -66,11 +66,12 @@ for both instances [finite-checked]:
 
 [finite-checked certificate; criterion imported/proved in source note] Define
 the explicit three-block pattern
-`P_i = F_i[94,107) union F_i[444,457) union F_i[794,807)`,
-which is three contiguous 13-letter blocks centred on `a1,a2,a3` (offsets
-`a_j - floor(b/2)`), equivalently the natural-offset pattern
-`(0, F_i[94,107)), (350, F_i[444,457)), (700, F_i[794,807))` relative to start
-`94`.
+`P_i := {(94, F_i[94,107)), (444, F_i[444,457]), (794, F_i[794,807])}`,
+i.e. three contiguous 13-letter blocks of `F_i` at window offsets
+`s_j = a_j - floor(b/2) = 94,444,794` (centred on `a1,a2,a3`). The same
+39-letter shape has natural offsets `(0,350,700)` relative to window start `94`;
+the certificate claim is for this absolute-offset sub-pattern of `F_i` (anchor
+`0` in `O3i`).
 
 **Witness result (finite).** For both `i in {a,b}`:
 1. `c_{O3i}(P_i) = 1 = c_{O3i}(F_i)`, hence `P_i` is a three-block certificate
