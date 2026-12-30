@@ -48,17 +48,17 @@ Because `||chi_{Sset_*}||_infty = 1`,
 With `lambda=14/15`, this is
 `TV(q_S,q_g) >= (1568/225) * (L-1) / prod  ~  6.969 * (L-1) / prod`. [exact from the mode]
 
-Using `D_B >= TV^2/2` (Pinsker/Le-Cam side: `D_B = -ln(1-H^2/2) >= H^2/2 >= TV^2/2`),
-`D_B(q_S,q_g) >= 32 * lambda^4 * (L-1)^2 / prod^2 = (2458624/50625) * (L-1)^2 / prod^2 ~ 24.566 * (L-1)^2 / prod^2`.
+Using `D_B >= TV^2/2` (Hellinger/Bhattacharyya: `D_B = -ln(1-H^2/2) >= H^2/2 >= TV^2/2`),
+`D_B(q_S,q_g) >= 32 * lambda^4 * (L-1)^2 / prod^2 = (1229312/50625) * (L-1)^2 / prod^2 ~ 24.283 * (L-1)^2 / prod^2`.
 
 For comparison, the A-count tail lower bound gives
 `D_B(q_S,q_g) >= (3.52L-29)^2/(2*prod^2) ~ 6.195 * L^2 / prod^2`
-([bl-neartwin-g02-largeB-506.md](bl-neartwin-g02-largeB-506.md)). The endpoint Fourier mode improves the explicit `L^2/prod^2` coefficient by a factor ~3.96 (asymptotically in `L`), while using the same proof shape (one test function / one mode).
+([bl-neartwin-g02-largeB-506.md](bl-neartwin-g02-largeB-506.md)). The endpoint Fourier mode improves the explicit `L^2/prod^2` coefficient by a factor ~3.92 (asymptotically in `L`), while using the same proof shape (one test function / one mode).
 
 ## 5. Scaling obstruction (why this does not give a ratio constant)
 
 Since `prod = (B-2)(B-6) ~ B^2` and `D_B(p_S,p_g) ~ 4L/B^3` ([bl-neartwin-g02-largeB-506.md](bl-neartwin-g02-largeB-506.md)),
-`D_B^{Fourier-lb}(q_S,q_g) / D_B(p_S,p_g) ~ 24.566 * L^2/B^4 / (4L/B^3) ~ 6.142 * L/B`.
+`D_B^{Fourier-lb}(q_S,q_g) / D_B(p_S,p_g) ~ 24.283 * L^2/B^4 / (4L/B^3) ~ 6.071 * L/B`.
 
 This decays to 0 as `B` grows for fixed `L` (the verifier confirms the decay on `L=5`, `B=20,40,80,160,320,640`: ratio lower bound `0.426, 0.480, 0.277, 0.146, 0.074, 0.038`, asymptotic `1/B` after the small-`B` pre-asymptotic regime).
 
@@ -103,8 +103,8 @@ Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g02_fourier.py --muta
 
 **Result:** Explicit Fourier/eigenbasis lower bound proved. With `chi(x)=1_{A}-1_{C}`, `K^{⊗L}chi_Sset=lambda^{|Sset|}chi_Sset` (`lambda=14/15`), and the endpoint mode `Sset_*={0,L-1}` has exact coefficient `G(Sset_*)=16(L-1)` (algebraic). This gives
 `TV(q_S,q_g) >= 8*lambda^2*(L-1)/prod ~ 6.969*(L-1)/prod` and
-`D_B(q_S,q_g) >= 32*lambda^4*(L-1)^2/prod^2 ~ 24.566*(L-1)^2/prod^2`.
-The `D_B` coefficient improves the A-count bound (`~6.195*L^2/prod^2`) by factor ~3.96. However the scaling is still `L^2/B^4` while `D_B(p_S,p_g)~4L/B^3`, so the ratio lower bound decays as `~6.142*L/B` and is not a uniform constant factor in `B`; it does not decide the near-twin inequality above the crossing.
+`D_B(q_S,q_g) >= 32*lambda^4*(L-1)^2/prod^2 ~ 24.283*(L-1)^2/prod^2`.
+The `D_B` coefficient improves the A-count bound (`~6.195*L^2/prod^2`) by factor ~3.92. However the scaling is still `L^2/B^4` while `D_B(p_S,p_g)~4L/B^3`, so the ratio lower bound decays as `~6.071*L/B` and is not a uniform constant factor in `B`; it does not decide the near-twin inequality above the crossing.
 
 **Epistemic class:** exact algebraic identities (eigenbasis, endpoint Fourier coefficient, moment identity, TV/D_B lower bound). Exact finite computation (full 4^L checks for small cases). No uniform ratio-constant theorem. No near-twin decision. Not Lean-checked.
 
