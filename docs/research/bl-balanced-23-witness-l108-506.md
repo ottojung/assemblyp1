@@ -88,8 +88,8 @@ The `(2,3)` candidates found here were all `SEP*`:
 The zero-realization rows are sampled-construction outcomes for those
 cycle-pattern/delta combinations (not balance-impossibility proofs). In
 particular `delta=27 (m=4)` has a balance/count obstruction for the
-one-nonconstant `(4)` pattern (`27 mod 4 = 3` forces a `(3,1,0,0)` letter
-count on the 4-cycle but the remainders are not all divisible by `m=4`),
+one-nonconstant `(4)` pattern (`27 mod 4 = 3`, so each 4-cycle letter count
+would need to be 3 mod 4, but the four counts sum to `m=4`, impossible),
 consistent with the observed 0 realizations; the other zero rows in this
 table are not claimed as impossibility proofs.
 
