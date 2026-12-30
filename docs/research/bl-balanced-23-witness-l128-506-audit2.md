@@ -25,8 +25,7 @@ Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
   construction rows with `(2,3)=0` / `nonSEP*=0` for all 24 rows, with
   sampled realizations `369` at `delta=32 (2,2)`, `148` at `delta=16 (2,2)`,
   `144` at `delta=48 (2,2)`, and `0` elsewhere;
-  `L=128 random: g=2000 D4hits=0 D5hits=0 (2,3)=0 nonSEP*=0`;
-  `E` even-D sanity plus D=4 construction (200/400 realizations, 0 candidates).
+  `L=128 random: g=2000 D4hits=0 D5hits=0 (2,3)=0 nonSEP*=0`.
 - `python3 -I docs/research/verify_506_bl_balanced_23_witness_l128.py --mutate`
   -> `FAIL: mutated sentinel (forced failure)`, exit 1.
 - `python3 scripts/check-research-docs.py`
@@ -47,9 +46,9 @@ Scope lock: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 | O1/`L_cp` caveat present | PASS | §4: "A found witness would still require O1/`L_cp` and residual-menu obligations before any residual-membership claim." |
 | No leaf-label change claim | PASS | Explicitly stated: "No leaf label is changed." |
 | Search ranges/claims match verifier | PASS | C covers exactly `delta=32 (m=4), delta=16 (m=8), delta=8 (m=16), delta=4 (m=32), delta=48 (m=8), delta=24 (m=16)` with patterns `(4),(2,2),(5),(3,2)`; D covers 2000 random balanced-primitive `g`'s at `L=128` with any-delta `D in {4,5}` direct test; E covers `delta=64, m=2` with 200 random-g even-D checks, D5-construction emptiness, and D4 construction search. |
-| Reported construction counts match | PASS | Verifier output matches note table exactly: `delta=32 (2,2): 369` realizations, `0` `(2,3)`, `0` non-`SEP*`; `delta=16 (2,2): 148`; `delta=48 (2,2): 144`; all other 21 rows `0` realizations / `0` candidates / `0` non-`SEP*`. |
+| Reported construction counts match | PASS | Verifier output matches note table exactly: `delta=32 (2,2): 369` realizations, `0` candidates, `0` non-`SEP*`; `delta=16 (2,2): 148`; `delta=48 (2,2): 144`; all other 21 rows `0` realizations / `0` candidates / `0` non-`SEP*`. |
 | Reported random-search counts match | PASS | `L=128 random: g=2000 D4hits=0 D5hits=0 (2,3)=0 nonSEP*=0`. |
-| Reported `m=2` sanity matches | PASS | `D even (checked 200 random g), D5 constructions empty (0), D4 constructions=200/400 (2,3)=0 nonSEP*=0`. |
+| Reported `m=2` sanity matches | PASS | `D even (checked 200 random g), D5 constructions empty (0), D4 constructions=200/400 realizations, 0 candidates`. |
 | D4/D5 formula/structure characterization sanity | PASS | Verifier B checks the e-delta formula and structure on random/constructed D=4/D=5 cases (22 checks), including D=5 concrete sanity and D=4 constructed cases; F checks the concrete `(0,0,5)` example. |
 | Zero-realization rows not overclaimed | PASS | Note states "Zero-realization rows are sampled-construction outcomes for those cycle-pattern/delta combinations (not balance-impossibility proofs)". This covers both balance-constrained misses and cycle-length-impossible patterns (e.g. a length-4 cycle cannot realize 5 changes) without claiming impossibility. |
 | Epistemic class honest | PASS | "Finite explicit/sampled search plus a small proved `m=2` even-D obstruction. Not Lean-checked. No nonexistence/closure." |
@@ -78,71 +77,47 @@ Recorded non-blocking observations (no R-ID required):
   `primitive(S)` for any reported candidate.
 - **Obs-2 ("realizations" means unique balanced-primitive g's):** the table
   "realizations" are unique balanced-primitive `g` values passing the sampled
-  construction (deduped by `g` string in `search_constructed`), while `(2,3)`
-  counts candidate swap-pairs over those `g`'s. The note is readable but a
-  parenthetical would remove ambiguity. Not a correctness issue.
-- **Obs-3 (random D4/D5 hit count is a sampled pair-count):** `D4hits=0 D5hits=0`
-  means no `(g,delta)` instance with `D_g(delta) in {4,5}` was observed among
-  2000 random balanced-primitive `g`'s (all deltas tested per `g`). This is
-  reported as a sampled observation, not a density claim; for random
-  length-128 balanced words the expected Hamming distance is ~96, so zero
-  D=4/5 hits is unsurprising.
-- **Obs-4 (check_E does not assert a positive realization count):** `check_E`
-  checks `nonsep == 0` but does not assert `unique_balanced_primitive > 0` for
-  the `delta=64` D=4 construction; the independent spot-check confirmed
-  200/400 realizations. A future hardening could add that assertion. Not a
-  correctness issue for the current run.
-- **Obs-5 (minor count-list ambiguity in §3):** §3's parenthesized realization
-  counts (`369 / 148 / 144`) are given for `delta=32/16/48`; the `delta=64`
-  realization counts (200/400) are stated in §2C/E but omitted from that
-  parenthesis. The counts given are correct and the omitted count is stated
-  elsewhere.
-
-## Verdict
-
-**PASS with repairs (non-blocking, R-1 only).**
-
-The target commit's note and verifier are internally consistent, reproducible
-(`OK (321 checks)`, mutate fails), and make only the scoped claims supported by
-the sampled/explicit search plus the small proved `m=2` even-D obstruction.
-No nonexistence/closure, no O1/`L_cp`/residual-menu closure, no milestone-2
-completion, and no scope drift beyond `epsilon=1/20` / `B=L=128`. The single
-repair R-1 is a diagnostic-text typo with no effect on any claim or result.
 
 ## Ledger
 
-**Question:** Independently audit `research/506-s51-bl-balanced-23-witness-l128-20261229`
-(commit `c65537c7329da0d9ce4a233aaf0e57311368d3ae`) for verifier correctness,
-claim/range matching, scope lock, and absence of false nonexistence/closure or
-missing O1/`L_cp` caveat.
+**Question:** Do a targeted `(2,3)` witness/non-`SEP*` search at `L=128`
+using direct D=4/D=5 realizations. Report witness or no-witness-in-range;
+no closure claim.
 
-**Result:** PASS with one non-blocking repair (R-1, stale "delta=60" diagnostic
-text in `check_E_m2_delta64`; computation uses `delta=64`). Verifier and
-mutation guard reproduced; reported ranges and counts match the verifier output
-exactly; claims are properly scoped (sampled search + proved `m=2` even-D only).
-No semantic error found.
+**Result:** No non-`SEP*` witness in range. Sampled direct D=4/D=5
+cycle-construction searches at `L=128` (`delta=32,m=4`; `delta=16,m=8`;
+`delta=8,m=16`; `delta=4,m=32`; `delta=48,m=8`; `delta=24,m=16`)
+produced sampled D=4 `(2,2)` realizations at `delta=32/16/48` (369 / 148 /
+144 realizations) but 0 `(2,3)` candidates. All other construction rows
+gave 0 sampled realizations or 0 `(2,3)` candidates. The random any-delta
+D=4/D=5 search at `L=128` (2000 g's) found 0 D=4/D=5 hits and 0 `(2,3)` candidates.
+The `delta=64` (`m=2`) case is structurally even-D, so D=5 is impossible;
+sampled D=4 `(2,2)` constructions there were searched and gave 0 non-`SEP*`.
+[numerical/sampled search; small proved `m=2` even-D count]
 
-**Epistemic class:** audit / reproduction check (finite sampled/explicit search
-reproduction plus local formula sanity). Not a new mathematical result.
+**Epistemic class:** finite explicit/sampled search plus a small proved
+`m=2` even-D obstruction. Not Lean-checked. No nonexistence/closure.
 
 **Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md);
 `epsilon=1/20`; `B=L=128`; balanced equal-composition primitive pairs;
-23struct D-window/intersection formulas; D4/D5 direct e-delta formulas as used
-by the target verifier.
+23struct D-window/intersection formulas; D4/D5 direct e-delta formulas.
 
-**Evidence:** `python3 -I docs/research/verify_506_bl_balanced_23_witness_l128.py`
--> `OK (321 checks)`; `--mutate` exits 1; `python3 scripts/check-research-docs.py`
-passes; independent spot-checks reproduced `delta=32 (2,2)` (369 realizations,
-0 candidates), `delta=64 (2,2)` (200/400 realizations, 0 candidates), and empty
-D=5 construction at `m=2`.
+**Evidence:** [verify_506_bl_balanced_23_witness_l128.py](verify_506_bl_balanced_23_witness_l128.py)
+(`OK (321 checks)`); `--mutate` fails (1 bad case).
 
-**Failed approaches:** none (audit only).
+**Failed approaches / not attempted:** no realizable `(2,3)` candidate was
+observed at `L=128` in the tested direct D=4/D=5 construction/random ranges.
+Not attempted: exhaustive all-delta D=4/D=5 construction for `L=128`,
+exhaustive larger-`m` cycle enumeration, larger random budget, other nearby
+lengths, or any proof that no non-`SEP*` `(2,3)` candidate exists.
 
-**Recommended next packet:** none required by this audit; target packet's own
-recommendation (widen direct D4/D5 construction coverage to other `L=128`
-deltas, especially `d=1,2,3,4,6`, and/or attempt an algebraic obstruction for
-`(1,1,4)`/`(0,0,5)` under full profile + balanced-composition constraints)
-remains appropriate. Optionally apply R-1 as a one-line diagnostic fix.
+**Recommended next packet:** [judgement] (a) widen direct D=4/D=5
+construction coverage at `L=128` to other deltas (especially `d=1,2,3,4,6`
+or other factorizations where cycle partitions differ) and test whether any
+`(2,3)` candidate appears; (b) if still no witness, attempt an algebraic
+obstruction for the `(1,1,4)`/`(0,0,5)` cross-match under full profile /
+balanced-composition constraints (the observed absence / SEP* behavior
+remains far from `0.40`).
 
 **Branch:** `research/506-s51-bl-balanced-23-witness-l128-audit2-20261229`
-**Commit:** (this audit commit)
+**Commit:** `c2592bee3d844ce8c813700691f8606ed163a5fd` Audit balanced (2,3) L=128 witness search PASS with R-1 (#506 M2)
