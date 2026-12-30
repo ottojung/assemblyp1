@@ -46,12 +46,16 @@ profile prefix and `beta`.
 For `d=gcd(L,delta)` and the `(4)` pattern (one 4-change cycle, `d-1`
 constant cycles), balanced composition forces the 4-change cycle letter-sums
 to be `s_a = L/4 - m*k_a` (`m=L/d`, `k_a` constant cycles of letter `a`,
-`sum k_a=d-1`). A 4-change cycle is impossible when some `s_a==m` and the
-others are 0 (constant cycle). Exhaustive check over `d | 60` gives feasible
-`d` values `{1,5}` for `L=60`; both are uniform-run cases (`s_a = m/4` for
-all `a`, i.e. four runs of equal length, one per letter). For `L=72` the
-same check gives feasible `d` values `{1,9}` (uniform). [proved by the
-balance count; enumerated in verifier N]
+`sum k_a=d-1`). The condition "some `s_a==m` and the others 0" is a *necessary* filter
+(constant cycle, 0 changes): it rules out every other `d | 60` at the
+balance-equation level. Sufficiency for `d=1,5` (and `d=1,9` at `L=72`) is
+established by the actual uniform-run constructions (C, D at `L=60`; I at
+`L=72`), not by the coarse filter alone. Exhaustive check over `d | 60`
+gives feasible `d` values `{1,5}` for `L=60`; both are uniform-run cases
+(`s_a = m/4` for all `a`, i.e. four runs of equal length, one per letter).
+The same balance-count check over `d | 72` gives feasible `d` values
+`{1,9}` (uniform). [proved by the balance count; enumerated in verifier N
+for both `L=60` and `L=72`]
 
 This makes the single-cycle / uniform 4-change family a clean different base
 family (distinct from direct1's `d=4` (2,2) family).
@@ -61,7 +65,7 @@ family (distinct from direct1's `d=4` (2,2) family).
 All searches use the direct `(1,1,4)` test and report the full
 `(1,1,4)`/`(2,3)`/non-`SEP*` counts.
 
-| case | L | delta | d | pattern | g's tested | (1,1,4) | (2,3) | non-`SEP*` | best beta (2,3) |
+| case | L | delta | d | pattern | yielded instances (incl. duplicates) | (1,1,4) | (2,3) | non-`SEP*` | best beta (2,3) |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|
 | C | 60 | 1 | 1 | (4) uniform | 1440 | 5760 | 5760 | 0 | 0.10506 |
 | D | 60 | 5 | 5 | (4) uniform | 34560 | 138240 | 138240 | 0 | 0.10507 |
@@ -75,6 +79,11 @@ All searches use the direct `(1,1,4)` test and report the full
 | L | 84 | any | any | random D=4 hits | 1500 random g | 0 | 0 | 0 | n/a |
 
 Notes:
+- The (4)-pattern generator yields each distinct balanced word 4 times (one
+  per choice of the run-start offset along the delta-cycle); the (2,2)
+  generator dedupes. Distinct counts for C/D/I are 360/8640/432 (yielded
+  1440/34560/1728). The duplicate counting does not affect the 0
+  non-`SEP*` conclusion. [audit2 R1]
 - For the uniform (4)-pattern families (d=1,5 at L=60; d=1 at L=72) every
   (1,1,4) hit was a `(2,3)` candidate (e1=2,e2=3) with best beta ~0.105,
   far below 0.40. This is an observed property of this family in range, not a
@@ -114,7 +123,7 @@ It checks:
 - [I-K] L=72 direct search for d=1 (4)-pattern and d=9,3 (2,2)-pattern.
 - [L] random D=4 any-delta sanity at L=84.
 - [M] sanity `e_delta` distribution on an explicit d=5 uniform D=4 g.
-- [N] (4)-pattern feasible-d balance-count check for L=60 (gives {1,5}).
+- [N] (4)-pattern feasible-d balance-count check for L=60 and L=72 (gives {1,5} and {1,9}).
 - Mutation: `--mutate` prints a failing sentinel and exits 1.
 
 Run:
