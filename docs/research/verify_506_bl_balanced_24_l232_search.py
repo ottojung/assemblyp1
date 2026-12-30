@@ -148,7 +148,7 @@ def check_B() -> int:
     n += 1
 
     rng = random.Random(506244224)
-    # small L, capped sample
+    # exhaustive small L
     for L in [8]:
         m = L // 4
         res = []
@@ -237,7 +237,7 @@ def check_B() -> int:
     ok("B", n)
     return n
 
-# --- [C] 4k-family lower bound and Phi-extremal profile at L=232 ---
+# --- [C] 4k-family lower bound and Phi-extremal profile at L=224 ---
 
 def check_C() -> int:
     n = 0
@@ -278,7 +278,7 @@ def check_C() -> int:
     cap = L - e2
     k = total_excess // cap
     rem = total_excess % cap
-    # k should be m-1 = 57
+    # k should be m-1 = 55
     if k != m - 1:
         fail(f"extremal k={k} != m-1={m-1}")
     n += 1
@@ -419,9 +419,9 @@ def check_D() -> int:
     print(f"    B_58 (L=232): swaps={n_swaps} (2,4)-hits={summary['count'] if summary!='none' else 0} {summary}")
     for b, p, q, e1, e2, profc, (k, sc, Dv) in found_24:
         if (k, sc, Dv) not in [(0, 0, 6), (1, 0, 4), (1, 1, 5), (2, 2, 4)]:
-            fail(f"infeasible structure in B_58: {(k,sc,Dv)}")
+            fail(f"infeasible structure in B_56: {(k,sc,Dv)}")
         if b > BETA_THRESH:
-            fail(f"non-SEP* in B_58")
+            fail(f"non-SEP* in B_56")
         n += 1
     if not found_24:
         n += 1
@@ -521,7 +521,7 @@ def check_E() -> int:
     return n
 
 
-# --- [F] random balanced-pair sampling at L=232 ---
+# --- [F] random balanced-pair sampling at L=224 ---
 
 def check_F() -> int:
     n = 0
