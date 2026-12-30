@@ -22,7 +22,7 @@ As in map v2 §0 and the `FMARK` note §0.
 
 * `L >= 2` is the read length, `S` a cyclic word of length `h = L` over `{A, C, G, T}`, `P_L` the primitive words (`C_506(L) = P_L` at `h = L`). A read is `Y_j = K(S_{R + j})`, `j in Z_L`, with `R` uniform and the channel `K(b|b) = 19/20`, `K(c|b) = 1/60` applied independently at each position.
 * `u >= 3` is the confidence exponent, `b = ceil(log2 L)`. Raw completeness (B1)–(B4) is as in map v2 §0.
-* Inverse channel (Lemma S of the almost-constant note): `M(w, y) = 59/56` if `y = w`, else `-1/56`. `E[M(w, Y) | true letter x] = [w = x]`, `E[M^2] = rho = 3307/3136` if `w = x`, else `59/3136`.
+* Inverse channel (Lemma S of the almost-constant note) [imported]: `M(w, y) = 59/56` if `y = w`, else `-1/56`. `E[M(w, Y) | true letter x] = [w = x]`, `E[M^2] = rho = 3307/3136` if `w = x`, else `59/3136`.
 * `D(S, s) = #{x : S_x != S_{x+s}}`. `mu_g` is multiplication by `g` on `Z_L`, and `S o mu_g` is the word `y -> S(g y)`. `Z_L^*` is the set of units.
 * For a set `P ⊆ Z_L`, `c_P(d) = #{x in P : x + d in P}`. `P` has a **unique difference (UD)** if `c_P(d0) = 1` for some `d0 != 0`. The least such `d0` lies in `[1, L/2]`, since `c_P(d) = c_P(-d)`.
 * `AC` is a routine that returns the exact cyclic cross-correlation `(x ⋆ y)(d) = sum_j x_j y_{j+d}`, `d in Z_L`, of two 0/1 vectors of length `L`, in at most `kappa L lambda(L)` word operations. Two instances: **(I) direct**, `lambda(L) = L` (sum over pairs of nonzero entries), [proved]; **(FFT)**, `lambda(L) = b`, an exact `O(L log L)` convolution. (FFT) is an assumption, the same exact-convolution import that [subsampled-exact-contest-506.md](subsampled-exact-contest-506.md) and [linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) §5.2 use; its word-RAM details are not written out here [judgement: standard].
@@ -43,7 +43,7 @@ All three are properties of `S` alone, decidable in `O(L^2)` steps.
 * (a) If `P = P_a(S)` has UD then `S` is primitive. The same holds for `T(W)`. So `H_N(L), H_T(L), H_COP(L) ⊆ P_L = C_506(L)`.
 * (b) UD holds in each of these cases: `f = 2` with `P = {x, x + d}`, `2d != 0` (for example every two-defect word at odd `L`); `P` inside an open half circle (some cyclic gap between consecutive points exceeds `L/2`); `P` a Sidon set (all `f(f - 1)` ordered differences distinct).
 
-*Proof.* (a) If `S = rot_p S` with `p | L`, `p < L`, then `P + p = P`. The pairs `(x, x + d0)` with both ends in `P` are permuted freely by `x -> x + p`, in orbits of size `L/p >= 2`, so no `c_P(d0)` equals 1. The same argument applies to `T`. (b) Two points: `c_P(d) = 1 + [x + 2d = x]`. Half circle: rotate so that `P ⊆ {0, ..., M}` with `0, M in P` and `2M < L`. A pair `(x, y)` with `y - x ≡ M (mod L)` and `0 <= x, y <= M` has `y - x in {M, M - L}`. Since `M - L < -M`, only `y - x = M` works, which forces `(x, y) = (0, M)`. Sidon: every count is 0 or 1.
+*Proof.* (a) If `S = rot_p S` with `p | L`, `p < L`, then `P + p = P`. The pairs `(x, x + d0)` with both ends in `P` are permuted freely by `x -> x + p`, in orbits of size `L/p >= 2`, so no `c_P(d0)` equals 1. The same argument applies to `T`. (b) Two points: `c_P(d) = 1 + [x + 2d = x]`. Half circle: rotate so that `P ⊆ {0, ..., M}` with `0, M in P` and `2M < L`. A pair `(x, y)` with `y - x ≡ M (mod L)` and `0 <= x, y <= M` has `y - x in {M, M - L}`. Since `M - L < -M`, only `y - x = M` works, which forces `(x, y) = (0, M)`. Sidon: every count is 0 or 1. ∎
 
 Verifier [G] checks (a) on 44,882 (word, letter) cases (binary words to `L = 14`, ternary to `L = 9`), and the half-circle case on all 2,844 subsets with `L <= 14`. UD can fail for aperiodic sets: `{0, 1, 2, 3}` at `L = 6`, and the quadratic residues mod 11, an `(11, 5, 2)` difference set with every difference occurring twice [proved: verifier [G]].
 
@@ -64,7 +64,7 @@ Each estimator is an affine function of 0/1 indicators of the read. So every all
 
 ### 2.2 Lemma U (unbiased and free of the rotation)
 
-**Lemma U.** [proved; verifier [B], exact enumeration of all noise patterns for every rotation at `L = 6`, 868 statistics] Let `X(Y) = sum_{j in Z_L} prod_i phi_i(Y_{j + U_i})`, where `phi_i` are estimators from §2.1 whose position windows `j + U_i` are pairwise disjoint. Then `E[X | R] = sum_x prod_i [feature_i at x + offset_i]` for every rotation `R`. In particular, for every `R`:
+**Lemma U.** [proved; verifier [B], exact enumeration of all noise patterns for every rotation at `L = 6`, 3730 statistics] Let `X(Y) = sum_{j in Z_L} prod_i phi_i(Y_{j + U_i})`, where `phi_i` are estimators from §2.1 whose position windows `j + U_i` are pairwise disjoint. Then `E[X | R] = sum_x prod_i [feature_i at x + offset_i]` for every rotation `R`. In particular, for every `R`:
 
 * (N1) `E[sum_j chi_j chi_{j+d} | R] = c_P(d)` for `d != 0`, and `E[sum_j chi_j | R] = f`;
 * (N2) `E[sum_j chi_j chi_{j+d0} M(b, Y_{j+d}) | R] = #{x in P : x + d0 in P, S_{x+d} = b}` for `d notin {0, d0}`, and `E[sum_j M(b, Y_j) M(b', Y_{j+d0}) | R] = #{x : S_x = b, S_{x+d0} = b'}`;
@@ -72,23 +72,25 @@ Each estimator is an affine function of 0/1 indicators of the read. So every all
 * (T2) the same anchored and labelled counts as (N2) with `chiT` and `tau3` for `chi`, for third offsets `d` outside the anchor windows `{0, 1, d0, d0 + 1}` (or `{0, 1, 2}` when `d0 = 1`);
 * (A0) `E[sum_j sum_b M(b, Y_j) M(b, Y_{j+s}) | R] = L - D(S, s)` for `s != 0`.
 
+
+*Proof.* Given `R`, the read letters are independent across positions with true letters `S_{R+j}`. Disjoint windows give independent factors, so the conditional mean of a product is the product of the means, which are the feature indicators of §2.1. Summing over `j` and substituting `x = R + j` gives a cyclic count that does not depend on `R`. ∎
 Because the conditional mean is the same for every `R`, the unconditional variance equals `E_R Var(X | R)`. This is where placement averaging pays: no read is ever placed.
 
 ### 2.3 Lemma VB (variance)
 
-**Lemma VB.** [proved; verifier [C], exact variances on the same 868 statistics] For `X` as in Lemma U, let `U = ∪_i U_i` (the positions one summand reads). Let `e(x)` be the conditional second moment of the summand whose window sits at `x`, `e_bg` its largest value over windows that meet no feature, `e_max` its overall largest value, and `t` the number of windows that meet a feature. Then
+**Lemma VB.** [proved; verifier [C], exact variances on the same 3730 statistics] For `X` as in Lemma U, let `U = ∪_i U_i` (the positions one summand reads). Let `e(x)` be the conditional second moment of the summand whose window sits at `x`, `e_bg` its largest value over windows that meet no feature, `e_max` its overall largest value, and `t` the number of windows that meet a feature. Then
 
 ```
 Var(X) <= |U - U| (L e_bg + t e_max),      |U - U| <= |U|^2 - |U| + 1.
 ```
 
-*Proof.* Given `R`, summands `j` and `k` are independent unless `k - j in U - U`. For each `delta in U - U`, Cauchy–Schwarz gives `|sum_j Cov(X_j, X_{j+delta})| <= sum_j Var X_j`, and `Var X_j <= e(R + j)`. Average over `R`, using Lemma U for `Var_R E[X | R] = 0`.
+*Proof.* Given `R`, summands `j` and `k` are independent unless `k - j in U - U`. For each `delta in U - U`, Cauchy–Schwarz gives `|sum_j Cov(X_j, X_{j+delta})| <= sum_j Var X_j`, and `Var X_j <= e(R + j)`. Average over `R`, using Lemma U for `Var_R E[X | R] = 0`. ∎
 
 ### 2.4 Lemma B (one batch)
 
 **Lemma B.** [proved; verifier [D]] Take `Q <= 2^{b + s}` statistics, each a sum as in Lemma U with integer mean, with `Var <= alpha L` and `|X - EX| <= beta L` per read. Average each over the same `m >= gamma L (u + b + s + 3)` independent reads and round to the nearest integer. If `gamma >= 4 ln 2 K` with `K = 2 alpha + beta/3`, every rounded value equals its mean except with probability at most `2^{-u-2}`.
 
-*Proof.* Bernstein's inequality at deviation `1/2` gives failure at most `2 exp(-m/(4(2 alpha + beta/3) L)) <= 2 * 2^{-(u + b + s + 3)}` per statistic. The union over `Q <= 2^{b+s}` statistics gives at most `2^{-u-2}`.
+*Proof.* Bernstein's inequality at deviation `1/2` gives failure at most `2 exp(-m/(4(2 alpha + beta/3) L)) <= 2 * 2^{-(u + b + s + 3)}` per statistic. The union over `Q <= 2^{b+s}` statistics gives at most `2^{-u-2}`. ∎
 
 [proved; verifier [D], exact rationals] The batch constants, with `f, r <= L/8` (so `t <= 2f`, `3f` or `2r`, at most `L/4` or `3L/8`), are:
 
@@ -98,7 +100,7 @@ Var(X) <= |U - U| (L e_bg + t e_max),      |U - U| <= |U|^2 - |U| + 1.
 | `B2` (N) | (N2) anchored triples at all `d`; 9 labelled pairs at `d0` | 7; 3 | 6.1112 | 17 | 2 |
 | `B0` (COP) | (A0) at all `s != 0` | 3 | 7.3941 | 21 | 0 |
 | `B1` (T) | (T1) pairs; `tau3` at lag 1; `sum chiT` | 13; 5; 3 | 7.7896 | 22 | 1 |
-| `B2` (T) | (T2) anchored triples for 4 letters; at most 144 labelled 3-windows (36 labelled 3-windows if `d0 = 1`) | 21; 13 | 32.5626 | 91 | 3 |
+| `B2` (T) | (T2) anchored triples for 4 letters; at most 144 labelled 4-windows (36 labelled 3-windows if `d0 = 1`) | 21; 13 | 32.5626 | 91 | 3 |
 
 ## 3. Reconstruction
 
@@ -107,7 +109,7 @@ Var(X) <= |U - U| (L e_bg + t e_max),      |U - U| <= |U|^2 - |U| + 1.
 * (N) Let `P = P_a(S)` have UD, `d0` the least `d` with `c_P(d) = 1`, and `p0` the unique `x in P` with `x + d0 in P`. Then for every `d notin {0, d0}` and `b != a`, `#{x in P : x + d0 in P, S_{x+d} = b} = [S_{p0 + d} = b]`. For `b, b' != a`, `#{x : S_x = b, S_{x+d0} = b'} = [S_{p0} = b][S_{p0+d0} = b']`. So these `3(L - 2) + 9` integers, together with `a`, spell `rot_{p0} S`.
 * (T) Let `T = T(W)` have UD, `d0` and `t0` as above. Then the anchored counts `#{x in T : x + d0 in T, W_{x+d} = b}` equal `[W_{t0 + d} = b]` off the anchor windows. The labelled window counts (`(b0, b1)` a transition at `x`, `(b2, b3)` at `x + d0`, or the 3-window when `d0 = 1`) are 1 exactly for the letters of `W` at the anchor windows. So these integers spell `rot_{t0} W`.
 
-*Proof.* UD says that `(p0, p0 + d0)` is the only pair of features at distance `d0`. So every count that requires features at `x` and `x + d0` has only the summand `x = p0` (resp. `t0`). In (N) the letters at `p0` and `p0 + d0` are not `a`. So the labelled pair counts over `b, b' != a` see only that pair.
+*Proof.* UD says that `(p0, p0 + d0)` is the only pair of features at distance `d0`. So every count that requires features at `x` and `x + d0` has only the summand `x = p0` (resp. `t0`). In (N) the letters at `p0` and `p0 + d0` are not `a`. So the labelled pair counts over `b, b' != a` see only that pair. ∎
 
 Only the pair statistics are needed to find `d0`; once `d0` is known, the genome is read off in `O(L)` steps. No list, no search and no pair-class lister (`(H-List)` of [full-read-bl-pairlist-506.md](full-read-bl-pairlist-506.md)) is needed.
 
@@ -115,7 +117,7 @@ Only the pair statistics are needed to find `d0`; once `d0` is known, the genome
 
 **Lemma BIS (the remaining words at prime `L`).** [proved; verifier [H]] Let `S, S'` have the same background letter `a`. Suppose that for every triple of defect letters `(b0, b1, b2)` and all `(d1, d2)` they have the same colored 3-deck `#{x : S_x = b0, S_{x+d1} = b1, S_{x+d2} = b2}`. Suppose also that some defect letter `c` of `S` has a position set `P_c` whose DFT `F_c(omega) = sum_{x in P_c} zeta^{-omega x}` never vanishes. Then `S'` is a rotation of `S`.
 
-*Proof.* The 2D DFT of a colored 3-deck is `F_{b1}(omega1) F_{b2}(omega2) conj(F_{b0}(omega1 + omega2))`. From `(c, c, c)` at `(0, 0)` and at `(omega, 0)`, `|P'_c| = |P_c|` and `|G_c| = |F_c| != 0`. Put `v = G_c/F_c`, so `|v| = 1` and `v(0) = 1`. From `(c, c, c)`, `v(omega1) v(omega2) = v(omega1 + omega2)`, so `v` is a character `omega -> zeta^{-omega t}`, and `P'_c = P_c + t`. For any other defect letter `b`, the triple `(b, c, b)` at `omega2 = 0` gives `F_c |P_b| conj(F_b) = G_c |P'_b| conj(G_b)`, with `|P'_b| = |P_b|` from `(b, b, b)`. Hence `G_b = v F_b` and `P'_b = P_b + t`.
+*Proof.* The 2D DFT of a colored 3-deck is `F_{b1}(omega1) F_{b2}(omega2) conj(F_{b0}(omega1 + omega2))`. From `(c, c, c)` at `(0, 0)` and at `(omega, 0)`, `|P'_c| = |P_c|` and `|G_c| = |F_c| != 0`. Put `v = G_c/F_c`, so `|v| = 1` and `v(0) = 1`. From `(c, c, c)`, `v(omega1) v(omega2) = v(omega1 + omega2)`, so `v` is a character `omega -> zeta^{-omega t}`, and `P'_c = P_c + t`. For any other defect letter `b`, the triple `(b, c, b)` at `omega2 = 0` gives `F_c |P_b| conj(F_b) = G_c |P'_b| conj(G_b)`, with `|P'_b| = |P_b|` from `(b, b, b)`. Hence `G_b = v F_b` and `P'_b = P_b + t`. ∎
 
 **Lemma NZ.** [proved for (a), (b); (c) imported; verifier [H]]
 
@@ -161,7 +163,7 @@ When `|D|` is small, step 3 can instead evaluate `G_b(d)` only for `d in D` by d
 
 **Theorem COP.** [proved; constants: verifier [D]] `SNC-COP` satisfies (B1) and (B3), with at most `kappa n L + O(nL + L)` work on every input. For `c_COP(Lambda) = 3.93 x 10^11 Lambda`, it is raw-complete on `H_COP(L) ∩ {lambda(L) <= Lambda}`: for every `L >= 400` with `lambda(L) <= Lambda`, `S in H_COP(L)`, `u >= 3` and `n >= c_COP(Lambda) N*(L, L, 2^-u)`, it outputs a rotation of `S` with probability at least `1 - 3 * 2^{-u-2}`.
 
-*Proof.* Time as for Theorem SNC, with `4 m0 + m1 + 20 m2 <= 3928.24 L(u + ln L)` [verifier [D], safe ceiling, R-SNC-3]. The unit test and inverse `g^^{-1}` cost `O(L log L)`, which is absorbed since the guard forces `n >= L b`. `E0`: by Lemma U(A0), Lemma VB and Lemma B at the `B0` row, every `D^(s)` equals `D(S, s)` except with probability `2^{-u-2}`. Then `g^ = g*(S)`. By Lemma MULT (§8.1), the permuted later reads are independent reads of `W* = S o mu_{g*}`, which lies in `H_T(L)`. `E1`, `E2` follow as in Theorem SNC at the T rows, and Lemma RC(T) gives `W^ = rot_c W*`. Then `S^(x) = W*(g*^{-1} x + c) = S(x + g* c)`, a rotation of `S`.
+*Proof.* Time as for Theorem SNC, with `4 m0 + m1 + 20 m2 <= 3928.24 L(u + ln L)` [verifier [D], safe ceiling, R-SNC-3]. The unit test and inverse `g^^{-1}` cost `O(L log L)`, which is absorbed since the guard forces `n >= L b`. `E0`: by Lemma U(A0), Lemma VB and Lemma B at the `B0` row, every `D^(s)` equals `D(S, s)` except with probability `2^{-u-2}`. Then `g^ = g*(S)`. By Lemma MULT (§8.1), the permuted later reads are independent reads of `W* = S o mu_{g*}`, which lies in `H_T(L)`. `E1`, `E2` follow as in Theorem SNC at the T rows, and Lemma RC(T) gives `W^ = rot_c W*`. Then `S^(x) = W*(g*^{-1} x + c) = S(x + g* c)`, a rotation of `S`. ∎
 
 **Corollary SNC-I/F.** [proved for (I); conditional on (FFT) for (F)]
 
@@ -170,7 +172,7 @@ When `|D|` is small, step 3 can instead evaluate `G_b(d)` only for `d in D` by d
 
 **Proposition LOGTRADE.** [proved] Let a branch run in at most `kappa' n L lambda(L)` work whenever `n >= m(L, u)`, use only its first `m(L, u)` reads, and be correct on a class `H` when `n >= m(L, u)`, with `m(L, u) <= c' N*(L, L, 2^-u)`. Then the guarded branch "if `n < lambda(L) m(L, u)` output `A^L`, else run" is worst-case `O(nL)` on every input. It is raw-complete on `H ∩ {lambda(L) <= Lambda}` with read constant `c' Lambda`.
 
-*Proof.* Past the guard the work is at most `kappa' L lambda(L) m <= kappa' n L`. At `n >= c' Lambda N*` and `lambda(L) <= Lambda`, `n >= lambda(L) c' N* >= lambda(L) m`, so the guard passes.
+*Proof.* Past the guard the work is at most `kappa' L lambda(L) m <= kappa' n L`. At `n >= c' Lambda N*` and `lambda(L) <= Lambda`, `n >= lambda(L) c' N* >= lambda(L) m`, so the guard passes. ∎
 
 [judgement] LOGTRADE is a size condition, not a closure. It turns every `O(nL polylog L)` proposer into a fast one below a constant length, as LO-CP does for the contests (map v2 §4). It removes nothing from the uniform open set. It applies verbatim to the `O(nL log L)` pair decoders (`SING`, `C2odd`, `C3neq`) once their separation cost `T_sep` is written out [imported: full-read-bl-pairlist-506.md, audit item on Theorem 5.2: the runtime claims omit `T_sep`].
 
@@ -186,9 +188,9 @@ When `|D|` is small, step 3 can instead evaluate `G_b(d)` only for `d in D` by d
 sum_{d0 != 0} SNR_K(d0) = sum_{d0 != 0} K^s(d0)^2 / Var_null Q_K = 2/(L s0^2) = 19668992/(29241 L) = 672.65.../L.
 ```
 
-*Proof.* The `chi_j` are independent with mean 0 and variance `s0` on `a^L`. Distinct unordered pairs are uncorrelated, and each unordered pair `{j, j + d}` appears twice in `sum_j sum_{d != 0}`.
+*Proof.* The `chi_j` are independent with mean 0 and variance `s0` on `a^L`. Distinct unordered pairs are uncorrelated, and each unordered pair `{j, j + d}` appears twice in `sum_j sum_{d != 0}`. ∎
 
-Scope/counterexample (R-SNC-2). [proved: audit [F]] This identity is for the chi-quadratic class `Q_K` (products of the background-vs-defect indicators `chi_j`). It is **not** a universal bound over every translation-invariant quadratic form. For the fixed-letter translation-invariant quadratic statistic `Q^C_K(Y) = sum_{j != j'} K(j'-j) M(C,Y_j) M(C,Y_{j'})` on a two-`C` defect word, the same calculation gives null variance `(L * QOFF^2 / 2) sum_d K^s(d)^2` and the same shift `K^s(d0)`, hence total SNR `2/(L * QOFF^2) = 19668992/(3481 L) ≈ 5650.7/L`, which is larger. The consequence below is therefore stated for chi-quadratic (and more generally for quadratic forms whose null per-position variance is at least `s0^2`); other translation-invariant quadratic forms need their own null-variance bound.
+**Scope/counterexample (R-SNC-2).** [proved: audit [F]] This identity is for the chi-quadratic class `Q_K` (products of the background-vs-defect indicators `chi_j`). It is **not** a universal bound over every translation-invariant quadratic form. For the fixed-letter translation-invariant quadratic statistic `Q^C_K(Y) = sum_{j != j'} K(j'-j) M(C,Y_j) M(C,Y_{j'})` on a two-`C` defect word, the same calculation gives null variance `(L * QOFF^2 / 2) sum_d K^s(d)^2` and the same shift `K^s(d0)`, hence total SNR `2/(L * QOFF^2) = 19668992/(3481 L) ≈ 5650.7/L`, which is larger. The consequence below is therefore stated for chi-quadratic (and more generally for quadratic forms whose null per-position variance is at least `s0^2`); other translation-invariant quadratic forms need their own null-variance bound.
 
 [judgement] Consequence (chi-quadratic class). One such statistic per read spreads a total squared signal-to-noise of `672.65/L` over the `L - 1` candidate lags. Deciding every lag with error `1/L` needs per-lag signal-to-noise of order `ln L` summed over reads. A method with `q` chi-quadratic statistics per read on `m = Theta(L(u + ln L))` reads therefore needs `q = Omega(L/c)`. That is `L` independent kernels, which costs `Theta(L^2)` per read if each is evaluated separately, or one all-lag correlation (`AC`). So an `O(nL)` proposer through this chi-quadratic pair-statistic route needs an `O(L)` all-lag correlation per read. That is the open word-RAM convolution question; [linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) §5.2 records the same conditional obstruction, and this is not a lower bound. Batching does not help: correlating a sum of `B` reads with random signs adds `B^2` cross terms of the same size, so its SNR equals one read's [proved arithmetic, same variance count].
 
@@ -204,11 +206,11 @@ Scope/counterexample (R-SNC-2). [proved: audit [F]] This identity is for the chi
 
 **Lemma MULT.** [proved; verifier [I], exact read laws at `L = 5`] For `g in Z_L^*`, the permuted read `Y'_j = Y_{g j}` of `S` has exactly the law of a read of `W = S o mu_g`.
 
-*Proof.* `Y'_j = K(S_{R + g j}) = K(W(g^{-1} R + j))`. Here `g^{-1} R` is uniform and the noise stays independent across positions.
+*Proof.* `Y'_j = K(S_{R + g j}) = K(W(g^{-1} R + j))`. Here `g^{-1} R` is uniform and the noise stays independent across positions. ∎
 
 **Proposition COP-RUNS.** [proved; verifier [I], 63,972 (word, `g`) cases] For every `g != 0`, put `e = gcd(g, L)` and `W_i(y) = S(i + g y)` for `0 <= i < e`, `y in Z_{L/e}`. Then `D(S, g)` equals the total number of breaks `W_i(y) != W_i(y + 1)` over the `e` coset words. In particular, for a unit `g`, `D(S, g) = D(S o mu_g, 1)`: a near shift coprime to `L` with `D(S, g) = r` makes `S o mu_g` a word with `r` runs.
 
-*Proof.* `x = i + g y` runs over `Z_L` exactly once as `(i, y)` runs over `[0, e) x Z_{L/e}`, and `S_x != S_{x+g}` is `W_i(y) != W_i(y + 1)`.
+*Proof.* `x = i + g y` runs over `Z_L` exactly once as `(i, y)` runs over `[0, e) x Z_{L/e}`, and `S_x != S_{x+g}` is `W_i(y) != W_i(y + 1)`. ∎
 
 So the COP family of [near-power-proposer-506.md](near-power-proposer-506.md) (a near shift `g` with `gcd(g, L) = 1` and `D(S, g) < tau_0(L)`) is exactly the set of multiplier images of words with fewer than `tau_0(L)` runs [proved]. Examples:
 
@@ -261,11 +263,11 @@ What is not proved is the conditional bias. The phase estimate is a function of 
 
 ## 10. Verifier
 
-`verify_506_bl_balanced_spread_nearconstant_audit.py` (standard library; `python3 -I`; about one minute). It prints `OK: ...` lines and exits 0. With `--mutate` it sets the `B1` constant `gamma` to 1; checks [D] and [E] then fail and it exits 1.
+`verify_506_bl_balanced_spread_nearconstant_audit.py` (standard library; `python3 -I`; about one minute). It prints `OK: ...` lines and exits 0. With `--mutate` it sets the `B1` constant `gamma` to 1 and anchors on a lag with count 2; checks [D] and [E] then fail and it exits 1.
 
 * **[A]** exact moments, ranges and affine identities of `chi`, `chiT`, `tau3`, the agreement estimator, and `M` (§2.1).
-* **[B]**, **[C]** Lemma U and Lemma VB: exact conditional means and variances, for several rotations, by enumerating all `4^6` noise patterns, on 868 statistics of types N, T and A0.
-* **[D]** batch constants `K`, `gamma` and `s` of §2.4, the quantity counts `Q <= 2^{b+s}`, the read and `AC`-call ratios (safe ceilings 44.16 and 263.96 for N; 263.96 and 3928.24 for COP; R-SNC-3 exhaustive `L=400..65536` + `2^k+1` + analytic tail), and `c_N = 2.1 x 10^10`, `c_COP = 3.93 x 10^11` per unit of `Lambda`.
+* **[B]**, **[C]** Lemma U and Lemma VB: exact conditional means and variances, for several rotations, by enumerating all `4^6` noise patterns, on 3730 statistics of types N, T and A0.
+* **[D]** batch constants `K`, `gamma` and `s` of §2.4, the quantity counts `Q <= 2^{b+s}`, the read and `AC`-call ratios (safe ceilings 44.16 and 209.74 for N; 263.96 and 3928.24 for COP; R-SNC-3 exhaustive `L=400..65536` + `2^k+1` + analytic tail), and `c_N = 2.1 x 10^10`, `c_COP = 3.93 x 10^11` per unit of `Lambda`.
 * **[E]**, **[F]** Lemma RC(N) and RC(T) by brute force from exact statistics.
 * **[G]** Lemma 1.1; aperiodic sets without UD.
 * **[H]** 3-decks at prime `L <= 13` (complete) and composite `L in {8, 9, 10, 12, 14}` (collisions at 12, 14); Lemma NZ by exact cyclotomic division; the colored lemma at `L = 7`; mirror pairs.
