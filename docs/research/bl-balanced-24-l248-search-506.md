@@ -58,7 +58,7 @@ For `L=248` (`m=62`), `M = 3L^2/4 - e1-e2 = 46122`,
 (maximum-beta) integer profile for `(2,4)` is
 
 `(2, 4*62, 246, 248*184)`,
-`beta = f^2 + 61*f^4 + f^246 + 184*f^248 = 0.490235... > 0.40`.
+`beta = f^2 + 62*f^4 + f^246 + 184*f^248 = 0.490235... > 0.40`.
 
 The 4k-shift-only lower bound (1 alignment at distance 2, `m-1` at distance
 4, rest at distance `L`) is
