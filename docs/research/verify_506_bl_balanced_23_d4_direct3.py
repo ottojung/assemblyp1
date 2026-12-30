@@ -599,37 +599,39 @@ def main() -> None:
     print(f"    M sanity: D=4 g found, delta=5 change_set={changes} e2={e2} e3={e3} e4={e4} struct_114={st_s['struct_114']}")
 
     # [N] (4)-pattern feasibility summary check (structural, small)
-    # For L=60, d=1,4,5,12,20 are the d values where (4)-pattern is balance-feasible;
-    # for d=12,20 the required s_a has one letter taking whole cycle => 0 changes, impossible.
-    feasible_d_4pattern = []
-    for d in [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30]:
-        L0 = 60
-        m0 = L0 // d
-        target = 15
-        okd = False
-        for k_counts in itertools.product(range(d), repeat=4):
-            if sum(k_counts) != d - 1:
-                continue
-            s_vals = [target - m0 * k_counts[a] for a in range(4)]
-            if any(x < 0 or x > m0 for x in s_vals):
-                continue
-            if sum(s_vals) != m0:
-                continue
-            # can 4-change cycle realize this? need at least 2 distinct letters present with nonzero? actually 4 changes.
-            # if only one letter has s_val==m0, others 0 => constant cycle, 0 changes.
-            positive = [x for x in s_vals if x > 0]
-            if len(positive) < 2:
-                continue
-            okd = True
-            break
-        if okd:
-            feasible_d_4pattern.append(d)
-    # expected: 1,5
-    if feasible_d_4pattern != [1, 5]:
-        fail(f"(4)-pattern feasible d for L=60 expected [1,5], got {feasible_d_4pattern}")
+    # For L=60 (and L=72), balance-count feasible d values.
+    def feasible_d_4pattern(L0: int) -> list[int]:
+        target = L0 // 4
+        out = []
+        for d in [x for x in range(1, L0 + 1) if L0 % x == 0]:
+            m0 = L0 // d
+            okd = False
+            for k_counts in itertools.product(range(d), repeat=4):
+                if sum(k_counts) != d - 1:
+                    continue
+                s_vals = [target - m0 * k_counts[a] for a in range(4)]
+                if any(x < 0 or x > m0 for x in s_vals):
+                    continue
+                if sum(s_vals) != m0:
+                    continue
+                positive = [x for x in s_vals if x > 0]
+                if len(positive) < 2:
+                    continue
+                okd = True
+                break
+            if okd:
+                out.append(d)
+        return out
+    fd60 = feasible_d_4pattern(60)
+    fd72 = feasible_d_4pattern(72)
+    if fd60 != [1, 5]:
+        fail(f"(4)-pattern feasible d for L=60 expected [1,5], got {fd60}")
+    if fd72 != [1, 9]:
+        fail(f"(4)-pattern feasible d for L=72 expected [1,9], got {fd72}")
     checks += 1
-    ok("N (4)-pattern feasible-d check L=60", 1)
-    print(f"    N L=60 (4)-pattern feasible d values: {feasible_d_4pattern}")
+    ok("N (4)-pattern feasible-d check L=60 and L=72", 1)
+    print(f"    N L=60 (4)-pattern feasible d values: {fd60}")
+    print(f"    N L=72 (4)-pattern feasible d values: {fd72}")
 
     print(f"SUMMARY: total_g={total_g} total_(1,1,4)={total_114} (2,3)={total_23} nonSEP*={total_nonsep}")
     if total_nonsep != 0:
