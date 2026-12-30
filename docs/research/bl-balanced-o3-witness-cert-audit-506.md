@@ -37,7 +37,7 @@ to start `94`; the original verifier used the normalized offsets
 `F_i = O3i[0,999)`. The original verifier checked only count equality
 `c(P)=c(F)=1`, not anchor identity.
 
-Repair (applied in the audited packet, commits `9e73d0076` and synced):
+Repair (applied in the audited packet, commit `506da8089` (this chain; synced from audited packet)):
 use absolute window offsets `(94,444,794)` for the sub-pattern of `F_i`,
 clarify the note, and add an explicit anchor-identity check in the verifier.
 Independent check confirms `P_0` anchors = `F` anchors = `{0}` for both
@@ -51,7 +51,7 @@ exhaustive verifier and `D_full(k)={k+1,...,lambda}` use strict gaps
 (`d>=k+1`), giving `C(961,2)=461280` total / `960` placements ending at window
 end `lambda`. The adjacent `d==k` cases are contiguous `k`-mers, already
 covered by the min-`k`-mer check (`>=3`), so the exhaustion is still complete
-for `D_full`. Repair (commit `712bf26e6` in the audited packet, synced):
+for `D_full`. Repair (commit `8504a9143` in this chain (synced from audited packet)):
 align note and verifier counts with `D_full` and state the boundary.
 
 ## Independent checks performed
