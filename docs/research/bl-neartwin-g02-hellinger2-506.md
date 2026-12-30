@@ -122,11 +122,11 @@ Mutation: `python3 -I docs/research/verify_506_bl_neartwin_g02_hellinger2.py --m
 
 **Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); `epsilon=1/20`; `B>L>=2`; g0=2 two-block family parameters as stated.
 
-**Evidence:** [verify_506_bl_neartwin_g02_hellinger2.py](verify_506_bl_neartwin_g02_hellinger2.py) (`OK`, `--mutate` gives `MUTATION FAIL`); `python3 scripts/check-research-docs.py` passes (to be run).
+**Evidence:** [verify_506_bl_neartwin_g02_hellinger2.py](verify_506_bl_neartwin_g02_hellinger2.py) (`OK`, `--mutate` gives `MUTATION FAIL`); `python3 scripts/check-research-docs.py` passes.
 
 **Failed approaches / limitations:** The chi-square/Le Cam decomposition is metric-sharp but does not by itself produce a signal-specific lower bound on `E_J Delta(r_{S,J},r_{g,J})`; the pointwise lower bound `Delta_J >= ||BSC^{⊗J}D_J||_2^2/2` collapses to the exponentially weak worst-mode spectral route. No uniform D_B-preservation constant is obtained.
 
-**Recommended next packet:** A signal-specific lower bound for `E_J Delta(r_{S,J},r_{g,J})` or `E_J H^2(r_{S,J},r_{g,J})$ that uses the two-block support of $D_J$ and a nontrivial upper bound on the noisy midpoint $r_{S,J}+r_{g,J}$ on that support (or a direct Bhattacharyya-coefficient calculation on the 2L-point family), aiming for a $c*L/B^3$ scale; alternatively prove a matching upper bound showing channel contraction can beat `kappa/4` on this family.
+**Recommended next packet:** A signal-specific lower bound for `E_J Delta(r_{S,J},r_{g,J})` or `E_J H^2(r_{S,J},r_{g,J})` that uses the two-block support of `D_J` and a nontrivial upper bound on the noisy midpoint `r_{S,J}+r_{g,J}` on that support (or a direct Bhattacharyya-coefficient calculation on the 2L-point family), aiming for a `c*L/B^3` scale; alternatively prove a matching upper bound showing channel contraction can beat `kappa/4` on this family.
 
 **Branch:** `research/506-s51-bl-neartwin-g02-hellinger2-20261229`
 **Commit:** (this commit)
