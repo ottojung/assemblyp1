@@ -52,7 +52,7 @@ Exhaustive check of these equations (verifier [A], 133 checks) gives:
 - `L=60`: `(4)` feasible only for `d in {1,5}` (deltas coprime to 60, or
   `delta in {5,25,35,55}`); impossible for `d in {2,3,4,6,10,12,15,20,30,60}`
   (for `d=4` this is the l60 3-constant-cycle obstruction). `(2,2)` feasible
-  for `d in {2,4,6,10,12,30}` and impossible for `d in {1,3,5,15,20,60}`.
+  for `d in {2,4,6,10,12,20,30}` and impossible for `d in {1,3,5,15,60}`.
 - `L=72`: `(4)` feasible only for `d in {1,9}`; impossible for
   `d in {2,3,4,6,8,12,18,24,36,72}`.
 
