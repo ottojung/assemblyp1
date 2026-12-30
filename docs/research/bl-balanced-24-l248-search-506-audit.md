@@ -132,6 +132,14 @@ checks passed`, exit 0. R-1 applied to the audited note's Phi-extremal
 formula; check-research-docs still passes. Verdict unchanged (PASS with
 repairs R-1).
 
+Additional independent validation of the verifier's search primitive:
+`swap_profile_min` was compared against a direct brute-force enumeration of
+all single-letter swaps for `make_S(m)` and `make_B(m)` at `m=2,3,4`
+(`L=8,12,16`). Hit counts and swap counts matched exactly in every case
+(e.g. `S m=4`: 6 `(2,4)` hits / 96 swaps; `B m=4`: 24 / 96), so the
+`L=248` delta-based search primitive is validated on small cases. No
+additional repair required.
+
 ## Ledger
 
 - Question: Independent audit of
