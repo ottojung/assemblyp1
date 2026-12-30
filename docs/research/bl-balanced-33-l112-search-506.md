@@ -1,0 +1,236 @@
+# `B = L` balanced `(3,3)` targeted `L=112` search (exactly `epsilon = 1/20`)
+
+Status: **small exact research note (targeted explicit search at `L=112`;
+no non-`SEP*` witness found in the searched range; no nonexistence/closure
+claim).** Session 51, 2026-12-29, branch
+`research/506-s51-bl-balanced-33-l112-search-20261229`, based on
+`origin/optimal-noisy`. It follows the `L=104` targeted-search packet
+([bl-balanced-33-l104-search-506.md](bl-balanced-33-l104-search-506.md)),
+the `L=96` targeted-search packet
+([bl-balanced-33-l96-search-506.md](bl-balanced-33-l96-search-506.md)),
+the balanced `(3,3)` explicit families
+([bl-balanced-33-family-506.md](bl-balanced-33-family-506.md),
+[bl-balanced-33-family2-506.md](bl-balanced-33-family2-506.md)), and the
+full-profile polarization note
+([bl-balanced-fullprofile-polar-506.md](bl-balanced-fullprofile-polar-506.md)).
+The recommendation was to test the next Phi-uncertified `(3,3)` length by
+directly realizing feasible `D=4/5/6` deviation-set constraints; this packet
+does that at `L=112`. No leaf label is changed. Scope lock:
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
+
+## 0. Conventions and imported facts
+
+`L >= 4`, `4 | L`, read length `L`, `B = L`. `S,g in P_L` are primitive
+circular length-`L` words (singleton own-length `L`-spectrum fibre,
+rotation-primitive), not rotations of each other. Balanced
+equal-composition: `n_a(S)=n_a(g)=L/4`.
+
+`mm` is Hamming distance, `rot_rho` cyclic rotation,
+`e_rho := mm(rot_rho g,S)`, `e_(1) <= ... <= e_(L)` sorted profile,
+`e1:=e_(1)`, `e2:=e_(2)`. `f=(sqrt(57)+1)/30`, `ln(1/f) >= 1.255`.
+`beta(g,S)=sum_rho f^{e_rho}`. A pair is non-`SEP*` when `beta(g,S)>0.40`.
+
+Imported (23struct, [proved]):
+- for `(3,3)`, `D_g(delta)=e1+e2-2k+s` and the only feasible
+  intersection structures are
+  `(k,s,D) in {(0,0,6),(1,0,4),(1,1,5),(2,2,4)}`.
+
+Imported (23next/full-profile-polar, [proved arithmetic / finite-checked table]):
+- Phi upper bound certifies `(3,3)` through `L=68` (`Phi(68,3,3)=0.39351...`)
+  and is first uncertified at `L=72` (`Phi(72,3,3)=0.41666... > 0.40`).
+  `L=80,84,88,92,96,100,104,108,112` are also Phi-uncertified
+  (`Phi(80,3,3)=0.46296...`, `Phi(84,3,3)=0.48610...`,
+  `Phi(88,3,3)=0.50925...`, `Phi(92,3,3)=0.53240...`,
+  `Phi(96,3,3)=0.55555...`, `Phi(100,3,3)=0.57869...`,
+  `Phi(104,3,3)=0.60184...`, `Phi(108,3,3)=0.62499...`,
+  `Phi(112,3,3)=0.64814...`).
+
+Imported (residual map, [proved composition]):
+- a non-`SEP*` pair alone is not O1 residual membership; O1 still requires
+  `L > L_cp(C,k)` and the residual-menu / singleton-fibre context
+  ([bl-balanced-residual-506.md](bl-balanced-residual-506.md)).
+
+## 1. Targeted D/shift construction (exact for a fixed base/shift)
+
+For a balanced primitive base word `a` and a nonzero shift `delta` with
+`D := D_a(delta) = mm(a, rot_delta a) in {4,5,6}`, let
+`b := rot_delta a` and `T := {i : a[i] != b[i]}` (`|T|=D`). The search
+enumerates all balanced `S` with
+`mm(a,S)=3` and `mm(b,S)=3` by the exact mismatch-set decomposition
+
+`target = D + e1 - e2 = tsize + k_eq_b`, `outside = e1 - tsize`,
+
+where `tsize = |T ∩ A|`, `A` is the mismatch set of `S` from `a`, and
+`k_eq_b` counts positions in `T ∩ A` with `S[i]=b[i]`. For
+`(e1,e2)=(3,3)` this gives `target=D` and a small finite enumeration per
+`(a,delta)` (at most a few thousand candidates before balance/profile
+filters). For every hit, the full profile, primitivity, balance, and the
+23struct `(k,s,D)` structure are checked.
+
+This directly realizes the feasible `D=4/5/6` deviation-set constraints:
+only base/shift pairs with `D_a(delta) in {4,5,6}` are expanded.
+
+## 2. Search range at `L=112`
+
+The targeted search (verifier `[S1]-[S9]`, deterministic seed `50634112`)
+used the following base sources:
+
+- `S1` random balanced primitive bases: 2000 tested, 0 with any
+  `D_a(delta) in {4,5,6}`.
+- `S2` local D-reducing search (random transpositions, 300 steps): 300
+  tested, 0 with any `D_a(delta) in {4,5,6}`.
+- `S3` structured `D=4` `(2,2)` cycle-pattern bases: 96 unique.
+- `S4` structured `D=4` `(4)` cycle-pattern bases: 0 unique.
+- `S5` structured `D=6` `(2,2,2)`: 29 unique.
+- `S6` structured `D=5` `(3,2)`: 0 unique.
+- `S7` structured `D=6` `(4,2)`: 1 unique.
+- `S8` structured `D=6` `(3,3)`: 0 unique.
+- `S9` structured `D=5` `(5)` / `D=6` `(6)`: 0 / 0 unique.
+
+Total structured unique bases: 126. Total `(a,delta)` pairs with
+`D_a(delta) in {4,5,6}` expanded: 208. The random/local sources produced
+no `D<=6` base (expected: for a random balanced word at `L=112` the mean
+self-distance is `~3L/4=84`).
+
+`L=112=16*7` has divisor classes
+`(d,m) in {(1,112),(2,56),(4,28),(7,16),(8,14),(14,8),(16,7),(28,4),(56,2),(112,1)}`;
+the sampled structured families cover the named D=4/5/6 cycle patterns but
+not all D=4/5/6 bases.
+
+## 3. Result (finite search)
+
+The D/shift construction over this range produced 94 raw `(3,3)` hits and
+20 unique canonical balanced primitive non-rotation pairs with profile
+prefix `(3,3)`. The realized feasible 23struct structures in this range
+were:
+
+| `(k,s,D)` | unique pairs |
+|---:|---:|
+| `(0,0,6)` | 9 |
+| `(2,2,4)` | 11 |
+
+The feasible `(1,0,4)` and `(1,1,5)` structures were not realized in this
+searched range (the search attempted D=4/5/6 bases, including D=4 `(4)` and
+D=5 `(3,2)`/`(5)` families, but those sampled families produced no usable
+base in this run).
+
+Maximum observed beta over these pairs:
+
+`max beta = 0.046602999871599445 < 0.40`  (profile prefix `[3,3,7,7,11,11,15,15,72,72,...]`, `D=4`, `(k,s,D)=(2,2,4)`).
+
+No non-`SEP*` `(3,3)` witness was found in this targeted range.
+
+## 4. Sanity checks (small `L`)
+
+The same construction reproduces the exhaustive small-`L` `(3,3)` data:
+- `L=8`: 384 canonical pairs, `D` counts `{4:74,5:52,6:258}`,
+  max beta `0.0533285222` (matches 23next).
+- `L=12`: 2736 canonical pairs by the full all-shift D/shift construction,
+  `D` counts `{4:1573,5:138,6:1025}`, max beta `0.0469950389`.
+  (23next reported 288 pairs via an `h=L-1`-only loop in its verifier;
+  the full all-shift construction is strictly more complete; the 2736
+  count is reported as this verifier's exhaustive all-shift result and
+  should not be read as a contradiction of 23next's structural
+  conclusions.)
+
+## 5. What this does not claim
+
+- No balanced non-`SEP*` witness for `(3,3)` at `L=112` (or any `L`).
+- No proof that no balanced `(3,3)` non-`SEP*` pair exists at `L=112`.
+- No proof of C-e2, BAL-BL-SEP, O1 closure, or milestone 2 closure.
+- No exhaustive search over all balanced length-112 words (the space is
+  astronomically large; this is a targeted D=4/5/6 deviation-set search).
+- No claim about other `(e1,e2)` pairs or other lengths.
+- No general lower bound, no other noise rates, no Lean-checked statement.
+- The random/local searches are negative evidence only; the structured
+  search covers the named sampled families, not all `D=4/5/6` bases.
+- The observed max beta is a value in this searched range, not a global
+  maximum over all balanced `(3,3)` pairs at `L=112`.
+- The non-realization of `(1,0,4)`/`(1,1,5)` in this range is a search-range
+  outcome, not a structural impossibility claim.
+
+## 6. Evidence / verifier
+
+Verifier:
+[verify_506_bl_balanced_33_l112_search.py](verify_506_bl_balanced_33_l112_search.py)
+(stdlib only, deterministic; `--mutate` exits 1).
+
+It checks:
+- [A] constants and Phi-uncertified threshold (`Phi(68,3,3)<=0.40`,
+  `Phi(72,3,3)>0.40`, ..., `Phi(112,3,3)>0.40`).
+- [B] the proved `(3,3)` feasible `(k,s,D)` table.
+- [C] small-`L` sanity: exhaustive `L=8` `(3,3)` count/structures/max beta;
+  full all-shift D/shift construction at `L=12` with structural checks.
+- [D/S1-S9] targeted `L=112` D/shift search over random/local and structured
+  `D=4/5/6` bases; every found pair is checked for balance, primitivity,
+  non-rotation, profile prefix `(3,3)`, profile sum `3L^2/4`, feasible
+  `(k,s,D)` structure, and beta.
+- [G] mutation guard and no-witness-in-range report.
+
+Run:
+`python3 -I docs/research/verify_506_bl_balanced_33_l112_search.py`
+prints `OK (6728 checks)` and exits 0.
+Mutation:
+`python3 -I docs/research/verify_506_bl_balanced_33_l112_search.py --mutate`
+prints `MUTATION FAIL (2 bad cases): MUT: forced failure; mutation sentinel: expected under --mutate` and exits 1.
+
+## References
+
+- [bl-balanced-33-l104-search-506.md](bl-balanced-33-l104-search-506.md)
+- [bl-balanced-33-l96-search-506.md](bl-balanced-33-l96-search-506.md)
+- [bl-balanced-33-l92-search-506.md](bl-balanced-33-l92-search-506.md)
+- [bl-balanced-33-d6-l100-506.md](bl-balanced-33-d6-l100-506.md)
+- [bl-balanced-33-family-506.md](bl-balanced-33-family-506.md)
+- [bl-balanced-33-family2-506.md](bl-balanced-33-family2-506.md)
+- [bl-balanced-23struct-506.md](bl-balanced-23struct-506.md)
+- [bl-balanced-23next-506.md](bl-balanced-23next-506.md)
+- [bl-balanced-fullprofile-polar-506.md](bl-balanced-fullprofile-polar-506.md)
+- [bl-balanced-residual-506.md](bl-balanced-residual-506.md)
+- [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
+
+## Ledger
+
+**Question:** Is there a balanced `(3,3)` non-`SEP*` witness at `L=112`
+(a Phi-uncertified `(3,3)` length), by a targeted explicit search directly
+realizing feasible `D=4/5/6` deviation-set constraints?
+
+**Result:** No non-`SEP*` `(3,3)` witness was found in the targeted
+`L=112` range. The D/shift construction (exact for each tested
+`(a,delta)` with `D_a(delta) in {4,5,6}`) over 2000 random + 300
+local-search bases and 126 structured `D=4/5/6` cycle-pattern bases
+(208 small-`D` base/shift pairs expanded) produced 20 unique canonical
+balanced primitive non-rotation `(3,3)` pairs, realizing feasible 23struct
+structures `(0,0,6)` and `(2,2,4)` in this range. The feasible `(1,0,4)`
+and `(1,1,5)` structures were not realized in this searched range (range
+outcome, not a structural impossibility claim). Maximum observed beta was
+`0.046602999871599445 < 0.40` (profile prefix
+`[3,3,7,7,11,11,15,15,72,72,...]`, `D=4`, `(k,s,D)=(2,2,4)`). This is
+negative evidence in a named range, not nonexistence.
+
+**Epistemic class:** finite targeted computational search (numerical
+arithmetic / exact integer profile checks). Not Lean-checked.
+
+**Assumptions:** scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md);
+exactly `epsilon=1/20`; `B=L=112`, `4|L`; primitive circular singleton
+own-length `L`-spectrum fibre truths of unknown length `h>=L>=2`;
+balanced equal-composition pairs.
+
+**Evidence:** [verify_506_bl_balanced_33_l112_search.py](verify_506_bl_balanced_33_l112_search.py)
+(`OK (6728 checks)`); `--mutate` fails (`MUTATION FAIL (2 bad cases): MUT: forced failure; mutation sentinel: expected under --mutate`).
+
+**Failed approaches / limitations:** random and local-search bases produced
+no `D_a(delta)<=6` at `L=112` (expected given mean self-distance `~84`);
+structured sampled D=4 `(4)`, D=5 `(3,2)`/`(5)`, D=6 `(3,3)`/`(6)` families
+yielded no usable unique base in this run, and only `(0,0,6)`/`(2,2,4)` were
+realized among the 20 unique pairs found. The search covers the named
+sampled families, not all `D=4/5/6` bases.
+
+**Recommended next packet:** [judgement] widen the `L=112` structured-family
+coverage (especially D=5 and D=4 single-cycle families, and more per-`d`
+sampling) to test whether `(1,0,4)`/`(1,1,5)` `(3,3)` pairs appear and
+whether any reaches larger beta; alternatively move to the next
+Phi-uncertified `(3,3)` length with the same D=4/5/6 construction. Keep
+claims at no-witness-in-range unless a witness is found.
+
+**Branch:** `research/506-s51-bl-balanced-33-l112-search-20261229`
+**Commit:** (this commit)
