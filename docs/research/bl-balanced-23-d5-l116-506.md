@@ -3,8 +3,8 @@
 Status: **small exact research note (targeted explicit/sampled D=5 `(0,0,5)`
 search at `L=116`; realizable `(0,0,5)` `(2,3)` candidates found in a sampled
 `delta=29` `(3,2)` construction but all observed `SEP*` with
-`beta ~ 0.10679`; no non-`SEP*` witness in range; not Lean-checked; no
-nonexistence/closure claim).** Session 51, 2026-12-29, branch
+`beta ~ 0.106785559889...` (narrow range, far below `0.40`); no non-`SEP*`
+witness in range; not Lean-checked; no nonexistence/closure claim).** Session 51, 2026-12-29, branch
 `research/506-s51-bl-balanced-23-d5-l116-20261229`, based on
 `origin/optimal-noisy`. It follows the D5-direct / witness-L112
 recommendation by doing a targeted D=5 `(k,s,D)=(0,0,5)` witness search for
@@ -46,10 +46,12 @@ Imported (D5-direct, [proved algebra, used by search]):
   (the 64 constant-letter assignments give remainders a permutation of
   `(0,0,0,29)` or an impossible negative remainder). `(3,2)` pattern: two
   constant cycles fix 29 each of two letters, leaving a 2-letter remainder for
-  the two nonconstant cycles; a 3-change cycle needs 3 distinct cyclic
-  boundary values and is impossible on a 2-letter set. [proved count /
-  boundary-letter argument; exhaustively sanity-checked for 3-change cycles on
-  lengths `m'=3,4,5,6`.]
+  the two nonconstant cycles; a cyclic 2-letter word has an even number of
+  changes (changes alternate between the two letters), so a 3-change cycle is
+  impossible on a 2-letter set for any cycle length. [proved count /
+  2-letter parity argument; parity checked exhaustively for `m'=2..12` and by
+  random sample for `m'=29` in the verifier; small-`m'` sanity check also
+  confirms 3-change cycles use >=3 letters for `m'=3,4,5,6`.]
 - `delta=2` (`d=2,m=58`): the `(5)` pattern is balance-impossible because one
   constant cycle of length 58 would contribute 58 of one letter but `L/4=29`.
   The `(3,2)` pattern is not ruled out by this count. [proved count for (5);
@@ -65,8 +67,9 @@ profile prefix `(2,3)` are recorded with `beta` and structure.
 **A. `L=116, delta=29` (`d=29,m=4`), D=5 `(3,2)` sampled cycle construction.**
 `m=4 < 5`, so the `(5)` pattern is impossible and only `(3,2)` is possible.
 The 3-change and 2-change cycle lists for `m=4` are enumerated exhaustively
-(`4^4` total cycles). Nonconstant cycle-pair choices and constant-cycle
-multiset assignments are sampled (deterministic RNG).
+(`4^4` total cycles; 96 3-change and 72 2-change). The search samples 60/96
+3-change cycles, 60/72 2-change cycles, 40 nonconstant cycle-pair choices, and
+up to 10 constant-cycle multiset assignments per combination (deterministic RNG).
 
 | `L` | `delta` | `d,m` | pattern | realizations | `(0,0,5)` | non-`SEP*` |
 |---:|---:|---:|:---:|---:|---:|---:|
@@ -74,8 +77,10 @@ multiset assignments are sampled (deterministic RNG).
 
 The 400 sampled balanced-primitive realizations gave 400 `(0,0,5)` cross-match
 hits (one per realization in this sample), all with profile prefix `(2,3)` and
-all `SEP*` with `beta ~ 0.10679` (sample min/max
-`~0.106785559889...` to `~0.106785559889...`, far below `0.40`).
+all `SEP*` with `beta` in a narrow range near `0.10678555988948625...`
+(sample min `0.10678555988948625198637149030174711340691477125821053839251539831851852537513683`,
+sample max `0.10678555988948625198637149032045951632862927208015530725978020301576977650321591`,
+far below `0.40`).
 [sampled construction; not exhaustive]
 
 **B. Small-d sampled D=5 cycle constructions.**
@@ -106,9 +111,9 @@ No non-`SEP*` balanced `(2,3)` witness was found in this range.
 The targeted direct D=5 `(0,0,5)` search at `L=116` found realizable
 cross-match `(2,3)` candidates in the sampled `delta=29` (`d=29,m=4`, `(3,2)`)
 construction (400 realizations / 400 `(0,0,5)` hits), but all were `SEP*`
-(`beta ~ 0.10679`, far below `0.40`). The `delta=4` (`d=4,m=29`) D=5 case is
-balance-impossible by the same constant-cycle-count / 3-change boundary-letter
-argument as the L=60 `delta=4` case. The `delta=58` (`m=2`) case is even-D, so
+(`beta ~ 0.106785559889...`, narrow range, far below `0.40`). The `delta=4`
+(`d=4,m=29`) D=5 case is balance-impossible by the constant-cycle-count /
+2-letter parity argument (a 2-letter cycle has evenly many changes). The `delta=58` (`m=2`) case is even-D, so
 D=5 is impossible. Small-d sampled constructions for `delta=2,1` and the random
 any-delta D=5 search (1500 g's) found no D=5 hits and no `(0,0,5)` candidates.
 
@@ -116,10 +121,10 @@ any-delta D=5 search (1500 g's) found no D=5 hits and no `(0,0,5)` candidates.
 
 - No nonexistence claim for balanced `(2,3)` non-`SEP*` pairs at `L=116`.
 - No exhaustive coverage of all D=5 realizations at `L=116` (the `delta=29`
-  construction is sampled over nonconstant-pair/constant assignments; larger-`m`
-  / other-delta constructions are sampled; random search is sampled). The
-  400-hit family at `delta=29` is a sampled construction, not a complete
-  classification.
+  construction samples 3/2-change cycle choices, nonconstant-pair choices and
+  constant assignments; larger-`m` / other-delta constructions are sampled;
+  random search is sampled). The 400-hit family at `delta=29` is a sampled
+  construction, not a complete classification.
 - No claim for `(3,3)`, no C-e2 / BAL-BL-SEP / O1 / residual-menu /
   milestone-2 closure claim.
 - No general lower bound, no other noise rates, no Lean-checked statement.
@@ -138,10 +143,12 @@ It checks:
 - [B] `delta=58` (`m=2`) even-D obstruction (D=5 impossible), with random
   balanced-primitive sanity checks.
 - [B2] `delta=4` (`d=4,m=29`) D=5 balance obstruction: 3-constant-cycle
-  remainder count and 3-change boundary-letter argument (with small-`m`
-  exhaustive sanity check).
+  remainder count and 2-letter parity argument (even cyclic change count on a
+  2-letter alphabet), checked exhaustively for `m'=2..12` and by random sample
+  for `m'=29`, plus small-`m` 3-change/>=3-letter sanity check.
 - [C] sampled D=5 `(3,2)` cycle construction for `L=116, delta=29` (`d=29,m=4`;
-  exhaustive 3/2-change cycle lists, sampled pair/constant assignments).
+  enumerated 3/2-change cycle lists for `m=4`, sampled cycle choices / pair /
+  constant assignments).
 - [D] sampled D=5 cycle constructions for small-d deltas
   `delta=4 (d=4,m=29)`, `delta=2 (d=2,m=58)`, `delta=1 (d=1,m=116)`.
 - [E] random balanced-primitive any-delta D=5 `(0,0,5)` search at `L=116`
@@ -152,7 +159,7 @@ It checks:
 
 Run:
 `python3 -I docs/research/verify_506_bl_balanced_23_d5_l116.py`
-prints `OK (2640 checks)` and exits 0.
+prints `OK (15833 checks)` and exits 0.
 Mutation:
 `python3 -I docs/research/verify_506_bl_balanced_23_d5_l116.py --mutate`
 prints `FAIL: mutated sentinel (forced failure)` and exits 1.
@@ -174,17 +181,18 @@ prints `FAIL: mutated sentinel (forced failure)` and exits 1.
 at `L=116`. Report witness or no-witness-in-range; no closure claim.
 
 **Result:** No non-`SEP*` witness in range. A sampled D=5 `(3,2)`
-cycle-construction search at `L=116, delta=29` (`d=29,m=4`; exhaustive 3/2-
-change cycle lists, sampled nonconstant-pair/constant assignments) produced
-400 balanced-primitive realizations and 400 `(0,0,5)` cross-match `(2,3)`
-candidates, all `SEP*` (`beta ~ 0.10679`, far below `0.40`). The `delta=4`
-(`d=4,m=29`) D=5 case is balance-impossible by the proved 3-constant-cycle
-count / 3-change boundary-letter argument; `delta=58` (`m=2`) is even-D
-impossible. Sampled small-d constructions for `delta=2,1` gave 0
-realizations. The random any-delta D=5 search (1500 balanced-primitive g's)
-found 0 D=5 hits and 0 `(0,0,5)` candidates. [proved count/argument for
-delta=58/delta=4 obstructions and (0,0,5) formula; finite explicit/sampled
-search otherwise]
+cycle-construction search at `L=116, delta=29` (`d=29,m=4`; 3/2-change cycle
+lists enumerated for `m=4`, with sampled cycle choices / nonconstant-pair /
+constant assignments) produced 400 balanced-primitive realizations and 400
+`(0,0,5)` cross-match `(2,3)` candidates, all `SEP*` (`beta ~ 0.106785559889...`,
+narrow range, far below `0.40`). The `delta=4` (`d=4,m=29`) D=5 case is
+balance-impossible by the proved 3-constant-cycle count and the 2-letter
+cyclic-change parity argument (even change count on 2 letters, so no 3-change
+cycle); `delta=58` (`m=2`) is even-D impossible. Sampled small-d constructions
+for `delta=2,1` gave 0 realizations. The random any-delta D=5 search (1500
+balanced-primitive g's) found 0 D=5 hits and 0 `(0,0,5)` candidates. [proved
+count/2-letter parity argument for delta=58/delta=4 obstructions and (0,0,5)
+formula; finite explicit/sampled search otherwise]
 
 **Epistemic class:** proved balance-count / boundary-letter / even-D
 obstructions for the named `L=116` delta cases; proved algebraic `(0,0,5)`
@@ -197,7 +205,7 @@ nonexistence/closure.
 23struct D-window/intersection formulas; D5-direct (0,0,5) characterization.
 
 **Evidence:** [verify_506_bl_balanced_23_d5_l116.py](verify_506_bl_balanced_23_d5_l116.py)
-(`OK (2640 checks)`); `--mutate` fails (1 bad case).
+(`OK (15833 checks)`); `--mutate` fails (1 bad case).
 
 **Failed approaches / not attempted:** realizable `(0,0,5)` `(2,3)` candidates
 exist (at least in the sampled `delta=29,m=4` family) but were all SEP* in

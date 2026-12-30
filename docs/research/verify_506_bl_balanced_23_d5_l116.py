@@ -443,7 +443,23 @@ def check_B2_delta4_obstruction() -> int:
     n += 1
 
     # (3,2) pattern: 2 constant cycles fix 29 of two letters; remaining 2 cycles must use only 2 letters.
-    # A 3-change cycle requires 3 distinct boundary values cyclically (v1!=v2!=v3!=v1), impossible on 2 letters.
+    # A 2-letter cycle has an even number of cyclic changes (changes alternate between the two letters),
+    # so a 3-change cycle is impossible on a 2-letter set for any cycle length m.
+    for mtest in range(2, 13):
+        for seq in itertools.product("AC", repeat=mtest):
+            ch = sum(seq[k] != seq[(k + 1) % mtest] for k in range(mtest))
+            if ch % 2 != 0:
+                fail(f"2-letter cycle has odd change count: m={mtest} seq={seq} ch={ch}")
+            n += 1
+    # random sample for the actual m=29 (exhaustive 2^29 is infeasible)
+    rng = random.Random(50611629)
+    for _ in range(5000):
+        seq = [rng.choice("AC") for _ in range(m)]
+        ch = sum(seq[k] != seq[(k + 1) % m] for k in range(m))
+        if ch % 2 != 0:
+            fail(f"2-letter cycle has odd change count at m=29: ch={ch}")
+        n += 1
+    # sanity: 3-change cycles on 3-6 letter alphabets of small m use >=3 distinct letters
     for mtest in [3, 4, 5, 6]:
         for seq in itertools.product(ALPH, repeat=mtest):
             ch = sum(seq[k] != seq[(k + 1) % mtest] for k in range(mtest))
@@ -476,7 +492,7 @@ def check_B2_delta4_obstruction() -> int:
 
 
 def check_C_delta29_m4() -> int:
-    """L=116, delta=29 (d=29,m=4): D=5 only via (3,2) (m<5 so no (5) pattern). Exhaustive cycle lists, sampled assignments."""
+    """L=116, delta=29 (d=29,m=4): D=5 only via (3,2) (m<5 so no (5) pattern). Enumerated m=4 3/2-change cycle lists, sampled cycle choices/pairs/assignments."""
     n = 0
     L = 116
     delta = 29
@@ -516,7 +532,9 @@ def check_C_delta29_m4() -> int:
     realizations = 0
     candidates_005 = 0
     nonsep = 0
-    # limit work: sample nonconstant pairs and cycle choices
+    beta_min = None
+    beta_max = None
+    # limit work: sample nonconstant pairs and cycle choices (cycle lists enumerated exhaustively but sampled to 60)
     pairs = list(itertools.permutations(range(d), 2))
     rng.shuffle(pairs)
     pairs = pairs[:40]  # sampled
@@ -562,7 +580,10 @@ def check_C_delta29_m4() -> int:
                         if c['e1'] != 2 or c['e2'] != 3:
                             fail(f"candidate not (2,3): {c['e1']},{c['e2']}")
                         n += 1
-                        if c['beta'] > BETA_THRESH:
+                        b = c['beta']
+                        beta_min = b if beta_min is None or b < beta_min else beta_min
+                        beta_max = b if beta_max is None or b > beta_max else beta_max
+                        if b > BETA_THRESH:
                             nonsep += 1
                     if realizations >= 400:
                         break
@@ -575,9 +596,27 @@ def check_C_delta29_m4() -> int:
     # record (may be 0 realizations in sample; that's fine, it's a sampled outcome)
     # but we expect some realizations
     print(f"    [C] delta=29 m=4 realizations={realizations} (0,0,5)={candidates_005} nonSEP={nonsep}")
+    if beta_min is not None:
+        print(f"    [C] beta min={beta_min}")
+        print(f"    [C] beta max={beta_max}")
     # no non-SEP* witness
     if nonsep != 0:
         fail(f"non-SEP* (0,0,5) witness found: {nonsep}")
+    n += 1
+    if realizations != 400:
+        fail(f"expected 400 realizations, got {realizations}")
+    n += 1
+    if candidates_005 != 400:
+        fail(f"expected 400 (0,0,5) candidates, got {candidates_005}")
+    n += 1
+    if beta_min is None or not (Decimal('0.1067855') < beta_min < Decimal('0.1067856')):
+        fail(f"unexpected beta_min {beta_min}")
+    n += 1
+    if beta_max is None or not (Decimal('0.1067855') < beta_max < Decimal('0.1067856')):
+        fail(f"unexpected beta_max {beta_max}")
+    n += 1
+    if beta_min > beta_max:
+        fail("beta_min > beta_max")
     n += 1
     return n
 
@@ -758,8 +797,8 @@ def main() -> None:
     total = 0
     n = check_A(); ok("A constants / (0,0,5) feasibility / Phi sanity", n); total += n
     n = check_B_m2_obstruction(); ok("B m=2 obstruction (delta=58, D even => D!=5)", n); total += n
-    n = check_B2_delta4_obstruction(); ok("B2 delta=4 (d=4,m=29) D=5 balance obstruction", n); total += n
-    n = check_C_delta29_m4(); ok("C delta=29 (d=29,m=4) D=5 (3,2) sampled construction", n); total += n
+    n = check_B2_delta4_obstruction(); ok("B2 delta=4 (d=4,m=29) D=5 balance obstruction (2-letter parity + count)", n); total += n
+    n = check_C_delta29_m4(); ok("C delta=29 (d=29,m=4) D=5 (3,2) sampled construction (enumerated cycle lists, sampled choices)", n); total += n
     n = check_D_small_d_constructions(); ok("D small-d D=5 sampled constructions (delta=4,2,1)", n); total += n
     n = check_E_random_search(); ok("E random any-delta D=5 (0,0,5) search (1500 g)", n); total += n
     n = check_F_formula_sanity(); ok("F (0,0,5) formula sanity + L=60 example", n); total += n
