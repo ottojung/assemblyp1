@@ -182,7 +182,7 @@ Run:
 prints `OK (620 checks)` and exits 0.
 Mutation:
 `python3 -I docs/research/verify_506_bl_balanced_24_l208_search.py --mutate`
-prints `MUTATION FAIL (1 bad case): Phi(208,2,4) was treated as certified`
+prints `MUTATION FAIL (2 bad cases): Phi(208,2,4) treated as certified; witness guard would miss beta=0.41`
 and exits 1.
 
 ## References

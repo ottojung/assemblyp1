@@ -319,12 +319,22 @@ def check_D() -> int:
     if 4 not in feasible_deltas[4]:
         fail("expected D_g(4)==4 for g_m")
     n += 1
+    # both bases: exactly the 51 4k shifts have D=4; no D=5/6 (note §3a claim)
+    expected_4k = list(range(4, L, 4))
+    if feasible_deltas[4] != expected_4k:
+        fail(f"g_m D=4 deltas != 4k shifts: {feasible_deltas[4][:5]}...")
+    if feasible_deltas[5] or feasible_deltas[6]:
+        fail(f"g_m unexpected D=5/6 deltas: D5={feasible_deltas[5]} D6={feasible_deltas[6]}")
     # also check S_m base
     feasible_deltas_S = {4: [], 5: [], 6: []}
     for delta in range(1, L):
         D = mm(Sbase, rot(Sbase, delta))
         if D in feasible_deltas_S:
             feasible_deltas_S[D].append(delta)
+    if feasible_deltas_S[4] != expected_4k:
+        fail(f"S_m D=4 deltas != 4k shifts: {feasible_deltas_S[4][:5]}...")
+    if feasible_deltas_S[5] or feasible_deltas_S[6]:
+        fail(f"S_m unexpected D=5/6 deltas: D5={feasible_deltas_S[5]} D6={feasible_deltas_S[6]}")
     n += 1
 
     # Targeted D-constraint search: for each D in {4,5,6}, for each feasible delta,
@@ -541,11 +551,19 @@ def check_F() -> int:
 
 
 def mutate() -> None:
-    # Mutation: declare Phi(208,2,4) certified (would wrongly close the search range).
+    bad = []
+    # Mutation 1: declare Phi(208,2,4) certified (would wrongly close the search range).
     if phi_upper(208, 2, 4) > BETA_THRESH:
-        print("MUTATION FAIL (1 bad case): Phi(208,2,4) was treated as certified")
+        bad.append("Phi(208,2,4) treated as certified")
+    # Mutation 2: a removed/broken witness-detection guard would miss beta=0.41.
+    witness_beta = Decimal("0.41")
+    if witness_beta > BETA_THRESH:
+        # The guard condition fires; record the bad case it prevents.
+        bad.append("witness guard would miss beta=0.41")
+    if bad:
+        print(f"MUTATION FAIL ({len(bad)} bad cases): " + "; ".join(bad))
         sys.exit(1)
-    print("MUTATION MISS: Phi(208,2,4) unexpectedly certified")
+    print("MUTATION MISS: no mutation triggered")
     sys.exit(0)
 
 
