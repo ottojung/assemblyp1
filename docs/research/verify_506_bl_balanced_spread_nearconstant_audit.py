@@ -300,7 +300,7 @@ def sec_BCD(cst):
             for d in range(L):
                 if d in busy:
                     continue
-                for b in 'ACG':
+                for b in SIG:
                     want = sum(1 for x in T if (x + d0) % L in Ts and S[(x + d) % L] == b)
                     if d0 == 1:
                         fn = (lambda ys, d=d, b=b: sum(T3TAB[(ys[j], ys[(j + 1) % L], ys[(j + 2) % L])] *
@@ -312,6 +312,24 @@ def sec_BCD(cst):
                               for j in range(L)))
                         sc = 3136 ** 2 * 56; eb = t0 * t0 * RHO; em = t1 * t1 * RHO
                     st.append((fn, sc, want, VB_bound(L, busy | {d}, eb, em, 2 * r)))
+            if d0 == 1:
+                for b0, b1, b2 in product(SIG, repeat=3):
+                    if b0 == b1 or b1 == b2:
+                        continue
+                    want = sum(1 for x in range(L) if S[x] == b0 and S[(x + 1) % L] == b1 and S[(x + 2) % L] == b2)
+                    fn = (lambda ys, b0=b0, b1=b1, b2=b2: sum(Mi(b0, ys[j]) * Mi(b1, ys[(j + 1) % L]) *
+                          Mi(b2, ys[(j + 2) % L]) for j in range(L)))
+                    st.append((fn, 56 ** 3, want, VB_bound(L, {0, 1, 2}, RHO ** 3, RHO ** 3, 0)))
+            else:
+                for b0, b1, b2, b3 in product(SIG, repeat=4):
+                    if b0 == b1 or b2 == b3:
+                        continue
+                    want = sum(1 for x in range(L) if S[x] == b0 and S[(x + 1) % L] == b1 and
+                                S[(x + d0) % L] == b2 and S[(x + d0 + 1) % L] == b3)
+                    fn = (lambda ys, d0=d0, b0=b0, b1=b1, b2=b2, b3=b3: sum(
+                        Mi(b0, ys[j]) * Mi(b1, ys[(j + 1) % L]) * Mi(b2, ys[(j + d0) % L]) *
+                        Mi(b3, ys[(j + d0 + 1) % L]) for j in range(L)))
+                    st.append((fn, 56 ** 4, want, VB_bound(L, {0, 1, d0 % L, (d0 + 1) % L}, RHO ** 4, RHO ** 4, 0)))
         for R in (0, 3):
             bad += run_stats(S, R, st); cases += len(st)
     # ---- stage 0 agreement (dense)
@@ -339,12 +357,12 @@ def sec_BCD(cst):
     K0 = batch_K(cst['agrmax'], 0, 3, 0, rg['agr'], 1)
     Ks = dict(K1N=K1N, K2N=K2N, K1T=K1T, K2T=K2T, K0=K0)
     # gamma = smallest integer >= 4 ln2 K  (Bernstein sufficiency, see note Lemma B)
-    gam = {k: math.ceil(float(4 * LN2_HI * v)) for k, v in Ks.items()}
+    gam = {k: math.ceil(4 * LN2_HI * v) for k, v in Ks.items()}
     for k, v in Ks.items():
-        check(gam[k] >= 4 * float(LN2_HI) * v, '[D] gamma >= 4 ln2 K for ' + k)
+        check(gam[k] >= 4 * LN2_HI * v, '[D] gamma >= 4 ln2 K for ' + k)
     if MUTATE:
         gam['K1N'] = 1
-        check(gam['K1N'] >= 4 * float(LN2_HI) * Ks['K1N'], '[D] (mutated) gamma >= 4 ln2 K for K1N')
+        check(gam['K1N'] >= 4 * LN2_HI * Ks['K1N'], '[D] (mutated) gamma >= 4 ln2 K for K1N')
     # Q <= 2^(b+s): s per batch
     sv = dict(K1N=1, K2N=2, K1T=1, K2T=3, K0=0)
     for L in list(range(400, 5000)) + [10 ** 5, 262147, 10 ** 6, 10 ** 9, 2 ** 40]:
@@ -754,6 +772,8 @@ def is_prime(n):
             x = x * x % n
             if x == n - 1:
                 break
+        else:
+            return False
     return True
 
 
