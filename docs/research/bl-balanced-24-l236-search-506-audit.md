@@ -106,6 +106,21 @@ The arithmetic/threshold/profile values at `L=236` are consistent. The result
 remains negative evidence only ("no witness in searched range"), not a
 nonexistence/closure proof.
 
+## Independent re-verification (this session)
+
+This audit was independently re-executed in this session: the target commit
+`8cdcb09a41958784673ab48558e3102ad599ca83` was re-fetched and verified,
+the audit branch confirmed based on `FETCH_HEAD`, and all three commands
+re-run with identical results:
+`python3 -I docs/research/verify_506_bl_balanced_24_l236_search.py`
+-> `OK (4159 checks)`, exit 0;
+`... --mutate` -> `MUTATION FAIL (2 bad cases): Phi(236,2,4) treated as
+certified; 4k lower bound witness guard would miss beta>0.40 at L=236`,
+exit 1;
+`python3 scripts/check-research-docs.py` -> `research documentation integrity
+checks passed`, exit 0. No repairs identified; verdict unchanged (PASS, no
+repairs).
+
 ## Ledger
 
 - Question: Independent audit of
