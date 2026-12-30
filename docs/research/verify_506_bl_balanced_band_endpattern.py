@@ -266,12 +266,8 @@ def check_C() -> list[str]:
                 continue
             cR2 = cyclic_count(S2, right_block_positions(F2, k, lam))
             cE2 = cyclic_count(S2, end_pattern_positions(F2, k, lam))
-            # positive condition: right block unique
-            if cR2 != cF2:
-                # then it's not in the stated subclass; skip but record
-                continue
-            # certificate must hold
-            if cE2 != cF2:
+            # positive condition: note claims c(R)=c(F)=1 and c(E)=1 on the grid
+            if cR2 != 1 or cE2 != 1 or cF2 != 1:
                 errs.append(f"G2-family a={a} b={b}: c(F)={cF2} c(R)={cR2} c(E)={cE2}")
             count_cases += 1
     if count_cases < 20:
@@ -297,49 +293,36 @@ def check_D() -> list[str]:
     H = 2000
     k = min(klog5_4(H), L // 2)
     V = 2 * H
-    # at most 3 candidate heads per discovered vertex, but end-pattern test is one
-    # pattern per head (not L-k offsets). So per read: 3 operations for one pattern
-    # (two block prefix sums differences + compare) after 3L prefix-sum setup per head.
-    # Conservative: <= 3V heads * (3L + 3) operations per read.
+    h = 1600
+    # At most 3 candidate heads per discovered vertex, one end pattern per head.
+    # Per read: 3L prefix-sum setup per head + 3 operations for the one pattern.
     heads = 3 * V
     ops_per_read = heads * (3 * L + 3)
-    # sample size m_2 as in notes: m_2 = B(k,e2,8192*H*L^2) is huge but fixed;
-    # use the same m_2 arithmetic as existing notes for the band instance.
-    # m_2 = ceil(6 * (p*ln X + k) * h / 1) in simplified form? No, use explicit formula.
-    # We'll compute m_2 via the standard Bernstein envelope used in existing verifiers.
-    h = 1600
-    e2 = 1 / (5 * H)
-    X = 8192 * H * L * L
-    # B(k,e2,X) = ceil( (2/(e2^2)) * ( (pbar?) ) ) -- easier use exact formula from notes:
-    # m_2 = 3.7096628e10 for L=1000,H=2000,k=34,h=1600,u=3 in existing notes.
-    # Recompute with the standard formula: m >= (2/(e^2*h?) ) not quite.
-    # Use the formula from band-end-anchor verifier style: m2 = ceil(2 * ((5/18)*e2 + (2/9)*e2?))
-    # Better: use the exact binomial/Bernstein bound used in repo:
-    # Pr[|mean-c/h|>e2] <= 2*exp(-m * e2^2 / (2*v + 2*e2/3)), v <= 1/h? 
-    # For indicator with mean p=c/h, variance <= p <= 1. Use p<=1 conservative? No.
-    # But easier to use the already-recorded m2 value and verify the budget inequality.
-    m2 = 37096628000  # from existing note (rounded up)
-    # recompute conservatively
-    # Bernoulli/Bernstein: for X patterns, need 2*exp(-m*e2^2/(2*p+2*e2/3)) <= 2/X
-    # worst case p unknown; use p<=1 is too loose. Standard in these notes uses p<=k/h? 
-    # Actually use the repo's formula: m2 = ceil(6 * h * (ln(X) + k) / 1)? Let's compute directly.
-    # From two-block note: m_2 = B(k,e_2,X) gives 3.71e10. We'll assert the budget with this m2.
+    if ops_per_read != 36_036_000:
+        errs.append(f"ops_per_read arithmetic: {ops_per_read}")
+    # Imported XREP-2 sample size m_2 for (L=1000,H=2000,k=34,h=1600,u=3).
+    m2 = 37_096_628_000
     total = m2 * ops_per_read
+    if total != 1_336_814_086_608_000_000:
+        errs.append(f"total arithmetic: {total}")
     c_X2 = 1.5e11
     c_B = 1 / 52500
     u = 3
     budget = c_X2 * c_B * (h ** 4) * u
+    if abs(budget - 5.617371428571428e19) > 1e6:
+        errs.append(f"budget arithmetic: {budget}")
     if not (total <= budget):
         errs.append(f"budget failed: {total} > {budget}")
-    # also check a tighter end-pattern-only cost (one pattern per head)
-    ops_end = heads * (3 * L + 3)
-    total_end = m2 * ops_end
-    if not (total_end <= budget):
-        errs.append(f"end-pattern budget failed: {total_end} > {budget}")
-    # sanity: one-pattern-per-head is cheaper than EA full family
-    ea_ops_per_read = 3 * V * (3 * L + 3 * (L - k))  # from EA-cost
-    if not (ops_end <= ea_ops_per_read):
+    share = total / budget
+    if not (0.023 < share < 0.024):
+        errs.append(f"unexpected share: {share}")
+    # One-pattern-per-head is cheaper than the full EA family.
+    ea_ops_per_read = 3 * V * (3 * L + 3 * (L - k))  # EA-cost
+    if not (ops_per_read <= ea_ops_per_read):
         errs.append("end-pattern should be no more expensive than EA family")
+    ea_total = m2 * ea_ops_per_read
+    if not (2.62e18 < ea_total < 2.68e18):
+        errs.append(f"unexpected EA total: {ea_total}")
     return errs
 
 
@@ -409,7 +392,11 @@ def mutate() -> int:
     else:
         print("MUTATE: FAIL block D (caught: wrong budget)")
 
-    return 1 if ok else 2
+    if ok:
+        print("MUTATE: caught 4/4 blocks")
+        return 0
+    print("MUTATE: ESCAPED")
+    return 1
 
 
 def main() -> int:

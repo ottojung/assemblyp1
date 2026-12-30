@@ -1,6 +1,6 @@
 # Band `L < h < 2L`: end-pattern certificate on a right-unique subclass and a parameterized obstruction class (#506, exactly `epsilon = 1/20`)
 
-**Status:** small exact note; not independently audited; not Lean-checked. 2026-12-30, written against `origin/optimal-noisy`. No merged note is edited, no leaf label is changed, and milestone 2 is not claimed.
+**Status:** small exact note; independently audited (PASS with repairs R-1..R-3, 2026-12-30, see [bl-balanced-band-endpattern-506-audit.md](bl-balanced-band-endpattern-506-audit.md)); not Lean-checked. 2026-12-30, written against `origin/optimal-noisy`. No merged note is edited, no leaf label is changed, and milestone 2 is not claimed.
 
 **Scope lock.** Issue #506 milestone 2 only, at exactly `epsilon = 1/20` symmetric substitution: primitive circular singleton own-length `L`-spectrum fibre truths of unknown length `h >= L >= 2` (here in the band `L < h < 2L`, `L >= 400`), branching allowed, `n` iid uniform-start oriented reads of common length `L`, estimator receives neither `h` nor `B`, target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`, worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output. See [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). No other noise rate, no general lower bound, no closure of the band or the class, and no milestone-2 completion claim.
 
@@ -40,7 +40,7 @@ accept E_k(F) as a certificate iff its observed count matches c(F)
 
 is sound on `RU_k`: on the uniform event used by the fixed-family Bernstein bound, Lemma EA-select's count-separation argument applies to the singleton family `{E_k(F)}` (a subfamily of `EA_k(F)`), so the selected/certifying end pattern has true count `c(F)`. `[imported proof shape: band-end-anchor-506.md, Lemma EA-select]`
 
-*Cost.* One end-pattern test uses one `k`-point pattern per candidate head. Per read this is `O(1)` work per head after the same `O(L)` prefix-sum setup used by Proposition COST / EA-cost (two block differences and one increment per pattern). Over at most `3V = 6H_0 = 12L` candidate heads this is at most `3V(3L+3)` operations per read, which is within the `36H_0 L` per-read EA-cost envelope and within the `O(nL)` worst-case word-RAM budget. Using the imported XREP-2 sample size `m_2 = 3.7096628 x 10^{10}` for the band instance `L=1000, H_0=2000, h=1600, u=3` gives `m_2 * 3V * (3L+3) = 1.33549 x 10^{18} <= 5.61737 x 10^{19}` (budget share `0.02377`). `[numerical; finite arithmetic]`
+*Cost.* One end-pattern test uses one `k`-point pattern per candidate head. Per read this is `O(1)` work per head after the same `O(L)` prefix-sum setup used by Proposition COST / EA-cost (two block differences and one increment per pattern). Over at most `3V = 6H_0 = 12L` candidate heads this is at most `3V(3L+3)` operations per read, which is within the `36H_0 L` per-read EA-cost envelope and within the `O(nL)` worst-case word-RAM budget. Using the imported XREP-2 sample size `m_2 = 3.7096628 x 10^{10}` for the band instance `L=1000, H_0=2000, h=1600, u=3` gives `m_2 * 3V * (3L+3) = 1.33681 x 10^{18} <= 5.61737 x 10^{19}` (budget share `0.02380`). `[numerical; finite arithmetic]`
 
 *Non-claim.* This does not decide membership in `RU_k` from data without the count test, does not cover windows outside `RU_k`, and does not handle false-pass refutation completeness except through the same count-separation mechanism when a count-0 end pattern is observed. It is not a full band proposer.
 
@@ -81,7 +81,7 @@ has `c(R_k(F)) = c(F) = 1` and `c(E_k(F)) = 1` on the verified grid points where
 
 ## 5. Verifier
 
-[verify_506_bl_balanced_band_endpattern.py](verify_506_bl_balanced_band_endpattern.py) (`python3 -I`, standard library) prints `OK` and exits 0. `--mutate` flips one checked claim per block, prints `MUTATE: FAIL`, exits 1.
+[verify_506_bl_balanced_band_endpattern.py](verify_506_bl_balanced_band_endpattern.py) (`python3 -I`, standard library) prints `OK` and exits 0. `--mutate` flips one checked claim per block, reports each caught block, prints `MUTATE: caught 4/4 blocks`, and exits 0 (exit 1 if any mutation escapes).
 
 Blocks:
 - **[A]** Band/regime arithmetic: `H_0=2L`, `Full(2L)` false on `L=400..1200` and sampled large `L`, `k(2000)=34`.
