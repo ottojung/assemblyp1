@@ -52,7 +52,7 @@ Imported:
 
 ## 1. `L=204` threshold and 4k lower bound [proved arithmetic]
 
-For `L=204` (`m=51`), `M = 3L^2/4 - e1-e2 = 10404 - 6 = 10398`,
+For `L=204` (`m=51`), `M = 3L^2/4 - e1-e2 = 31212 - 6 = 31206`,
 `n'=L-2=202`, `total_excess = n'*L - M = 10002`, `cap=L-e2=200`,
 `k=floor(total_excess/cap)=50=m-1`, `rem=2`. The Phi-extremal
 (maximum-beta) integer profile for `(2,4)` is
