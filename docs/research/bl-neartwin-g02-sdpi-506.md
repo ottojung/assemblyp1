@@ -53,13 +53,13 @@ For this family (exact clean formula, [bl-neartwin-g02-largeB-506.md](bl-neartwi
 Therefore
 > `D_B(p_S,p_g) / TV(p_S,p_g)^2 ~ B/(16L)`,
 
-which grows linearly in `B/L`. Since data processing gives `TV(q_S,q_g) <= TV(p_S,p_g)`, any lower bound of the TV/Hellinger-L1 form `D_B(q_S,q_g) >= c * TV(q_S,q_g)^2` implies
+which grows linearly in `B/L`. Since data processing gives `TV(q_S,q_g) <= TV(p_S,p_g)`, any lower bound of the TV/Hellinger-L1 form `D_B(q_S,q_g) >= c * TV(q_S,q_g)^2` implies in particular
 > `D_B(q_S,q_g) >= TV(q_S,q_g)^2/2`, while `D_B(p_S,p_g) ~ 4L/B^3`.
 > Even perfect TV preservation (`TV(q_S,q_g)=TV(p_S,p_g)`) would give only
-> `D_B(q_S,q_g) >= TV(p_S,p_g)^2/2 ~ 32L^2/B^4`,
-> hence `D_B(q_S,q_g)/D_B(p_S,p_g) <= TV(p_S,p_g)^2/(2 D_B(p_S,p_g)) ~ 8L/B` at best from the TV route.
+> `D_B(q_S,q_g) >= TV(p_S,p_g)^2/2 ~ 32L^2/B^4 ~ (8L/B) * D_B(p_S,p_g)`,
+> so the best ratio the TV route can certify is `TV(p_S,p_g)^2/(2 D_B(p_S,p_g)) ~ 8L/B`, which vanishes as `B/L -> infinity`.
 
-For `B > 6.1952*L/kappa` (above the A-count crossing) this upper envelope is `<= ~4.9e-8*kappa`-scale and in any case `->0` as `B` grows for fixed `L`; it cannot deliver a uniform `c_0 > kappa/4` factor. The mismatch is metric-level: `D_B(p_S,p_g)` is much larger than `TV(p_S,p_g)^2` in this family (`B/L` factor), so TV-preservation is the wrong target for a D_B-preservation lower bound. [proved scaling obstruction to the TV/Hellinger-L1 route]
+For `B > 6.1952*L/kappa` (above the A-count crossing) this certifiable fraction is at most `8*kappa/6.1952 ~ 1.29*kappa ~ 4.08e-9` at the crossing (and decreases as `B` grows for fixed `L`); it cannot deliver a uniform `c_0 > kappa/4` factor. The mismatch is metric-level: `D_B(p_S,p_g)` is much larger than `TV(p_S,p_g)^2` in this family (`B/L` factor), so TV-preservation is the wrong target for a D_B-preservation lower bound. [proved scaling obstruction to the TV/Hellinger-L1 route]
 
 ## 5. Obstruction B: reverse Hellinger SDPI is false modewise; no uniform factor from SDPI structure alone
 
