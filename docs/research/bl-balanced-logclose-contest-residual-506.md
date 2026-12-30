@@ -21,7 +21,7 @@ Therefore the pair is SEP* (certifiable by the existing `O(L^2)` profile/beta co
 and then also `D_S(s), D_g(s') < tau_*(L)` for some nonzero shifts `s,s'` and the profile-count bounds of [bl-logclose-profile-506.md] hold [imported: Lemma S, bl-logclose-profile Proposition]. This is the exact remaining B=L obstruction after the cheap phase/SEP* route: for `L > L_cp(C,k)` it is not removed by C/R(k).
 
 (c) (*Balanced-composition profile constraint.*) The profile-sum identity is
-`sum_{rho=0}^{L-1} e_rho = L^2 - sum_{a in {A,C,G,T}} n_a(S) n_a(g)` [proved: bl-logclose-profile]. For a balanced same-composition pair with `4|L`, this is exactly `3L^2/4`. Hence on that explicit subclass a non-SEP* witness must satisfy (b) while also carrying total alignment mass `3L^2/4 - e_(1)-e_(2)` on the remaining `L-2` alignments, i.e. mean at least `(3L^2/4 - d_log(L)-d2_log(L))/(L-2) = 3L/4 - O(log L / L)` (polarized profile).
+`sum_{rho=0}^{L-1} e_rho = L^2 - sum_{a in {A,C,G,T}} n_a(S) n_a(g)` [proved: bl-logclose-profile]. For a balanced same-composition pair with `4|L`, this is exactly `3L^2/4`. Hence on that explicit subclass a non-SEP* witness must satisfy (b) while also carrying total alignment mass `3L^2/4 - e_(1)-e_(2)` on the remaining `L-2` alignments, i.e. mean at least `(3L^2/4 - d_log(L)-d2_log(L))/(L-2) = 3L/4 + 3/2 - O(log L / L)` (polarized profile; the `+3/2` comes from `(3L^2/4)/(L-2)=3L/4+3L/(2(L-2))`).
 
 *Proof.* (a) `e_(1)=d(g,S) >= 1` since not rotations, and `f^{e_(1)} <= f < 0.285`. For the other `L-1` alignments, `e_rho >= e_(2) >= d2_log(L)`, so `sum_{rho!=rho1} f^{e_rho} <= (L-1) f^{d2_log(L)} = (L-1) exp(-ln(1/f) * ln((L-1)/0.115)/1.255) <= (L-1) exp(-ln((L-1)/0.115)) = 0.115` using `ln(1/f) >= 1.255`. Thus `beta < 0.40`. (b) is the contrapositive of (a) together with Lemma S and the imported profile proposition. (c) is the profile-sum identity with `n_a(S)=n_a(g)=L/4` and (b)'s upper bound on `e_(1)+e_(2)`. QED.
 
@@ -36,12 +36,12 @@ Therefore `e_(2)=2 < d2_log(12)`, `e_(1)+e_(2)=3 < tau_*(12)`, the profile-sum i
 `beta(g,S) = 0.44745... > 0.405`.
 Hence this pair lies in `E_2(12)` and is **not certified by the existing SEP* cheap contest** (it fails the `beta^ <= 0.405` certificate). The cheap profile test of Proposition 2(a) does detect the obstruction (`e_(2)=2 < d2_log(12)`), but the SEP* majority-vote certificate itself does not cover this pair.
 
-*Scope of the witness.* [judgement] `L=12` is below the C/R(k) cheap-phase range relevant to the uniform M2 statement and is handled by the small-L branch in the actual family; W1 is used only as a concrete non-vacuity witness that the SEP* cheap contest is insufficient on some balanced-composition log-close pair. It does not instantiate `U_BL` at large `L`.
+*Scope of the witness.* [judgement] `L=12` is below the C/R(k) cheap-phase range relevant to the uniform M2 statement and is handled by the small-L branch in the actual family; W1 is used only as a concrete non-vacuity witness that the SEP* cheap contest is insufficient on some near-balanced (spread 2) B=L log-close pair. It does not instantiate `U_BL` at large `L`.
 
 ## 4. What this gives (and does not give)
 
 - Gives a **proved fast certificate on an explicit subclass**: B=L log-close pairs with `e_(2) >= d2_log(L)` are SEP*-certified in `O(L^2)` by the existing profile computation (Proposition 2(a)).
-- Gives an **exact obstruction/witness** on the complement: non-SEP* log-close pairs are exactly confined to `E_2(L)` with the profile constraints (2(b,c)), and W1 is an explicit balanced-composition witness showing this obstruction is non-vacuous.
+- Gives an **exact obstruction/witness** on the complement: non-SEP* log-close pairs are exactly confined to `E_2(L)` with the profile constraints (2(b,c)), and W1 is an explicit near-balanced (spread 2) witness showing this obstruction is non-vacuous.
 - Does **not** give a fast contest for pairs in `E_2(L)`.
 - Does **not** close `U_BL`, does **not** prove any general lower bound, and does **not** claim milestone 2 completion.
 
@@ -67,7 +67,7 @@ Mutation: `python3 -I docs/research/verify_506_bl_balanced_logclose_contest_resi
 
 **Question:** Give one precise, checkable statement about the B=L log-close rivals contest residual beyond C/R(k): either a proved fast contest/certificate on an explicit subclass, or an exact obstruction/witness showing why the existing cheap contest does not cover it.
 
-**Result:** Proposition 2 gives both (small, explicit): (a) a proved fast `O(L^2)` SEP* certificate for the explicit subclass of B=L log-close pairs with `e_(2) >= d2_log(L)` (`beta < f+0.115 < 0.40`); (b) the exact complement obstruction `E_2(L)` (non-SEP* log-close pairs require `e_(1)<d_log(L), e_(2)<d2_log(L)`, near-periodic shifts, and the polarized profile-sum constraint, specializing to mean `3L/4-O(log L/L)` on balanced same-composition pairs); (c) explicit near-balanced witness W1 (`L=12`) with `beta=0.44745>0.405`, showing the existing SEP* cheap contest does not certify every balanced-composition log-close pair.
+**Result:** Proposition 2 gives both (small, explicit): (a) a proved fast `O(L^2)` SEP* certificate for the explicit subclass of B=L log-close pairs with `e_(2) >= d2_log(L)` (`beta < f+0.115 < 0.40`); (b) the exact complement obstruction `E_2(L)` (non-SEP* log-close pairs require `e_(1)<d_log(L), e_(2)<d2_log(L)`, near-periodic shifts, and the polarized profile-sum constraint, specializing to mean `3L/4+3/2-O(log L/L)` on balanced same-composition pairs); (c) explicit near-balanced (spread 2) witness W1 (`L=12`) with `beta=0.44745>0.405`, showing the existing SEP* cheap contest does not certify every near-balanced B=L log-close pair (W1 is not balanced-composition by the spread-1 definition).
 
 **Epistemic class:** proved (elementary composition + imported Lemma S/profile identity) plus finite witness computation; not Lean-checked.
 
