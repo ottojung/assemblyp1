@@ -4,7 +4,7 @@ Status: **independent audit note 3b** (session 51, 2026-12-30, audit branch
 `research/506-s51-bl-balanced-23-d4-direct3-audit3b-20261229`, based on target
 commit `802fc43a5537aed14938d508cf8df29952fa723d` ("Audit3 balanced (2,3)
 D=4 direct3 search PASS (independent confirm) (#506 M2)"). Audited object:
-[bl-balanced-23-d4-direct3-506-audit3.md](bl-balanced-23-d4-direct3-506-audit3.md)
+[bl-balanced-23-d4-direct3-506-audit3b.md](bl-balanced-23-d4-direct3-506-audit3b.md)
 (independent audit 3 of
 [bl-balanced-23-d4-direct3-506.md](bl-balanced-23-d4-direct3-506.md) and
 [verify_506_bl_balanced_23_d4_direct3.py](verify_506_bl_balanced_23_d4_direct3.py)),
