@@ -96,13 +96,13 @@ it does not assert that three blocks close the O3 branch in general.
 
 Parameters (`O3a/O3b`): `L=1000, lambda=999, h=7000, k_S=39, b1=b2=b3=13`.
 
-Two-block full family (for comparison, `k=39`):
-- total placements in one `lambda`-window: `C(lambda-k+2, 2) = C(962,2) = 462,241`;
-- new placements whose last block ends at a fixed end column: `C(lambda-k+1,1) = 961`.
+Two-block full family (for comparison, `k=39`, strict gap `d >= k+1` as in `D_full`):
+- total placements in one `lambda`-window: `C(lambda-k+1, 2) = C(961,2) = 461,280`;
+- placements whose last block ends at the window end `lambda`: `lambda-k = 960`.
 
-Three-block full family (`k=39`, three contiguous blocks in order):
+Three-block full family (`k=39`, three contiguous blocks in order, nonnegative gaps):
 - total placements in one `lambda`-window: `C(lambda-k+3,3) = C(963,3) = 148,379,361`;
-- new placements whose last block ends at a fixed end column: `C(lambda-k+2,2) = 462,241`.
+- placements whose last block ends at the window end `lambda`: `C(lambda-k+2,2) = C(962,2) = 462,241`.
 
 Fixed-span three-block family containing the explicit witness (adapted spans
 `d1=a2-a1+b2=363`, `d2=a3-a1+b3=713`, block lengths `13,13,13`):
@@ -162,10 +162,10 @@ deterministically. For each, the explicit 3-block 39-letter pattern
 `P_i = F_i[94,107) union F_i[444,457) union F_i[794,807)` has
 `c(P_i)=c(F_i)=1` (certificate), excludes the three named near-copies, while
 every contiguous `k_S`-mer has count >=3 and no two-block full-family pattern
-certifies (exhaustive minimum count 2). Exact family counts: 2-block full
-`C(962,2)=462241` total / `961` per end; 3-block full `C(963,3)=148379361` /
-`462241` per end; adapted fixed-span test `287` offsets, `O(L)` per read,
-`O(nL)` for `n` reads.
+certifies (exhaustive minimum count 2). Exact family counts: 2-block full (`D_full`, strict gap)
+`C(961,2)=461280` total / `960` at window end; 3-block full (nonnegative gaps)
+`C(963,3)=148379361` total / `C(962,2)=462241` at window end; adapted fixed-span
+test `287` offsets, `O(L)` per read, `O(nL)` for `n` reads.
 
 **Epistemic class.** [finite-checked] instance construction, counts, certificate,
 two-block exhaustion, cost arithmetic. [imported, audited/proved] Lemma C2,

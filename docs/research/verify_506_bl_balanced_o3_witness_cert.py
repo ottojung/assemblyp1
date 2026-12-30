@@ -245,10 +245,10 @@ def block_cost() -> tuple[bool, str]:
     b1, b2, b3 = 13, 13, 13
     # combinatorial identities
     total3 = math.comb(lam - k + 3, 3)
-    per_end3 = math.comb(lam - k + 2, 2)
-    total2 = math.comb(lam - k + 2, 2)
-    per_end2 = math.comb(lam - k + 1, 1)
-    expected_counts = (148379361, 462241, 462241, 962) if MUT else (148379361, 462241, 462241, 961)
+    per_end3 = math.comb(lam - k + 2, 2)  # 3-block placements ending at window end
+    total2 = math.comb(lam - k + 1, 2)    # D_full, strict gap d >= k+1
+    per_end2 = lam - k                      # D_full placements ending at window end
+    expected_counts = (148379361, 462241, 461280, 961) if MUT else (148379361, 462241, 461280, 960)
     if (total3, per_end3, total2, per_end2) != expected_counts:
         return False, f"bad counts {(total3, per_end3, total2, per_end2)}" + (" (mutated)" if MUT else "")
     # adapted fixed-span family
