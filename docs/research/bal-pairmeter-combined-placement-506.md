@@ -31,11 +31,11 @@ The bound is independent of the arrangement of the `Q`-occurrences. The leading 
 
 ## 3. Certified subclass (placement-independent)
 
-Let `S` be any BAL-AC word over `{A,C}` with length `h=2w`, letter balance `N_A=N_C=w`, and absent-pair counts `f_AA=f_CC=t` (so `f_Q=2t` for `Q={AA,CC}`), `1 <= t <= w-1`. Then the combined AA+CC route-A certificate applies with the same `Bpair(Q)` and the same threshold `T_comb(h,L)`, because the certificate uses only `f_Q`, `h`, `L`, `m`, and the universal bound of Lemma PI. In particular, at `(h,L)=(10^7,1000)`:
+Let `S` be a BAL-AC word in the sense of the certified-subclass note with a single dominant run word `P=AC` (period `p=2`), so `AA` and `CC` are absent from every run word (route-A absence `n_{AA}=n_{CC}=0`), length `h=2w`, letter balance `N_A=N_C=w`, and absent-pair counts `f_AA=f_CC=t` (so `f_Q=2t` for `Q={AA,CC}`), `1 <= t <= w-1`. The placement of the `AA`/`CC` occurrences inside the non-cycle (tail) structure may vary; the certificate uses only `f_Q`, `h`, `L`, `m`, and the universal bound of Lemma PI, and is therefore placement-independent among such words. In particular, at `(h,L)=(10^7,1000)`:
 
-`T_comb = 6967`, so every BAL-AC word (any arrangement) with `w=5*10^6` and `6967 <= t <= 5*10^6-1` is certified by the combined AA+CC route-A meter.
+`T_comb = 6967`, so every such BAL-AC word (same run word `P=AC`, any placement of the `AA`/`CC` occurrences in the tail), subject to the primitivity and singleton-`L`-spectrum fibre conditions of the scope lock, with `w=5*10^6` and `6967 <= t <= 5*10^6-1` is certified by the combined AA+CC route-A meter.
 
-The sharp obstruction is unchanged: if `t < 2667` (leading term) or `h < H_spat = 8,532,378` (spatial term) or `h <= 5332` (combinatorial), no arrangement can make the combined certificate meet budget, because the obstruction terms do not depend on arrangement.
+The sharp obstruction is unchanged: if `t < 2667` (leading term) or `h < H_spat = 8,532,378` (spatial term) or `h <= 5332` (combinatorial), no such word can make the combined certificate meet budget, because the obstruction terms do not depend on placement.
 
 ## 4. What this does not claim
 
