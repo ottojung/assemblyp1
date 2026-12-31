@@ -179,4 +179,4 @@ and a bound on `U(b)`), and the `O(nL)` fast-contest residual pieces
 (Theorem LO-F residual and the `B = L` slice).
 
 **Branch and commit.** `packet-506-milestone2-opt-noisy`, based on
-`origin/optimal-noisy`.
+`origin/optimal-noisy`; primary commit `9239cc42fea5904bac56a0516bdb83f02932043b` (note + verifier).
