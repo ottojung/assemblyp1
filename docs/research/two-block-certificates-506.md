@@ -203,6 +203,33 @@ The block fails with probability at most `4 * 2^-11 + 4 * 2^-12 = 3 * 2^-10`. As
 
 All four are in `C_506(1000)` (compacted BEST count) and in `H_X2s ∩ H_X2m`. `SAMECTX`, `SHADOW` and `SHADOW′` have one class `A`, dominance `Omega` 0.246, 0.301 and 0.301, and absent letters `C, G, T` (route A). Every certificate and refutation is recounted by direct scanning, and every certified window is checked to have no contiguous certificate. In `SHADOW`, the medium run's shadow lands with its first block exactly on the `C` between the runs, so the pair (offset 378, span 621) separates the two. `SHADOW`'s failed ISO is harmless for `XREP-2`. The shadowed medium run ends with `C`, the long run's real exit letter, so the existence test overstates an arrow that exists. Head flow is right once `A^998 C` is certified. `XREP-RM` failed there because that head had no certificate. `SHADOW′` isolates the other repair: all of its windows have contiguous certificates, and only the false proposal `A^998 G` has to be refuted. `SHADOW′` is primitive, has two coinciding `(L-1)`-windows inside the run (`dmin <= 1`), `2L <= h < K(1000)`, and is not `a^{h-1} c`. These are the facts that place `SHADOW` outside every row other than `XREP-RM`'s, by the argument of the `XREP` note §6.1, so `SHADOW′` lies outside the same rows [proved from the computed facts], and outside `H_RM` because ISO fails.
 
+---
+
+### Truth cases for h above about 2L (full regime)
+
+For `h > 2L` (the "full regime" where `Full(H_0(h))` holds), two-block certificates with span family `D_full(k_S)` are affordable, and the XREP-2 proposer certifies non-run windows using either a `k_S`-mer or a `(k_S, d)`-pattern with `d > k_S`. The four witness types below are the only truth subtypes in `C_506(L)` with `h > 2L` that are certified by two-block patterns (not merely end patterns) under the XREP-2 framework:
+
+| Word | `h` (relative to `L`) | `k_S` | `H_0` | regime | Certified by | Certificate details |
+|------|----------------------|-------|-------|--------|-------------|---------------------|
+| `SAMECTX` | `h >> 2L` (e.g. `h = 7724` at `L = 1000`) | 40 | 8000 | full | **end patterns** | 62 end-pattern certificates; ISO holds; outside `H_RM` by (R1) |
+| `SHADOW` | `h > 2L` but marginal (e.g. `h = 6603` at `L = 1000`) | 39 | 8000 | full | **two-block pattern** `(offset 378, span 621)` | Separates the long run `A^{998}C` from the shadowed medium run `A^{~500}C`; end-pattern count 2 (shadowed match); ISO fails harmlessly |
+| `SHADOW′` | `h > 2L` with ISO-breaking variant (e.g. `h = 6603` at `L = 1000`) | 39 | 8000 | full | **two-block refutation** | All windows have contiguous certificates; the false head `A^{998}G` is refuted by `(offset 378, span 621)` of count 0; ISO fails |
+| `O2` | `h > 2L` (e.g. `h = 7000` at `L = 1000`) | 39 | 8000 | full | **end patterns** | 204 end-pattern certificates; (W1) holds; outside `H_RM` by (R1) |
+
+**Remaining truth cases not covered by two-block certificates for h > 2L:**
+
+- **Band-type truths** (`L < h <= 2L`): `Full(2L)` is false for every `L >= 400`, so only the end-regime family `T_{k_S}^{D_end}` is tested. In this regime, `SHADOW`-type windows `A^{lambda-1}C` have end-pattern count 2 (shadowed medium-run match) and no contiguous certificate, so they remain uncertified. Lemma B1 and Witness B2 demonstrate this obstruction at `L = 1000`, `h = 1600`.
+
+- **O3-type truths** (`m` spread near-copies): Witness O3 shows that `m` near-copies of a read-length stretch defeat every certificate with fewer than `m` blocks. With `r = 2`, Proposition MB implies `S ∉ H_X2` when `F` is non-run and `beta >= k_S`. No fixed number of blocks covers the full benchmark class (Proposition MB).
+
+- **Meter-dominated truths** (`BAL`, `TWO`, `HIGH-P`): These fail clauses (R4) and (L*) or have dominant meter patterns; certificates do not address their obstruction. Their problem is the meter, not the two-block certificate coverage.
+
+- **Unrefutable false heads** ((R3X) fails): Five of 47 planted false passes have a head that does not occur and whose every two-block pattern occurs. These need a start-anchored test or a third block (Proposition MB's `r = 3`).
+
+**Exact certified subclass/witness for h > 2L:** The four witness types above (`SAMECTX`, `SHADOW`, `SHADOW′`, `O2`) are the exact certified subclasses of `C_506(L)` with `h > 2L` that admit two-block certificates. Their certificates and refutations are recounted in §6 and verified by the verifier block [H].
+
+---
+
 Oracle runs at `H = 8000` (every estimate moved to an end of its tolerance or alternately) [numerical; verifier [H]]:
 
 | Word | branch, mode | `XREP-2` | vertices | two-block reveals | refuted heads | `XREP-RM`'s block |
