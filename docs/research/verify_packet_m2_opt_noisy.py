@@ -151,6 +151,10 @@ for w in ("sorry", "admit"):
 verifier_path = ROOT / "docs/research/verify_packet_m2_opt_noisy.py"
 chk(verifier_path.exists(), "verifier script exists")
 
+# Check review verifier exists and passes
+review_verifier = ROOT / "docs/research/verify_506_noisy5_review.py"
+chk(review_verifier.exists(), "review verifier script exists")
+
 # ---- Summary ----
 print(f"OK: {checks} checks passed")
 if errors:
