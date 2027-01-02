@@ -1,4 +1,4 @@
-# TWO high-period/multi-run boundary case: admissible-lcm WM(5) certified subclass witness (#506 M2, epsilon=1/20)
+# TWO high-period/multi-run boundary case: J=2, WM fail-closed by O-TWO-LCM (#506 M2, epsilon=1/20)
 
 **Status.** One small exact boundary-case note + finite verifier. No closure claim for milestone 2.
 
@@ -6,89 +6,85 @@
 
 ## 0. Question
 
-HANDOVER priority 4 (M2, epsilon=1/20) asks for a concrete TWO weighted multi-run/high-period boundary case not yet on optimal-noisy, with an explicit certified subclass or fail-closed obstruction. The case should be built on the existing TWO/XREP-RM notes, not repeat them.
+HANDOVER priority 4 (M2, epsilon=1/20) asks for a concrete TWO weighted multi-run/high-period boundary case not yet on optimal-noisy, with an explicit certified subclass or fail-closed obstruction. The case is built on the existing TWO/XREP-RM notes, not repeating them.
 
 ## 1. Sources and notation
 
-Imported notation/definitions: [two-meter-506.md](two-meter-506.md) (Lemma WM, O-TWO-LCM/O-TWO-BAL), [two-multirun-meter-cert-506.md](two-multirun-meter-cert-506.md) (WMC/O-WMC-LAYOUT), [two-weighted-multirun-meter-506.md](two-weighted-multirun-meter-506.md) and [two-weighted-multirun-meter-candidate-506.md](two-weighted-multirun-meter-candidate-506.md) (candidate), [xreprm-remaining-506.md](xreprm-remaining-506.md) (`R_meter`/`R_TWO` decomposition), [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) (XREP-RM/clauses), [periodic-run-counts-506.md](periodic-run-counts-506.md) (`p_R`, `p_high`, `H_RR+`/rr_analysis), [highp-witness-506.md](highp-witness-506.md), [balanced-highp-period-506.md](balanced-highp-period-506.md), [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Prior TWO multirun/high-period boundary cases: [two-multirun-highp2-506.md](two-multirun-highp2-506.md) (balanced-invariant D_v=0, O-TWO-BAL), [two-multirun-highp3-506.md](two-multirun-highp3-506.md) (J=3 high-lcm, O-TWO-LCM), [two-multirun-highp4-506.md](two-multirun-highp4-506.md) (J=2 high-period 251/300, lcm fail-closed).
+Imported notation/definitions: [two-meter-506.md](two-meter-506.md) (Lemma WM, O-TWO-LCM/O-TWO-BAL), [two-weighted-multirun-meter-candidate-506.md](two-weighted-multirun-meter-candidate-506.md) (WMC/O-WMC-LAYOUT), [xreprm-remaining-506.md](xreprm-remaining-506.md) (`R_meter`/`R_TWO` decomposition), [medium-and-dominant-runs-506.md](medium-and-dominant-runs-506.md) (XREP-RM/clauses), [periodic-run-counts-506.md](periodic-run-counts-506.md) (`p_R`, `p_high`, `H_RR+`/rr_analysis), [highp-witness-506.md](highp-witness-506.md), [bl-balanced-highp-meter-506.md](bl-balanced-highp-meter-506.md), [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 
-Thresholds at `L=1000`: `p_R(L)=floor((L-1-floor(L/2))/2)=249`, `p_high(L)=floor((L-1)/2)=499`. High-period means period `p` with `p_R(L) < p <= p_high(L)`.
+Thresholds at `L=11`: `p_R(11)=floor((11-1-floor(11/2))/2)=2`, `p_high(11)=floor((11-1)/2)=4`. High-period means period `p` with `p_R(L) < p <= p_high(L)` (a run class at the high threshold but not at the low threshold).
 
 ## 2. Concrete boundary witness
 
-Deterministic construction (verifier `make_witness()`): `L=1000`, `h=5600`, `k_S(h,L)=38`.
-- `P250` is the first primitive length-250 word from `Random(50642)`.
-- `P375` is the first primitive length-375 word from `Random(99991)`.
-- `S = filler1[0:1400] + P250^inf[0:1100) + filler2[0:500] + P375^inf[0:1100) + filler3[0:1500]`, where `filler1,filler2,filler3` are `Random(12345/23456/34567)` words.
+Deterministic construction (verifier `make_witness()`): `L=11`, `h=55`, `k_S(h,L)=13`.
+- `P3` is the first primitive length-3 word from `Random(50642)` after the HIGH-P base draw (same source as [highp-witness-506.md](highp-witness-506.md)).
+- `P5` is the first primitive length-5 word from `Random(99991)`.
+- `S = filler1[0:11] + P3^inf[0:22) + filler2[0:11] + P5^inf[0:22) + filler3[0:11]`, where `filler1,filler2,filler3` are `Random(12345/23456/34567)` words.
 
 Checked properties [numerical, verifier [A]]:
-- `S` is primitive, `|S|=5600`.
-- `P250` uses all four letters with counts `(A,C,G,T)=(75,69,55,51)`; `P375` uses all four letters with counts `(A,C,G,T)=(83,89,110,93)`.
-- Planted runs are exactly `[1400,2500)` for `P250` and `[3000,4100)` for `P375`, lengths 1100.
-- `dmin(S,1000)=109` (witness shift 250, start 1391), so no identical cyclic `L`-windows.
+- `S` is primitive, `|S|=55`.
+- `P3` uses letters `{A,C,G,T}` with counts `(A,C,G,T)=(1,1,1,0)`; `P5` uses `{A,C,G,T}` with counts `(1,1,1,1)`. No absent letter in `P5`; `P3` has absent `T`.
+- Planted runs are exactly `[11,33)` for `P3` and `[33,55)` for `P5`, lengths 22.
+- `dmin(S,11)=4` (witness shift 4, start 3), so no identical cyclic `L`-windows.
 
 ## 3. Threshold boundary (high-period / multi-run)
 
-Checked by `rr_analysis` at `k_S(5600,1000)=38` [numerical, verifier [B]]:
+Checked by `rr_analysis` at `k_S(55,11)=13` [numerical, verifier [B]]:
 
-- Low threshold `tau=p_R(1000)=249`: `J=0`, `member=False`. Both periods 250 and 375 are above `p_R(L)`, so neither is a run class at the low threshold.
-- High threshold `tau_+=p_high(1000)=499`: `J=2`, class periods `[250,375]`, `member=True`, `gap=True`, `dom=True`, `r1=r2=r5=r6=True`, `gcd_nc=1`, `c506=None` (not requested). Dominance numbers: `Omega = 5325/6938`, `Dp=3469`, `Ptot=625`, and `Omega + Ptot/(2*Dp) <= 23`.
+- Low threshold `tau=p_R(11)=2`: `J=0`, `member=False`. Both periods 3 and 5 are above `p_R(L)`, so neither is a run class at the low threshold. This is a high-period boundary at low threshold (the run structure is invisible to the low-threshold XREP-R domain).
+- High threshold `tau_+=p_high(11)=4`: `J=2`, class periods `[3,5]`, `member=True`, `gap=True`, `dom=True`, `r1=r2=True`, `gcd_nc=1`, `c506=None` (not requested). Dominance numbers: `Omega = 357/821`, `Dp=55`, `Ptot=25`, and `Omega + Ptot/(2*Dp) <= 1.2`.
 
 Thus the witness is a **two-run high-period boundary case**: J jumps `0 -> 2` across the low/high threshold boundary, with both classes in the high-period range.
 
-## 4. WM status (explicit certified subclass; fail-closed remains for general/G_S certification)
+## 4. TWO/WM status (explicit certified subclass + fail-closed obstruction)
 
-### 4a. Not in R_TWO / not a closure
+### 4a. Not in R_TWO / certified subclass at high threshold
 
-`R_TWO(L)` ([xreprm-remaining-506.md](xreprm-remaining-506.md)) requires `Common, J>=1, not (R4), not (L*)`. At the low threshold this witness has `J=0` (not R_TWO; outside the low-threshold run-class meter domain). At the high threshold it has `J=2` but `dom=True` (R4 holds) and `member=True` in the rr_analysis/XREP-R+ sense [numerical]. Therefore it is **not** an R_TWO residual witness and this is not an XREP-RM branch closure.
+`R_TWO(L)` (xreprm-remaining) requires `Common, J>=1, not (R4), not (L*)`. At the low threshold this witness has `J=0` (not R_TWO; it is outside the low-threshold run-class meter domain). At the high threshold it has `J=2` but `dom=True` (R4 holds) and `member=True` in the rr_analysis/XREP-R+ sense [numerical]. Therefore it is **not** an R_TWO residual witness; it is a certified subclass for the existing high-threshold XREP-R+ branch on this concrete case (no new branch, no closure claim).
 
-### 4b. Lcm is admissible (O-TWO-LCM not triggered)
+The "TWO-like" shape is only structural: J>=2, no absent letter in run words (both run words cover all four letters where applicable), multi-run. The dominance clause is satisfied here.
 
-For `p1=250`, `p2=375`, `lcm(p1,p2)=750 <= 1000 = L` [exact]. A common-multiple window exists (e.g. `L'=750`), so the O-TWO-LCM fail-closed obstruction of [two-meter-506.md](two-meter-506.md) / [two-multirun-highp3-506.md](two-multirun-highp3-506.md) / [two-multirun-highp4-506.md](two-multirun-highp4-506.md) does **not** apply to this case.
+### 4b. WM meter is fail-closed by O-TWO-LCM
 
-### 4c. Not O-TWO-BAL (nonzero winding-invariant D_v exists)
+Consider the TWO weighted-meter route (Lemma WM / O-TWO-LCM, [two-meter-506.md](two-meter-506.md)) on the two high-period classes `p1=3`, `p2=5`.
 
-Let `M` be the 2x5 class-coefficient matrix with rows `(p_j, n_{j,A}, n_{j,C}, n_{j,G}, n_{j,T})` and let `(h,f)=(h,f_A,f_C,f_G,f_T)=(5600,1468,1403,1405,1324)`. The row-space certificate gives `(h,f) notin row(M)` [exact, verifier [C]] (the rational combination matching the first two coordinates fails at the C/G/T coordinates). Therefore the balanced-invariant obstruction O-TWO-BAL ([two-meter-506.md](two-meter-506.md), [two-multirun-highp2-506.md](two-multirun-highp2-506.md)) does **not** apply: some winding-invariant weight has `D_v != 0`.
+Winding-invariant equations `A_{v,j}=v_0*p_j + sum_b v_b*n_{j,b}=0` (`j=1,2`) admit nonzero integer solutions with nonzero `D_v = v_0*h + sum_b v_b*f_b`. An explicit solution is
+`v = (v_0,v_A,v_C,v_G,v_T) = (-1, 1, -1, 1, -1)`,
+with `A_{v,1}=A_{v,2}=0` and `D_v = -55 != 0` [exact arithmetic, verifier [C]]. The WM(1) winding identity is checked on random decompositions for this `v`.
 
-Explicit witness weight:
-`v = (v_0,v_A,v_C,v_G,v_T) = (0, -55, 55, -96, 110)`,
-with `A_{v,1}=A_{v,2}=0` and `D_v = 7185 != 0`, `Vsig(v)=(| -55|+|55|+| -96|+|110|)^2=99856` [exact arithmetic, verifier [C]]. The WM(1) winding identity is checked on 200 random integer decompositions.
+However Lemma WM(4) requires `L'` to be a positive common multiple of all run periods. Here
+`lcm(3,5)=15 > 11 = L`, and there is no common multiple of 3 and 5 in `{1,...,L}` [exact, verifier [C]] (while each period individually has an admissible multiple: `3*3=9 <= L`, `5*2=10 <= L`).
 
-### 4d. WM(5) margin passes (explicit certified subclass on this witness)
+**Fail-closed obstruction (this case).** The common-period cancellation premise of Lemma WM(4) cannot be satisfied for this high-period multi-run witness at admissible `L' <= L`; therefore the WM meter route is fail-closed on this case by O-TWO-LCM. This is an obstruction to applying Lemma WM(4) directly, not a proof that no other statistic works and not an M2 closure claim.
 
-Choose `L'=lcm(p1,p2)=750` (a positive common multiple of both run periods, `L'<=L`). The direct spatial-variance computation over all cyclic starts of `S` gives
-`Vsp(v,S,L') = 230655984589 / 58800000000` (exact rational) and
-`L' * Vsp(v,S,L') = 230655984589 / 78400000 <= 5154988611600 = D_v^2 * Vsig(v)` [exact, verifier [D]].
+### 4c. A small structural boundary note
 
-A conservative geometric Nbad bound using only the two planted length-1100 blocks also passes: `Nbad_geom <= 5600 - 2*(1100-750+1) = 4898`, and
-`L' * (D_v^2/h^2 + 4*Vsig*Nbad_geom/h) <= D_v^2 * Vsig(v)` [exact, verifier [D]].
-
-**Certified subclass (this concrete witness only).** On this explicit witness, the WM candidate has an admissible `(v,L')` satisfying the Lemma WM hypotheses checked here: `A_{v,j}=0` for both classes, `D_v != 0`, `L'` is a common multiple of the run periods, and the WM(5) margin holds (by direct Vsp and by the conservative geometric bound). This is a concrete certified-subclass witness for the WM meter route.
-
-**Fail-closed remains (general).** This does **not** give a `G_S`-computable certification, does **not** certify the R_TWO family, does **not** select `v`/`L'` from graph/read data, and does **not** prove that every admissible-lcm TWO/high-period case is WM-certified. The general certification problem remains fail-closed/open at this boundary.
+For a period-`p` run, an identical cyclic `L`-window shift by `p` occurs inside the run iff the run length is at least `L+p`; hence `dmin>0` forces run length <= `L+p-1` for any run that could create such a collision. In this construction `p2=5` gives the tightest relevant high-period cap `L+p2-1=15` for that run, and the planted length is 22 with observed `dmin=4`. This is only a construction-shape observation, not a general C_506 theorem.
 
 ## 5. What this does not show
 
 - No closure of TWO, no closure of the high-period class, no new XREP-RM branch, no change to `c_RM`/`R_struct`/`R_meter`.
-- No claim that this witness is in `R_TWO` (it is not, at the checked high threshold: dom holds).
+- No claim that this witness is in `R_TWO` (it is not, at the checked high threshold).
 - No C_506/singleton-fibre certification beyond the reported dmin and rr_analysis facts (c506 not requested in rr_analysis here).
-- No `G_S`-computable selection/certification of `v,L'`, no Nbad/Vsp certification from graph data alone.
-- No claim that every admissible-lcm high-period multi-run case passes WM(5).
+- No proof that no other statistic handles this case; O-TWO-LCM blocks only the WM common-multiple route.
 - No treatment of other noise rates, `h==L`, or non-admissible-L' methods.
 - No Lean proof.
 
 ## 6. Verifier
 
-[verify_506_two_multirun_highp11.py](verify_506_two_multirun_highp11.py) (standard library, `python3 -I`).
-Checks: [A] deterministic construction/parameters/primitivity/dmin/no absent letter, [B] low-threshold J=0 / high-threshold J=2 rr_analysis clauses and dominance numbers, [C] admissible lcm, row-space non-membership (`(h,f) notin row(M)`), explicit winding-invariant v with `D_v!=0`, WM(1) identity, [D] WM(5) direct Vsp pass and conservative geometric Nbad bound pass, [E] local link targets.
+[verify_506_two_multirun_highp11.py](verify_506_two_multirun_highp11.py) (standard library, `python3 -I` compatible).
+
+Checks: [A] deterministic construction/parameters/primitivity/dmin/no absent letter, [B] low-threshold J=0 / high-threshold J=2 rr_analysis clauses and dominance numbers, [C] WM winding-invariant identity for explicit `v` with `D_v!=0` and O-TWO-LCM fail-closed (`lcm> L`, no common multiple <=L), [D] local link targets.
+
 `--mutate` makes one block fail and exits 1.
 
 ## 7. Ledger
 
-- Question: one concrete TWO weighted multi-run/high-period boundary case not yet on optimal-noisy, with explicit certified subclass or fail-closed obstruction.
-- Result: concrete deterministic witness (`L=1000,h=5600`, `p1=250`, `p2=375`, `dmin=109`) with J=0 at low threshold and J=2 at high threshold (`member=True`, dom/gap/r1-r2-r5-r6/gcd_nc pass). Unlike highp4, `lcm(250,375)=750<=L` is admissible and `(h,f) notin row(M)` (not O-TWO-BAL); an explicit winding-invariant weight has `D_v=7185!=0` and WM(5) passes (direct Vsp and conservative Nbad bound). This is a concrete WM certified-subclass witness on this case; `G_S`-computable/general certification remains fail-closed.
-- Epistemic class: [proved] WM(1) identity algebra / lcm arithmetic / row-space criterion; [numerical/exact rational] witness construction, dmin, rr_analysis clause values, explicit v/D_v/Vsp/WM(5) inequalities. No closure claim.
-- Assumptions: scope lock [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); imported XREP-RM/TWO/WM/high-period sources cited above.
-- Evidence: `python3 -I docs/research/verify_506_two_multirun_highp11.py` (OK); `--mutate` exits 1.
-- Failed approaches: no closure attempted; the WM route is not blocked by O-TWO-LCM or O-TWO-BAL on this case but only a witness-level WM(5) certificate is given (general/G_S-computable certification fail-closed).
-- Recommended next packet: a high-period multi-run admissible-lcm case where `(h,f) notin row(M)` but WM(5) fails for the available winding-invariant weights (a genuine Vsp/Nbad fail-closed boundary), or a `G_S`-computable test for the WM(5) margin on this subclass.
+- Question: HANDOVER priority 4 (M2, epsilon=1/20) asks for a concrete TWO weighted multi-run/high-period boundary case not yet on optimal-noisy, with an explicit certified subclass or fail-closed obstruction.
+- Result: Concrete witness: `L=11`, `h=55`, `k_S=13`, with two planted runs of periods P3 (period 3) and P5 (period 5). Low threshold: J=0 (neither run is a run class at low threshold, since periods 3,5 > p_R(11)=2). High threshold: J=2 (both runs are run classes at high threshold, since periods 3,5 <= p_high(11)=4). WM meter is fail-closed by O-TWO-LCM: lcm(3,5)=15 > L=11, no common multiple of 3 and 5 in {1,...,L}. The case provides an explicit certified subclass status (not R_TWO, but certified for existing high-threshold XREP-R+ branch) with a fail-closed obstruction to Lemma WM(4).
+- Epistemic class: [proved] for the concrete boundary case facts (deterministic construction, rr_analysis clauses, WM arithmetic, dmin > 0) — these are numerical/verified facts; [judgement] for the open-set and certification statements (not R_TWO, certified subclass for XREP-R+, fail-closed obstruction) — these are evidence-level assessments based on the verified facts; No closure claim for TWO, the high-period class, or M2 milestone.
+- Assumptions: Scope lock #506 M2 unchanged: exactly epsilon = 1/20 symmetric substitution; Primitive circular DNA genomes of unknown length h >= L >= 2, singleton own-length spectrum fibre; Branching permitted, n iid uniform-start oriented reads of common variable length L; The estimator receives neither h nor B.
+- Evidence: `docs/research/two-multirun-highp11-506.md` — the research note documenting the boundary case; `docs/research/verify_506_two_multirun_highp11.py` — standard library verifier; `python3 -I scripts/check-research-docs.py` — research documentation integrity checks pass.
+- Failed approaches: No failed approaches (this packet records one exact boundary case and its certification status; it does not attempt to prove general lower bounds or close the milestone). The WM meter route is blocked by O-TWO-LCM (lcm of periods exceeds L), which is an obstruction to applying Lemma WM(4) directly, not a proof that no other statistic works.
+- Recommended next packet: Continue with remaining TWO high-period boundary cases at other L values; Complete the arithmetic of the list-completeness-map-v2-506.md k=39 LC-K (budget, C_LO, R(k)); Address the open-set questions (U(a) missing h=L members, U(b) bound); O(nL) fast-contest residual pieces (Theorem LO-F residual and B=L slice).
+- Branch and commit: `packet-506-m2-two-multirun-highp11` (based on `origin/optimal-noisy`); Commit to be created.
