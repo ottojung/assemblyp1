@@ -100,4 +100,4 @@ Checks: [A] deterministic construction/parameters/primitivity/dmin/no absent let
 - Evidence: `python3 -I docs/research/verify_506_two_multirun_highp37.py` (PASS); `--mutate` exits 1.
 - Failed approaches: no closure attempted; this packet certifies one more admissible-lcm 2:3 high-period boundary witness. The stronger recommended gap (an admissible-lcm case with `(h,f) notin row(M)` but WM(5) failing for available winding-invariant weights, or a `G_S`-computable WM(5) test) remains open.
 - Recommended next packet: a high-period multi-run admissible-lcm case where `(h,f) notin row(M)` but WM(5) fails for the available winding-invariant weights (a genuine direct-Vsp fail-closed boundary, checked with rigorous Vsp computation), or a `G_S`-computable test for the WM(5) margin on this subclass.
-- Branch and commit: (to be filled after commit).
+- Branch and commit: `506-s51-two-multirun-highp37-20270102`, commit `6f0e04f79e7ef1df7bc85f9c294ffaf53449a233` (this packet).
