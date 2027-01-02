@@ -227,3 +227,5 @@ separates those two witnesses from the source with a finite-sample certificate.
 
 **Branch:** `spread_nearperiodic_hL25_506`
 **Commit:** (this commit)
+
+Verification stamp: verifier and check-research-docs pass on this packet.
